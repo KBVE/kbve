@@ -1,0 +1,138 @@
+# Schema for the supabase-advisor CronJob in kilobase
+# (kube/kilobase/manifests/supabase-advisor.yaml). Made here as admin, beside
+# ch-ingest-grants, rather than by the ingest user from kilobase: there it
+# would race the GRANT on advisor.* across two Argo apps, and the first sync to
+# lose would leave the hook failing.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: advisor-ch-setup-script
+    namespace: clickhouse
+    labels:
+        kbve.com/category: database
+        kbve.com/stack: clickhouse
+        kbve.com/managed-by: argocd
+data:
+    setup.sh: |
+        #!/bin/sh
+        set -eu
+
+        ch() {
+          curl -sSf --max-time 30 \
+            -H "X-ClickHouse-User: ${CH_ADMIN_USERNAME}" \
+            -H "X-ClickHouse-Key: ${CH_ADMIN_PASSWORD}" \
+            "${CH_ADMIN_URL}/" -d "$1" || {
+            echo "ERROR: $2"
+            exit 1
+          }
+        }
+
+        ch "SELECT 1" "cannot connect to ClickHouse at ${CH_ADMIN_URL}" >/dev/null
+        ch "CREATE DATABASE IF NOT EXISTS advisor ON CLUSTER 'cluster'" "create database advisor"
+
+        # One row per lint per run. cache_key is splinter's identity for a
+        # finding, so it with run_at is what tells a lint that appeared from
+        # one that cleared. object_schema/object_name are read out of metadata
+        # because nearly every lint puts the object there.
+        ch "
+        CREATE TABLE IF NOT EXISTS advisor.lints ON CLUSTER 'cluster'
+        (
+            run_at        DateTime64(3, 'UTC'),
+            name          LowCardinality(String),
+            title         String,
+            level         LowCardinality(String),
+            facing        LowCardinality(String),
+            categories    Array(LowCardinality(String)),
+            description   String,
+            detail        String,
+            remediation   String,
+            metadata      String,
+            cache_key     String,
+            object_schema LowCardinality(String) MATERIALIZED JSONExtractString(metadata, 'schema'),
+            object_name   String MATERIALIZED JSONExtractString(metadata, 'name')
+        )
+        ENGINE = ReplicatedMergeTree('/clickhouse/tables/{shard}/advisor/lints', '{replica}')
+        ORDER BY (name, cache_key, run_at)
+        PARTITION BY toYYYYMM(run_at)
+        TTL toDateTime(run_at) + INTERVAL 365 DAY
+        " "create advisor.lints"
+
+        ch "ALTER TABLE advisor.lints ON CLUSTER 'cluster' MODIFY TTL toDateTime(run_at) + INTERVAL 365 DAY" "enforce TTL on advisor.lints"
+
+        echo "advisor schema ready."
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+    name: advisor-ch-setup
+    namespace: clickhouse
+    labels:
+        app: advisor-ch-setup
+        component: clickhouse
+        kbve.com/category: database
+        kbve.com/stack: clickhouse
+        kbve.com/managed-by: argocd
+    annotations:
+        argocd.argoproj.io/hook: PostSync
+        argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+    ttlSecondsAfterFinished: 86400
+    # A hook stuck pulling an image never fails and pins the app; see
+    # ch-ingest-grants.
+    activeDeadlineSeconds: 600
+    backoffLimit: 5
+    template:
+        metadata:
+            labels:
+                app: advisor-ch-setup
+        spec:
+            restartPolicy: OnFailure
+            automountServiceAccountToken: false
+            containers:
+                - name: setup
+                  image: curlimages/curl:8.23.0
+                  command:
+                      - /bin/sh
+                      - /scripts/setup.sh
+                  env:
+                      - name: CH_ADMIN_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: clickhouse-admin-credentials
+                                key: url
+                      - name: CH_ADMIN_USERNAME
+                        valueFrom:
+                            secretKeyRef:
+                                name: clickhouse-admin-credentials
+                                key: username
+                      - name: CH_ADMIN_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: clickhouse-admin-credentials
+                                key: password
+                  volumeMounts:
+                      - name: setup-script
+                        mountPath: /scripts
+                        readOnly: true
+                  resources:
+                      requests:
+                          memory: 32Mi
+                          cpu: 50m
+                      limits:
+                          memory: 64Mi
+                          cpu: 100m
+                  securityContext:
+                      runAsNonRoot: true
+                      runAsUser: 1000
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      seccompProfile:
+                          type: RuntimeDefault
+                      capabilities:
+                          drop:
+                              - ALL
+            volumes:
+                - name: setup-script
+                  configMap:
+                      name: advisor-ch-setup-script
+                      defaultMode: 365

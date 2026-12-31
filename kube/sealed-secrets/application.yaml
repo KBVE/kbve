@@ -1,0 +1,47 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: sealed-secrets
+    namespace: argocd
+    annotations:
+        kbve.com/source-path: kube/sealed-secrets
+        kbve.com/manifest-path: kube/sealed-secrets
+        kbve.com/application-file: kube/sealed-secrets/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: security
+        kbve.com/stack: core
+spec:
+    project: platform
+    source:
+        repoURL: https://bitnami.github.io/sealed-secrets
+        chart: sealed-secrets
+        targetRevision: 2.22.0
+        helm:
+            values: |
+                fullnameOverride: sealed-secrets-controller
+                secretName: sealed-secrets-key
+                existingSecret: sealed-secrets-key
+                # Old keys are kept and still unseal, so pub-cert.pem only goes stale yearly.
+                keyrenewperiod: "8760h"
+                resources:
+                  limits:
+                    cpu: 1000m
+                    memory: 1280Mi
+                  requests:
+                    cpu: 500m
+                    memory: 128Mi
+                # Only cluster-admins seal here, and they already hold services/proxy;
+                # the upstream default grants it to system:authenticated.
+                rbac:
+                  serviceProxier:
+                    create: false
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: kube-system
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            - CreateNamespace=true

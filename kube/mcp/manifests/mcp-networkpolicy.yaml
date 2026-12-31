@@ -1,0 +1,30 @@
+# Only the gateway's Envoy pods (for /mcp on each site) and kubelet probes reach mcp.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: mcp-ingress-allowlist
+    namespace: mcp
+    labels:
+        app.kubernetes.io/name: mcp
+        app.kubernetes.io/component: network-policy
+        app.kubernetes.io/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app: mcp
+    ingress:
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kbve
+                    gateway.envoyproxy.io/owning-gateway-name: kbve-gateway
+          toPorts:
+              - ports:
+                    - port: '5700'
+                      protocol: TCP
+        - fromEntities:
+              - host
+              - remote-node
+          toPorts:
+              - ports:
+                    - port: '5700'
+                      protocol: TCP

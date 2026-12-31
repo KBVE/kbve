@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: guacamole-user-mapping
+    namespace: angelscript
+    labels:
+        app: guacamole
+        component: guacamole
+data:
+    user-mapping.xml: |
+        <user-mapping>
+            <authorize username="guacadmin"
+                       password="__GUACADMIN_SHA256__"
+                       encoding="sha256">
+                <connection name="Windows Builder">
+                    <protocol>rdp</protocol>
+                    <param name="hostname">windows-builder-rdp.angelscript.svc.cluster.local</param>
+                    <param name="port">3389</param>
+                    <param name="username">Administrator</param>
+                    <param name="security">nla</param>
+                    <param name="ignore-cert">true</param>
+                    <param name="console">false</param>
+                    <param name="server-layout">en-us-qwerty</param>
+                    <param name="color-depth">24</param>
+                    <param name="resize-method">display-update</param>
+                    <param name="enable-wallpaper">false</param>
+                    <param name="enable-theming">false</param>
+                    <param name="enable-font-smoothing">true</param>
+                    <param name="enable-full-window-drag">false</param>
+                    <param name="enable-desktop-composition">false</param>
+                    <param name="enable-menu-animations">false</param>
+                    <param name="disable-bitmap-caching">false</param>
+                    <param name="disable-offscreen-caching">false</param>
+                    <param name="disable-glyph-caching">false</param>
+                    <param name="disable-audio">true</param>
+                    <param name="enable-printing">false</param>
+                    <param name="enable-drive">false</param>
+                </connection>
+            </authorize>
+        </user-mapping>

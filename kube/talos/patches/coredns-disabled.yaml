@@ -1,0 +1,19 @@
+## Talos machine config patch — stop Talos managing CoreDNS
+## Apply: talosctl patch machineconfig --nodes <node> --mode no-reboot --patch @coredns-disabled.yaml
+##
+## CoreDNS forwards to 1.1.1.1 and 8.8.8.8, not /etc/resolv.conf: the node's
+## resolver is Talos host DNS on 127.0.0.53, which wedged on 2026-10-04 and
+## took every image pull with it, while pod DNS stayed up only because of that
+## forward. upgrade-k8s re-applies Talos's bootstrap manifests and resets the
+## forward each time. kube/coredns now owns CoreDNS in Argo CD; this keeps
+## Talos from rendering it again.
+##
+## Disabling it here does not delete anything, but Talos's bootstrap inventory
+## (kube-system/talos-bootstrap-manifests-inventory) still lists the CoreDNS
+## objects, and upgrade-k8s prunes inventory entries it no longer renders. The
+## CoreDNS entries are removed from that inventory alongside this patch; an
+## upgrade-k8s --dry-run must then show no CoreDNS object at all.
+
+cluster:
+    coreDNS:
+        disabled: true

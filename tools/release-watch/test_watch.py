@@ -20,7 +20,7 @@ ROOT = HERE.parent.parent
 PINS = tomllib.loads((HERE / "watch.toml").read_text())["pin"]
 # The trees whose pins are skipped because they have not moved into this
 # repository yet. Anything else that goes missing is a broken pin.
-PENDING = {"kube"}
+PENDING = set()
 
 
 class Pins(unittest.TestCase):

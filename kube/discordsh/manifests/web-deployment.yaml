@@ -1,0 +1,129 @@
+# discordsh-web -- the site, built by this workspace.
+#
+# A Deployment rather than a StatefulSet like its neighbours: this process holds
+# nothing between requests, so a rollout may surge a second pod and let the
+# first serve until it is Ready. maxUnavailable 0 is what makes a bad image a
+# stalled rollout rather than an outage.
+#
+# It serves everything except /api. The site's server list and submit calls are
+# same-origin and belong to the axum that still only exists in the old tree, so
+# the gateway keeps sending that prefix to the `discordsh` StatefulSet beside
+# this one -- see httproute.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: discordsh-web
+    namespace: discordsh
+    labels:
+        app: discordsh-web
+        tier: frontend
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 1
+    strategy:
+        type: RollingUpdate
+        rollingUpdate:
+            maxSurge: 1
+            maxUnavailable: 0
+    selector:
+        matchLabels:
+            app: discordsh-web
+    template:
+        metadata:
+            labels:
+                app: discordsh-web
+                tier: frontend
+        spec:
+            automountServiceAccountToken: false
+            terminationGracePeriodSeconds: 30
+            # The image is in this workspace's private registry, and the kubelet
+            # reads a pull secret only from the pod's own namespace -- delivered
+            # here by the ExternalSecret in gitlab-registry-externalsecret.yaml.
+            imagePullSecrets:
+                - name: gitlab-registry
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                fsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: discordsh-web
+                  image: registry.gitlab.com/kbve/workspace/discordsh-web:0.1.86
+                  imagePullPolicy: IfNotPresent
+                  ports:
+                      - name: http
+                        containerPort: 4321
+                        protocol: TCP
+                  livenessProbe:
+                      # TCP, not /health: /health sits under the request limit, and a busy
+                      # pod must not be restarted for it.
+                      tcpSocket:
+                          port: http
+                      initialDelaySeconds: 15
+                      periodSeconds: 10
+                      timeoutSeconds: 5
+                      failureThreshold: 3
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: http
+                      initialDelaySeconds: 5
+                      periodSeconds: 5
+                      timeoutSeconds: 3
+                      failureThreshold: 3
+                  env:
+                      - name: HTTP_HOST
+                        value: 0.0.0.0
+                      - name: HTTP_PORT
+                        value: '4321'
+                      - name: RUST_LOG
+                        value: warn
+                      # A listing page's title and preview card are read from
+                      # here; without it the page still loads and fills itself in.
+                      - name: BALLOT_URL
+                        value: http://kbve-ballot-service.discordsh.svc.cluster.local
+                  resources:
+                      requests:
+                          memory: 64Mi
+                          cpu: 50m
+                      limits:
+                          memory: 256Mi
+                          cpu: 500m
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+                  volumeMounts:
+                      - name: tmp
+                        mountPath: /tmp
+            volumes:
+                - name: tmp
+                  emptyDir:
+                      sizeLimit: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: discordsh-web-service
+    namespace: discordsh
+    labels:
+        app: discordsh-web
+        tier: frontend
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: discordsh-web
+    ports:
+        - name: http
+          protocol: TCP
+          port: 80
+          targetPort: 4321

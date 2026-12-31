@@ -1,0 +1,26 @@
+# Lets the protected GitLab deploy runner's ExternalSecret read the token
+# windmill-ship pushes with (kube/gitlab/runners-deploy).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: deploy-runner-token-reader
+    namespace: windmill
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['windmill-superadmin-token']
+      verbs: ['get', 'watch', 'list']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: deploy-runner-token-reader-binding
+    namespace: windmill
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: deploy-runner-token-reader
+subjects:
+    - kind: ServiceAccount
+      name: gitlab-runner-deploy-external-secrets
+      namespace: gitlab-ci

@@ -1,0 +1,56 @@
+# kbve.com/dashboard/storage reads Longhorn through longhorn-gate, which already
+# lives behind longhorn-control-plane and checks is_staff. Routing it here keeps
+# that policy closed to every other namespace. Only the two GET reads the page
+# makes are exposed; Longhorn's writes stay reachable through longhorn.kbve.com
+# alone. Accept is forced because Longhorn answers a browser's fetch with its
+# HTML API explorer unless JSON is asked for.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: longhorn-dashboard
+    namespace: longhorn-system
+spec:
+    parentRefs:
+        - name: kbve-gateway
+          namespace: kbve
+    hostnames:
+        - kbve.com
+    rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/storage/proxy/volumes
+                method: GET
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /v1/volumes
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                    set:
+                        - name: Accept
+                          value: application/json
+          backendRefs:
+              - name: longhorn-gate
+                port: 5678
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/storage/proxy/nodes
+                method: GET
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /v1/nodes
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                    set:
+                        - name: Accept
+                          value: application/json
+          backendRefs:
+              - name: longhorn-gate
+                port: 5678

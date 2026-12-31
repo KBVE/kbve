@@ -1,0 +1,17 @@
+# Deleting this CR uninstalls CDI, so it is never pruned.
+apiVersion: cdi.kubevirt.io/v1beta1
+kind: CDI
+metadata:
+    name: cdi
+    annotations:
+        argocd.argoproj.io/sync-options: Prune=false
+spec:
+    config:
+        podResourceRequirements:
+            limits:
+                cpu: 750m
+                memory: 2Gi
+            requests:
+                cpu: 100m
+                memory: 60M
+        scratchSpaceStorageClass: longhorn

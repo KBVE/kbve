@@ -1,0 +1,119 @@
+# Windmill keeps its OAuth clients in the `oauths` instance setting, in its own
+# database. Nothing set it, so every settings reload fell back to a mounted
+# oauth.json that does not exist and warned. The config is rendered here from
+# the sealed Discord app in kilobase and merged in by the Job below, so it
+# lives in git rather than in whatever was last clicked in the superadmin UI.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+    name: windmill-instance-config
+    namespace: windmill
+spec:
+    refreshInterval: 1h
+    secretStoreRef:
+        name: windmill-supabase-secret-store
+        kind: SecretStore
+    target:
+        name: windmill-instance-config
+        creationPolicy: Owner
+        template:
+            engineVersion: v2
+            data:
+                # Discord is not in Windmill's connect registry, so it is a
+                # custom provider and carries its own endpoints.
+                instance-config.json: |
+                    {
+                      "global_settings": {
+                        "oauths": {
+                          "discord": {
+                            "id": {{ .clientid | toJson }},
+                            "secret": {{ .clientsecret | toJson }},
+                            "display_name": "Discord",
+                            "connect_config": {
+                              "auth_url": "https://discord.com/oauth2/authorize",
+                              "token_url": "https://discord.com/api/oauth2/token",
+                              "scopes": ["identify", "guilds"]
+                            }
+                          }
+                        }
+                      }
+                    }
+    data:
+        - secretKey: clientid
+          remoteRef:
+              key: discord-oauth-config
+              property: client-id
+        - secretKey: clientsecret
+          remoteRef:
+              key: discord-oauth-config
+              property: client-secret
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+    name: windmill-instance-config-apply
+    namespace: windmill
+    labels:
+        app: windmill-instance-config-apply
+        kbve.com/managed-by: argocd
+    annotations:
+        # PostSync so the app and the rendered secret exist first. The endpoint
+        # merges: settings this file does not name are left as they are.
+        argocd.argoproj.io/hook: PostSync
+        argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+    ttlSecondsAfterFinished: 86400
+    activeDeadlineSeconds: 300
+    backoffLimit: 3
+    template:
+        metadata:
+            labels:
+                app: windmill-instance-config-apply
+        spec:
+            restartPolicy: OnFailure
+            automountServiceAccountToken: false
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 1000
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: apply
+                  image: curlimages/curl:8.23.0
+                  command:
+                      - /bin/sh
+                      - -c
+                      - >-
+                          curl -fsS -X PUT
+                          -H "Authorization: Bearer $WINDMILL_TOKEN"
+                          -H 'Content-Type: application/json'
+                          --data-binary @/config/instance-config.json
+                          http://windmill-app.windmill.svc.cluster.local:8000/api/settings/instance_config
+                          && echo applied
+                  env:
+                      - name: WINDMILL_TOKEN
+                        valueFrom:
+                            secretKeyRef:
+                                name: windmill-superadmin-token
+                                key: token
+                  volumeMounts:
+                      - name: config
+                        mountPath: /config
+                        readOnly: true
+                  resources:
+                      requests:
+                          memory: 16Mi
+                          cpu: 10m
+                      limits:
+                          memory: 64Mi
+                          cpu: 100m
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+            volumes:
+                - name: config
+                  secret:
+                      secretName: windmill-instance-config

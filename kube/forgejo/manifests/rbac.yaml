@@ -1,0 +1,78 @@
+# Role: Allow forgejo ExternalSecrets SA to read DB secrets in kilobase
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: forgejo-supabase-access
+    namespace: kilobase
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['forgejo-db-credentials', 'forgejo-db-password']
+      verbs: ['get']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: forgejo-supabase-access-binding
+    namespace: kilobase
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: forgejo-supabase-access
+subjects:
+    - kind: ServiceAccount
+      name: forgejo-external-secrets
+      namespace: forgejo
+---
+# Role: Allow ARC runners to read forgejo-deploy-keys + forgejo-kbve-ci secrets
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: arc-runners-forgejo-access
+    namespace: forgejo
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['forgejo-deploy-keys', 'forgejo-kbve-ci']
+      verbs: ['get']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: arc-runners-forgejo-access-binding
+    namespace: forgejo
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: arc-runners-forgejo-access
+subjects:
+    - kind: ServiceAccount
+      name: arc-runners-external-secrets
+      namespace: arc-runners
+---
+# Role: Allow kbve ExternalSecrets SA to read forgejo-deploy-keys (axum-kbve)
+# and forgejo-dashboard-read-token (dashboard-proxy)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: kbve-forgejo-access
+    namespace: forgejo
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['forgejo-deploy-keys', 'forgejo-dashboard-read-token']
+      verbs: ['get']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: kbve-forgejo-access-binding
+    namespace: forgejo
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: kbve-forgejo-access
+subjects:
+    - kind: ServiceAccount
+      name: kbve-external-secrets
+      namespace: kbve

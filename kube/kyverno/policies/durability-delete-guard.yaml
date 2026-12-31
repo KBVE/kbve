@@ -1,0 +1,112 @@
+# The admission wall beside kube/kilobase's CNPG guard
+# (docs/plans/durability-and-walls B3). Argo's Prune=false binds Argo only; a
+# kubectl delete, a namespace cascade or an Application deletion still goes
+# through admission. A refused delete leaves a namespace stuck Terminating
+# rather than empty, which is the failure wanted here.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+    name: kyverno:durability-guard-read
+    labels:
+        rbac.kyverno.io/aggregate-to-admission-controller: 'true'
+        rbac.kyverno.io/aggregate-to-background-controller: 'true'
+        rbac.kyverno.io/aggregate-to-reports-controller: 'true'
+rules:
+    - apiGroups: ['']
+      resources: ['persistentvolumeclaims', 'secrets']
+      verbs: ['get', 'list', 'watch']
+    - apiGroups: ['clickhouse.altinity.com', 'clickhouse-keeper.altinity.com', 'rabbitmq.com']
+      resources: ['clickhouseinstallations', 'clickhousekeeperinstallations', 'rabbitmqclusters']
+      verbs: ['get', 'list', 'watch']
+---
+# To delete one on purpose: change its kbve.com/durability label first (an
+# UPDATE, which this does not match), then delete.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+    name: durable-pvc-delete-guard
+spec:
+    validationActions: [Deny]
+    failurePolicy: Fail
+    evaluation:
+        background:
+            enabled: false
+    matchConstraints:
+        resourceRules:
+            - apiGroups: ['']
+              apiVersions: ['v1']
+              operations: ['DELETE']
+              resources: ['persistentvolumeclaims']
+        objectSelector:
+            matchExpressions:
+                - key: kbve.com/durability
+                  operator: In
+                  values: ['irreplaceable', 'costly']
+    validations:
+        - expression: 'false'
+          message: >-
+              This PVC is labelled kbve.com/durability and holds data with no
+              cheap rebuild. Relabel it first if the delete is intended.
+---
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+    name: stateful-cr-delete-guard
+spec:
+    validationActions: [Deny]
+    failurePolicy: Fail
+    evaluation:
+        background:
+            enabled: false
+    matchConstraints:
+        resourceRules:
+            - apiGroups: ['clickhouse.altinity.com']
+              apiVersions: ['v1']
+              operations: ['DELETE']
+              resources: ['clickhouseinstallations']
+              resourceNames: ['clickhouse-cluster']
+            - apiGroups: ['clickhouse-keeper.altinity.com']
+              apiVersions: ['v1']
+              operations: ['DELETE']
+              resources: ['clickhousekeeperinstallations']
+              resourceNames: ['clickhouse-keeper']
+            - apiGroups: ['rabbitmq.com']
+              apiVersions: ['v1beta1']
+              operations: ['DELETE']
+              resources: ['rabbitmqclusters']
+              resourceNames: ['rabbitmq']
+    validations:
+        - expression: 'false'
+          message: >-
+              Deleting this cluster CR deletes its volumes. Remove the
+              stateful-cr-delete-guard ValidatingPolicy first if intended.
+---
+# The only copy of the key every SealedSecret in git decrypts with.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+    name: sealed-secrets-key-delete-guard
+spec:
+    validationActions: [Deny]
+    failurePolicy: Fail
+    evaluation:
+        background:
+            enabled: false
+    matchConstraints:
+        resourceRules:
+            - apiGroups: ['']
+              apiVersions: ['v1']
+              operations: ['DELETE']
+              resources: ['secrets']
+        namespaceSelector:
+            matchLabels:
+                kubernetes.io/metadata.name: kube-system
+        objectSelector:
+            matchExpressions:
+                - key: sealedsecrets.bitnami.com/sealed-secrets-key
+                  operator: Exists
+    validations:
+        - expression: 'false'
+          message: >-
+              sealed-secrets keys are never deleted; every SealedSecret
+              sealed to this key would become unreadable.

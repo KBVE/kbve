@@ -1,0 +1,15 @@
+# Argo creates default and will not let it be deleted; it allowed any repo,
+# namespace and kind. Every app now sits in root, workloads or platform (#20),
+# so default allows nothing: an app that lands here by omission cannot sync.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+    name: default
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/sync-wave: '-1'
+spec:
+    description: Closed. Use root, workloads or platform (#20).
+    sourceRepos: []
+    destinations: []
+    clusterResourceWhitelist: []

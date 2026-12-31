@@ -1,0 +1,5 @@
+# Hosts that answer without Cloudflare; every other one on the gateway must be limited to it.
+direct.git.kbve.com
+jam.kbve.com
+mc.kbve.com
+wss.rareicon.com

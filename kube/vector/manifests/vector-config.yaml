@@ -1,0 +1,767 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: vector-config
+    namespace: vector
+    annotations:
+        kbve.sh/last-updated: '2026-11-12T00:00:00Z'
+        kbve.sh/config-version: v17-talos-host-logs
+    labels:
+        kbve.com/category: observability
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+data:
+    vector.yml: |
+        api:
+          enabled: true
+          address: 0.0.0.0:9001
+
+        data_dir: "/vector-data-dir"
+
+        sources:
+          kubernetes_logs:
+            type: kubernetes_logs
+            self_node_name: "${VECTOR_SELF_NODE_NAME}"
+            # Vector's own pod lines would feed back through its own sink;
+            # vector_internal carries its warnings and errors instead.
+            exclude_paths_glob_patterns:
+              - "**/vector_*/**"
+            auto_partial_merge: true
+            data_dir: "/vector-data-dir"
+          vector_internal:
+            type: internal_logs
+          vector_metrics:
+            type: internal_metrics
+          talos:
+            type: socket
+            mode: tcp
+            address: 0.0.0.0:6050
+            framing:
+              method: newline_delimited
+            decoding:
+              codec: json
+          alertmanager_webhook:
+            type: http_server
+            address: 0.0.0.0:9002
+            path: /alertmanager
+            method: POST
+            auth:
+              strategy: basic
+              username: alertmanager
+              password: "${ALERTMANAGER_WEBHOOK_PASSWORD}"
+            decoding:
+              codec: json
+
+          otel:
+            type: opentelemetry
+            grpc:
+              address: 0.0.0.0:4317
+            http:
+              address: 0.0.0.0:4318
+
+        transforms:
+          # mc-fabric multiline aggregation. Java stack traces emit one line
+          # per frame; the default per-line ingest makes exception search
+          # useless. Route mc-fabric pods through a `reduce` that joins
+          # continuation lines onto the preceding `[HH:MM:SS]` header.
+          # Non-mc pods bypass the reduce via `pod_route._unmatched`.
+          pod_route:
+            type: route
+            inputs:
+              - kubernetes_logs
+            route:
+              mc_fabric: 'string!(.kubernetes.pod_namespace) == "arc-runners" && starts_with(string!(.kubernetes.pod_name), "mc-fabric")'
+
+          mc_fabric_multiline:
+            type: reduce
+            inputs:
+              - pod_route.mc_fabric
+            group_by:
+              - kubernetes.pod_name
+              - kubernetes.container_name
+            merge_strategies:
+              message: concat_newline
+            starts_when:
+              type: vrl
+              source: |-
+                msg = string(.message) ?? ""
+                match(msg, r'^\[\d{2}:\d{2}:\d{2}\]') ||
+                match(msg, r'^\d{4}-\d{2}-\d{2}T')
+            expire_after_ms: 2000
+            flush_period_ms: 500
+
+          # Talos host services, dressed as a pod in namespace "talos" so the
+          # same drops, JSON parsing and level rules apply. Only a level that
+          # says something is kept: kubelet and etcd lines carry their own.
+          talos_logs:
+            type: remap
+            inputs:
+              - talos
+            source: |-
+              lvl = downcase(string(."talos-level") ?? "")
+              ts = parse_timestamp(string(."talos-time") ?? "", "%+") ?? null
+              m = { "message": string(.msg) ?? "" }
+              if ts != null { m.timestamp = ts } else { m.timestamp = now() }
+              if includes(["warn", "warning", "error", "fatal", "panic", "dpanic"], lvl) { m.severity = lvl }
+              m.kubernetes = {
+                  "pod_namespace": "talos",
+                  "container_name": string(."talos-service") ?? "talos",
+                  "pod_name": get_env_var("VECTOR_SELF_NODE_NAME") ?? ""
+              }
+              m.metadata = remove!(remove!(remove!(remove!(remove!(remove!(remove!(., ["msg"]), ["talos-level"]), ["talos-service"]), ["talos-time"]), ["host"]), ["port"]), ["source_type"])
+              . = m
+
+          project_logs:
+            type: remap
+            inputs:
+              - mc_fabric_multiline
+              - pod_route._unmatched
+              - talos_logs
+            source: |-
+              .event_message = del(.message)
+              .appname = del(.kubernetes.container_name)
+              .pod_name = del(.kubernetes.pod_name)
+              .pod_namespace = del(.kubernetes.pod_namespace)
+              .project = string(.pod_namespace) ?? "default"
+              del(.kubernetes)
+              del(.source_type)
+              del(.stream)
+              del(.file)
+              del(.host)
+
+              # Drop empty messages
+              if is_empty(string(.event_message) ?? "") { abort }
+
+              # Drop bare stack frame lines (e.g. "0. DB::Exception::..." )
+              # Drop single-word low-value messages (e.g. "record", "Trace")
+              msg = string(.event_message) ?? ""
+              if match(msg, r'^\d+\. \S+::\S+') { abort }
+              if match(msg, r'^(record|Trace)$') { abort }
+
+              # multus logs [error] on the repeat CNI DEL of every deleted pod,
+              # ~900 pods a day; upstream closed it unfixed (multus-cni#1446).
+              if .appname == "kube-multus" && match(msg, r'GetPod failed: pod not found during Multus GetPod, but continue to delete$|failed to get the cached delegates file: open \S+: no such file or directory, cannot properly delete$') { abort }
+
+              # Each /metrics scrape of kube-apiserver 1.35 opens an etcd client
+              # for apiserver_storage_size_bytes and closes it mid-dial; etcd is
+              # healthy. A refused or timed-out dial still lands.
+              if .appname == "kube-apiserver" && (contains(msg, "dial tcp 127.0.0.1:2379: operation was canceled") || (contains(msg, "{Addr: \"127.0.0.1:2379\"") && ends_with(msg, "authentication handshake failed: context canceled\""))) { abort }
+
+              # The gitlab-runner executor's exec/attach streams: a step exits and the
+              # kubelet closes while the runner still writes stdin. Tracks CI jobs
+              # hour by hour; a stream the kubelet drops mid-read still lands.
+              if .appname == "kube-apiserver" && contains(msg, "upgradeaware.go") && match(msg, r'->([0-9.]+:10250|10\.244\.[0-9.]+:[0-9]+): write: (broken pipe|connection reset by peer)') { abort }
+
+              # The controller updating a CronJob's status at job completion against
+              # its own stale cache; the retry succeeds and nothing else writes them.
+              if .appname == "kube-controller-manager" && contains(msg, "error syncing CronJobController") && contains(msg, "the object has been modified") { abort }
+
+              # gitlab-runner prints this banner on every job; the pod-spec patches it
+              # names (dns options, optional secret envFrom) are deliberate.
+              if .appname == "gitlab-runner" && contains(msg, "Advanced Pod Spec configuration enabled") { abort }
+
+              # CDI v1.66.1 (latest) warns about its own ObjectTransfer API on every
+              # resync; nothing here uses it. Drop this once CDI removes v1beta1.
+              if .appname == "cdi-deployment" && contains(msg, "ObjectTransfers is now deprecated") { abort }
+
+              # The edge runtime retires a worker at its wall-clock limit and starts
+              # another, every five minutes; the line names no request.
+              if includes(["supabase-functions", "functions", "edge-functions"], .appname) && match(msg, r'^(wall clock duration warning|early termination has been triggered): isolate: [0-9a-f-]+$') { abort }
+
+              # A passing cargo test is regular output, even when its name says error.
+              if match(msg, r'^test \S+ \.\.\. (ok|ignored)$') { abort }
+
+              # Scanners that open the Minecraft proxy port and never handshake.
+              if .appname == "velocity" && match(msg, r'\[initial connection\] /\S+: read timed out$') { abort }
+
+              # Strip ANSI escape codes
+              .event_message = replace(string!(.event_message), r'\x1b\[[0-9;]*m', "")
+
+              # Try parsing JSON messages (argocd, etc.) to extract level/msg.
+              # pino (storage-api) writes the level as a number, 50 for error.
+              parsed, err = parse_json(.event_message)
+              if err == null && is_object(parsed) {
+                  lvl = parsed.level || parsed.severity || parsed.levelname || parsed."log.level" || parsed.lvl
+                  if is_integer(lvl) {
+                      n = int!(lvl)
+                      .severity = if n >= 50 { "error" } else if n >= 40 { "warn" } else if n >= 30 { "info" } else { "debug" }
+                  } else if lvl != null {
+                      .severity = string(lvl) ?? to_string(lvl) ?? ""
+                  }
+                  del(parsed.level)
+                  if exists(parsed.msg) { .event_message = string(parsed.msg) ?? .event_message }
+                  .metadata = parsed
+              }
+
+              # The dashboard's ROWS telemetry panel counts these; as info they
+              # would stop at level_gate.
+              if .appname == "rows" && .metadata.target == "rows::trace" && .metadata.fields.message == "request completed" {
+                  .severity = "access"
+              }
+          vector_self:
+            type: remap
+            inputs:
+              - vector_internal
+            source: |-
+              .severity = string(.metadata.level) ?? "info"
+              .event_message = string(del(.message)) ?? ""
+              # Empty log files (init containers, CI steps) are read once they hold a line.
+              if contains(.event_message, "ignoring file too small to fingerprint") { abort }
+              .appname = "vector"
+              .pod_name = get_env_var("VECTOR_SELF_POD_NAME") ?? ""
+              .pod_namespace = "vector"
+              .metadata = { "module_path": .metadata.module_path, "kind": .metadata.kind }
+              del(.host)
+              del(.pid)
+              del(.source_type)
+          # At most one row per namespace per 5 min, so a quiet namespace still
+          # counts on the dashboard. The row says only that the namespace is
+          # alive: its own level, no message, nothing of the log it rode in on.
+          namespace_heartbeat:
+            type: throttle
+            inputs:
+              - project_logs
+            threshold: 1
+            window_secs: 300
+            key_field: "{{ pod_namespace }}"
+          heartbeat_tag:
+            type: remap
+            inputs:
+              - namespace_heartbeat
+            source: |-
+              .heartbeat = true
+              .severity = "heartbeat"
+              .event_message = ""
+              .metadata = {}
+          router:
+            type: route
+            inputs:
+              - project_logs
+            route:
+              kong: '.appname == "supabase-kong" || .appname == "kong-kong" || .appname == "proxy"'
+              gateway: '.appname == "envoy" && exists(.metadata.response_code)'
+              auth: '.appname == "supabase-auth" || .appname == "gotrue"'
+              rest: '.appname == "supabase-rest" || .appname == "postgrest"'
+              storage: '.appname == "supabase-storage" || .appname == "storage"'
+              functions: '.appname == "supabase-functions" || .appname == "functions" || .appname == "edge-functions"'
+              db: '.appname == "supabase-db" || .appname == "postgres"'
+              analytics: '.appname == "logflare" || .appname == "supabase-analytics"'
+              meta: '.appname == "postgres-meta" || .appname == "supabase-meta"'
+              studio: '.appname == "studio" || .appname == "supabase-studio"'
+              firecracker: '.appname == "firecracker-ctl"'
+              certmanager: '.pod_namespace == "cert-manager"'
+              externalsecrets: '.pod_namespace == "external-secrets-system"'
+              cnpg: '.pod_namespace == "cnpg-system"'
+          kong_logs:
+            type: remap
+            inputs:
+              - router.kong
+            source: |-
+              req, err = parse_nginx_log(.event_message, "combined")
+              if err == null {
+                  .timestamp = req.timestamp
+                  .metadata.request.headers.referer = req.referer
+                  .metadata.request.headers.user_agent = req.agent
+                  .metadata.request.headers.cf_connecting_ip = req.client
+                  .metadata.request.method = req.method
+                  .metadata.request.path = req.path
+                  .metadata.request.protocol = req.protocol
+                  .metadata.response.status_code = req.status
+              }
+              if err != null {
+                abort
+              }
+          # Envoy Gateway writes one JSON line per request. Only the gateway's
+          # own failures are worth a row: a 5xx, or no response at all, is an
+          # error; any other Envoy response flag, a client hanging up (DC)
+          # included, is a warn.
+          # The rest is info and stops at level_gate.
+          gateway_logs:
+            type: remap
+            inputs:
+              - router.gateway
+            source: |-
+              code = to_int(.metadata.response_code) ?? 0
+              flags = string(.metadata.response_flags) ?? "-"
+              details = string(.metadata.response_code_details) ?? ""
+              # A TLS hello whose SNI matches no listener is a scanner, not our fault.
+              .severity = if details == "filter_chain_not_found" {
+                  "info"
+              } else if code >= 500 || (code == 0 && flags != "DC") {
+                  "error"
+              } else if flags != "-" && flags != "" {
+                  "warn"
+              } else {
+                  "info"
+              }
+              .event_message = join([
+                  string(.metadata.method) ?? "-",
+                  string(.metadata."x-envoy-origin-path") ?? "-",
+                  to_string(code),
+                  flags,
+                  string(.metadata.response_code_details) ?? "-",
+                  string(.metadata.route_name) ?? "-",
+                  string(.metadata.upstream_host) ?? "-",
+                  (to_string(.metadata.duration) ?? "-") + "ms"
+              ], " ")
+          kong_err:
+            type: remap
+            inputs:
+              - router.kong
+            source: |-
+              .metadata.request.method = "GET"
+              .metadata.response.status_code = 200
+              parsed, err = parse_nginx_log(.event_message, "error")
+              if err == null {
+                  .timestamp = parsed.timestamp
+                  .severity = parsed.severity
+                  .metadata.request.host = parsed.host
+                  .metadata.request.headers.cf_connecting_ip = parsed.client
+                  url, err = split(parsed.request, " ")
+                  if err == null {
+                      .metadata.request.method = url[0]
+                      .metadata.request.path = url[1]
+                      .metadata.request.protocol = url[2]
+                  }
+              }
+              if err != null {
+                abort
+              }
+          auth_logs:
+            type: remap
+            inputs:
+              - router.auth
+            source: |-
+              parsed, err = parse_json(.event_message)
+              if err == null {
+                  .metadata.timestamp = parsed.time
+                  .metadata = merge!(.metadata, parsed)
+              }
+          rest_logs:
+            type: remap
+            inputs:
+              - router.rest
+            source: |-
+              parsed, err = parse_regex(.event_message, r'^(?P<time>.*): (?P<msg>.*)')
+              if err == null {
+                  .event_message = parsed.msg
+                  ts = parse_timestamp(parsed.time, "%+") ?? parse_timestamp(parsed.time, "%d/%b/%Y:%H:%M:%S %z") ?? null
+                  if ts != null { .timestamp = ts }
+                  .metadata.host = .project
+              }
+          storage_logs:
+            type: remap
+            inputs:
+              - router.storage
+            source: |-
+              .metadata.project = del(.project)
+              .metadata.tenantId = .metadata.project
+              parsed, err = parse_json(.event_message)
+              if err == null {
+                  .event_message = parsed.msg
+                  .metadata.level = parsed.level
+                  .metadata.timestamp = parsed.time
+                  .metadata.context[0].host = parsed.hostname
+                  .metadata.context[0].pid = parsed.pid
+              }
+          db_logs:
+            type: remap
+            inputs:
+              - router.db
+            source: |-
+              .metadata.host = "db-default"
+              .metadata.parsed.timestamp = .timestamp
+
+              parsed, err = parse_regex(.event_message, r'.*(?P<level>INFO|NOTICE|WARNING|ERROR|LOG|FATAL|PANIC?):.*', numeric_groups: true)
+
+              if err == null && parsed != null {
+                .metadata.parsed.error_severity = parsed.level
+              } else {
+                .metadata.parsed.error_severity = "info"
+              }
+              if (string(.metadata.parsed.error_severity) ?? "") == "info" {
+                  .metadata.parsed.error_severity = "log"
+              }
+              .metadata.parsed.error_severity = upcase(string(.metadata.parsed.error_severity) ?? "LOG")
+
+          analytics_logs:
+            type: remap
+            inputs:
+              - router.analytics
+            source: |-
+              .metadata.service = "analytics"
+              parsed, err = parse_json(.event_message)
+              if err == null {
+                  .metadata = merge!(.metadata, parsed)
+              }
+
+          meta_logs:
+            type: remap
+            inputs:
+              - router.meta
+            source: |-
+              .metadata.service = "meta"
+              parsed, err = parse_json(.event_message)
+              if err == null {
+                  .metadata = merge!(.metadata, parsed)
+              }
+
+          studio_logs:
+            type: remap
+            inputs:
+              - router.studio
+            source: |-
+              .metadata.service = "studio"
+              .metadata.host = .project
+
+          certmanager_logs:
+            type: remap
+            inputs:
+              - router.certmanager
+            source: |-
+              .metadata.service = "cert-manager"
+              parsed, err = parse_json(.event_message)
+              if err == null {
+                  if exists(parsed.msg) { .event_message = string(parsed.msg) ?? .event_message }
+                  if exists(parsed.level) { .severity = string(parsed.level) ?? "" }
+                  .metadata = merge!(.metadata, parsed)
+              }
+          externalsecrets_logs:
+            type: remap
+            inputs:
+              - router.externalsecrets
+            source: |-
+              .metadata.service = "external-secrets"
+              parsed, err = parse_json(.event_message)
+              if err == null {
+                  if exists(parsed.msg) { .event_message = string(parsed.msg) ?? .event_message }
+                  if exists(parsed.level) { .severity = string(parsed.level) ?? "" }
+                  .metadata = merge!(.metadata, parsed)
+              }
+          cnpg_logs:
+            type: remap
+            inputs:
+              - router.cnpg
+            source: |-
+              .metadata.service = "cnpg"
+              parsed, err = parse_json(.event_message)
+              if err == null {
+                  if exists(parsed.msg) { .event_message = string(parsed.msg) ?? .event_message }
+                  if exists(parsed.level) { .severity = string(parsed.level) ?? "" }
+                  .metadata = merge!(.metadata, parsed)
+              }
+          # Normalize all service logs into the ClickHouse schema
+          ch_normalize:
+            type: remap
+            inputs:
+              - kong_logs
+              - kong_err
+              - auth_logs
+              - rest_logs
+              - storage_logs
+              - db_logs
+              - analytics_logs
+              - meta_logs
+              - studio_logs
+              - certmanager_logs
+              - externalsecrets_logs
+              - cnpg_logs
+              - router.functions
+              - router.firecracker
+              - router._unmatched
+              - gateway_logs
+              - heartbeat_tag
+              - vector_self
+            source: |-
+              # Extract level from metadata fields first
+              .level = string(.severity) ??
+                       string(.metadata.level) ??
+                       string(.metadata.parsed.error_severity) ??
+                       ""
+
+              # If no metadata level, parse from raw message. A level the line
+              # states in a known place wins over any word in its text.
+              if .level == "" {
+                  msg = string(.event_message) ?? ""
+                  # Rust tracing fmt: "<ISO8601> LEVEL target: ..." — leading level wins over error= fields
+                  tp, terr = parse_regex(msg, r'^\S+\s+(?P<lvl>TRACE|DEBUG|INFO|WARN|ERROR)\s')
+                  # zerolog console (kyverno): its INF lines quote "Warning:" from the api server
+                  zp, zerr = parse_regex(msg, r'^\S+\s+(?P<lvl>TRC|DBG|INF|WRN|ERR|FTL|PNC)\s')
+                  kp, kerr = parse_regex(msg, r'^(?P<lvl>[IWEF])\d{4} ')
+                  # gitea/forgejo: "2026/11/18 00:23:32 ...check.go:99:fn() [E] ..."
+                  gp, gerr = parse_regex(msg, r'^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2} \S+ \[(?P<lvl>[TDIWEFC])\] ')
+                  # logfmt, also behind a "[pvc-…]" prefix (longhorn instance-manager)
+                  lp, lerr = parse_regex(msg, r'(?:^|\s)(?i:level|lvl)="?(?P<lvl>(?i:trace|debug|info|notice|warn|warning|error|err|fatal|panic|crit|critical))\b')
+                  # A bracketed level near the start: envoy "[ts][1][warning]", rabbitmq
+                  # "<ts> [warning]", log4j "[12:00:00] [main/WARN]:", velocity
+                  # "[12:00:00 ERROR]:"; or python "WARNING:"
+                  bp, berr = parse_regex(msg, r'^[^\[]{0,40}(?:\[[^\]]*\]\s*){0,3}\[(?:[^\]]*[\s/])?(?P<lvl>(?i:trace|debug|verbose|info|notice|warn|warning|error|err|fatal|severe|critical))\]|^(?P<py>DEBUG|INFO|WARNING|ERROR|CRITICAL):')
+                  if terr == null {
+                      .level = string(tp.lvl) ?? "info"
+                  } else if zerr == null {
+                      .level = string(zp.lvl) ?? "info"
+                  } else if kerr == null {
+                      .level = string(kp.lvl) ?? "info"
+                  } else if gerr == null {
+                      .level = string(gp.lvl) ?? "info"
+                  } else if lerr == null {
+                      .level = string(lp.lvl) ?? "info"
+                  } else if berr == null {
+                      .level = string(bp.lvl) ?? string(bp.py) ?? "info"
+                  # ClickHouse: <Error>, <Warning>, <Fatal>, <Critical>
+                  } else if match(msg, r'<(Fatal|Error|Critical)>') {
+                      .level = "error"
+                  } else if match(msg, r'<Warning>') {
+                      .level = "warn"
+                  } else if match(msg, r'<Debug>') || match(msg, r'<Trace>') {
+                      .level = "debug"
+                  # No level stated. Only a shouted level word or a leading "error:"
+                  # counts: "Compiling error-code" and "with no error" are info.
+                  } else if match(msg, r'\b(ERROR|FATAL|PANIC|CRITICAL)\b') ||
+                            match(msg, r'(?i)(^\s*(#\d+ [\d.]+ )?|:\s)(error|fatal|panic)(\[\w+\])?:|^npm ERR!') {
+                      .level = "error"
+                  # Rust panics, Python tracebacks, Java/JS exceptions: no level word
+                  } else if match(msg, r'panicked at|^Traceback \(most recent call last\)|^Caused by: ') ||
+                            match(msg, r'(?i)\b(unhandled|uncaught)\b') ||
+                            match(msg, r'(^|[\s.$])[A-Za-z]*(Exception|Error)(:|\s*$)') {
+                      .level = "error"
+                  } else if match(msg, r'\b(WARN|WARNING)\b') || match(msg, r'(?i)(^\s*(#\d+ [\d.]+ )?|:\s)warn(ing)?(\[\w+\])?:') {
+                      .level = "warn"
+                  } else if match(msg, r'\bDEBUG\b') {
+                      .level = "debug"
+                  } else if match(msg, r'(?i)\b(failed to|unable to|could not|cannot)\b') {
+                      .level = "warn"
+                  } else {
+                      .level = "info"
+                  }
+              }
+              # One spelling per level, so counts and the gate never miss an alias.
+              l = downcase(strip_whitespace(.level))
+              .level = if includes(["warning", "wrn", "w"], l) {
+                  "warn"
+              } else if includes(["err", "erro", "eror", "e", "severe"], l) {
+                  "error"
+              } else if includes(["ftl", "f", "c", "panic", "pnc", "dpanic", "crit", "critical", "alert", "emerg", "emergency"], l) {
+                  "fatal"
+              } else if includes(["inf", "i", "information", "informational", "notice", "log"], l) {
+                  "info"
+              } else if includes(["dbg", "d", "verbose"], l) {
+                  "debug"
+              } else if includes(["trc", "t"], l) {
+                  "trace"
+              } else {
+                  l
+              }
+
+              .service = string(.appname) ?? "unknown"
+              .message = string(.event_message) ?? ""
+              .metadata = encode_json(object(.metadata) ?? {})
+
+              # Keep only the columns the CH table expects
+              del(.event_message)
+              del(.appname)
+              del(.severity)
+              del(.project)
+
+          # Info and debug cost ClickHouse IO and nobody reads them; warn and
+          # error are the record. Heartbeats keep quiet namespaces visible.
+          level_gate:
+            type: filter
+            inputs:
+              - ch_normalize
+            condition:
+              type: vrl
+              source: |-
+                includes(["warn", "error", "fatal", "access"], .level) ||
+                (.heartbeat == true)
+
+          alertmanager_explode:
+            type: lua
+            version: "2"
+            inputs:
+              - alertmanager_webhook
+            hooks:
+              process: |
+                function(event, emit)
+                  local alerts = event.log.alerts
+                  if type(alerts) ~= "table" then return end
+                  for _, a in ipairs(alerts) do
+                    emit({ log = { alert = a } })
+                  end
+                end
+
+          alertmanager_flatten:
+            type: remap
+            inputs:
+              - alertmanager_explode
+            drop_on_error: true
+            source: |-
+              a = object(.alert) ?? {}
+              labels = object(a.labels) ?? {}
+              annotations = object(a.annotations) ?? {}
+
+              fingerprint = string(a.fingerprint) ?? ""
+              if fingerprint == "" { abort }
+
+              status_in = downcase(string(a.status) ?? "firing")
+              if status_in != "firing" && status_in != "resolved" {
+                  status_in = "firing"
+              }
+
+              starts_at_raw = string(a.startsAt) ?? ""
+              starts_at = if starts_at_raw == "" {
+                  now()
+              } else {
+                  parse_timestamp(starts_at_raw, "%+") ?? now()
+              }
+
+              ends_at_raw = string(a.endsAt) ?? ""
+              ends_at = if ends_at_raw == "" || starts_with(ends_at_raw, "0001-01-01") {
+                  null
+              } else {
+                  parse_timestamp(ends_at_raw, "%+") ?? null
+              }
+
+              .timestamp = now()
+              .status = status_in
+              .alertname = string(labels.alertname) ?? "unknown"
+              .severity = string(labels.severity) ?? ""
+              .namespace = string(labels.namespace) ?? ""
+              .pod = string(labels.pod) ?? ""
+              .service = string(labels.service) ?? ""
+              .summary = string(annotations.summary) ?? ""
+              .description = string(annotations.description) ?? ""
+              .labels = encode_json(labels)
+              .annotations = encode_json(annotations)
+              .fingerprint = fingerprint
+              .starts_at = starts_at
+              .ends_at = ends_at
+              .generator_url = string(a.generatorURL) ?? ""
+              .source = "webhook"
+
+              del(.alert)
+
+          traces_normalize:
+            type: remap
+            inputs:
+              - otel.traces
+            source: |-
+              start_ns = to_int(.start_time_unix_nano) ?? 0
+              end_ns = to_int(.end_time_unix_nano) ?? 0
+              span_dur = end_ns - start_ns
+              if span_dur < 0 { span_dur = 0 }
+
+              resource = object(.resources) ?? object(.resource) ?? {}
+              attrs = object(.attributes) ?? {}
+              status = object(.status) ?? {}
+              span_events = array(.events) ?? []
+
+              kind_num = to_int(.kind) ?? 0
+              span_kind = "unspecified"
+              if kind_num == 1 { span_kind = "internal" }
+              if kind_num == 2 { span_kind = "server" }
+              if kind_num == 3 { span_kind = "client" }
+              if kind_num == 4 { span_kind = "producer" }
+              if kind_num == 5 { span_kind = "consumer" }
+
+              status_num = to_int(status.code) ?? 0
+              status_code = "unset"
+              if status_num == 1 { status_code = "ok" }
+              if status_num == 2 { status_code = "error" }
+
+              service = string(resource."service.name") ?? string(attrs."service.name") ?? ""
+
+              . = {
+                "timestamp": from_unix_timestamp(start_ns, unit: "nanoseconds") ?? now(),
+                "trace_id": string(.trace_id) ?? "",
+                "span_id": string(.span_id) ?? "",
+                "parent_span_id": string(.parent_span_id) ?? "",
+                "service": service,
+                "span_name": string(.name) ?? "",
+                "span_kind": span_kind,
+                "duration_ns": span_dur,
+                "status_code": status_code,
+                "status_message": string(status.message) ?? "",
+                "attributes": encode_json(attrs),
+                "resource": encode_json(resource),
+                "events": encode_json(span_events)
+              }
+
+
+        sinks:
+          clickhouse:
+            type: clickhouse
+            inputs:
+              - level_gate
+            endpoint: "${CLICKHOUSE_ENDPOINT}"
+            database: observability
+            table: logs_distributed
+            auth:
+              strategy: basic
+              user: "${CLICKHOUSE_USER}"
+              password: "${CLICKHOUSE_PASSWORD}"
+            skip_unknown_fields: true
+            date_time_best_effort: true
+            # The errors of a ClickHouse outage are the ones worth keeping, so
+            # they wait on disk rather than die with the pod. kubernetes_logs
+            # cannot take acknowledgements; the buffer is the guarantee.
+            batch:
+              max_bytes: 10485760
+              timeout_secs: 5
+            buffer:
+              type: disk
+              max_size: 536870912
+              when_full: block
+            encoding:
+              timestamp_format: rfc3339
+          clickhouse_alerts:
+            type: clickhouse
+            inputs:
+              - alertmanager_flatten
+            endpoint: "${CLICKHOUSE_ENDPOINT}"
+            database: observability
+            table: alerts_distributed
+            auth:
+              strategy: basic
+              user: "${CLICKHOUSE_USER}"
+              password: "${CLICKHOUSE_PASSWORD}"
+            skip_unknown_fields: true
+            date_time_best_effort: true
+            acknowledgements:
+              enabled: true
+            batch:
+              max_bytes: 1048576
+              timeout_secs: 2
+            buffer:
+              type: disk
+              max_size: 268435488
+            encoding:
+              timestamp_format: rfc3339
+          metrics_exporter:
+            type: prometheus_exporter
+            inputs:
+              - vector_metrics
+            address: 0.0.0.0:9598
+          clickhouse_traces:
+            type: clickhouse
+            inputs:
+              - traces_normalize
+            endpoint: "${CLICKHOUSE_ENDPOINT}"
+            database: observability
+            table: traces_distributed
+            auth:
+              strategy: basic
+              user: "${CLICKHOUSE_USER}"
+              password: "${CLICKHOUSE_PASSWORD}"
+            skip_unknown_fields: true
+            date_time_best_effort: true
+            acknowledgements:
+              enabled: true
+            batch:
+              max_bytes: 10485760
+              timeout_secs: 5
+            buffer:
+              type: memory
+              max_events: 10000
+            encoding:
+              timestamp_format: rfc3339

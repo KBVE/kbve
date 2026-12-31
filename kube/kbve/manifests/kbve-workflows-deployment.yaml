@@ -1,0 +1,113 @@
+# /api/workflows for kbve.com: runs the workflows in docs/workflowdb across
+# Windmill, the edge functions and firecracker. One replica on purpose: the
+# cron clock and in-flight runs live in this process, and a second pod would
+# fire every schedule twice.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: kbve-workflows-deployment
+    namespace: kbve
+    labels:
+        app: kbve-workflows
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 1
+    strategy:
+        type: Recreate
+    selector:
+        matchLabels:
+            app: kbve-workflows
+    template:
+        metadata:
+            labels:
+                app: kbve-workflows
+        spec:
+            imagePullSecrets:
+                - name: gitlab-registry
+            automountServiceAccountToken: false
+            # A run in flight is resumed from Postgres by the next pod, so
+            # there is nothing to drain; the grace is for open requests.
+            terminationGracePeriodSeconds: 15
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: kbve-workflows
+                  image: registry.gitlab.com/kbve/workspace/kbve-workflows:0.1.6
+                  imagePullPolicy: IfNotPresent
+                  env:
+                      - name: SUPABASE_URL
+                        value: http://kong.kilobase.svc.cluster.local:8000
+                      - name: SUPABASE_ANON_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: anon-key
+                      - name: SUPABASE_SERVICE_ROLE_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: service-role-key
+                      - name: WINDMILL_URL
+                        value: http://windmill-app.windmill.svc.cluster.local:8000
+                      - name: WINDMILL_WORKSPACE
+                        value: kbve
+                      - name: WINDMILL_TOKEN
+                        valueFrom:
+                            secretKeyRef:
+                                name: kbve-workflows-windmill-token
+                                key: token
+                      - name: FIRECRACKER_URL
+                        value: http://firecracker-ctl.firecracker.svc.cluster.local:9001
+                  ports:
+                      - containerPort: 8080
+                        protocol: TCP
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: 8080
+                      initialDelaySeconds: 2
+                      periodSeconds: 5
+                  livenessProbe:
+                      tcpSocket:
+                          port: 8080
+                      initialDelaySeconds: 10
+                      periodSeconds: 30
+                  resources:
+                      requests:
+                          memory: 32Mi
+                          cpu: 25m
+                      limits:
+                          memory: 256Mi
+                          cpu: 500m
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: kbve-workflows-service
+    namespace: kbve
+    labels:
+        app: kbve-workflows
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: kbve-workflows
+    ports:
+        - port: 8080
+          targetPort: 8080
+          protocol: TCP
+          name: http

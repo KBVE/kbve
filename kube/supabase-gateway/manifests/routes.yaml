@@ -1,0 +1,518 @@
+# Kong's strip_path plus service URL, rule for rule. Hostname rewrites send
+# the upstream's own name as Kong did.
+# Request timeouts are totals, where Kong's 60s read timeout was per read.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: supabase-auth-open
+spec:
+    parentRefs:
+        - name: supabase-gateway
+    rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /auth/v1/verify
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: auth
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /verify
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                    set:
+                        - name: x-kbve-visitor
+                          value: '%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%'
+          backendRefs:
+              - name: auth
+                port: 9999
+          timeouts:
+              request: 300s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /auth/v1/callback
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: auth
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /callback
+          backendRefs:
+              - name: auth
+                port: 9999
+          timeouts:
+              request: 300s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /auth/v1/authorize
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: auth
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /authorize
+          backendRefs:
+              - name: auth
+                port: 9999
+          timeouts:
+              request: 300s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /auth/v1/.well-known/openid-configuration
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: auth
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /.well-known/openid-configuration
+          backendRefs:
+              - name: auth
+                port: 9999
+          timeouts:
+              request: 300s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /auth/v1/.well-known/oauth-authorization-server
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: auth
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /.well-known/oauth-authorization-server
+          backendRefs:
+              - name: auth
+                port: 9999
+          timeouts:
+              request: 300s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /auth/v1/.well-known/jwks.json
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: auth
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /.well-known/jwks.json
+          backendRefs:
+              - name: auth
+                port: 9999
+          timeouts:
+              request: 300s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /auth/v1/oauth
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: auth
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /oauth
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                    set:
+                        - name: x-kbve-visitor
+                          value: '%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%'
+          backendRefs:
+              - name: auth
+                port: 9999
+          timeouts:
+              request: 300s
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: supabase-auth
+spec:
+    parentRefs:
+        - name: supabase-gateway
+    rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /auth/v1
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: auth
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /
+              - type: RequestHeaderModifier
+                requestHeaderModifier:
+                    set:
+                        - name: x-kbve-visitor
+                          value: '%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%'
+          backendRefs:
+              - name: auth
+                port: 9999
+          timeouts:
+              request: 300s
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: supabase-rest
+spec:
+    parentRefs:
+        - name: supabase-gateway
+    rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /rest/v1
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: rest
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /
+          backendRefs:
+              - name: rest
+                port: 3000
+          timeouts:
+              request: 300s
+---
+# The root is the OpenAPI document of every schema anon can see, so it takes
+# the service key; exact beats the prefix on supabase-rest.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: supabase-rest-root
+spec:
+    parentRefs:
+        - name: supabase-gateway
+    rules:
+        - matches:
+              - path:
+                    type: Exact
+                    value: /rest/v1
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: rest
+                    path:
+                        type: ReplaceFullPath
+                        replaceFullPath: /
+          backendRefs:
+              - name: rest
+                port: 3000
+          timeouts:
+              request: 300s
+        - matches:
+              - path:
+                    type: Exact
+                    value: /rest/v1/
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: rest
+                    path:
+                        type: ReplaceFullPath
+                        replaceFullPath: /
+          backendRefs:
+              - name: rest
+                port: 3000
+          timeouts:
+              request: 300s
+---
+# What a browser or a bearer of a signed URL calls without an apikey: public
+# and signed reads, signed uploads, tus (its clients send no apikey) and S3
+# (SigV4). Creating a signed URL is a POST on the same paths and stays keyed.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: supabase-storage-open
+spec:
+    parentRefs:
+        - name: supabase-gateway
+    rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /storage/v1/object/public
+                method: GET
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: storage
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /object/public
+          backendRefs:
+              - name: storage
+                port: 5000
+          timeouts:
+              request: 600s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /storage/v1/object/public
+                method: HEAD
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: storage
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /object/public
+          backendRefs:
+              - name: storage
+                port: 5000
+          timeouts:
+              request: 600s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /storage/v1/object/info/public
+                method: GET
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: storage
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /object/info/public
+          backendRefs:
+              - name: storage
+                port: 5000
+          timeouts:
+              request: 600s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /storage/v1/object/info/public
+                method: HEAD
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: storage
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /object/info/public
+          backendRefs:
+              - name: storage
+                port: 5000
+          timeouts:
+              request: 600s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /storage/v1/object/sign
+                method: GET
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: storage
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /object/sign
+          backendRefs:
+              - name: storage
+                port: 5000
+          timeouts:
+              request: 600s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /storage/v1/object/sign
+                method: HEAD
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: storage
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /object/sign
+          backendRefs:
+              - name: storage
+                port: 5000
+          timeouts:
+              request: 600s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /storage/v1/object/upload/sign
+                method: PUT
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: storage
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /object/upload/sign
+          backendRefs:
+              - name: storage
+                port: 5000
+          timeouts:
+              request: 600s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /storage/v1/render/image/public
+                method: GET
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: storage
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /render/image/public
+          backendRefs:
+              - name: storage
+                port: 5000
+          timeouts:
+              request: 600s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /storage/v1/render/image/sign
+                method: GET
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: storage
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /render/image/sign
+          backendRefs:
+              - name: storage
+                port: 5000
+          timeouts:
+              request: 600s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /storage/v1/upload/resumable
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: storage
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /upload/resumable
+          backendRefs:
+              - name: storage
+                port: 5000
+          timeouts:
+              request: 600s
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /storage/v1/s3
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: storage
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /s3
+          backendRefs:
+              - name: storage
+                port: 5000
+          timeouts:
+              request: 600s
+        - matches:
+              - path:
+                    type: Exact
+                    value: /storage/v1/version
+          filters:
+              - type: ExtensionRef
+                extensionRef:
+                    group: gateway.envoyproxy.io
+                    kind: HTTPRouteFilter
+                    name: supabase-storage-not-found
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+    name: supabase-storage-not-found
+spec:
+    directResponse:
+        statusCode: 404
+        contentType: text/plain
+        body:
+            type: Inline
+            inline: Not Found
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: supabase-storage
+spec:
+    parentRefs:
+        - name: supabase-gateway
+    rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /storage/v1
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: storage
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /
+          backendRefs:
+              - name: storage
+                port: 5000
+          timeouts:
+              request: 600s
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: supabase-functions
+spec:
+    parentRefs:
+        - name: supabase-gateway
+    rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /functions/v1
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    hostname: functions
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /
+          backendRefs:
+              - name: functions
+                port: 9000
+          timeouts:
+              request: 410s
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: supabase-dashboard
+spec:
+    parentRefs:
+        - name: supabase-gateway
+    rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /
+          backendRefs:
+              - name: studio-gate
+                port: 5678
+          timeouts:
+              request: 300s

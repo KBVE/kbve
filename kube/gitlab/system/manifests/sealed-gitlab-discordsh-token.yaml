@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: gitlab-discordsh-token
+  namespace: gitlab-system
+spec:
+  encryptedData:
+    GITLAB_TOKEN: AgBNbO3gjeu7ONaU5m6X1voU6qMMslGY9a83rcVagbSfGienHpgCqOVqliC8o1a5Yvc4iDXdOg69cjLgChx30p4AtPTYccuKtqjVG/wtrdF6zRbZnKE4By0fPDfL5NoU+omu21dPabSBaxSpuv38xW9Prk0jaKav5wNpP4IAxnGd47K7m8jQCEgjs5VCs7m+Lfsj6JFSvz09k0c1bexSUo+vvoRZRZgll98hAh31YsBPGHxzGgMa2bXrq7PygsEkgIBPd9DSQgjQmkHiSycYB6Br9Ieanqx2tDb6kzTvky7S6IJNay8Vc4K2ikHRlzwnpjN6THRxZVsstMgj1U7F4pyRb0xRgYU7FDdGcqW8kBPxh/fhMmMYnkkFPoE5ZxqjOEgTMJ9NOR0S01cjDr8ACnSoxuTWhK7InYyYQVgSLS1atNjBIWcJdRyiLAMhDUhpfWDHgSZ3TBAzKljC/unOa8jgHYDT29IJ1SO4GEB8rN6JiYgUiHGnXqXla4inckc2Ku/AJDL8Mvw0EAlRT8d42mPAKU83V78kH83axqDpDNsJR6bdysVsOLXPW49blXaGA5EpMGNRfZe4kco2HQjyE4WpShjFPoS+dkIatAyW98c3caCh22hX9lZl2zGCFy5tU6Y1yMENPEShsGpSvWfMpqS1HiY9V5IdJBwYPohEg0O4d91/mESDyERq2PRP6LrmUUiEfWDTm3wj76uR/BJ8lOUgUgBstP8lfz6WlR+jBDXUVz5j+Hlnhg6g3DyYurFttvO3BjRk23PvT+rtAnq00A==
+  template:
+    metadata:
+      name: gitlab-discordsh-token
+      namespace: gitlab-system

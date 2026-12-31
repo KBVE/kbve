@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: cityvote
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/cityvote/manifests
+        kbve.com/source-path: kube/cityvote
+        kbve.com/manifest-path: kube/cityvote/manifests
+        kbve.com/application-file: kube/cityvote/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: application
+        kbve.com/stack: core
+spec:
+    project: workloads
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/cityvote/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: cityvote
+    syncPolicy:
+        automated:
+            prune: true
+            selfHeal: true
+        managedNamespaceMetadata:
+            labels:
+                pod-security.kubernetes.io/enforce: restricted
+                pod-security.kubernetes.io/audit: restricted
+                pod-security.kubernetes.io/warn: restricted
+        syncOptions:
+            - CreateNamespace=true
+            - PrunePropagationPolicy=foreground
+            - PruneLast=true
+            - RespectIgnoreDifferences=true
+            - Replace=false

@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+    name: firecracker-ctl-net
+    namespace: firecracker
+    labels:
+        app: firecracker-ctl-net
+        kbve.com/category: virtualization
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    # VPN ecosystem parked until it has its own Proton key; selector back to
+    # firecracker-ctl-net to restore.
+    selector:
+        app: firecracker-ctl-direct
+    ports:
+        - port: 9001
+          targetPort: api
+          protocol: TCP
+          name: api

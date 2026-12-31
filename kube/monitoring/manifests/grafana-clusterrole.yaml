@@ -1,0 +1,10 @@
+# The chart's own role reads Secrets in every namespace whatever the sidecars
+# watch. Dashboards and datasources come from ConfigMaps only.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+    name: monitoring-grafana-configmaps
+rules:
+    - apiGroups: ['']
+      resources: ['configmaps']
+      verbs: ['get', 'watch', 'list']

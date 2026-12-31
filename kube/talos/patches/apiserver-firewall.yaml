@@ -1,0 +1,21 @@
+## Talos machine config patch — kube API :6443 reachable from inside and wg0 only.
+## Apply: talosctl -n <node> patch machineconfig --patch @apiserver-firewall.yaml
+##
+## Same shape as kubelet-firewall.yaml. A leaked kubeconfig or SA token is
+## otherwise usable straight from the internet (#16). Pods reach the API on the
+## node IP from the pod CIDR, and KubePrism on loopback, so neither is touched.
+## Admin kubeconfigs point at 10.10.0.1.
+
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: apiserver-ingress
+portSelector:
+    ports:
+        - 6443
+    protocol: tcp
+ingress:
+    - subnet: 127.0.0.0/8
+    - subnet: 169.254.116.108/32
+    - subnet: 142.132.206.74/32
+    - subnet: 10.244.0.0/16
+    - subnet: 10.10.0.0/16

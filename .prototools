@@ -17,6 +17,20 @@ rust = "1.101.0"
 # a second claim that loses silently. proto pins uv; uv pins python.
 uv = "0.11.29"
 
+# The client the node is upgraded with, kept on the version the node runs:
+# kube/talos/README.md upgrades the client first. No CI job runs it.
+talosctl = "1.14.5"
+
+# The cluster's own Kubernetes version. Also claimed by services/kubectl's
+# Dockerfile; check-drift holds the two equal.
+kubectl = "1.36.6"
+
+[tools.talosctl]
+plugin = "file://./kube/talos/talosctl.toml"
+
+[tools.kubectl]
+plugin = "file://./kube/kubectl.toml"
+
 # moon fetches its plugins from ghcr.io/moonrepo, which refuses anonymous
 # pulls; this takes the same versions from its GitHub releases.
 [env]

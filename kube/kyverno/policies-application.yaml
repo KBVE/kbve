@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: kyverno-policies
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/sync-wave: '0'
+        argocd.argoproj.io/manifest-generate-paths: /kube/kyverno/policies
+        kbve.com/category: operator
+        kbve.com/stack: core
+spec:
+    project: platform
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/kyverno/policies
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: kyverno
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            - ServerSideApply=true
+        retry:
+            limit: 3
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

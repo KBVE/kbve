@@ -1,0 +1,21 @@
+## Talos machine config patch — kubelet :10250 reachable from inside only.
+## Apply: talosctl -n <node> patch machineconfig --patch @kubelet-firewall.yaml
+##
+## Default action stays accept, so a port named here is dropped for every
+## source not listed and every other port is untouched. A GET on nodes/proxy
+## execs in any pod through the kubelet without an audit record (#3); this
+## takes the internet out of that path.
+
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: kubelet-ingress
+portSelector:
+    ports:
+        - 10250
+    protocol: tcp
+ingress:
+    - subnet: 127.0.0.0/8
+    - subnet: 169.254.116.108/32
+    - subnet: 142.132.206.74/32
+    - subnet: 10.244.0.0/16
+    - subnet: 10.10.0.0/16

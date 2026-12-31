@@ -1,0 +1,36 @@
+# /admin on GoTrue mints users and OAuth clients for anyone holding the
+# service key. Besides the gateway, only forgejo's register Job reaches it, to
+# add its OAuth client.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: supabase-auth
+    namespace: kilobase
+    labels:
+        app: supabase-auth
+        kbve.com/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app: supabase-auth
+    ingress:
+        - fromEndpoints:
+              - matchLabels:
+                    gateway.envoyproxy.io/owning-gateway-name: supabase-gateway
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: forgejo
+                    app: forgejo-oauth-register
+          toPorts:
+              - ports:
+                    - port: '9999'
+                      protocol: TCP
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: monitoring
+                    app.kubernetes.io/name: prometheus
+          toPorts:
+              - ports:
+                    - port: '9100'
+                      protocol: TCP
+        - fromEntities:
+              - host

@@ -1,0 +1,180 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: vm-runner-install-script
+    namespace: angelscript
+    labels:
+        app: angelscript
+        component: vm-runner
+data:
+    install-runner.sh: |
+        #!/bin/sh
+        set -e
+        VM_NAME="${VM_NAME:?VM_NAME required}"
+        NAMESPACE="${NAMESPACE:-angelscript}"
+        RUNNER_TOKEN="${RUNNER_TOKEN:?RUNNER_TOKEN required}"
+        RUNNER_VERSION="${RUNNER_VERSION:?RUNNER_VERSION required}"
+        RUNNER_SHA256="${RUNNER_SHA256:?RUNNER_SHA256 required}"
+
+        echo "=== GitLab runner heal: ${VM_NAME} (v${RUNNER_VERSION}) ==="
+
+        PHASE=$(kubectl get vmi "${VM_NAME}" -n "${NAMESPACE}" -o jsonpath='{.status.phase}' 2>/dev/null || echo "")
+        case "${PHASE}" in
+            ''|Succeeded|Failed) echo "SKIP: VM not running (${PHASE:-absent})"; exit 0 ;;
+        esac
+
+        for i in $(seq 1 60); do
+            # deletion/phase/agent
+            W=$(kubectl get vmi "${VM_NAME}" -n "${NAMESPACE}" --ignore-not-found \
+                -o jsonpath='{.metadata.deletionTimestamp}/{.status.phase}/{.status.conditions[?(@.type=="AgentConnected")].status}' \
+                2>/dev/null) || W="/Unknown/"
+            case "${W}" in
+                /Running/True) break ;;
+                /Running/*|/Pending/*|/Scheduling/*|/Scheduled/*|/Unknown/*) ;;
+                *) echo "SKIP: VM is stopping (${W})"; exit 0 ;;
+            esac
+            [ "$i" -eq 60 ] && { echo "ERROR: guest agent not connected after 10 minutes"; exit 1; }
+            sleep 10
+        done
+
+        VMI_UID=$(kubectl get vmi "${VM_NAME}" -n "${NAMESPACE}" -o jsonpath='{.metadata.uid}')
+
+        POD=$(kubectl get pods -n "${NAMESPACE}" -l "vm.kubevirt.io/name=${VM_NAME}" -o jsonpath='{.items[0].metadata.name}')
+        DOMAIN=$(kubectl exec "${POD}" -n "${NAMESPACE}" -c compute -- \
+            sh -c "virsh list --name 2>/dev/null | grep -v '^\s*$' | head -1")
+        echo "virt-launcher ${POD}, domain ${DOMAIN}"
+
+        ga() {
+            kubectl exec "${POD}" -n "${NAMESPACE}" -c compute -- \
+                virsh qemu-agent-command "${DOMAIN}" "$1"
+        }
+
+        # guest-exec with an env list replaces the guest's whole environment,
+        # PATH included, so nothing is passed that way. The token is written to
+        # a file the heal reads and deletes; it stays out of the guest's
+        # process list either way.
+        run_ps() {
+            _r=$(ga "$(jq -nc --arg ps "$1" '{execute:"guest-exec",arguments:{path:"powershell.exe",arg:["-NoProfile","-ExecutionPolicy","Bypass","-Command",$ps],"capture-output":true}}')")
+            _pid=$(printf '%s' "${_r}" | jq -r '.return.pid')
+            for i in $(seq 1 120); do
+                sleep 5
+                _s=$(ga "{\"execute\":\"guest-exec-status\",\"arguments\":{\"pid\":${_pid}}}")
+                [ "$(printf '%s' "${_s}" | jq -r '.return.exited')" = "true" ] && break
+                [ "$i" -eq 120 ] && { echo "ERROR: still running after 10 minutes"; return 1; }
+            done
+            printf '%s' "${_s}" | jq -r '.return["out-data"] // empty' | base64 -d
+            _e=$(printf '%s' "${_s}" | jq -r '.return["err-data"] // empty' | base64 -d)
+            [ -n "${_e}" ] && printf -- '--- guest stderr ---\n%s\n' "${_e}"
+            return "$(printf '%s' "${_s}" | jq -r '.return.exitcode // 1')"
+        }
+
+        run_ps 'New-Item -ItemType Directory -Force C:\GitLab-Runner, C:\b, C:\c | Out-Null'
+
+        put_token() {
+            H=$(ga '{"execute":"guest-file-open","arguments":{"path":"C:\\GitLab-Runner\\token.tmp","mode":"w"}}' | jq -r '.return')
+            ga "$(jq -nc --argjson h "$H" --arg b "$(printf '%s' "${RUNNER_TOKEN}" | base64 | tr -d '\n')" '{execute:"guest-file-write",arguments:{handle:$h,"buf-b64":$b}}')" >/dev/null
+            ga "{\"execute\":\"guest-file-close\",\"arguments\":{\"handle\":${H}}}" >/dev/null
+        }
+
+        # Exits 3, changing nothing, when the runner must restart while a job runs.
+        PS_HEAL="\$ver = '${RUNNER_VERSION}'; \$sha = '${RUNNER_SHA256}'"'
+        $ErrorActionPreference = "Stop"; $ProgressPreference = "SilentlyContinue"
+        $dir = "C:\GitLab-Runner"; $exe = "$dir\gitlab-runner.exe"; $cfg = "$dir\config.toml"
+        $tok = [IO.File]::ReadAllText("$dir\token.tmp").Trim(); Remove-Item "$dir\token.tmp"
+
+        Get-Service "actions.runner.*" -ErrorAction SilentlyContinue | ForEach-Object {
+            Stop-Service $_.Name -Force -ErrorAction SilentlyContinue
+            sc.exe delete $_.Name | Out-Null
+            Write-Output "removed $($_.Name)"
+        }
+
+        Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name LongPathsEnabled -Value 1 -Type DWord
+        git config --system core.longpaths true
+
+        $svc = Get-Service gitlab-runner -ErrorAction SilentlyContinue
+        $have = if (Test-Path $exe) { (Get-FileHash $exe -Algorithm SHA256).Hash } else { "" }
+        $tmp = "$exe.download"
+        $newExe = $have -ne $sha
+        if ($newExe -and -not ((Test-Path $tmp) -and (Get-FileHash $tmp -Algorithm SHA256).Hash -eq $sha)) {
+            $wc = New-Object Net.WebClient; $wc.Proxy = $null
+            $wc.DownloadFile("https://gitlab-runner-downloads.s3.amazonaws.com/v$ver/binaries/gitlab-runner-windows-amd64.exe", $tmp)
+            if ((Get-FileHash $tmp -Algorithm SHA256).Hash -ne $sha) { Remove-Item $tmp; throw "checksum mismatch for v$ver" }
+        }
+        $cur = if (Test-Path $cfg) { [IO.File]::ReadAllText($cfg) } else { "" }
+        $newCfg = -not $cur.Contains("token = `"$tok`"")
+
+        $jobs = 0
+        foreach ($r in @(Get-Process gitlab-runner -ErrorAction SilentlyContinue)) { $jobs += @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($r.Id)").Count }
+        if (($newExe -or $newCfg) -and $jobs -gt 0) { Write-Output "a job is running; the runner is left as it is"; exit 3 }
+
+        $changed = $false
+        if ($newExe) {
+            if ($svc -and $svc.Status -ne "Stopped") { Stop-Service gitlab-runner -Force }
+            Move-Item -Force $tmp $exe
+            $changed = $true
+            Write-Output "installed gitlab-runner v$ver"
+        }
+
+        if ($newCfg) {
+            $toml = @"
+        concurrent = 1
+        check_interval = 0
+        shutdown_timeout = 0
+
+        [[runners]]
+          name = "windows-builder"
+          url = "https://gitlab.com"
+          token = "$tok"
+          executor = "shell"
+          shell = "powershell"
+          builds_dir = "C:\\b"
+          cache_dir = "C:\\c"
+        "@
+            [IO.File]::WriteAllText($cfg, ($toml -replace "(?m)^        ", ""))
+            $changed = $true
+            Write-Output "wrote config.toml"
+        }
+
+        if (-not $svc) {
+            & $exe install --working-directory $dir --config $cfg
+            if ($LASTEXITCODE -ne 0) { throw "service install failed" }
+        }
+        if ($changed) { Restart-Service gitlab-runner -Force } else { Start-Service gitlab-runner }
+
+        $ErrorActionPreference = "Continue"
+        $v = & $exe verify --config $cfg 2>&1 | Out-String
+        Write-Output $v.Trim()
+        if ($v -notmatch "is valid") { exit 2 }
+        Write-Output "service $((Get-Service gitlab-runner).Status)"
+        '
+
+        # A restart would end the job, so the heal waits for it as long as this boot lasts.
+        while :; do
+            put_token
+            RC=0
+            run_ps "${PS_HEAL}" || RC=$?
+            [ "${RC}" = 3 ] || break
+            sleep 60
+            NOW=$(kubectl get vmi "${VM_NAME}" -n "${NAMESPACE}" --ignore-not-found \
+                -o jsonpath='{.metadata.uid}/{.metadata.deletionTimestamp}/{.status.phase}/{.status.conditions[?(@.type=="AgentConnected")].status}' \
+                2>/dev/null) || NOW=""
+            [ "${NOW}" = "${VMI_UID}//Running/True" ] || { echo "SKIP: this boot of the VM ended while a job ran (${NOW})"; exit 0; }
+        done
+        [ "${RC}" = 0 ] || { echo "=== FAILED ==="; exit 1; }
+        echo "=== runner healthy ==="
+
+        # KEDA starts another job as soon as this one ends, for as long as the
+        # VM's pod exists, so staying is what makes it once per boot. KubeVirt
+        # drops AgentConnected when the guest reboots inside the same VMI, and
+        # also while a stop shuts it down, which is held through.
+        echo "Holding until this boot of the VM ends"
+        while :; do
+            sleep 30
+            NOW=$(kubectl get vmi "${VM_NAME}" -n "${NAMESPACE}" --ignore-not-found \
+                -o jsonpath='{.metadata.uid}/{.metadata.deletionTimestamp}/{.status.phase}/{.status.conditions[?(@.type=="AgentConnected")].status}' \
+                2>/dev/null) || continue
+            case "${NOW}" in
+                "${VMI_UID}//Running/True"|"${VMI_UID}/"[!/]*) ;;
+                *) break ;;
+            esac
+        done

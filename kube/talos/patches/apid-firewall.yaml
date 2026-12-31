@@ -1,0 +1,19 @@
+## Talos machine config patch — Talos apid :50000 reachable from the node and wg0 only.
+## Apply: talosctl -n <node> patch machineconfig --patch @apid-firewall.yaml
+##
+## Same shape as apiserver-firewall.yaml (#16). A leaked talosconfig is full
+## machine control (#59). Admin talosconfigs point at 10.10.0.1; mbp and air
+## are separate wg0 peers with separate admin certs, so losing one is not a
+## lockout. If wg0 itself breaks, recovery is the Hetzner rescue console.
+
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: apid-ingress
+portSelector:
+    ports:
+        - 50000
+    protocol: tcp
+ingress:
+    - subnet: 127.0.0.0/8
+    - subnet: 142.132.206.74/32
+    - subnet: 10.10.0.0/16
