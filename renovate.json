@@ -12,7 +12,7 @@
 	],
 	"kubernetes": {
 		"managerFilePatterns": [
-			"/^apps/kube/.+\\.ya?ml$/"
+			"/^kube/.+\\.ya?ml$/"
 		]
 	},
 	"prConcurrentLimit": 3,

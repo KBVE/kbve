@@ -20,7 +20,7 @@ tasks:
         inputs:
             - '@group(sources)'
             - '@group(manifests)'
-            - '/apps/kube/rabbitmq/manifests/rabbitmq-cluster.yaml'
+            - '/kube/rabbitmq/manifests/rabbitmq-cluster.yaml'
         options:
             cache: false
             runInCI: false

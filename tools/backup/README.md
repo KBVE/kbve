@@ -183,6 +183,18 @@ checks the checkout against `origin/main`, creates a separate time-limited, Secr
 account token, checks named-pod access and rejects cluster-wide pod exec, then writes the kubeconfig
 to that environment secret. Values are not printed.
 
+Immediately before anchor creation, the installer prints and flushes a local, non-secret opaque
+attempt receipt. Retain it locally: the same fresh random ID is included in the initial anchor's
+`kbve.com/backup-github-attempt` label, so an owner can correlate the attempt with a candidate
+anchor even if creation or upload fails or returns an ambiguous result. No receipt is uploaded to
+GitHub, and the receipt contains no credential or deployment identity. If creation never reached
+the cluster, there may be no matching anchor.
+
+The receipt identifies **only a candidate**: it does not prove which credential GitHub holds and
+**cannot authorize revocation**. Concurrent or uncertain operations remain owner-coordinated;
+neither a receipt nor a successful upload response establishes which attempt won a concurrent
+update. Do not treat a receipt as a cleanup instruction.
+
 GitHub does not expose the stored secret value or an atomic compare-and-swap for secret updates.
 Unlike the GitLab installer, this command **does not revoke earlier credentials**: active jobs may
 still use them, and an uncertain upload must not strand backups. After confirming a successful

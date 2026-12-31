@@ -3,7 +3,7 @@
  * telemetry schema fan-out — schemas/clickhouse/schema/telemetry.sql is the only
  * place the telemetry DDL is written by hand, and
  *
- *   apps/kube/metrics/manifest/telemetry-ch-setup-job.yaml  what prod applies
+ *   kube/metrics/manifests/telemetry-ch-setup-job.yaml  what prod applies
  *
  * is generated from it.
  *
@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const SOURCE = 'schemas/clickhouse/schema/telemetry.sql';
-const SETUP_JOB = 'apps/kube/metrics/manifest/telemetry-ch-setup-job.yaml';
+const SETUP_JOB = 'kube/metrics/manifests/telemetry-ch-setup-job.yaml';
 
 const read = (p) => readFileSync(resolve(repoRoot, p), 'utf8');
 
