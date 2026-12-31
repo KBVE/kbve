@@ -8,6 +8,7 @@ const RARITY_BORDER: Record<string, string> = {
 	common: 'border-stone-400/50',
 	uncommon: 'border-green-400/60',
 	rare: 'border-blue-400/60',
+	very_rare: 'border-indigo-400/70',
 	epic: 'border-purple-400/70',
 	legendary: 'border-amber-400/80',
 	mythic: 'border-rose-400/80',
