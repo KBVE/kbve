@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ thread_title }} — s/{{ space_slug }} | KBVE Forum</title>
+    <meta name="description" content="{{ thread_meta_description }}">
+    <link rel="canonical" href="https://kbve.com/forum/t/{{ thread_path }}">
+</head>
+<body>
+    <!--
+        Stub fallback — overwritten at docker build time by the Starlight-built
+        version copied from dist/askama/forum/thread/index.html. See
+        apps/kbve/axum-kbve/Dockerfile `COPY templates/dist/askama/` step.
+    -->
+    <main>
+        <nav>
+            <a href="/forum/">Forum</a> › <a href="/forum/s/{{ space_slug }}">{{ space_name }}</a>
+        </nav>
+        <h1>{{ thread_title }}</h1>
+        <p data-thread-id="{{ thread_slug_or_id }}">
+            by <a href="/@{{ author_username }}" data-avatar="{{ author_avatar_url }}">@{{ author_username }}</a>
+            · <time datetime="{{ created_at_iso }}">{{ created_at_human }}</time>
+            · last activity <time datetime="{{ last_activity_iso }}">{{ last_activity_human }}</time>
+            · {{ comment_count }} replies
+        </p>
+        <div>{{ tags_html|safe }}</div>
+        <p>Also in {{ listed_in_html|safe }}</p>
+        <article>{{ thread_body_html|safe }}</article>
+        <section>
+            <h2>Comments ({{ comment_count }})</h2>
+            <div>{{ comments_html|safe }}</div>
+        </section>
+    </main>
+</body>
+</html>

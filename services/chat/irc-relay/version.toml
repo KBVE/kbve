@@ -1,0 +1,4 @@
+version = "0.1.2"
+image = "irc-relay"
+context = "."
+publish = true

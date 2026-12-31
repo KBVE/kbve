@@ -8,7 +8,7 @@ invisible until someone shares a link.
 
 They were invisible for a while. Starlight's default favicon is
 `/favicon.svg`, so every site that never set one has been serving a `<head>`
-pointing at a 404: rareicon.com, cryptothrone.com and herbmail.com all do
+pointing at a 404: rareicon.com and herbmail.com both do
 today. Four of the eight sites declare `twitter:card: summary_large_image`
 with no image behind it, which renders worse than declaring no card at all.
 

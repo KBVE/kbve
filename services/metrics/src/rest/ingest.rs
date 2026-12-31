@@ -4,13 +4,15 @@ use axum::Json;
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::IntoResponse;
+use jedi::client_ip::extract_client_ip;
 use serde_json::json;
 
-use tokio::sync::mpsc;
-
 use crate::error::ApiError;
+use crate::queue::RowSender;
 use crate::state::AppState;
-use crate::telemetry::{ErrorBatch, PerfBatch, PerfEvent, PreparedRow, ProductBatch, ProductEvent};
+use crate::telemetry::{
+    ErrorBatch, ErrorEvent, PerfBatch, PerfEvent, PreparedRow, ProductBatch, ProductEvent,
+};
 
 fn header_str<'a>(headers: &'a HeaderMap, name: &str) -> &'a str {
     headers
@@ -19,34 +21,8 @@ fn header_str<'a>(headers: &'a HeaderMap, name: &str) -> &'a str {
         .unwrap_or("")
 }
 
-/// Resolve the client IP. Prefer Cloudflare's `cf-connecting-ip` (CF overwrites
-/// it with the true client IP on every proxied request, so it isn't
-/// client-spoofable). Otherwise fall back to `X-Forwarded-For` counting from the
-/// RIGHT — the infra-appended end, not the attacker-controlled leftmost entry
-/// (which let anyone rotate IPs to bypass the rate limit). `trusted_hops` is how
-/// many reverse proxies sit between us and the internet.
-fn client_ip(headers: &HeaderMap, trusted_hops: usize) -> String {
-    let cf = header_str(headers, "cf-connecting-ip");
-    if !cf.is_empty() {
-        return cf.to_string();
-    }
-    let xff = header_str(headers, "x-forwarded-for");
-    if !xff.is_empty() {
-        let parts: Vec<&str> = xff
-            .split(',')
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .collect();
-        if !parts.is_empty() {
-            let idx = parts.len().saturating_sub(1 + trusted_hops);
-            return parts[idx].to_string();
-        }
-    }
-    let real = header_str(headers, "x-real-ip");
-    if !real.is_empty() {
-        return real.to_string();
-    }
-    "unknown".to_string()
+fn client_ip(headers: &HeaderMap) -> String {
+    extract_client_ip(headers).map_or_else(|| "unknown".into(), |ip| ip.to_string())
 }
 
 /// Constant-time string comparison so the token check can't be probed by timing.
@@ -76,7 +52,7 @@ fn admit(app: &AppState, headers: &HeaderMap, batch_len: usize) -> Result<String
         }
     }
 
-    let ip = client_ip(headers, app.cfg.trusted_proxy_hops);
+    let ip = client_ip(headers);
     if !app.allow_ip(&ip) {
         metrics::counter!("metrics_ingest_rejected_total", "reason" => "rate_limited_ip")
             .increment(1);
@@ -101,12 +77,89 @@ fn admit(app: &AppState, headers: &HeaderMap, batch_len: usize) -> Result<String
     Ok(header_str(headers, "user-agent").to_string())
 }
 
+/// Who is posting, as far as ingest can tell.
+enum Caller {
+    Anonymous,
+    Service,
+    User(String),
+}
+
+fn caller(app: &AppState, headers: &HeaderMap) -> Caller {
+    let service = header_str(headers, "x-kbve-service");
+    if let Some(expected) = &app.cfg.service_token {
+        if ct_eq(service, expected) {
+            return Caller::Service;
+        }
+    }
+    let Some(auth) = &app.auth else {
+        return Caller::Anonymous;
+    };
+    match auth.verify(headers) {
+        // The anon key is a signed token too, and it is in every page that
+        // talks to Supabase: only a signed-in user is somebody.
+        Ok(claims) if claims.role == "authenticated" => Caller::User(claims.sub),
+        _ => Caller::Anonymous,
+    }
+}
+
+/// What an event says about where it came from.
+trait Posted {
+    fn project(&self) -> &str;
+    fn user_id(&mut self) -> &mut Option<String>;
+}
+
+macro_rules! posted {
+    ($($event:ty),*) => {$(
+        impl Posted for $event {
+            fn project(&self) -> &str {
+                &self.project
+            }
+            fn user_id(&mut self) -> &mut Option<String> {
+                &mut self.user_id
+            }
+        }
+    )*};
+}
+
+posted!(ErrorEvent, PerfEvent, ProductEvent);
+
+/// A batch for any of [`Config::auth_projects`](crate::config::Config) is
+/// refused unless a signed-in user or a service posts it, and a user's events
+/// are theirs by their token, whatever the body says. Every other project is
+/// taken as before, without a token being looked at.
+fn vouch<T: Posted>(app: &AppState, headers: &HeaderMap, events: &mut [T]) -> Result<(), ApiError> {
+    let guarded = |event: &T| {
+        let project = event.project().trim();
+        app.cfg
+            .auth_projects
+            .iter()
+            .any(|guarded| guarded == project)
+    };
+    if !events.iter().any(guarded) {
+        return Ok(());
+    }
+    match caller(app, headers) {
+        Caller::Anonymous => {
+            metrics::counter!("metrics_ingest_rejected_total", "reason" => "unauthenticated")
+                .increment(1);
+            Err(ApiError::Unauthorized)
+        }
+        Caller::Service => Ok(()),
+        Caller::User(sub) => {
+            for event in events.iter_mut().filter(|event| guarded(event)) {
+                *event.user_id() = Some(sub.clone());
+            }
+            Ok(())
+        }
+    }
+}
+
 /// Sanitize each event, cap it against its project's budget, and queue it.
 /// `lens` labels the counters so a drop can be attributed to one pipeline
 /// rather than to ingest in general.
 fn enqueue<T, F>(
     app: &AppState,
-    tx: &mpsc::Sender<String>,
+    tx: &RowSender,
     events: Vec<T>,
     user_agent: &str,
     lens: &'static str,
@@ -126,13 +179,12 @@ where
                         .increment(1);
                     continue;
                 }
-                match tx.try_send(prepared.line) {
-                    Ok(_) => accepted += 1,
-                    Err(_) => {
-                        dropped += 1;
-                        metrics::counter!("metrics_ingest_dropped_total", "reason" => "queue_full", "lens" => lens)
-                            .increment(1);
-                    }
+                if tx.try_send(prepared.line) {
+                    accepted += 1;
+                } else {
+                    dropped += 1;
+                    metrics::counter!("metrics_ingest_dropped_total", "reason" => "queue_full", "lens" => lens)
+                        .increment(1);
                 }
             }
             None => {
@@ -158,9 +210,10 @@ fn accepted_response(accepted: u64, dropped: u64) -> impl IntoResponse {
 pub async fn ingest_errors(
     State(app): State<Arc<AppState>>,
     headers: HeaderMap,
-    Json(batch): Json<ErrorBatch>,
+    Json(mut batch): Json<ErrorBatch>,
 ) -> Result<impl IntoResponse, ApiError> {
     let user_agent = admit(&app, &headers, batch.events.len())?;
+    vouch(&app, &headers, &mut batch.events)?;
     let (accepted, dropped) = enqueue(
         &app,
         &app.sinks.errors,
@@ -175,9 +228,10 @@ pub async fn ingest_errors(
 pub async fn ingest_perf(
     State(app): State<Arc<AppState>>,
     headers: HeaderMap,
-    Json(batch): Json<PerfBatch>,
+    Json(mut batch): Json<PerfBatch>,
 ) -> Result<impl IntoResponse, ApiError> {
     let user_agent = admit(&app, &headers, batch.events.len())?;
+    vouch(&app, &headers, &mut batch.events)?;
     let (accepted, dropped) = enqueue(
         &app,
         &app.sinks.perf,
@@ -192,9 +246,10 @@ pub async fn ingest_perf(
 pub async fn ingest_events(
     State(app): State<Arc<AppState>>,
     headers: HeaderMap,
-    Json(batch): Json<ProductBatch>,
+    Json(mut batch): Json<ProductBatch>,
 ) -> Result<impl IntoResponse, ApiError> {
     let user_agent = admit(&app, &headers, batch.events.len())?;
+    vouch(&app, &headers, &mut batch.events)?;
     let (accepted, dropped) = enqueue(
         &app,
         &app.sinks.events,
@@ -210,9 +265,11 @@ pub async fn ingest_events(
 mod tests {
     use super::*;
     use crate::config::Config;
+    use crate::queue::{Row, queue};
     use crate::state::Sinks;
     use jedi::state::sidecar::ClickHouseConfig;
     use std::sync::Arc;
+    use tokio::sync::mpsc;
     use tower::ServiceExt;
 
     /// A router whose queues are held open by the returned receivers, so a test
@@ -221,15 +278,28 @@ mod tests {
         token: Option<&str>,
     ) -> (
         axum::Router,
-        mpsc::Receiver<String>,
-        mpsc::Receiver<String>,
-        mpsc::Receiver<String>,
+        mpsc::Receiver<Row>,
+        mpsc::Receiver<Row>,
+        mpsc::Receiver<Row>,
     ) {
-        let (errors, errors_rx) = mpsc::channel(16);
-        let (perf, perf_rx) = mpsc::channel(16);
-        let (events, events_rx) = mpsc::channel(16);
         let mut cfg = Config::from_env();
         cfg.ingest_token = token.map(str::to_string);
+        harness_for(cfg, None)
+    }
+
+    fn harness_for(
+        cfg: Config,
+        auth: Option<crate::auth::StaffAuth>,
+    ) -> (
+        axum::Router,
+        mpsc::Receiver<Row>,
+        mpsc::Receiver<Row>,
+        mpsc::Receiver<Row>,
+    ) {
+        let bytes = cfg.queue_max_bytes;
+        let (errors, errors_rx) = queue(16, bytes);
+        let (perf, perf_rx) = queue(16, bytes);
+        let (events, events_rx) = queue(16, bytes);
         let state = Arc::new(crate::state::AppState::new(
             cfg,
             ClickHouseConfig {
@@ -243,7 +313,7 @@ mod tests {
                 perf,
                 events,
             },
-            None,
+            auth,
         ));
         (crate::rest::router(state), errors_rx, perf_rx, events_rx)
     }
@@ -325,6 +395,25 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn ingest_answers_at_once_when_the_queue_is_out_of_bytes() {
+        let mut cfg = Config::from_env();
+        cfg.ingest_token = None;
+        cfg.queue_max_bytes = 1;
+        let (app, mut errors_rx, _p, _v) = harness_for(cfg, None);
+        let sent = post(
+            &app,
+            "/api/v1/ingest/errors",
+            None,
+            r#"{"events":[{"project":"p","message":"m"}]}"#,
+        );
+        let status = tokio::time::timeout(std::time::Duration::from_secs(5), sent)
+            .await
+            .expect("a full queue must not hold the request");
+        assert_eq!(status, StatusCode::ACCEPTED);
+        assert!(errors_rx.try_recv().is_err());
+    }
+
+    #[tokio::test]
     async fn an_empty_batch_is_a_bad_request_on_every_lens() {
         let (app, _e, _p, _v) = harness(None);
         for path in [
@@ -371,25 +460,18 @@ mod tests {
     }
 
     #[test]
-    fn client_ip_ignores_spoofed_left_entry() {
-        // Attacker prepends a fake IP; with one trusted proxy we pick the
-        // infra-appended right side, not the spoofed "1.1.1.1".
-        let h = hdrs("1.1.1.1, 9.9.9.9, 8.8.8.8");
-        assert_eq!(client_ip(&h, 1), "9.9.9.9");
-        assert_eq!(client_ip(&h, 0), "8.8.8.8");
+    fn client_ip_is_the_gateways_peer() {
+        assert_eq!(client_ip(&hdrs("1.1.1.1, 9.9.9.9, 8.8.8.8")), "8.8.8.8");
+        assert_eq!(client_ip(&hdrs("")), "unknown");
     }
 
     #[test]
-    fn client_ip_handles_short_chain_and_missing() {
-        assert_eq!(client_ip(&hdrs("7.7.7.7"), 1), "7.7.7.7");
-        assert_eq!(client_ip(&hdrs(""), 1), "unknown");
-    }
-
-    #[test]
-    fn client_ip_prefers_cf_connecting_ip() {
-        let mut h = hdrs("1.1.1.1, 9.9.9.9");
-        h.insert("cf-connecting-ip", "5.5.5.5".parse().unwrap());
-        assert_eq!(client_ip(&h, 1), "5.5.5.5");
+    fn cf_connecting_ip_counts_only_from_a_cloudflare_peer() {
+        let mut h = hdrs("5.5.5.5");
+        h.insert("cf-connecting-ip", "1.1.1.1".parse().unwrap());
+        assert_eq!(client_ip(&h), "5.5.5.5");
+        h.insert("x-forwarded-for", "9.9.9.9, 162.158.1.2".parse().unwrap());
+        assert_eq!(client_ip(&h), "1.1.1.1");
     }
 
     #[test]
@@ -398,5 +480,140 @@ mod tests {
         assert!(!ct_eq("secret-token", "secret-toke"));
         assert!(!ct_eq("secret-token", "wrong"));
         assert!(!ct_eq("", "x"));
+    }
+
+    const SECRET: &str = "a-test-secret";
+    const SERVICE: &str = "a-service-token";
+
+    fn signed(role: &str, sub: &str) -> String {
+        let exp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs()
+            + 3600;
+        jsonwebtoken::encode(
+            &jsonwebtoken::Header::default(),
+            &json!({ "sub": sub, "role": role, "exp": exp }),
+            &jsonwebtoken::EncodingKey::from_secret(SECRET.as_bytes()).unwrap(),
+        )
+        .unwrap()
+    }
+
+    fn guarded() -> (
+        axum::Router,
+        mpsc::Receiver<Row>,
+        mpsc::Receiver<Row>,
+        mpsc::Receiver<Row>,
+    ) {
+        let mut cfg = Config::from_env();
+        cfg.ingest_token = None;
+        cfg.auth_projects = vec!["rareicon".to_string()];
+        cfg.service_token = Some(SERVICE.to_string());
+        harness_for(cfg, Some(crate::auth::StaffAuth::with_secret(SECRET)))
+    }
+
+    async fn post_as(
+        app: &axum::Router,
+        path: &str,
+        headers: &[(&str, &str)],
+        body: &str,
+    ) -> StatusCode {
+        let mut req = axum::http::Request::builder()
+            .method("POST")
+            .uri(path)
+            .header("content-type", "application/json");
+        for (name, value) in headers {
+            req = req.header(*name, *value);
+        }
+        app.clone()
+            .oneshot(req.body(axum::body::Body::from(body.to_string())).unwrap())
+            .await
+            .unwrap()
+            .status()
+    }
+
+    const LENSES: [(&str, &str); 3] = [
+        (
+            "/api/v1/ingest/errors",
+            r#"{"events":[{"project":"rareicon","message":"m"}]}"#,
+        ),
+        (
+            "/api/v1/ingest/perf",
+            r#"{"events":[{"project":"rareicon","metric":"lcp","value":1}]}"#,
+        ),
+        (
+            "/api/v1/ingest/events",
+            r#"{"events":[{"project":"rareicon","name":"walker_halted"}]}"#,
+        ),
+    ];
+
+    #[tokio::test]
+    async fn a_guarded_project_takes_nothing_from_nobody() {
+        let (app, _e, _p, _v) = guarded();
+        let anon_key = format!("Bearer {}", signed("anon", "anon"));
+        for (path, body) in LENSES {
+            assert_eq!(
+                post_as(&app, path, &[], body).await,
+                StatusCode::UNAUTHORIZED,
+                "{path}"
+            );
+            assert_eq!(
+                post_as(&app, path, &[("authorization", &anon_key)], body).await,
+                StatusCode::UNAUTHORIZED,
+                "the anon key passed on {path}"
+            );
+            assert_eq!(
+                post_as(&app, path, &[("x-kbve-service", "wrong")], body).await,
+                StatusCode::UNAUTHORIZED,
+                "{path}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn every_other_project_is_taken_as_before() {
+        let (app, _e, _p, _v) = guarded();
+        assert_eq!(
+            post_as(
+                &app,
+                "/api/v1/ingest/events",
+                &[],
+                r#"{"events":[{"project":"kbve","name":"click"}]}"#
+            )
+            .await,
+            StatusCode::ACCEPTED
+        );
+    }
+
+    #[tokio::test]
+    async fn a_signed_in_users_events_are_theirs_by_their_token() {
+        let (app, _e, _p, mut events_rx) = guarded();
+        let bearer = format!("Bearer {}", signed("authenticated", "user-1"));
+        assert_eq!(
+            post_as(
+                &app,
+                "/api/v1/ingest/events",
+                &[("authorization", &bearer)],
+                r#"{"events":[{"project":"rareicon","name":"walker_halted","user_id":"somebody-else"}]}"#
+            )
+            .await,
+            StatusCode::ACCEPTED
+        );
+        let line = events_rx.try_recv().expect("the event was queued");
+        assert!(line.contains(r#""user_id":"user-1""#), "{}", &*line);
+    }
+
+    #[tokio::test]
+    async fn a_service_posts_as_nobody() {
+        let (app, _e, _p, mut events_rx) = guarded();
+        for (path, body) in LENSES {
+            assert_eq!(
+                post_as(&app, path, &[("x-kbve-service", SERVICE)], body).await,
+                StatusCode::ACCEPTED,
+                "{path}"
+            );
+        }
+        let line = events_rx.try_recv().expect("the event was queued");
+        assert!(line.contains(r#""user_id":"""#), "{}", &*line);
     }
 }

@@ -97,5 +97,5 @@ test('the committed lock is what the vocabulary loader reads', () => {
 	assert.ok(vocab.scopes.includes('ci'));
 	// A project id, proving the lock was generated from the graph rather than
 	// from scopes.yml alone.
-	assert.ok(vocab.scopes.includes('axum-kbve'));
+	assert.ok(vocab.scopes.includes('kbve-web'));
 });

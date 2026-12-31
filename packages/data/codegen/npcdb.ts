@@ -6,7 +6,7 @@
  * form: camelCase keys + prefixed enum values (NPC_RARITY_*, MOVEMENT_TYPE_*).
  * The unified type (`Npc`, from the proto-generated `npcdb-schema.ts`) describes
  * the authoring shape: snake_case keys + bare enum values. This loader inverts
- * the exact transform the generator applies, so every consumer (cryptothrone,
+ * the exact transform the generator applies, so every consumer (
  * factorio, …) reads ONE typed pool through the same `Npc` type instead of
  * hand-rolling its own.
  */

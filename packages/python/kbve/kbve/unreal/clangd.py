@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .ubt import generate_clang_db_command, resolve_engine_root
 
-DEFAULT_PROJECT = "apps/rentearth/unreal-rentearth/rentearth.uproject"
+DEFAULT_PROJECT = "unreal/Cleanroom/Cleanroom.uproject"
 
 
 def write_clangd_pointer(repo_root: Path, db_dir: Path) -> Path:

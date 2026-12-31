@@ -75,9 +75,9 @@ tasks:
             runFromWorkspaceRoot: true
 
     # A .gitattributes rule names a product directory literally, and product
-    # directories get renamed -- apps/rareicon/unreal to
-    # apps/rareicon/unreal-rareicon. The rename commit is green either way;
-    # the art commit after it writes real .umap bytes into plain git. Reads
+    # directories get renamed -- apps/herbmail/game to
+    # apps/herbmail/game-herbmail. The rename commit is green either way;
+    # the art commit after it writes real .glb bytes into plain git. Reads
     # `git ls-files` for the same reason lint-paths does: the file that breaks
     # it is the one nobody thought to list.
     lint-lfs:

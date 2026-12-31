@@ -4,11 +4,12 @@
 //! `auth.role() = 'service_role'`. The handler layer is responsible for
 //! ensuring the request reaches Postgres under a service-role JWT.
 
-use chrono::{DateTime, Utc};
+use crate::timestamptz::{NullableTs, Ts, to_pg};
 use diesel::QueryableByName;
 use diesel::sql_query;
 use diesel::sql_types::{BigInt, Bool, Integer, Nullable, SmallInt, Text, Timestamptz};
 use diesel_async::RunQueryDsl;
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use super::error::{LotError, Result};
@@ -51,10 +52,10 @@ struct ServiceLotRowDb {
     price_credits: i64,
     #[diesel(sql_type = BigInt)]
     price_khash: i64,
-    #[diesel(sql_type = Timestamptz)]
-    created_at: DateTime<Utc>,
-    #[diesel(sql_type = Timestamptz)]
-    updated_at: DateTime<Utc>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    created_at: Timestamp,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    updated_at: Timestamp,
 }
 
 #[derive(QueryableByName)]
@@ -69,8 +70,8 @@ struct ClaimedBuildRowDb {
     action_kind: i16,
     #[diesel(sql_type = Nullable<Text>)]
     schematic_id: Option<String>,
-    #[diesel(sql_type = Timestamptz)]
-    queued_at: DateTime<Utc>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    queued_at: Timestamp,
     #[diesel(sql_type = Text)]
     world: String,
     #[diesel(sql_type = Integer)]
@@ -129,8 +130,8 @@ struct FailedBuildRowDb {
     schematic_id: Option<String>,
     #[diesel(sql_type = Nullable<Text>)]
     apply_error: Option<String>,
-    #[diesel(sql_type = Timestamptz)]
-    failed_at: DateTime<Utc>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    failed_at: Timestamp,
     #[diesel(sql_type = Integer)]
     attempt_count: i32,
 }
@@ -155,8 +156,8 @@ struct RepairedLotRowDb {
     latest_build_id: Option<String>,
     #[diesel(sql_type = Nullable<SmallInt>)]
     latest_apply_state: Option<i16>,
-    #[diesel(sql_type = Nullable<Timestamptz>)]
-    latest_failed_at: Option<DateTime<Utc>>,
+    #[diesel(sql_type = Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    latest_failed_at: Option<Timestamp>,
     #[diesel(sql_type = Nullable<Text>)]
     latest_apply_error: Option<String>,
 }
@@ -345,7 +346,7 @@ impl LotClient {
              FROM public.proxy_service_list_failed_builds($1, $2, $3)",
         )
         .bind::<Integer, _>(limit)
-        .bind::<Nullable<Timestamptz>, _>(cursor.after_failed_at)
+        .bind::<Nullable<Timestamptz>, _>(cursor.after_failed_at.map(to_pg))
         .bind::<Nullable<Text>, _>(cursor.after_build_id)
         .get_results(&mut *conn)
         .await

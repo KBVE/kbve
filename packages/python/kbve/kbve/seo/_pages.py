@@ -1,6 +1,6 @@
-"""Shared loader for the astro-kbve docs content collections.
+"""Shared loader for the kbve.com docs content collections.
 
-Walks apps/kbve/astro-kbve/src/content/docs/<collection>/**.mdx, parses the
+Walks apps/kbve/web/src/content/docs/<collection>/**.mdx, parses the
 YAML frontmatter and the MDX body, and yields one Page per file. The whole-site
 analog of kbve.osrs._corpus.
 """
@@ -14,7 +14,7 @@ import yaml
 CONTENT_REL = os.path.join(
     "apps",
     "kbve",
-    "astro-kbve",
+    "web",
     "src",
     "content",
     "docs",

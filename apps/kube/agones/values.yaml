@@ -65,7 +65,6 @@ gameservers:
     namespaces:
         - arc-runners
         - factorio
-        - cryptothrone
         - arpg
         - palworld
         - friendslop

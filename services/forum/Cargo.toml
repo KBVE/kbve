@@ -1,0 +1,40 @@
+[package]
+name = "kbve-forum"
+description = "kbve.com forum: the /forum pages and the /api/v1/forum read and write API."
+version = "0.1.5"
+authors = ["kbve", "h0lybyte"]
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+anyhow = { workspace = true }
+askama = { workspace = true }
+axum = { workspace = true, features = ["default"] }
+holy = { path = "../../crates/holy" }
+jedi = { path = "../../crates/jedi", features = ["valkey"] }
+futures-util = { workspace = true, features = ["std"] }
+hex = { workspace = true }
+kbve = { path = "../../crates/kbve" }
+kbve-proto = { path = "../../crates/kbve-proto" }
+reqwest = { workspace = true, features = ["json", "rustls", "form", "query", "stream"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal", "net", "time", "sync", "fs"] }
+tower = { workspace = true, features = ["timeout", "limit", "load-shed"] }
+tower-http = { workspace = true, features = ["trace", "cors", "limit", "set-header"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["default", "env-filter"] }
+
+[dev-dependencies]
+base64 = { workspace = true }
+http-body-util = { workspace = true }
+jsonwebtoken = { workspace = true }
+tower = { workspace = true, features = ["util"] }
+
+# The image build lays the kbve.com site's rendered templates over these stubs.
+[package.metadata.askama]
+dirs = ["templates"]

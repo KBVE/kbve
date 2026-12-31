@@ -51,9 +51,6 @@ const mapdbDataPath = resolve(generatedDir, 'mapdb-data.json');
 const runtimeFileName = 'professiondb-runtime.json';
 const runtimeOutputPath = resolve(generatedDir, runtimeFileName);
 const DEFAULT_HARVEST_WEIGHT = 100;
-const RUNTIME_SYNC_TARGETS = [
-	resolve(repoRoot, 'apps/rareicon/unity/Assets/StreamingAssets'),
-];
 
 const ENUM_PREFIX = {
 	category: 'PROFESSION_CATEGORY_',
@@ -171,7 +168,7 @@ function ensureDir(path) {
 function loadNodeHarvestWeights() {
 	if (!existsSync(mapdbDataPath)) {
 		throw new Error(
-			`professiondb: ${mapdbDataPath} missing — run astro-kbve:sync:mapdb before sync:professiondb`,
+			`professiondb: ${mapdbDataPath} missing — run data-codegen:sync-mapdb before sync:professiondb`,
 		);
 	}
 	const raw = JSON.parse(readFileSync(mapdbDataPath, 'utf8'));
@@ -225,7 +222,6 @@ function main() {
 	writeFileSync(outputBinPath, wire);
 	console.log(`Wrote ${outputBinPath} (${wire.length} bytes)`);
 
-	// Tables sit beside the registry and follow the runtime view to every mirror.
 	const localeArtifacts = encodeLocaleTables(locales, 'professiondb');
 	for (const { table, encoded } of localeArtifacts) {
 		writeFileSync(
@@ -243,22 +239,6 @@ function main() {
 	const runtimeJson = JSON.stringify(runtimeView, null, 2) + '\n';
 	writeFileSync(runtimeOutputPath, runtimeJson);
 	console.log(`Wrote ${runtimeOutputPath}`);
-	for (const dir of RUNTIME_SYNC_TARGETS) {
-		ensureDir(dir);
-		const dest = resolve(dir, runtimeFileName);
-		writeFileSync(dest, runtimeJson);
-		console.log(`Synced ${dest}`);
-		for (const { table, encoded } of localeArtifacts) {
-			writeFileSync(
-				resolve(dir, `professiondb.${table.locale}.json`),
-				JSON.stringify(table),
-			);
-			writeFileSync(
-				resolve(dir, `professiondb.${table.locale}.binpb`),
-				encoded,
-			);
-		}
-	}
 
 	generateXref();
 }

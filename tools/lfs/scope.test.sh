@@ -29,8 +29,8 @@ run() {
 # Each game resolves to its own Forgejo repo, not the root endpoint.
 out=$(run apps/herbmail)
 check "herbmail scope finds herbmail" "KBVE/herbmail.git/info/lfs" "$out"
-out=$(run apps/cryptothrone)
-check "cryptothrone scope finds cryptothrone" "KBVE/cryptothrone.git/info/lfs" "$out"
+out=$(run apps/arcade)
+check "arcade scope finds arcade" "KBVE/arcade.git/info/lfs" "$out"
 
 # cleanroom and herbmail were absent from the five-game loop this replaced, so
 # a build over their trees pulled nothing and shipped pointer stubs.

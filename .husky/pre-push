@@ -4,11 +4,21 @@
 #
 # No-op for repos / refs that don't have any LFS-tracked content,
 # so contributors who only touch non-Unity code see zero overhead.
+
+# The ref list is read once: the role guard, git-lfs and the game check below all want it.
+refs=$(cat)
+
+# Roles first (AGENTS.md): tools/hooks/pre-push --guard refuses an agent worker's push
+# of dev, main or a tag, and runs before git-lfs is asked for anything.
+guard="$(git rev-parse --show-toplevel 2>/dev/null || echo .)/tools/hooks/pre-push"
+if [ -f "$guard" ]; then
+    printf '%s\n' "$refs" | sh "$guard" --guard "$@" || exit $?
+fi
+
 command -v git-lfs >/dev/null 2>&1 || { echo >&2 "\nThis repository is configured for Git LFS but 'git-lfs' was not found on your path. If you no longer wish to use Git LFS, remove this hook by deleting the 'pre-push' file in the hooks directory (set by 'core.hookspath'; usually '.git/hooks').\n"; exit 2; }
 
 # git lfs pre-push consumes stdin, but that ref list is also what tells us which
-# game a push touches, so buffer it and feed both.
-refs=$(cat)
+# game a push touches, so it was buffered above and feeds both.
 printf '%s\n' "$refs" | git lfs pre-push "$@" || exit $?
 
 # Every game's bytes land in the root .lfsconfig endpoint above, and Forgejo
@@ -21,7 +31,7 @@ root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 [ -x "$root/kbve.sh" ] || exit 0
 zero=0000000000000000000000000000000000000000
 
-for game in chuck rareicon rentearth arpg cryptothrone cleanroom herbmail arcade; do
+for game in chuck rareicon arpg cleanroom herbmail arcade; do
     prefix=$("$root/kbve.sh" -lfs "$game" path 2>/dev/null) || continue
     [ -n "$prefix" ] || continue
 

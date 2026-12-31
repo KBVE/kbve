@@ -10,18 +10,13 @@
  *   packages/data/codegen/generated/itemdb-data.json      (camelCase + enum prefixes)
  *   packages/data/codegen/generated/itemdb-data.binpb     (wire-format proto binary)
  *
- * Outputs (per-game sync — Unity-friendly, raw frontmatter):
- *   apps/rareicon/unity/Assets/StreamingAssets/itemdb.json
- *     — { version, count, entries: [...snake_case frontmatter...] }
- *     Mirrors the gen-mapdb-data.mjs wrapper convention so Newtonsoft can
- *     deserialise directly into an ItemDBBundle POCO (see ItemDBDef.cs).
- *   apps/rareicon/unity/Assets/StreamingAssets/itemdb.binpb
- *     — Byte-for-byte copy of the central binpb. Lets future Burst / uniti
- *     paths consume the same wire format.
+ * Outputs (per-game sync): SYNC_TARGETS, each getting itemdb.json as
+ *   { version, count, entries: [...snake_case frontmatter...] } and a copy of the
+ *   central binpb.
  *
  * Usage:
  *   node packages/data/codegen/gen-itemdb-data.mjs
- *   moon run astro-kbve:sync-itemdb
+ *   moon run data-codegen:sync-itemdb
  */
 
 import {
@@ -49,34 +44,13 @@ const GENERATED_DIR = resolve(__dirname, 'generated');
 const CENTRAL_JSON = resolve(GENERATED_DIR, 'itemdb-data.json');
 const CENTRAL_BINPB = resolve(GENERATED_DIR, 'itemdb-data.binpb');
 // Web bundle: snake_case + bare enums, shaped { items: [...] } to match the
-// generated zod ItemRegistry/Item types verbatim. Lets TS consumers (cryptothrone)
+// generated zod ItemRegistry/Item types verbatim. Lets TS consumers
 // import the canonical `Item` type instead of hand-rolling a second shape. The
 // camelCase CENTRAL_JSON stays the proto-canonical artifact for Unreal/binpb.
 const WEB_JSON = resolve(GENERATED_DIR, 'itemdb.json');
 
-// Per-game sync targets — each Unity game mirrors both formats into its
-// StreamingAssets so the runtime loader finds them at boot, and gets
-// ItemId.Generated.cs / ItemDBRefMap.Generated.cs dropped into Scripts/
-// so new mdx entries flow through to C# without any handwritten edits.
 const SYNC_TARGETS = [
 	{
-		name: 'rareicon',
-		streamingAssetsDir: resolve(
-			repoRoot,
-			'apps/rareicon/unity/Assets/StreamingAssets',
-		),
-		itemIdPath: resolve(
-			repoRoot,
-			'apps/rareicon/unity/Assets/_RareIcon/Scripts/ECS/DB/Items/Data/ItemId.Generated.cs',
-		),
-		refMapPath: resolve(
-			repoRoot,
-			'apps/rareicon/unity/Assets/_RareIcon/Scripts/ECS/DB/Items/Data/ItemDBRefMap.Generated.cs',
-		),
-	},
-	{
-		// Godot rather than Unity: it reads the same two files out of its own asset
-		// folder and has no use for the generated C#, so it names no C# paths.
 		name: 'friendslop',
 		streamingAssetsDir: resolve(
 			repoRoot,
@@ -84,15 +58,6 @@ const SYNC_TARGETS = [
 		),
 	},
 ];
-
-// mdx `ref` slugs whose PascalCase would not match the existing ItemId
-// enum member name. Empty by convention — every item's enum member name
-// is the PascalCase of its mdx ref, with no manual aliasing.
-const ENUM_NAME_ALIAS = {};
-
-// Reserved for items that ever need a stable numeric id before their mdx
-// file is authored. Empty under steady state, every item is mdx-first.
-const LEGACY_ITEMS = [];
 
 // Astro-only fields that have no place in the game-side JSON.
 const ASTRO_ONLY = new Set([
@@ -235,117 +200,32 @@ function ensureDir(path) {
 	if (!existsSync(path)) mkdirSync(path, { recursive: true });
 }
 
-function pascalCase(slug) {
-	return slug
-		.split('-')
-		.filter(Boolean)
-		.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-		.join('');
-}
-
-function enumNameForRef(ref) {
-	return ENUM_NAME_ALIAS[ref] ?? pascalCase(ref);
-}
-
-function buildEnumMembers(records) {
-	const byName = new Map();
-	const members = [];
-	for (const r of records) {
-		const name = enumNameForRef(r.ref);
-		if (byName.has(name)) {
-			throw new Error(
-				`Duplicate ItemId name '${name}' — refs '${r.ref}' and '${byName.get(name)}' both resolve to it`,
-			);
-		}
-		if (r.key > 65535) {
-			throw new Error(
-				`Item '${r.ref}' has key ${r.key} which overflows ushort; ItemId enum is repr u16`,
-			);
-		}
-		byName.set(name, r.ref);
-		members.push({ name, id: r.key, ref: r.ref });
+function assertUniqueKeys(records) {
+	const byKey = new Map();
+	for (const { key, ref } of records) {
+		if (key > 65535) throw new Error(`Item '${ref}' has key ${key}, over the u16 the games store`);
+		if (byKey.has(key)) throw new Error(`Items '${byKey.get(key)}' and '${ref}' both have key ${key}`);
+		byKey.set(key, ref);
 	}
-	for (const legacy of LEGACY_ITEMS) {
-		if (byName.has(legacy.name)) continue;
-		byName.set(legacy.name, null);
-		members.push({ name: legacy.name, id: legacy.id });
-	}
-	const byId = new Map();
-	for (const m of members) {
-		if (byId.has(m.id)) {
-			throw new Error(
-				`Duplicate ItemId numeric id ${m.id}: '${m.name}' collides with '${byId.get(m.id)}'`,
-			);
-		}
-		byId.set(m.id, m.name);
-	}
-	members.sort((a, b) => a.id - b.id);
-	return members;
-}
-
-function emitItemIdSource(members) {
-	const lines = [
-		'// <auto-generated/>',
-		'// Source: packages/data/codegen/gen-itemdb-data.mjs',
-		'// Regenerate: moon run astro-kbve:sync-itemdb',
-		'',
-		'namespace RareIcon',
-		'{',
-		'    /// <summary>mdx-driven item identifiers. Numeric values are each mdx `key`; legacy-only members live in the 60000+ range until they graduate to mdx.</summary>',
-		'    public enum ItemId : ushort',
-		'    {',
-	];
-	for (const m of members) {
-		const comment = m.ref ? `  // ${m.ref}` : '  // legacy';
-		lines.push(`        ${m.name} = ${m.id},${comment}`);
-	}
-	lines.push('    }');
-	lines.push('}');
-	return lines.join('\n') + '\n';
-}
-
-function emitRefMapSource(members) {
-	const mdxMembers = members.filter((m) => m.ref);
-	const lines = [
-		'// <auto-generated/>',
-		'// Source: packages/data/codegen/gen-itemdb-data.mjs',
-		'// Regenerate: moon run astro-kbve:sync-itemdb',
-		'',
-		'using System.Collections.Generic;',
-		'',
-		'namespace RareIcon',
-		'{',
-		'    /// <summary>Generated mdx ref → <see cref="ItemId"/> lookup. <see cref="ItemDB"/> walks <see cref="ItemDBCache"/> and resolves each entry through this map to materialise its blittable <see cref="ItemDef"/>.</summary>',
-		'    public static class ItemDBRefMap',
-		'    {',
-		'        public static readonly IReadOnlyDictionary<string, ItemId> RefToId = new Dictionary<string, ItemId>',
-		'        {',
-	];
-	for (const m of mdxMembers) {
-		lines.push(`            { "${m.ref}", ItemId.${m.name} },`);
-	}
-	lines.push('        };');
-	lines.push('    }');
-	lines.push('}');
-	return lines.join('\n') + '\n';
 }
 
 function main() {
 	const locales = collectLocales();
 	const records = loadAllMdx(locales);
 	console.log(`Loaded ${records.length} items from MDX`);
+	assertUniqueKeys(records);
 
-	// 1. Unity-friendly bundle (raw snake_case, wrapped).
-	const unityEntries = records.map(stripAstroFields);
-	const unityBundle = {
+	// 1. Per-game bundle (raw snake_case, wrapped).
+	const entries = records.map(stripAstroFields);
+	const bundle = {
 		version: 1,
-		count: unityEntries.length,
-		entries: unityEntries,
+		count: entries.length,
+		entries,
 	};
-	const unityJson = JSON.stringify(unityBundle, null, 2) + '\n';
+	const bundleJson = JSON.stringify(bundle, null, 2) + '\n';
 
 	// 2. Proto-canonical bundle (camelCase + enum prefixes) for cross-lang.
-	const protoItems = unityEntries.map((entry) =>
+	const protoItems = entries.map((entry) =>
 		protoTransform(stripNonProtoFields(entry)),
 	);
 	const protoBundle = { items: protoItems };
@@ -366,25 +246,15 @@ function main() {
 
 	writeFileSync(
 		WEB_JSON,
-		JSON.stringify({ items: unityEntries }, null, 2) + '\n',
+		JSON.stringify({ items: entries }, null, 2) + '\n',
 	);
 	console.log(`Wrote ${WEB_JSON}`);
 
-	// 5. Build ItemId enum + ref map from mdx + legacy holdouts.
-	const members = buildEnumMembers(records);
-	const itemIdSource = emitItemIdSource(members);
-	const refMapSource = emitRefMapSource(members);
-	const mdxCount = members.filter((m) => m.ref).length;
-	const legacyCount = members.length - mdxCount;
-	console.log(
-		`Built ItemId enum: ${members.length} members (${mdxCount} mdx + ${legacyCount} legacy)`,
-	);
-
-	// 6. Sync per-game.
+	// 5. Sync per-game.
 	const localeArtifacts = encodeLocaleTables(locales, 'itemdb');
 	for (const t of SYNC_TARGETS) {
 		ensureDir(t.streamingAssetsDir);
-		writeFileSync(resolve(t.streamingAssetsDir, 'itemdb.json'), unityJson);
+		writeFileSync(resolve(t.streamingAssetsDir, 'itemdb.json'), bundleJson);
 		writeFileSync(resolve(t.streamingAssetsDir, 'itemdb.binpb'), wire);
 		for (const { table, encoded } of localeArtifacts) {
 			writeFileSync(
@@ -397,15 +267,6 @@ function main() {
 			);
 		}
 		console.log(`Synced ${t.name} → ${t.streamingAssetsDir}`);
-		// The generated C# is for the Unity consumers; a target that names no
-		// paths for it is one that reads the data another way.
-		if (!t.itemIdPath || !t.refMapPath) continue;
-		ensureDir(dirname(t.itemIdPath));
-		ensureDir(dirname(t.refMapPath));
-		writeFileSync(t.itemIdPath, itemIdSource);
-		writeFileSync(t.refMapPath, refMapSource);
-		console.log(`         ${t.itemIdPath}`);
-		console.log(`         ${t.refMapPath}`);
 	}
 }
 

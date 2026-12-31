@@ -11,10 +11,10 @@ $schema: 'https://moonrepo.dev/schemas/workspace.json'
 #   so a glob there is exact and a new crate needs no edit here.
 #
 #   apps/ and packages/ are not. They nest unevenly -- apps/mc,
-#   apps/kbve/astro-kbve, apps/arpg/server -- so covering them takes
+#   apps/kbve/web, apps/arpg/server -- so covering them takes
 #   globs two to four segments deep, and those match four directory basenames
 #   that repeat: kbve, relay, server, web. 'apps/*/*/*' alone fails the graph
-#   outright on apps/agones/{arpg,cryptothrone}/server. A glob would also pull
+#   outright on apps/agones/arpg/server. A glob would also pull
 #   in every project that has not been ported yet, as an empty task-less entry
 #   that turns up in `moon check --all`.
 #
@@ -28,11 +28,9 @@ projects:
         - 'crates/*'
         - 'schemas/*'
 
-        # The Unreal plugins. Same reasoning: packages/unreal is flat, every
-        # directory in it is a plugin with a .uplugin and a moon.yml, and the
-        # names are unique across the graph. They were never registered at all
-        # -- the plugin build matrix read them out of the dispatch manifest.
-        - 'packages/unreal/*'
+        # The Unreal plugins. Same reasoning: unreal/ is flat and the names are
+        # unique across the graph.
+        - 'unreal/*'
 
         # The arcade. Same three properties as the two above -- flat, every
         # directory is a project with a moon.yml, names unique across the graph
@@ -58,8 +56,9 @@ projects:
         # Release tooling: resolves a <project>@<version> tag against the graph.
         release-tools: 'tools/release'
 
-        # Screens the folders tools/git-mirror/public.toml lists for what must never be published.
-        git-mirror: 'tools/git-mirror'
+
+        # Writes the KBVERegistry plugin's USTRUCTs and decoders from kbve-proto's descriptor set.
+        protoc-gen-kbve-ue: 'tools/protoc-gen-kbve-ue'
 
         # Holds the Unreal plugins to one license, version and URL baseline.
         unreal-check: 'tools/unreal-check'
@@ -90,6 +89,13 @@ projects:
         codex: 'tools/codex'
         openrouter: 'tools/openrouter'
 
+        # Git and Claude Code hooks that hold agents to the roles in AGENTS.md:
+        # pre-push is called from .husky/pre-push.
+        hooks: 'tools/hooks'
+        # Frees the disk parallel sessions fill: backup branches and worktrees whose
+        # work has landed on dev, and the cargo target dirs they built in.
+        reclaim: 'tools/reclaim'
+
         # Builds the deploy matrix in deploy.yml off the 'service' tag.
         deploy-tools: 'tools/deploy'
 
@@ -112,8 +118,16 @@ projects:
         # cannot model.
         ci-tools: 'tools/ci'
 
+        # The WireGuard network's inventory, and the scripts that write the
+        # hub's peer list, tunnel configs and DNS records from it.
+        wg: 'tools/wg'
+
         # Docker publishing helpers, shared by the release lane.
         docker-tools: 'tools/docker'
+
+        # Setup and upkeep for the Windows hosts: the stream host, the machine
+        # check and the agent worker account.
+        windows: 'tools/windows'
 
         # LFS materialization, shared by every engine lane.
         lfs-tools: 'tools/lfs'
@@ -158,16 +172,12 @@ projects:
         # pointing at a fork; both had a dispatch manifest entry and no moon.yml,
         # so no release tag could name them.
         unreal-chuck: 'apps/chuckrpg/unreal'
-        unreal-rareicon: 'apps/rareicon/unreal'
 
         # Sites
         chuckrpg-web: 'apps/chuckrpg/web'
-        astro-kbve: 'apps/kbve/astro-kbve'
-        astro-cryptothrone: 'apps/cryptothrone/web'
         rareicon-web: 'apps/rareicon/web'
 
         # Browser suites for those sites
-        astro-cryptothrone-e2e: 'apps/cryptothrone/web/e2e'
         irc-e2e: 'services/chat/e2e'
 
         # A site and its own suite in one project
@@ -221,6 +231,18 @@ projects:
         # where they are until each is shown to be shared rather than a
         # product's own backend.
         kbve-gate: 'services/api/gate'
+        kbve-mc: 'services/api/mc'
+        kbve-osrs: 'services/api/osrs'
+        kbve-profile: 'services/api/profile'
+        agent: 'services/agent'
+        geoatlas: 'apps/geoatlas'
+        godot-ecs: 'godot/ecs'
+        godot-supabase: 'godot/supabase'
+        base-browser: 'docker/browser'
+        base-godot: 'docker/godot'
+        forum: 'services/forum'
+        wallet: 'services/wallet'
+        irc-relay: 'services/chat/irc-relay'
 
         # Rust services still under apps/; the libraries moved to crates/.
         agones-shim: 'apps/agones/shim'
@@ -229,11 +251,8 @@ projects:
         agones-factorio-relay: 'apps/agones/factorio/relay'
         agones-palworld-relay: 'apps/agones/palworld/relay'
         arpg-server: 'apps/arpg/server'
-        axum-cryptothrone: 'apps/cryptothrone/api'
-        axum-kbve: 'apps/kbve/axum-kbve'
         kbve-web: 'apps/kbve/web'
         axum-rentearth: 'apps/rentearth/axum-rentearth'
-        cryptothrone-server: 'apps/cryptothrone/gameserver'
         discordsh-bot: 'apps/discordsh/bot'
         factorio-ctl: 'services/factorio-ctl'
         firecracker-ctl: 'services/firecracker'
@@ -245,7 +264,7 @@ projects:
         kbve-kubectl: 'services/kubectl'
         kilobase: 'services/kilobase'
         reel: 'services/media/reel'
-        rows: 'apps/rows'
+        rows: 'services/rows'
 
         # Godot
         godot-friendslop: 'apps/friendslop/godot-friendslop'
@@ -300,8 +319,6 @@ projects:
         aria2-proxy-e2e: 'services/aria2/e2e'
         mail-e2e: 'services/mail/e2e'
         arpg-e2e: 'apps/arpg/e2e'
-        astro-kbve-e2e: 'apps/kbve/astro-kbve-e2e'
-        axum-kbve-e2e: 'apps/kbve/axum-kbve-e2e'
         devops-e2e: 'packages/npm/devops-e2e'
         droid-e2e: 'packages/npm/droid-e2e'
         firecracker-ctl-e2e: 'services/firecracker/e2e'
@@ -310,6 +327,7 @@ projects:
         laser-e2e: 'packages/npm/laser-e2e'
 
         # Shared data and schemas
+        data-codegen: 'packages/data/codegen'
         data-i18n: 'packages/data/i18n'
         data-proto: 'packages/data/proto'
         data-sql: 'packages/data/sql'
@@ -328,7 +346,6 @@ projects:
         cityvote: 'apps/cityvote'
         postgres-meta: 'services/postgres-meta'
         chuckrpg: 'apps/chuckrpg'
-        cryptothrone: 'apps/cryptothrone'
         discordsh: 'apps/discordsh'
         herbmail: 'apps/herbmail'
         memesh: 'apps/memesh'
@@ -336,9 +353,7 @@ projects:
         # Game clients and engines
         agones-palworld-chef-food: 'apps/agones/palworld/mods/chef_paldon_yumsay'
         kbve-react-native: 'apps/kbve/kbve-react-native'
-        unity-rareicon: 'apps/rareicon/unity'
         unreal-cleanroom: 'apps/chuckrpg/cleanroom'
-        unreal-rentearth: 'apps/rentearth/unreal-rentearth'
 
         # Remaining
         graph: 'services/graph'

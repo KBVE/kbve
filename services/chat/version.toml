@@ -1,2 +1,4 @@
-version = "0.1.32"
+version = "0.1.47"
+image = "irc-gateway"
+context = "."
 publish = true

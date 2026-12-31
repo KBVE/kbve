@@ -51,7 +51,7 @@ catalog:
     '@types/react': 19.3.4
     '@types/react-dom': 19.3.0
     '@types/three': 0.187.0
-    '@vitest/web-worker': 5.0.5
+    '@vitest/web-worker': 5.1.2
     astro: 7.5.3
     bitecs: 0.4.0
     clsx: ^2.1.1
@@ -76,7 +76,7 @@ catalog:
     typegpu: 0.12.8
     typescript: 6.0.3
     vite: 8.4.6
-    vitest: 5.0.5
+    vitest: 5.1.2
     zod: ^4.5.4
     '@astrojs/markdown-remark': ^7.4.0
     '@playwright/test': ^1.64.1

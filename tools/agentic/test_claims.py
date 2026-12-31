@@ -555,7 +555,7 @@ class Harness(Case):
 @unittest.skipUnless(
     sys.platform == "darwin" and shutil.which("git"), "needs git on macOS"
 )
-# tools/reclaim comes over after this folder does.
+# A checkout without tools/reclaim has nothing to run.
 @unittest.skipUnless(
     (HERE.parent / "reclaim/reclaim.sh").exists(), "tools/reclaim is not in this tree"
 )
@@ -585,7 +585,7 @@ class Reclaim(Case):
             shutil.copy(HERE.parent / tool, to)
         (self.repo / ".gitignore").write_text("target/\n")
         (self.repo / "target/debug/deps").mkdir(parents=True)
-        self.g("init", "-q", "-b", "main")
+        self.g("init", "-q", "-b", "dev")
         self.g("add", ".gitignore", "tools")
         self.g("commit", "-q", "-m", "one")
         self.g("remote", "add", "origin", str(self.repo))
