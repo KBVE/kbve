@@ -12,10 +12,10 @@ COPY . .
 RUN --mount=type=cache,target=/usr/local/cargo/registry,id=kbve-bbs-cargo-registry \
     --mount=type=cache,target=/usr/local/cargo/git,id=kbve-bbs-cargo-git \
     --mount=type=cache,target=/usr/local/sccache,id=kbve-bbs-sccache \
-    --mount=type=cache,target=/app/target,id=kbve-bbs-target \
+    --mount=type=cache,target=/app/dist/target,id=kbve-bbs-target \
     cargo build --release -p kbve-bbs && \
-    strip target/release/kbve-bbs && \
-    cp target/release/kbve-bbs /app/kbve-bbs
+    strip dist/target/release/kbve-bbs && \
+    cp dist/target/release/kbve-bbs /app/kbve-bbs
 
 FROM --platform=linux/amd64 ghcr.io/kbve/kbve/base-runtime:0.2.8 AS runtime
 
