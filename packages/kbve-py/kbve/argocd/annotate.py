@@ -9,16 +9,16 @@ This script can:
 
 Usage:
     # Add annotations to all applications
-    ./annotate.py --mode add --apps-dir apps/kube
+    ./annotate.py --mode add --apps-dir kube
 
     # Validate existing annotations
-    ./annotate.py --mode validate --apps-dir apps/kube
+    ./annotate.py --mode validate --apps-dir kube
 
     # Check for drift (dry-run)
-    ./annotate.py --mode drift --apps-dir apps/kube
+    ./annotate.py --mode drift --apps-dir kube
 
     # Generate coverage report
-    ./annotate.py --mode report --apps-dir apps/kube --output report.json
+    ./annotate.py --mode report --apps-dir kube --output report.json
 """
 
 import argparse

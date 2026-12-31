@@ -9,16 +9,16 @@ This script:
 
 Usage:
     # Label all resources based on ArgoCD Application annotations
-    ./label_resources.py --mode label --apps-dir apps/kube
+    ./label_resources.py --mode label --apps-dir kube
 
     # Validate existing labels match ArgoCD annotations
-    ./label_resources.py --mode validate --apps-dir apps/kube
+    ./label_resources.py --mode validate --apps-dir kube
 
     # Check for drift (dry-run)
-    ./label_resources.py --mode drift --apps-dir apps/kube
+    ./label_resources.py --mode drift --apps-dir kube
 
     # Report on label coverage
-    ./label_resources.py --mode report --apps-dir apps/kube --output report.json
+    ./label_resources.py --mode report --apps-dir kube --output report.json
 """
 
 import argparse

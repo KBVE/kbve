@@ -7,6 +7,8 @@ metadata:
         kbve.com/category: application
         kbve.com/stack: supabase
         kbve.com/managed-by: argocd
+    annotations:
+        secret.reloader.stakater.com/reload: supabase-shared
 spec:
     replicas: 1
     selector:

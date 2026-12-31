@@ -16,7 +16,7 @@ describe('argocd generated schema', () => {
 		sync: { status: 'Synced', revision: 'abc123' },
 		repo_url: 'https://github.com/KBVE/kbve',
 		target_revision: 'main',
-		path: 'apps/kube/herbmail',
+		path: 'kube/herbmail',
 		created_at: '2026-06-18T00:00:00Z',
 	};
 

@@ -10,7 +10,7 @@ use std::time::Instant;
 use uuid::Uuid;
 
 const CLUSTER: &str =
-    include_str!("../../../../apps/kube/rabbitmq/manifests/rabbitmq-cluster.yaml");
+    include_str!("../../../../kube/rabbitmq/manifests/rabbitmq-cluster.yaml");
 const ZONE: i32 = 42;
 
 fn docker(args: &[&str]) -> String {
