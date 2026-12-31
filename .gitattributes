@@ -76,3 +76,6 @@ apps/rentearth/game/assets/**/*.glb filter=lfs diff=lfs merge=lfs -text
 # ChuckRPG models and their Aseprite source live in the hosted workspace LFS.
 apps/chuckrpg/game/**/*.glb filter=lfs diff=lfs merge=lfs -text
 apps/chuckrpg/game/**/*.aseprite filter=lfs diff=lfs merge=lfs -text
+apps/chuckrpg/game/public/models/**/*.png filter=lfs diff=lfs merge=lfs -text
+apps/chuckrpg/game/public/textures/flowers.png filter=lfs diff=lfs merge=lfs -text
+apps/chuckrpg/game/public/textures/reeds.png filter=lfs diff=lfs merge=lfs -text
