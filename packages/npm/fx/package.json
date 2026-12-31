@@ -35,7 +35,7 @@
 		"LICENSE"
 	],
 	"dependencies": {
-		"typegpu": "0.11.8"
+		"typegpu": "0.12.12"
 	},
 	"devDependencies": {
 		"@webgpu/types": "^0.1.60"

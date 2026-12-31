@@ -291,8 +291,8 @@ catalogs:
       specifier: 0.187.0
       version: 0.187.0
     typegpu:
-      specifier: 0.12.8
-      version: 0.12.8
+      specifier: 0.12.12
+      version: 0.12.12
     typescript:
       specifier: 6.0.3
       version: 6.0.3
@@ -1535,7 +1535,7 @@ importers:
         version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       typegpu:
         specifier: 'catalog:'
-        version: 0.12.8
+        version: 0.12.12
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -2332,7 +2332,7 @@ importers:
     dependencies:
       typegpu:
         specifier: 'catalog:'
-        version: 0.12.8
+        version: 0.12.12
     devDependencies:
       '@webgpu/types':
         specifier: ^0.1.60
@@ -14182,11 +14182,6 @@ packages:
 
   typegpu@0.12.12:
     resolution: {integrity: sha512-9z8WEwChP06BvlUJFytRMfrsXkGIQO6SO9ffClbkbrUya3oe8w/Fag/DVGtV0gUbnKKI9jTlAm09UHJvJfwFdA==}
-    engines: {node: '>=12.20.0'}
-    hasBin: true
-
-  typegpu@0.12.8:
-    resolution: {integrity: sha512-OC9fDTH9YVA7IYqh8B4QF+2ADdNfy7q5YfBsI42EVk04+VLezTfrs+PVoqj8Pv+ewgOC/vjbbFmSugVrPwCsMw==}
     engines: {node: '>=12.20.0'}
     hasBin: true
 
@@ -26230,6 +26225,25 @@ snapshots:
       svgo: 4.1.0
       uglify-js: 3.19.3
 
+  minimizer-webpack-plugin@5.16.3(@swc/core@1.16.32(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.4(@types/node@24.19.2))(svgo@4.1.0)(uglify-js@3.19.3)(webpack@5.114.4):
+    dependencies:
+      jest-worker: 27.5.1
+      schema-utils: 4.8.8(webpack@5.114.4)
+      terser: 5.51.4
+      webpack: 5.114.4(@swc/core@1.16.32(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.4(@types/node@24.19.2))(svgo@4.1.0)(uglify-js@3.19.3)(webpack-cli@7.2.3)
+    optionalDependencies:
+      '@swc/core': 1.16.32(@swc/helpers@0.5.24)
+      clean-css: 5.3.3
+      cssnano: 9.9.0(postcss@8.5.35)
+      csso: 5.0.5
+      esbuild: 0.28.2
+      html-minifier-terser: 7.2.0
+      lightningcss: 1.33.0
+      postcss: 8.5.35
+      sharp: 0.35.4(@types/node@24.19.2)
+      svgo: 4.1.0
+      uglify-js: 3.19.3
+
   minipass@7.1.3: {}
 
   minizlib@3.1.0:
@@ -29209,12 +29223,6 @@ snapshots:
       tsover-runtime: 0.0.7
       typed-binary: 4.3.5
 
-  typegpu@0.12.8:
-    dependencies:
-      tinyest: 0.3.4
-      tsover-runtime: 0.0.7
-      typed-binary: 4.3.5
-
   typesafe-path@0.2.2: {}
 
   typescript-auto-import-cache@0.3.6:
@@ -29891,6 +29899,44 @@ snapshots:
       graceful-fs: 4.2.11
       mime-db: 1.54.0
       minimizer-webpack-plugin: 5.16.3(@swc/core@1.16.32(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.0.2(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.4(@types/node@24.19.2))(svgo@4.1.0)(uglify-js@3.19.3)(webpack@5.114.4)
+      schema-utils: 4.8.8(webpack@5.114.4)
+      tapable: 2.3.6
+      watchpack: 2.8.1
+      webpack-sources: 3.8.1
+    optionalDependencies:
+      webpack-cli: 7.2.3(js-yaml@5.2.2)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.114.4)
+    transitivePeerDependencies:
+      - '@minify-html/node'
+      - '@napi-rs/image'
+      - '@swc/core'
+      - '@swc/css'
+      - '@swc/html'
+      - clean-css
+      - cssnano
+      - csso
+      - esbuild
+      - html-minifier-terser
+      - imagemin
+      - lightningcss
+      - postcss
+      - sharp
+      - svgo
+      - uglify-js
+
+  webpack@5.114.4(@swc/core@1.16.32(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.4(@types/node@24.19.2))(svgo@4.1.0)(uglify-js@3.19.3)(webpack-cli@7.2.3):
+    dependencies:
+      '@types/estree': 1.0.9
+      '@types/json-schema': 7.0.15
+      '@webassemblyjs/ast': 1.14.1
+      '@webassemblyjs/wasm-edit': 1.14.1
+      '@webassemblyjs/wasm-parser': 1.14.1
+      browserslist: 4.28.8
+      chrome-trace-event: 1.0.4
+      enhanced-resolve: 5.27.3
+      events: 3.3.0
+      graceful-fs: 4.2.11
+      mime-db: 1.54.0
+      minimizer-webpack-plugin: 5.16.3(@swc/core@1.16.32(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.4(@types/node@24.19.2))(svgo@4.1.0)(uglify-js@3.19.3)(webpack@5.114.4)
       schema-utils: 4.8.8(webpack@5.114.4)
       tapable: 2.3.6
       watchpack: 2.8.1
