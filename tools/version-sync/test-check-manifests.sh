@@ -1,5 +1,5 @@
 #!/bin/sh
-# Exercises only synthetic source trees, never an opted-in deployment tree.
+# Checks a local kube checkout, then synthetic trees, never an opted-in tree.
 set -eu
 
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -21,6 +21,14 @@ expect() {
         failed=1
     fi
 }
+
+# The project docs are comparable only where the checkout has its own kube/.
+# The external opt-in is unset above so tests never read an external tree.
+if [ -d "$root/kube" ]; then
+    expect 'the tree as it stands agrees' 0 '' "$here/check-manifests.sh"
+else
+    echo 'skip  the tree as it stands (no kube/ here, so the docs name manifests that are not)'
+fi
 
 script="$tmp/tools/version-sync/check-manifests.sh"
 mkdir -p "$tmp/tools/version-sync" "$tmp/docs/project" "$tmp/apps/demo"

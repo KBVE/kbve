@@ -30,3 +30,6 @@ inputs, including project names, reference paths, ports, versions and SSH host
 key fingerprints. Use only approved source inputs and treat output accordingly.
 The external check is uncached and is not part of the default `check` CI task.
 `version-sync:test` includes offline synthetic manifest tests.
+Those tests also check the local checkout when it has `kube/`, or report a skip
+otherwise. They explicitly unset `VERSION_SYNC_MANIFEST_ROOT` before that check
+and never use an inherited external deployment root.
