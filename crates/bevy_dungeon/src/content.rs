@@ -202,7 +202,7 @@ fn pick_template(pool: &[RoomTemplate], rng: &mut impl Rng) -> (String, String) 
 
 // ── Item registry (proto-driven) ────────────────────────────────────
 //
-// Item definitions are now loaded from the embedded itemdb.json via the
+// Item definitions are loaded from kbve-registry's itemdb via the
 // proto_bridge module. The hardcoded arrays have been removed.
 
 /// All consumable item definitions, loaded from the proto item database.
@@ -448,7 +448,7 @@ fn loot_tables() -> &'static [LootTable] {
 
 /// Roll a loot drop from the given table. Returns item_id or None.
 pub fn roll_loot(table_id: &str) -> Option<&'static str> {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     let table = loot_tables().iter().find(|t| t.id == table_id)?;
     if rng.random_range(0.0f32..1.0) >= table.drop_chance {
         return None;
@@ -611,7 +611,7 @@ fn gear_loot_tables() -> &'static [GearLootTable] {
 
 /// Roll a gear loot drop from the given table. Returns gear_id or None.
 pub fn roll_gear_loot(table_id: &str) -> Option<&'static str> {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     let table = gear_loot_tables().iter().find(|t| t.id == table_id)?;
     if rng.random_range(0.0f32..1.0) >= table.drop_chance {
         return None;
@@ -635,7 +635,7 @@ pub fn roll_gear_loot(table_id: &str) -> Option<&'static str> {
 /// Spawn an enemy scaled to the current room index.
 /// Picks randomly from the proto NPC database, filtered by level.
 pub fn spawn_enemy(room_index: u32) -> EnemyState {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     let level: i32 = match room_index {
         0..=1 => 1,
         2..=3 => 2,
@@ -645,7 +645,7 @@ pub fn spawn_enemy(room_index: u32) -> EnemyState {
 
     let pool = proto_bridge::find_npcs_by_level(level);
     if pool.is_empty() {
-        // Fallback — should never happen with a valid npcdb.json
+        // Fallback — should never happen with a valid npc registry
         return EnemyState {
             name: "Unknown Creature".to_owned(),
             level: level as u8,
@@ -677,7 +677,7 @@ fn pick<'a>(rng: &mut impl rand::Rng, pool: &[&'a str]) -> &'a str {
 
 /// Flavor text for a normal attack. `{name}` = enemy, `{target}` = player, `{dmg}` = damage.
 pub fn flavor_attack(personality: Personality, name: &str, target: &str, dmg: i32) -> String {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     match personality {
         Personality::Aggressive => {
             let pool: &[&str] = &[
@@ -781,7 +781,7 @@ pub fn flavor_attack(personality: Personality, name: &str, target: &str, dmg: i3
 
 /// Flavor text for a heavy attack.
 pub fn flavor_heavy_attack(personality: Personality, name: &str, target: &str, dmg: i32) -> String {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     match personality {
         Personality::Aggressive => {
             let pool: &[&str] = &[
@@ -875,7 +875,7 @@ pub fn flavor_heavy_attack(personality: Personality, name: &str, target: &str, d
 
 /// Flavor text for defend/fortify.
 pub fn flavor_defend(personality: Personality, name: &str, armor: i32) -> String {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     match personality {
         Personality::Aggressive => {
             let pool: &[&str] = &[
@@ -961,7 +961,7 @@ pub fn flavor_defend(personality: Personality, name: &str, armor: i32) -> String
 
 /// Flavor text for charge (gathering power).
 pub fn flavor_charge(personality: Personality, name: &str) -> String {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     match personality {
         Personality::Aggressive => {
             let pool: &[&str] = &[
@@ -1046,7 +1046,7 @@ pub fn flavor_charge(personality: Personality, name: &str) -> String {
 
 /// Flavor text for flee.
 pub fn flavor_flee(personality: Personality, name: &str) -> String {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     match personality {
         Personality::Aggressive => {
             let pool: &[&str] = &[
@@ -1133,7 +1133,7 @@ pub fn flavor_flee(personality: Personality, name: &str) -> String {
 
 /// Flavor text for applying a debuff.
 pub fn flavor_debuff(personality: Personality, name: &str, target: &str, effect: &str) -> String {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     match personality {
         Personality::Aggressive => {
             let pool: &[&str] = &[
@@ -1220,7 +1220,7 @@ pub fn flavor_debuff(personality: Personality, name: &str, target: &str, effect:
 
 /// Flavor text for AoE attack.
 pub fn flavor_aoe(personality: Personality, name: &str, dmg: i32) -> String {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     match personality {
         Personality::Aggressive => {
             let pool: &[&str] = &[
@@ -1303,7 +1303,7 @@ pub fn flavor_aoe(personality: Personality, name: &str, dmg: i32) -> String {
 
 /// Flavor text for self-heal.
 pub fn flavor_heal(personality: Personality, name: &str, amount: i32) -> String {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     match personality {
         Personality::Aggressive => {
             let pool: &[&str] =
@@ -1384,7 +1384,7 @@ pub fn flavor_heal(personality: Personality, name: &str, amount: i32) -> String 
 
 /// Flavor text for stunned state.
 pub fn flavor_stunned(personality: Personality, name: &str) -> String {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     match personality {
         Personality::Aggressive => {
             let pool: &[&str] = &[
@@ -1470,7 +1470,7 @@ pub fn flavor_emotional_reaction(
     name: &str,
     hp_percent: f32,
 ) -> Option<String> {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
 
     // Only trigger at certain HP thresholds, and not every time (30% chance)
     if rng.random::<f32>() > 0.30 {
@@ -1632,7 +1632,7 @@ pub fn flavor_emotional_reaction(
 
 /// Flavor text for player defeating an enemy.
 pub fn flavor_death(personality: Personality, name: &str) -> String {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     match personality {
         Personality::Aggressive => {
             let pool: &[&str] = &[
@@ -1733,7 +1733,7 @@ pub fn flavor_death(personality: Personality, name: &str) -> String {
 /// - Room 5: 30% chance of 2 at 70% HP, 10% chance of 3 at 55% HP.
 /// - Boss rooms (index >= 6): always 1 boss.
 pub fn spawn_enemies(room_index: u32) -> Vec<EnemyState> {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     match room_index {
         0..=1 => vec![spawn_enemy(room_index)],
         2 => {
@@ -1911,7 +1911,7 @@ fn generate_hazards(index: u32, room_type: &RoomType, rng: &mut impl Rng) -> Vec
 /// (Legacy linear room gen — kept for test helpers.)
 #[allow(dead_code)]
 pub fn generate_room(index: u32) -> RoomState {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     let room_type = room_type_for_index(index, &mut rng);
 
     let pool: &[RoomTemplate] = match &room_type {
@@ -1946,7 +1946,7 @@ pub fn generate_room(index: u32) -> RoomState {
 
 /// Generate a hallway room (safe passage after fleeing combat).
 pub fn generate_hallway_room(index: u32) -> RoomState {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     let (name, description) = pick_template(hallway_rooms(), &mut rng);
     RoomState {
         index,
@@ -1966,7 +1966,7 @@ pub fn generate_hallway_room(index: u32) -> RoomState {
 
 /// Generate 3 random items for sale, priced by rarity + room depth.
 pub fn generate_merchant_stock(room_index: u32) -> Vec<MerchantOffer> {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     let all_items = item_registry();
     let mut indices: Vec<usize> = (0..all_items.len()).collect();
 
@@ -2055,7 +2055,7 @@ pub fn sell_price_for_gear(gear_id: &str) -> Option<i32> {
 
 /// Generate a random story event for a Story room.
 pub fn generate_story_event() -> StoryEvent {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     let events = [
         StoryEvent {
             prompt: "A mirror whispers your name...".to_owned(),
@@ -2767,7 +2767,7 @@ fn generate_resource_nodes(
 
 /// Generate a lightweight encounter room for random travel encounters.
 pub fn generate_encounter_room(depth: u32) -> RoomState {
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     let (name, description) = pick_template(combat_rooms(), &mut rng);
     let modifiers = generate_modifiers(depth, &RoomType::Combat, &mut rng);
     let hazards = generate_hazards(depth, &RoomType::Combat, &mut rng);

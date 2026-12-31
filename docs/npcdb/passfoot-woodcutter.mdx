@@ -1,0 +1,97 @@
+---
+title: 'Passfoot Woodcutter'
+template: splash
+sidebar:
+    label: 'Passfoot Woodcutter'
+    hidden: true
+description: |
+    Fells pine where the road comes down from the pass, and is heard long before being seen.
+ref: 'passfoot-woodcutter'
+id: '01MATET8JF9VZ5BV35DP2CD5XV'
+name: 'Passfoot Woodcutter'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 7
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - chuckrpg
+tags:
+    - villager
+routine:
+    stops:
+        - hour: 5.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.8
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: green-jacket
+        - slot: legs
+          item_ref: red-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'greet'
+      messages:
+          - "You will have heard us before you saw us."
+          - "Stand where I can see you. This one is coming down."
+          - "Off the pass, are you? Mind the stumps."
+    - trigger: 'chatter'
+      messages:
+          - "Pine for the roof, oak for the door. Nobody asks us about chairs."
+          - "The farm complains of the noise. We say, what noise?"
+          - "Snow on the pass, wet wood in the yard. It is one or the other."
+          - "Count your fingers of an evening. It is a good habit."
+          - "Five houses, and we cut the beams of all five."
+          - "The pines go on up until the rock starts. So shall we."
+    - trigger: 'asleep'
+      messages:
+          - "The trees will still be there in the morning."
+          - "Felling starts at five. It is not five."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+The woodcutters of the hamlet at the foot of the pass. They work in the yard of the one house, by each stop's `task`.
+
+</NpcLeaf>

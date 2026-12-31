@@ -31,11 +31,11 @@ with `moon run unr:bindgen`.
 ## Checks
 
 ```sh
-moon run unr:link-probe   # links libunr.a with the PLATFORM linker, then runs it
 cargo test -p unr
 ```
 
-`link-probe` is the one that matters for Unreal. `cargo test` links through
+A dedicated `link-probe` task (linking `libunr.a` with the platform linker,
+then running it) used to live here but was removed. `cargo test` links through
 rustc's own toolchain and stays green even when the platform linker cannot read
 the archive UBT is handed — which is a real failure mode when the Rust
 toolchain's LLVM drifts past Xcode's.

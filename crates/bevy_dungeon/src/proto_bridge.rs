@@ -1,9 +1,8 @@
 //! Bridge between the proto-driven [`ItemDb`] and the game's legacy type system.
 //!
-//! Loads all items from an embedded JSON snapshot of the Astro `/api/itemdb.json`
-//! endpoint, converts proto [`Item`] structs into the game's [`ItemDef`] and
-//! [`GearDef`] types, and exposes them via the same lookup functions that the
-//! rest of the codebase already uses.
+//! Loads all items from kbve-registry's `ITEMDB`, converts proto [`Item`]
+//! structs into the game's [`ItemDef`] and [`GearDef`] types, and exposes them
+//! via the same lookup functions that the rest of the codebase already uses.
 
 use std::sync::LazyLock;
 
@@ -12,23 +11,19 @@ use bevy_items::{
     inventory_adapter::ProtoItemKind,
 };
 use bevy_kbve_dialogue::{DialogueDb, DialogueGraph};
-use bevy_mapdb::{MapDb, WorldObjectType};
-use bevy_npc::NpcDb;
-use bevy_quests::QuestDb;
+use bevy_mapdb::{MapDb, MapRegistry, WorldObjectType};
+use bevy_npc::{NpcDb, NpcRegistry};
+use bevy_quests::{QuestDb, QuestRegistry};
+use prost::Message;
 use rand::{Rng, RngExt};
 
 use crate::types::*;
 
 pub use bevy_items::inventory_adapter;
 
-/// Embedded JSON snapshot of the full itemdb — generated from the Astro dev server.
-/// This will be replaced by a live endpoint fetch once the production API is deployed.
-const ITEMDB_JSON: &str = include_str!("../data/itemdb.json");
-
-/// The global proto item database, loaded once from the embedded JSON.
-/// Also initializes the [`ProtoItemKind`] adapter so inventory lookups work.
-static ITEM_DB: LazyLock<ItemDb> =
-    LazyLock::new(|| ItemDb::from_json(ITEMDB_JSON).expect("embedded itemdb.json must be valid"));
+static ITEM_DB: LazyLock<ItemDb> = LazyLock::new(|| {
+    ItemDb::from_bytes(kbve_registry::ITEMDB).expect("kbve-registry's itemdb must decode")
+});
 
 /// Ensure the `ProtoItemKind` adapter is initialized with our global `ItemDb`.
 /// Called lazily on first use of any inventory-related function.
@@ -38,12 +33,9 @@ static INVENTORY_INIT: LazyLock<()> = LazyLock::new(|| {
     inventory_adapter::init_item_db(db);
 });
 
-/// Embedded JSON snapshot of the NPC database — generated from the Astro dev server.
-const NPCDB_JSON: &str = include_str!("../data/npcdb.json");
-
-/// The conversation graphs. Hand-authored, unlike the databases either side of
-/// it: npcdb.json and itemdb.json are generated, so a conversation written into
-/// one would be overwritten the next time content synced.
+/// The conversation graphs. Hand-authored, unlike the npc and item registries,
+/// which are generated, so a conversation written into either would be
+/// overwritten the next time content synced.
 ///
 /// Enum fields are written as numbers rather than as the names the schema
 /// gives them. Canonical proto JSON spells an enum out -- and prost's generated
@@ -57,17 +49,32 @@ static DIALOGUE_DB: LazyLock<DialogueDb> = LazyLock::new(|| {
     DialogueDb::from_json(DIALOGUE_JSON).expect("embedded dialogue.json must be valid")
 });
 
-/// The global proto NPC database, loaded once from the embedded JSON.
-static NPC_DB: LazyLock<NpcDb> =
-    LazyLock::new(|| NpcDb::from_json(NPCDB_JSON).expect("embedded npcdb.json must be valid"));
+static NPC_DB: LazyLock<NpcDb> = LazyLock::new(dungeon_npcs);
 
-/// Embedded JSON snapshot of the map database (proto-canonical). Synced from
-/// the astro-kbve `sync:mapdb` target.
-const MAPDB_JSON: &str = include_str!("../data/mapdb.json");
+/// The registries hold every game's rows; the dungeon's are the rows that say
+/// so, so a creature or a landmark joins it from its own row rather than from
+/// a list here.
+const DUNGEON_TAG: &str = "dungeon";
 
-/// The global proto map database, loaded once from the embedded JSON.
-static MAP_DB: LazyLock<MapDb> =
-    LazyLock::new(|| MapDb::from_json(MAPDB_JSON).expect("embedded mapdb.json must be valid"));
+fn dungeon_npcs() -> NpcDb {
+    let mut registry =
+        NpcRegistry::decode(kbve_registry::NPCDB).expect("kbve-registry's npcdb must decode");
+    registry
+        .npcs
+        .retain(|npc| npc.tags.iter().any(|tag| tag == DUNGEON_TAG));
+    NpcDb::from_proto(registry)
+}
+
+static MAP_DB: LazyLock<MapDb> = LazyLock::new(dungeon_map);
+
+fn dungeon_map() -> MapDb {
+    let mut registry =
+        MapRegistry::decode(kbve_registry::MAPDB).expect("kbve-registry's mapdb must decode");
+    registry
+        .object_defs
+        .retain(|def| def.tags.iter().any(|tag| tag == DUNGEON_TAG));
+    MapDb::from_proto(registry)
+}
 
 /// Buckets of `(ref, name)` pairs grouped by the `RoomType` they may decorate.
 /// Built once from `MAP_DB` at first use; ordered by ref for determinism.
@@ -571,9 +578,11 @@ pub fn npc_db() -> &'static NpcDb {
     &NPC_DB
 }
 
-/// Find NPCs at a given level. Returns refs into the global NPC database.
+/// Find NPCs at a given level, ordered by ref so a seeded pick repeats.
 pub fn find_npcs_by_level(level: i32) -> Vec<&'static bevy_npc::Npc> {
-    NPC_DB.find_by_level(level).collect()
+    let mut npcs: Vec<_> = NPC_DB.find_by_level(level).collect();
+    npcs.sort_by(|a, b| a.r#ref.cmp(&b.r#ref));
+    npcs
 }
 
 /// Look up a single NPC by its ref slug (e.g. "glass-slime").
@@ -661,7 +670,7 @@ pub fn roll_npc_loot(npc_ref: &str) -> Vec<(&'static str, u32)> {
     };
 
     let max_drops = loot.max_drops.unwrap_or(2) as usize;
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     let mut drops = Vec::new();
 
     for entry in &loot.entries {
@@ -706,7 +715,7 @@ pub fn roll_npc_gold(npc_ref: &str) -> i32 {
     if gold_max <= gold_min {
         return gold_min;
     }
-    rand::rng().random_range(gold_min..=gold_max)
+    crate::dice::rng().random_range(gold_min..=gold_max)
 }
 
 /// Get XP reward from proto loot table. Returns 0 if not defined.
@@ -732,7 +741,7 @@ pub fn dialogue_db() -> &'static DialogueDb {
 /// conversation. Failing that, a graph whose ref equals the NPC's ref is
 /// treated as belonging to it.
 ///
-/// The convention exists because npcdb.json is generated: an author who wants
+/// The convention exists because the npc registry is generated: an author who wants
 /// to give an existing NPC something to say cannot add a field to a file that
 /// is about to be overwritten, but they can write a graph named after it.
 pub fn get_npc_dialogue_graph(npc_ref: &str) -> Option<&'static DialogueGraph> {
@@ -885,6 +894,7 @@ pub fn available_recipes(
                 "mining" => Some("Mining"),
                 "foraging" => Some("Foraging"),
                 "fletching" => Some("Fletching"),
+                "leatherworking" => Some("Leatherworking"),
                 _ => None,
             });
             let skill_level = recipe.skill_level.unwrap_or(0) as u32;
@@ -1146,13 +1156,16 @@ fn legacy_initial_intent(npc_ref: &str, attack: i32) -> Intent {
 
 // ── Quest public API ──────────────────────────────────────────────────
 
-/// Embedded JSON snapshot of the quest database.
-const QUESTDB_JSON: &str = include_str!("../data/questdb.json");
+static QUEST_DB: LazyLock<QuestDb> = LazyLock::new(dungeon_quests);
 
-/// The global proto quest database, loaded once from the embedded JSON.
-static QUEST_DB: LazyLock<QuestDb> = LazyLock::new(|| {
-    QuestDb::from_json(QUESTDB_JSON).expect("embedded questdb.json must be valid")
-});
+fn dungeon_quests() -> QuestDb {
+    let mut registry =
+        QuestRegistry::decode(kbve_registry::QUESTDB).expect("kbve-registry's questdb must decode");
+    registry
+        .quests
+        .retain(|quest| quest.tags.iter().any(|tag| tag == DUNGEON_TAG));
+    QuestDb::from_proto(registry)
+}
 
 /// Access the underlying [`QuestDb`] for advanced queries.
 pub fn quest_db() -> &'static QuestDb {
@@ -1231,23 +1244,13 @@ pub fn meets_prerequisites(
 mod tests {
     use super::*;
 
-    /// The embedded registries are snapshots of the astro `*.json.ts` endpoints.
-    /// Those endpoints convert string enums to the integers prost expects using a
-    /// hand-maintained `ENUM_FIELDS` whitelist, so a newly added enum field silently
-    /// ships as a string and only surfaces here. Parse each registry directly: the
-    /// `LazyLock` accessors poison on first failure and report that instead of the
-    /// real serde error.
+    /// The `LazyLock` accessors poison on first failure and report that instead
+    /// of the real error.
     #[test]
     fn embedded_registries_parse() {
-        NpcDb::from_json(NPCDB_JSON).unwrap_or_else(|e| {
-            panic!(
-                "npcdb.json failed to parse: {e}\n\
-                 A string where an integer is expected means the field is missing from \
-                 ENUM_FIELDS in apps/kbve/astro-kbve/src/pages/api/npcdb.json.ts."
-            )
-        });
-        ItemDb::from_json(ITEMDB_JSON).expect("itemdb.json must parse");
-        MapDb::from_json(MAPDB_JSON).expect("mapdb.json must parse");
+        dungeon_npcs();
+        ItemDb::from_bytes(kbve_registry::ITEMDB).expect("itemdb registry must decode");
+        dungeon_map();
     }
 
     #[test]
@@ -1400,8 +1403,8 @@ mod tests {
     }
 
     #[test]
-    fn npc_db_has_26_npcs() {
-        assert_eq!(npc_db().len(), 26, "Should have 26 NPCs");
+    fn npc_db_has_27_npcs() {
+        assert_eq!(npc_db().len(), 27, "Should have 27 NPCs");
     }
 
     #[test]
@@ -1418,6 +1421,14 @@ mod tests {
     fn find_npcs_by_level_1() {
         let npcs = find_npcs_by_level(1);
         assert_eq!(npcs.len(), 9, "Should have 9 level-1 NPCs");
+    }
+
+    #[test]
+    fn find_npcs_by_level_is_ordered_by_ref() {
+        for level in 1..=5 {
+            let npcs = find_npcs_by_level(level);
+            assert!(npcs.is_sorted_by(|a, b| a.r#ref <= b.r#ref));
+        }
     }
 
     #[test]
@@ -1675,7 +1686,7 @@ mod tests {
             e.intent,
             Intent::Debuff {
                 effect: EffectKind::Poison,
-                stacks: 2,
+                stacks: 1,
                 turns: 3,
             }
         ));
@@ -2188,7 +2199,7 @@ mod landmark_tests {
             if landmark_attach_chance(&room_type) <= 0.0 {
                 continue;
             }
-            let mut rng = rand::rng();
+            let mut rng = crate::dice::rng();
             let drew =
                 (0..200).any(|_| pick_landmark_for_room_type(&room_type, &mut rng).is_some());
             assert!(
@@ -2208,7 +2219,7 @@ mod landmark_tests {
             RoomType::Story,
             RoomType::Resource,
         ] {
-            let mut rng = rand::rng();
+            let mut rng = crate::dice::rng();
             let mut drew = false;
             for _ in 0..200 {
                 if pick_landmark_for_room_type(&room_type, &mut rng).is_some() {
@@ -2377,7 +2388,7 @@ mod dialogue_tests {
 
     #[test]
     fn a_graph_named_after_an_npc_belongs_to_it() {
-        // npcdb.json is generated, so an author cannot add dialogue_graph_refs
+        // The npc registry is generated, so an author cannot add dialogue_graph_refs
         // to it. Naming the graph after the NPC is the way in.
         let graph = get_npc_dialogue_graph("the-shattered-king")
             .expect("the shattered king has a conversation");

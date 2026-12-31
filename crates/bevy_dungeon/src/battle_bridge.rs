@@ -17,6 +17,7 @@ use bevy_battle::{
 };
 use bevy_behavior::{BehaviorContext, BehaviorNode, Healthed, NodeStatus, Selector};
 use bevy_inventory::Inventory;
+use rand::Rng;
 
 use crate::content;
 use crate::proto_bridge as pb;
@@ -195,6 +196,9 @@ impl CombatWorld {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins);
         app.add_plugins(BevyBattlePlugin);
+        app.insert_resource(bevy_battle::resource::BattleRng::seeded(
+            crate::dice::rng().next_u64(),
+        ));
 
         // Set room modifiers
         let mut modifiers = CombatModifiers::default();
