@@ -35,6 +35,14 @@ tasks:
             mergeArgs: 'replace'
             runFromWorkspaceRoot: true
 
+    format:
+        command: 'cargo fmt -p geoatlas-core -p geoatlas-gdext -- --check'
+        toolchains: ['rust']
+        inputs: ['core/**/*', 'gdext/**/*', '/rustfmt.toml']
+        options:
+            mergeArgs: 'replace'
+            runFromWorkspaceRoot: true
+
     # The library for this machine, where the editor and `drive` look for it.
     lib:
         command: 'sh build-lib.sh'
