@@ -1,5 +1,7 @@
 import functools
+import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -389,6 +391,25 @@ class Table(unittest.TestCase):
         ):
             with self.subTest(path=path):
                 self.assertTrue(any(pattern.fullmatch(path) for pattern in patterns))
+
+    @unittest.skipUnless(shutil.which("moon"), "needs moon for affected-task selection")
+    def test_cross_tree_changes_select_the_agentic_test(self):
+        for path, expected in (
+            ("apps/rareicon/game/src/net/session.rs", True),
+            ("services/metrics/src/redact.rs", True),
+            ("unrelated-example/foo.txt", False),
+        ):
+            with self.subTest(path=path):
+                result = subprocess.run(
+                    ["moon", "query", "tasks", "--affected", "--downstream", "deep"],
+                    input=path + "\n",
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                tasks = json.loads(result.stdout)["tasks"].get("agentic", {})
+                self.assertEqual("test" in tasks, expected)
 
     def test_an_input_is_read_as_moon_reads_it(self):
         text = (
