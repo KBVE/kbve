@@ -189,4 +189,6 @@ test('what any member may inherit, or cannot be read or placed, checks everythin
     const stray = { lock: lock(...packages(), ['nowhere', '0.1.0', ['serde']]) };
     assert.deepEqual(impact({}, stray), all);
     assert.throws(() => impact({}, { lock: 'version = 4\n' }), /no packages/);
+    assert.throws(() => impact({}, { lock: `${lock(...packages())}\n[metadata]\nvalue = "x"\n` }), /unsupported/);
+    assert.throws(() => impact({}, { lock: lock(...packages()).replace('name = "serde"', 'name = "serde"\nreplace = "x"') }), /unsupported/);
 });

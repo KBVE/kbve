@@ -68,13 +68,28 @@ function changedDependencies(before, after) {
 }
 
 function parseLock(text) {
+    if ([...text.matchAll(/^\[.*$/gm)].some(([section]) => section.trim() !== '[[package]]')) {
+        throw new Error('unsupported Cargo.lock section');
+    }
     const packages = text
         .replace(/\r/g, '')
         .split(/^(?=\[)/m)
         .filter((block) => block.startsWith('[[package]]'))
         .map((block) => {
-            const field = (key) => block.match(new RegExp(`^${key} = "([^"]*)"`, 'm'))?.[1] ?? '';
-            const list = block.match(/^dependencies = \[([^\]]*)\]/m)?.[1] ?? '';
+            const fields = block
+                .replace(/^\[\[package\]\]\s*$/m, '')
+                .replace(/^dependencies\s*=\s*\[[\s\S]*?\]/m, '');
+            if (
+                fields.split('\n').some(
+                    (line) =>
+                        !/^\s*(?:#.*)?$/.test(line) &&
+                        !/^(?:name|version|source|checksum)\s*=\s*"[^"\\]*"\s*(?:#.*)?$/.test(line),
+                )
+            ) {
+                throw new Error('unsupported Cargo.lock package field');
+            }
+            const field = (key) => block.match(new RegExp(`^${key}\\s*=\\s*"([^"]*)"`, 'm'))?.[1] ?? '';
+            const list = block.match(/^dependencies\s*=\s*\[([^\]]*)\]/m)?.[1] ?? '';
             return {
                 name: field('name'),
                 version: field('version'),
