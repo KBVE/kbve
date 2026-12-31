@@ -76,7 +76,7 @@ mod android_jni {
         android_logger::init_once(
             android_logger::Config::default().with_max_level(log::LevelFilter::Info),
         );
-        let window = native_window(&env, &surface);
+        let window = crate::ffi::game_window(|| native_window(&env, &surface));
         if window.is_null() {
             return 0;
         }
@@ -183,8 +183,12 @@ fn fs_main() -> @location(0) vec4<f32> {
                 apply_limit_buckets: false,
             })) {
                 Ok(adapter) => adapter,
-                Err(_) => return,
+                Err(err) => {
+                    eprintln!("Skipping offscreen render without a GPU adapter: {err}");
+                    return;
+                }
             };
+        eprintln!("Offscreen render adapter: {}", adapter.get_info().name);
         let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
             label: Some("kbve-wgpu-test"),
             required_features: wgpu::Features::empty(),
@@ -296,7 +300,9 @@ fn fs_main() -> @location(0) vec4<f32> {
         queue.submit(Some(encoder.finish()));
 
         let slice = buffer.slice(..);
-        slice.map_async(wgpu::MapMode::Read, |_| {});
+        slice.map_async(wgpu::MapMode::Read, |result| {
+            result.expect("readback mapping")
+        });
         device
             .poll(wgpu::PollType::Wait {
                 submission_index: None,
@@ -306,7 +312,7 @@ fn fs_main() -> @location(0) vec4<f32> {
         let data = slice.get_mapped_range().expect("mapped");
 
         let center = ((size / 2 * size + size / 2) * 4) as usize;
-        assert!(data[center] > 200, "triangle center should be red");
-        assert!(data[1] < 60, "top-left should be cleared black");
+        assert_eq!(&data[center..center + 4], &[255, 0, 0, 255]);
+        assert_eq!(&data[..4], &[0, 0, 0, 255]);
     }
 }

@@ -26,6 +26,26 @@ pub enum RenderStatus {
     Error = 2,
 }
 
+// Unsupported target arms panic, which would abort across the C boundary.
+fn native_kind(value: u32) -> Option<SurfaceKind> {
+    let kind = SurfaceKind::from_u32(value)?;
+    let supported = match kind {
+        SurfaceKind::MetalLayer => cfg!(any(target_os = "ios", target_os = "macos")),
+        SurfaceKind::UiView => cfg!(target_os = "ios"),
+        SurfaceKind::AndroidNativeWindow => cfg!(target_os = "android"),
+        SurfaceKind::Win32Hwnd => cfg!(target_os = "windows"),
+        SurfaceKind::WaylandSurface | SurfaceKind::XlibWindow => cfg!(all(
+            unix,
+            not(any(
+                target_os = "ios",
+                target_os = "macos",
+                target_os = "android"
+            ))
+        )),
+    };
+    supported.then_some(kind)
+}
+
 /// # Safety
 /// `raw` must be a valid pointer for `kind` (CAMetalLayer* / ANativeWindow*).
 /// Returns null on failure; the returned pointer must be freed with
@@ -37,7 +57,7 @@ pub unsafe extern "C" fn kbve_wgpu_create(
     width: u32,
     height: u32,
 ) -> *mut WgpuSurface {
-    let Some(kind) = SurfaceKind::from_u32(kind) else {
+    let Some(kind) = native_kind(kind) else {
         return ptr::null_mut();
     };
     if raw.is_null() {
@@ -76,7 +96,7 @@ pub unsafe extern "C" fn kbve_wgpu_create_with_display(
     width: u32,
     height: u32,
 ) -> *mut WgpuSurface {
-    let Some(kind) = SurfaceKind::from_u32(kind) else {
+    let Some(kind) = native_kind(kind) else {
         return ptr::null_mut();
     };
     // An X11 window is an id, so a zero `raw` is the invalid one rather than a
@@ -104,11 +124,7 @@ pub unsafe extern "C" fn kbve_wgpu_create_with_display(
 /// The renderer a host application registers for [`kbve_wgpu_create_game`] to
 /// build.
 ///
-/// This is the seam that keeps the crate agnostic. `kbve_wgpu` knows how to put
-/// a surface in front of a renderer; it does not know which game is being
-/// rendered, and nothing here names one. An application registers its own
-/// factory at startup -- typically one that builds a [`crate::BevyHost`] with
-/// its plugin group -- and the C entry point below dispatches to it.
+/// Register at startup before a mobile view asks for a game surface.
 pub type RendererFactory =
     fn(NativeWindow, u32, u32, &str) -> Result<Box<dyn SurfaceRenderer>, String>;
 
@@ -118,19 +134,30 @@ static RENDERER_FACTORY: OnceLock<RendererFactory> = OnceLock::new();
 /// one was already registered, which is not an error worth aborting over: the
 /// first registration wins and the mobile shells call create exactly once.
 pub fn register_renderer_factory(factory: RendererFactory) -> bool {
-    RENDERER_FACTORY.set(factory).is_ok()
+    register_factory(&RENDERER_FACTORY, factory)
 }
 
-/// Create a surface that hosts the registered game renderer instead of the
-/// triangle.
-///
-/// A single symbol in every build, registered factory or not. The Swift and
-/// Kotlin views call it unconditionally, so it has to exist or the host app
-/// fails to link; with nothing registered it returns null, which those callers
-/// already treat as "surface unavailable".
+fn register_factory(slot: &OnceLock<RendererFactory>, factory: RendererFactory) -> bool {
+    slot.set(factory).is_ok()
+}
+
+// ANativeWindow_fromSurface acquires a reference. Do not acquire it when
+// game creation would immediately fail for lack of a registered renderer.
+#[cfg(any(test, all(target_os = "android", feature = "bevy")))]
+pub(crate) fn game_window(acquire: impl FnOnce() -> *mut c_void) -> *mut c_void {
+    if RENDERER_FACTORY.get().is_none() {
+        return ptr::null_mut();
+    }
+    acquire()
+}
+
+/// Create a surface using the registered game renderer.
+/// Returns null without a factory, even when the Bevy feature is enabled.
 ///
 /// # Safety
-/// Same pointer contract as [`kbve_wgpu_create`].
+/// A null window is rejected. For other windows, follow [`kbve_wgpu_create`].
+/// A non-null `asset_root`
+/// must point to at least `asset_root_len` readable bytes during the call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kbve_wgpu_create_game(
     raw: *mut c_void,
@@ -140,25 +167,45 @@ pub unsafe extern "C" fn kbve_wgpu_create_game(
     asset_root: *const u8,
     asset_root_len: usize,
 ) -> *mut WgpuSurface {
-    let Some(kind) = SurfaceKind::from_u32(kind) else {
+    let Some(factory) = RENDERER_FACTORY.get() else {
+        log::error!("kbve_wgpu_create_game: no renderer factory registered");
+        return ptr::null_mut();
+    };
+    let Some(kind) = native_kind(kind) else {
         return ptr::null_mut();
     };
     if raw.is_null() {
         return ptr::null_mut();
     }
-    let Some(factory) = RENDERER_FACTORY.get() else {
-        log::error!("kbve_wgpu_create_game: no renderer factory registered");
+    if kind.needs_display() {
         return ptr::null_mut();
-    };
-    let asset_root = if asset_root.is_null() || asset_root_len == 0 {
-        "assets".to_string()
+    }
+    let root: &[u8] = if asset_root.is_null() || asset_root_len == 0 {
+        &[]
     } else {
-        // SAFETY: non-null and `asset_root_len` long by the caller's contract.
-        let bytes = unsafe { std::slice::from_raw_parts(asset_root, asset_root_len) };
-        std::str::from_utf8(bytes).unwrap_or("assets").to_string()
+        // SAFETY: non-null and readable for the duration of the call.
+        unsafe { std::slice::from_raw_parts(asset_root, asset_root_len) }
     };
-    // SAFETY: the caller's contract, checked above.
+    // SAFETY: the caller supplies the live window for this platform.
     let window = unsafe { NativeWindow::new(raw, kind) };
+    dispatch_game(factory, window, width, height, root)
+}
+
+// Keep the native handle opaque to the dispatch logic.
+fn dispatch_game<W>(
+    factory: impl FnOnce(W, u32, u32, &str) -> Result<Box<dyn SurfaceRenderer>, String>,
+    window: W,
+    width: u32,
+    height: u32,
+    root: &[u8],
+) -> *mut WgpuSurface {
+    let root = if root.is_empty() {
+        "assets"
+    } else {
+        std::str::from_utf8(root).unwrap_or("assets")
+    };
+    // Keep the host buffer separate from any work performed by the callback.
+    let asset_root = root.to_owned();
     match factory(window, width.max(1), height.max(1), &asset_root) {
         Ok(renderer) => Box::into_raw(Box::new(WgpuSurface { renderer })),
         Err(err) => {
@@ -248,5 +295,155 @@ pub unsafe extern "C" fn kbve_wgpu_destroy(surface: *mut WgpuSurface) {
         // SAFETY: the pointer came from Box::into_raw above and the caller
         // promises it has not already been freed.
         drop(unsafe { Box::from_raw(surface) });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn surface_kind_numbers_match_the_native_contract() {
+        use SurfaceKind::*;
+        let kinds = [
+            MetalLayer,
+            AndroidNativeWindow,
+            UiView,
+            Win32Hwnd,
+            WaylandSurface,
+            XlibWindow,
+        ];
+        for (id, kind) in kinds.into_iter().enumerate() {
+            assert_eq!(SurfaceKind::from_u32(id as u32), Some(kind));
+            assert_eq!(kind as u32, id as u32);
+            assert_eq!(kind.needs_display(), id >= 4);
+        }
+        assert_eq!(SurfaceKind::from_u32(6), None);
+        assert_eq!(SurfaceKind::from_u32(u32::MAX), None);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_ffi_rejects_foreign_surface_kinds_before_dispatch() {
+        for id in [0, 1, 2, 3, 6, u32::MAX] {
+            assert_eq!(native_kind(id), None);
+        }
+        assert_eq!(native_kind(4), Some(SurfaceKind::WaylandSurface));
+        assert_eq!(native_kind(5), Some(SurfaceKind::XlibWindow));
+    }
+
+    #[test]
+    fn missing_factory_does_not_acquire_a_game_window() {
+        let window = game_window(|| panic!("unexpected native window acquisition"));
+        assert!(window.is_null());
+    }
+
+    #[test]
+    fn missing_factory_returns_null_before_reading_native_handles() {
+        assert!(RENDERER_FACTORY.get().is_none());
+        // SAFETY: without a registered factory the bridge never accesses a window.
+        let surface = unsafe {
+            kbve_wgpu_create_game(
+                ptr::null_mut(),
+                SurfaceKind::UiView as u32,
+                1,
+                1,
+                ptr::null(),
+                0,
+            )
+        };
+        assert!(surface.is_null());
+    }
+
+    #[test]
+    fn duplicate_factory_registration_preserves_the_first_renderer() {
+        // Keep the process-wide slot untouched so other tests can run in parallel.
+        let slot = OnceLock::new();
+        let first: RendererFactory = |_, _, _, _| Err("first renderer".into());
+        let other: RendererFactory = |_, _, _, _| Err("other renderer".into());
+
+        assert!(register_factory(&slot, first));
+        assert!(!register_factory(&slot, first));
+        assert!(!register_factory(&slot, other));
+        let chosen = slot.get().copied().unwrap();
+        assert!(std::ptr::fn_addr_eq(chosen, first));
+    }
+
+    #[test]
+    fn game_dispatch_forwards_the_window_dimensions_and_asset_root() {
+        struct Probe;
+        impl SurfaceRenderer for Probe {
+            fn resize(&mut self, _: u32, _: u32) {}
+            fn render(&mut self) -> Result<(), crate::renderer::RenderError> {
+                Ok(())
+            }
+        }
+
+        let surface = dispatch_game(
+            |window, width, height, root| {
+                assert_eq!((window, width, height, root), ("view", 1, 720, "assets/雪"));
+                Ok(Box::new(Probe))
+            },
+            "view",
+            0,
+            720,
+            "assets/雪".as_bytes(),
+        );
+        assert!(!surface.is_null());
+        // SAFETY: dispatch returned a live surface owned exclusively by this test.
+        unsafe {
+            let status = kbve_wgpu_render(surface);
+            kbve_wgpu_destroy(surface);
+            assert_eq!(status, RenderStatus::Ok as i32);
+        }
+    }
+
+    #[test]
+    fn game_dispatch_returns_null_on_factory_failure() {
+        for bytes in [b"".as_slice(), &[0xff]] {
+            let mut called = false;
+            let surface = dispatch_game(
+                |(), width, height, root| {
+                    called = true;
+                    assert_eq!((width, height, root), (640, 1, "assets"));
+                    Err("controlled factory failure".into())
+                },
+                (),
+                640,
+                0,
+                bytes,
+            );
+            assert!(called);
+            assert!(surface.is_null());
+        }
+    }
+
+    #[test]
+    fn renderer_failures_have_distinct_native_statuses() {
+        struct Probe(u32);
+        impl SurfaceRenderer for Probe {
+            fn resize(&mut self, width: u32, _: u32) {
+                self.0 = width;
+            }
+            fn render(&mut self) -> Result<(), crate::renderer::RenderError> {
+                use crate::renderer::RenderError;
+                match self.0 {
+                    0 => Ok(()),
+                    1 => Err(RenderError::SurfaceLost),
+                    _ => Err(RenderError::Other("test failure".into())),
+                }
+            }
+        }
+        let mut surface = WgpuSurface {
+            renderer: Box::new(Probe(0)),
+        };
+        // SAFETY: the local surface is live, exclusively borrowed and never freed by FFI.
+        unsafe {
+            assert_eq!(kbve_wgpu_render(&mut surface), 0);
+            kbve_wgpu_resize(&mut surface, 1, 1);
+            assert_eq!(kbve_wgpu_render(&mut surface), 1);
+            kbve_wgpu_resize(&mut surface, 2, 1);
+            assert_eq!(kbve_wgpu_render(&mut surface), 2);
+        }
     }
 }
