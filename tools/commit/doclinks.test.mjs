@@ -36,7 +36,7 @@ const PROJECTS = [
 	{ id: 'jedi', root: 'crates/jedi', language: 'rust' },
 	{ id: 'kbve', root: 'crates/kbve', language: 'rust' },
 	{ id: 'astro-kbve', root: 'apps/kbve/astro-kbve', language: 'typescript' },
-	{ id: 'KBVEItemDB', root: 'packages/unreal/KBVEItemDB', language: 'cpp' },
+	{ id: 'KBVEItemDB', root: 'unreal/KBVEItemDB', language: 'cpp' },
 ];
 
 const INDEX = buildIndex(PROJECTS, SLUGS);
@@ -99,7 +99,7 @@ test('a root is a path prefix, not a string prefix', () => {
 
 test('project names match case-insensitively', () => {
 	assert.equal(
-		INDEX.dirs['packages/unreal/KBVEItemDB'],
+		INDEX.dirs['unreal/KBVEItemDB'],
 		'project/kbveitemdb',
 	);
 });

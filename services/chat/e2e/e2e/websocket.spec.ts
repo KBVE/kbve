@@ -14,8 +14,8 @@ test.describe('WebSocket: Endpoint Availability', () => {
 	});
 });
 
-test.describe('WebSocket: Token via Query Param', () => {
-	test('/ws accepts token query param', async ({ page }) => {
+test.describe('WebSocket: Token as a Subprotocol', () => {
+	test('/ws accepts the token as a subprotocol', async ({ page }) => {
 		const token = await signJwt();
 
 		// Use page.evaluate to attempt a WebSocket connection
@@ -25,9 +25,10 @@ test.describe('WebSocket: Token via Query Param', () => {
 			async ({ url, token }) => {
 				return new Promise<{ opened: boolean; code?: number }>(
 					(resolve) => {
-						const ws = new WebSocket(
-							`${url}/ws?token=${token}`,
-						);
+						const ws = new WebSocket(`${url}/ws`, [
+							'kbve.chat',
+							token,
+						]);
 						const timeout = setTimeout(() => {
 							ws.close();
 							resolve({ opened: false, code: undefined });

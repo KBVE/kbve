@@ -1,0 +1,21 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# base-builder with headless Chromium in it, published as base-browser.
+layer: 'library'
+language: 'unknown'
+
+owners:
+    defaultOwner: '@h0lybyte'
+tags: ['docker']
+
+tasks:
+    containerx:
+        script: >-
+            docker buildx build --load
+            -f $projectSource/Dockerfile
+            -t kbve/base-browser:latest
+            $projectSource
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

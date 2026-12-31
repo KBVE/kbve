@@ -1,0 +1,33 @@
+[package]
+name = "kbve-agent"
+description = "Runs agent tasks from the cluster under a spend cap, and keeps the notes agents share."
+version = "0.1.0"
+authors = ["kbve", "h0lybyte"]
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+anyhow = { workspace = true }
+embeddb = { path = "../../crates/embeddb", default-features = false, features = ["full-text", "mimalloc"] }
+axum = { workspace = true, features = ["default"] }
+jedi = { path = "../../crates/jedi" }
+k8s-openapi = { workspace = true, features = ["v1_32"] }
+kbve = { path = "../../crates/kbve", default-features = false, features = ["gate-auth"] }
+kbve-proto = { path = "../../crates/kbve-proto" }
+hex = { workspace = true }
+reqwest = { workspace = true, features = ["json", "rustls"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal", "net"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["default", "env-filter"] }
+uuid = { workspace = true, features = ["v4"] }
+
+[dev-dependencies]
+jsonwebtoken = { workspace = true }
+tempfile = { workspace = true }
+tower = { workspace = true, features = ["util"] }

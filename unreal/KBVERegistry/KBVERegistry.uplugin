@@ -1,0 +1,73 @@
+{
+	"FileVersion": 3,
+	"Version": 1000,
+	"VersionName": "0.1.0",
+	"FriendlyName": "KBVE Registry",
+	"Description": "Game-agnostic loaders for the KBVE databases (items, NPCs, maps, quests, spells, professions), one runtime module each over KBVERegistryCore, which reads the registries kbve.com publishes, plus KBVERegistryMass with UE Mass fragments and spawners for items, NPCs and world objects.",
+	"Category": "KBVE",
+	"CreatedBy": "KBVE",
+	"CreatedByURL": "https://kbve.com",
+	"SupportURL": "https://kbve.com/project/kbveregistry/",
+	"CanContainContent": false,
+	"IsBetaVersion": true,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"EnabledByDefault": false,
+	"Plugins": [
+		{
+			"Name": "MassGameplay",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVESQLite",
+			"Enabled": true
+		}
+	],
+	"Modules": [
+		{
+			"Name": "KBVERegistryCore",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "KBVEItemDB",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "KBVENPCDB",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "KBVENPCSprite",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "KBVEMapDB",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "KBVEQuestDB",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "KBVESpellDB",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "KBVEProfessionDB",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "KBVERegistryMass",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

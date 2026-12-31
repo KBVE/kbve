@@ -1,0 +1,23 @@
+[package]
+name = "geoatlas-gdext"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "GeoAtlas core for Godot, and for the Android service that runs while Godot is paused."
+publish = false
+
+[lib]
+name = "geoatlas"
+crate-type = ["cdylib"]
+
+[dependencies]
+geoatlas-core = { path = "../core" }
+godot-supabase = { path = "../../../godot/supabase" }
+# api-4-7 is the newest it has; it runs on 4.8.
+godot = { version = "0.5.6", features = ["api-4-7"] }
+serde_json.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni.workspace = true

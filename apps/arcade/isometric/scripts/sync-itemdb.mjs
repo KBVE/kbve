@@ -15,12 +15,10 @@ import { parse as parseYaml } from 'yaml';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ITEMDB_DIR = resolve(__dirname, '../../../../docs/itemdb');
-// The isometric Tauri build, the axum-kbve server and the bevy_dungeon rules
-// engine all embed the same itemdb.json via `include_str!` — emit to every
+// The isometric Tauri build and the bevy_dungeon rules engine both embed the same itemdb.json via `include_str!` — emit to every
 // location so item lookups resolve identically without a network hop.
 const OUTPUT_TARGETS = [
 	resolve(__dirname, '../src-tauri/src/data/itemdb.json'),
-	resolve(__dirname, '../../axum-kbve/src/data/itemdb.json'),
 	resolve(
 		__dirname,
 		'../../../../packages/rust/bevy/bevy_dungeon/data/itemdb.json',

@@ -1,0 +1,65 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Setup and upkeep for our Windows hosts, one folder per concern; README.md lists the hosts.
+# PowerShell 7 only.
+#
+# GitLab ran check.ps1, machine/test.ps1 and worker/test.ps1 as one `windows-machine-test`
+# job on a private Windows machine, whenever anything under this folder changed; `check` and
+# `machine-test` therefore take the whole folder as inputs. Those two pass on Linux, so CI runs
+# them on the GitHub-hosted runner as `check` and `test`. `worker-test` needs Windows and stays
+# a local task, run on the Windows machine.
+layer: 'tool'
+language: 'powershell'
+stack: 'infrastructure'
+
+tasks:
+    # Parses every script without running it.
+    check:
+        command: 'pwsh -NoProfile -File tools/windows/check.ps1'
+        toolchain: 'system'
+        inputs: ['**/*']
+        options:
+            runFromWorkspaceRoot: true
+
+    # What the planner picks of the tests, by name: the machine rules are plain functions, so
+    # they run on Linux, which `worker-test` cannot.
+    test:
+        command: 'noop'
+        deps: ['~:machine-test']
+
+    machine-test:
+        command: 'pwsh -NoProfile -File tools/windows/machine/test.ps1'
+        toolchain: 'system'
+        inputs: ['**/*']
+        options:
+            runFromWorkspaceRoot: true
+
+    # Closes a folder with icacls and reads the signed-in Windows identity, so it fails anywhere
+    # but Windows. Not named `test` or `check`, so the planner never selects it; run it on the
+    # Windows machine.
+    worker-test:
+        command: 'pwsh -NoProfile -File tools/windows/worker/test.ps1'
+        toolchain: 'system'
+        inputs: ['worker/*.ps1']
+        options:
+            runFromWorkspaceRoot: true
+            runInCI: false
+
+    # Asks for the Vibeshine admin login, mints both kbve.com tokens and reseals them.
+    #   moon run windows:vibeshine-tokens
+    vibeshine-tokens:
+        command: 'pwsh -NoProfile -File tools/windows/vibeshine/tokens.ps1'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+            interactive: true
+
+    install-kubeseal:
+        command: 'pwsh -NoProfile -File tools/windows/kubeseal/install.ps1'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

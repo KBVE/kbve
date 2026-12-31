@@ -4,7 +4,6 @@
 //! `20260526223407_mc_lot_system.sql`. Numeric state fields stay i16 to
 //! match the Postgres `SMALLINT` returns.
 
-use chrono::{DateTime, Utc};
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -181,8 +180,8 @@ pub struct ServiceLotRow {
     pub state: LotState,
     pub price_credits: i64,
     pub price_khash: i64,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 // ---------------------------------------------------------------------------
@@ -198,7 +197,7 @@ pub struct ClaimedBuildRow {
     pub actor_user_id: Uuid,
     pub action_kind: BuildActionKind,
     pub schematic_id: Option<String>,
-    pub queued_at: DateTime<Utc>,
+    pub queued_at: Timestamp,
     pub world: String,
     pub chunk_x_min: i32,
     pub chunk_x_max: i32,
@@ -249,7 +248,7 @@ pub struct FailedBuildRow {
     pub action_kind: BuildActionKind,
     pub schematic_id: Option<String>,
     pub apply_error: Option<String>,
-    pub failed_at: DateTime<Utc>,
+    pub failed_at: Timestamp,
     pub attempt_count: i32,
 }
 
@@ -279,7 +278,7 @@ pub struct LotChunkCursor {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct FailedBuildCursor {
-    pub after_failed_at: Option<DateTime<Utc>>,
+    pub after_failed_at: Option<Timestamp>,
     pub after_build_id: Option<String>,
 }
 
@@ -300,7 +299,7 @@ pub struct RepairedLotRow {
     pub new_state: LotState,
     pub latest_build_id: Option<String>,
     pub latest_apply_state: Option<BuildApplyState>,
-    pub latest_failed_at: Option<DateTime<Utc>>,
+    pub latest_failed_at: Option<Timestamp>,
     pub latest_apply_error: Option<String>,
 }
 
@@ -308,4 +307,11 @@ pub struct RepairedLotRow {
 pub struct RequeueStaleSummary {
     pub requeued_count: i32,
     pub exhausted_count: i32,
+}
+
+/// The price the buyer was shown; an order that leaves out either half is refused.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ShownPrice {
+    pub credits: Option<i64>,
+    pub khash: Option<i64>,
 }

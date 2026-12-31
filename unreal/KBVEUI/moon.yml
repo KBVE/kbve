@@ -1,0 +1,13 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'library'
+language: 'unknown'
+tags: ['unreal']
+
+tasks:
+    test:
+        script: 'mkdir -p dist && clang++ -std=c++20 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all tests/avatar_header_test.cpp -o dist/avatar_header_test && dist/avatar_header_test'
+        toolchain: 'system'
+        inputs:
+            - 'Source/KBVEUIAuth/Private/KBVEAvatarHeader.h'
+            - 'tests/**/*'

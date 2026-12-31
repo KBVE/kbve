@@ -1,6 +1,6 @@
 [package]
 name = "kbve-web"
-description = "Serves kbve.com: the Astro build output. The dynamic routes stay with axum-kbve until services take them over."
+description = "Serves kbve.com: the Astro build output."
 version = "1.0.299"
 authors = ["kbve", "h0lybyte"]
 edition.workspace = true

@@ -21,11 +21,31 @@ const ENVIRONMENTS: &[&str] = &[
     "local",
 ];
 
-/// Web Vitals and the handful of navigation timings worth keeping. An unknown
-/// metric is DROPPED rather than defaulted: `metric` is a LowCardinality column
-/// and the read path groups by it, so coercing junk to "lcp" would quietly
-/// poison a quantile rather than lose one row.
-const PERF_METRICS: &[&str] = &["lcp", "inp", "cls", "fcp", "ttfb", "fid", "tti", "load"];
+/// Web Vitals and the handful of navigation timings worth keeping, then a game
+/// client's frame times. An unknown metric is DROPPED rather than defaulted:
+/// `metric` is a LowCardinality column and the read path groups by it, so
+/// coercing junk to "lcp" would quietly poison a quantile rather than lose one
+/// row.
+///
+/// A game sends a window's quantiles, not each frame, which is past every rate
+/// limit here.
+const PERF_METRICS: &[&str] = &[
+    "lcp",
+    "inp",
+    "cls",
+    "fcp",
+    "ttfb",
+    "fid",
+    "tti",
+    "load",
+    "frame_p50",
+    "frame_p95",
+    "frame_p99",
+    "frame_max",
+    "slow_frames",
+    "hitch",
+    "ready",
+];
 /// The browser's own verdict; anything else is recorded as unrated rather than
 /// guessed at, since the thresholds move between spec revisions.
 const RATINGS: &[&str] = &["good", "needs-improvement", "poor"];
@@ -132,6 +152,33 @@ fn is_noise(message: &str) -> bool {
     NOISE.iter().any(|n| message.contains(n))
 }
 
+/// Agents that name themselves as crawlers, previewers or lab tools. Their
+/// page loads are not a visitor's, and over a week they were a third of the
+/// page-speed samples; their errors are their own runtimes'.
+const BOT_MARKS: &[&str] = &[
+    "bot/",
+    "bot;",
+    "bot)",
+    "bot-",
+    "spider",
+    "crawl",
+    "slurp",
+    "headlesschrome",
+    "lighthouse",
+    "mediapartners-google",
+    "pagespeed",
+    "gtmetrix",
+    "pingdom",
+    "uptimerobot",
+    "facebookexternalhit",
+    "bingpreview",
+];
+
+pub(crate) fn is_bot(user_agent: &str) -> bool {
+    let ua = user_agent.to_ascii_lowercase();
+    BOT_MARKS.iter().any(|m| ua.contains(m))
+}
+
 fn fingerprint(project: &str, error_type: &str, stack: &str, message: &str) -> String {
     let basis = if stack.is_empty() { message } else { stack };
     let normalized: String = basis
@@ -202,6 +249,9 @@ pub struct PreparedRow {
 
 impl ErrorEvent {
     pub fn into_row(self, user_agent: &str) -> Option<PreparedRow> {
+        if is_bot(user_agent) {
+            return None;
+        }
         let message = sanitize(self.message, MAX_MESSAGE, true);
         if message.is_empty() || is_noise(&message) {
             return None;
@@ -293,6 +343,9 @@ struct PerfRow {
 
 impl PerfEvent {
     pub fn into_row(self, user_agent: &str) -> Option<PreparedRow> {
+        if is_bot(user_agent) {
+            return None;
+        }
         // Trimmed before the emptiness test: whitespace survives sanitize, and a
         // project of "  " is long enough to satisfy the CHECK constraint on the
         // column. It would become its own LowCardinality value and its own
@@ -409,6 +462,30 @@ impl ProductEvent {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn crawlers_are_told_from_visitors() {
+        for ua in [
+            "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+            "Mediapartners-Google",
+            "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+            "Mozilla/5.0 (compatible; Baiduspider-render/2.0; +http://www.baidu.com/search/spider.html)",
+            "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0 Safari/537.36",
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36",
+            "Mozilla/5.0 (Macintosh) Chrome-Lighthouse",
+        ] {
+            assert!(is_bot(ua), "{ua}");
+        }
+        for ua in [
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0",
+            "",
+        ] {
+            assert!(!is_bot(ua), "{ua}");
+        }
+    }
+
     use super::*;
 
     fn event(message: &str) -> ErrorEvent {
@@ -509,6 +586,15 @@ mod tests {
         // Not defaulted to a real metric: a bogus name would poison the quantile
         // of whichever metric it was coerced into.
         assert!(perf("made_up", 1.0).into_row("ua").is_none());
+    }
+
+    #[test]
+    fn a_game_reports_its_frames() {
+        for metric in ["frame_p99", "hitch", "slow_frames", "ready"] {
+            let row = perf(metric, 83.0).into_row("ua").unwrap();
+            let v: Value = serde_json::from_str(&row.line).unwrap();
+            assert_eq!(v["metric"], metric);
+        }
     }
 
     #[test]

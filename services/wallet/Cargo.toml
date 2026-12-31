@@ -1,0 +1,40 @@
+[package]
+name = "kbve-wallet"
+description = "kbve.com wallet: balances, the ledger, the store, the marketplace, referrals and the Stripe and print-on-demand webhooks."
+version = "0.1.3"
+authors = ["kbve", "h0lybyte"]
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+anyhow = { workspace = true }
+axum = { workspace = true, features = ["default"] }
+bytes = { workspace = true }
+hmac = "0.13"
+jedi = { path = "../../crates/jedi", features = ["postgres", "valkey"] }
+jiff = { workspace = true, features = ["std"] }
+kbve = { path = "../../crates/kbve", features = ["wallet"] }
+kbve-proto = { path = "../../crates/kbve-proto" }
+reqwest = { workspace = true, features = ["json", "rustls", "form"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal", "net", "time", "sync"] }
+tower = { workspace = true, features = ["timeout", "limit", "load-shed"] }
+tower-http = { workspace = true, features = ["trace", "cors", "limit", "set-header"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["default", "env-filter"] }
+uuid = { workspace = true, features = ["serde", "v5"] }
+
+[dev-dependencies]
+base64 = { workspace = true }
+# Only to build a `WalletError::Db` in the status-mapping test.
+diesel = { version = "2.3.7", default-features = false }
+# A wallet pool that fails on first use, for the outage tests.
+diesel-async = { version = "0.9", features = ["postgres", "bb8"] }
+http-body-util = { workspace = true }
+jsonwebtoken = { workspace = true }
+tower = { workspace = true, features = ["util"] }

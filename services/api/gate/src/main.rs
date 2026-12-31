@@ -11,7 +11,11 @@ async fn main() {
     let _ = dotenvy::dotenv();
 
     tracing_subscriber::registry()
-        .with(EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")))
+        .with(
+            EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| EnvFilter::new("info"))
+                .add_directive(kbve::gate::HS256_LOG.parse().expect("a log directive")),
+        )
         .with(tracing_subscriber::fmt::layer())
         .init();
 

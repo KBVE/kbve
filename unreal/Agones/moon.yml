@@ -1,0 +1,8 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'library'
+language: 'unknown'
+tags: ['unreal']
+
+env:
+    UE_SUPPORTED_PLATFORMS: 'Linux'

@@ -1,0 +1,34 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Git and Claude Code hooks that hold agents to the roles and git rules in AGENTS.md.
+# pre-push is called from .husky/pre-push (--guard), and installed by the install task
+# where husky is not. The Claude Code hooks (claude_guard.py, claim_guard.py and
+# session_env.py) are wired from a developer's own, untracked .claude/settings.json, each
+# as `h="$CLAUDE_PROJECT_DIR/tools/hooks"; [ ! -f "$h/python.sh" ] || exec sh "$h/python.sh"
+# "$h/<script>" [mode]`: claude_guard.py on PreToolUse for Bash|PowerShell, claim_guard.py edit
+# on PreToolUse for Edit|MultiEdit|Write|NotebookEdit, claim_guard.py start and session_env.py
+# on SessionStart, and claim_guard.py end on SessionEnd.
+layer: 'tool'
+language: 'python'
+stack: 'infrastructure'
+
+tasks:
+    # claim_guard.py imports the claims and windows modules of tools/agentic, so a change
+    # to either runs these. A checkout may lack .claude/settings.json, and the one test
+    # that reads it says so when it skips.
+    test:
+        command: 'uv run --no-project python -m unittest discover -s tools/hooks -p test_*.py'
+        toolchain: 'system'
+        inputs:
+            - '**/*'
+            - '/tools/agentic/{claims,windows}.py'
+            # install.sh and the husky hook are tested together with this one.
+            - '/.husky/pre-push'
+        options: { cache: false, runFromWorkspaceRoot: true }
+
+    # Writes this clone's pre-push, shared by its worktrees. Does nothing where core.hooksPath
+    # is set, as husky sets it: .husky/pre-push runs the guard there.
+    install:
+        command: 'sh tools/hooks/install.sh'
+        toolchain: 'system'
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }

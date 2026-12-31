@@ -1,0 +1,50 @@
+{
+	"FileVersion": 3,
+	"Version": 1000,
+	"VersionName": "0.1.0",
+	"FriendlyName": "KBVE Net",
+	"Description": "Shared networking layer for KBVE games. Iris-ready replication primitives — a delta-compressed entity-snapshot replicator (FFastArraySerializer push-model, transported by Iris when enabled) for streaming server-authoritative simulations (e.g. Mass ECS swarms) to clients for local rendering.",
+	"Category": "KBVE",
+	"CreatedBy": "KBVE",
+	"CreatedByURL": "https://kbve.com",
+	"DocsURL": "https://kbve.com/project/kbvenet/",
+	"SupportURL": "https://kbve.com/project/kbvenet/",
+	"CanContainContent": false,
+	"IsBetaVersion": true,
+	"EnabledByDefault": false,
+	"Modules": [
+		{
+			"Name": "KBVENet",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "KBVESimgrid",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "KBVESimgridRender",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "KBVESupabase",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEWorld",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEGameplay",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVERegistry",
+			"Enabled": true
+		}
+	]
+}

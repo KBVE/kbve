@@ -7,6 +7,10 @@
 
 # Rust build artifacts
 **/target/
+# Side target dirs: tools/reclaim moves a target/ to target-reclaimed-* while it
+# deletes it, and CARGO_TARGET_DIR=target-wt keeps a worktree's build out of the
+# main cache. Left unignored, either reads as an uncommitted edit.
+/target-*/
 
 # Gradle build artifacts + caches + runClient runtime data
 **/.gradle/
@@ -173,25 +177,22 @@ vitest.config.*.timestamp*
 
 mono_crash.*.json
 
-# Solitaire standalone (single-HTML itch.io build)
-apps/kbve/astro-kbve/dist/solitaire-standalone/
-apps/kbve/astro-kbve/dist/solitaire-standalone.zip
 apps/agones/factorio/mods-local/dist/
 
 # Unreal Engine plugin + project build artifacts (per-machine, never commit).
-# Covers packages/unreal/<Plugin>/ and apps/**/unreal-*/.
+# Covers unreal/<Plugin>/ and apps/**/unreal-*/.
 # Exception: shipped native libs under a plugin's Binaries/<Platform>/ ARE
 # tracked (via LFS, see .gitattributes) so consumers pull prebuilt
 # .dylib/.dll/.so without a local build. ThirdParty/ libs are never ignored.
-packages/unreal/*/Binaries/**
-!packages/unreal/*/Binaries/**/
-!packages/unreal/*/Binaries/**/*.dylib
-!packages/unreal/*/Binaries/**/*.dll
-!packages/unreal/*/Binaries/**/*.so
-packages/unreal/*/Build/
-packages/unreal/*/Intermediate/
-packages/unreal/*/Saved/
-packages/unreal/*/DerivedDataCache/
+/unreal/*/Binaries/**
+!/unreal/*/Binaries/**/
+!/unreal/*/Binaries/**/*.dylib
+!/unreal/*/Binaries/**/*.dll
+!/unreal/*/Binaries/**/*.so
+/unreal/*/Build/
+/unreal/*/Intermediate/
+/unreal/*/Saved/
+/unreal/*/DerivedDataCache/
 apps/**/unreal-*/Binaries/
 apps/**/unreal-*/Build/
 apps/**/unreal-*/Intermediate/
@@ -222,8 +223,3 @@ crates/q/release/
 # the tiered layout is precomputed from it. Intermediate, tens of megabytes,
 # and rebuilt from scratch every run.
 graphify-out/
-
-# Served copies of the committed graph data (packages/data/graph/monorepo).
-# Written by astro-kbve:sync-graph; the source of truth is the package.
-apps/kbve/astro-kbve/public/graphify/
-apps/kbve/astro-kbve/public/data/dashboard/graph.json

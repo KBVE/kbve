@@ -1,3 +1,4 @@
+# check=skip=FromPlatformFlagConstDisallowed
 # ============================================================================
 # Firecracker rootfs builder — alpine-python
 #
@@ -8,18 +9,19 @@
 #   docker run --rm fc-rootfs-alpine-python cat /rootfs.ext4 > alpine-python.ext4
 # ============================================================================
 
-FROM --platform=linux/amd64 alpine:3.21 AS rootfs-builder
+FROM --platform=linux/amd64 alpine:3.24 AS rootfs-builder
 
-RUN apk add --no-cache e2fsprogs
+RUN apk add --no-cache e2fsprogs e2fsprogs-extra
 
 RUN mkdir -p /rootfs && \
     apk add --root /rootfs --initdb --no-cache \
+        --repositories-file /etc/apk/repositories --keys-dir /etc/apk/keys \
         alpine-baselayout \
         busybox \
         musl \
         ca-certificates-bundle \
         python3 && \
-    mkdir -p /rootfs/{dev,proc,sys,tmp,run,var/log} && \
+    mkdir -p /rootfs/dev /rootfs/proc /rootfs/sys /rootfs/tmp /rootfs/run /rootfs/var/log && \
     printf '#!/bin/sh\nmount -t proc proc /proc\nmount -t sysfs sys /sys\nmount -t devtmpfs dev /dev\nif [ -x /entrypoint ]; then\n  exec /entrypoint\nelse\n  exec /bin/sh\nfi\n' > /rootfs/init && \
     chmod +x /rootfs/init && \
     dd if=/dev/zero of=/rootfs.ext4 bs=1M count=0 seek=128 && \

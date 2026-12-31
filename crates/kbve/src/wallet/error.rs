@@ -1,12 +1,11 @@
-//! Typed errors emitted by the wallet client.
-//!
-//! Maps Postgres SQLSTATEs raised by the `wallet.service_*` / `public.proxy_wallet_*`
-//! functions to dedicated variants. The mapping is conservative: SQLSTATEs that
-//! diesel surfaces as `DatabaseErrorKind` are matched on the kind; the rest are
-//! matched against the exception message prefix the SQL functions raise.
+//! Typed errors emitted by the wallet client, classified by the SQLSTATE the
+//! `wallet.*` / `store.*` / `public.proxy_*` functions raise.
 
 use diesel::result::{DatabaseErrorKind, Error as DieselError};
 use thiserror::Error;
+
+use super::sqlstate::{BROKEN_INVARIANTS, is_staff_refusal, raise_of};
+use super::types::StoreTotal;
 
 #[derive(Debug, Error)]
 pub enum WalletError {
@@ -37,6 +36,12 @@ pub enum WalletError {
     #[error("not found: {0}")]
     NotFound(String),
 
+    #[error("conflict: {0}")]
+    Conflict(String),
+
+    #[error("the buyer was not shown the price: it is {unit_price} each, {} {} in all", now.total, now.currency.as_pg())]
+    PriceChanged { unit_price: i64, now: StoreTotal },
+
     #[error("coupon not redeemable: {0}")]
     CouponNotRedeemable(String),
 
@@ -57,149 +62,56 @@ pub enum WalletError {
 }
 
 impl WalletError {
-    /// Best-effort mapping from a diesel error to a typed variant.
-    ///
-    /// Strategy:
-    ///   1. If the underlying `DatabaseErrorKind` is one of the well-known
-    ///      mapped ones (UniqueViolation, SerializationFailure, …), use it.
-    ///   2. Otherwise inspect the exception message prefix that our SQL
-    ///      functions raise (e.g. "insufficient funds").
-    ///   3. Fall back to the raw `DieselError` in the `Db` variant.
     pub fn from_diesel(e: DieselError) -> Self {
-        if let DieselError::DatabaseError(_, ref info) = e {
-            // SQLSTATE WLT01 surfaces as one of these messages raised by
-            // public.proxy_wallet_*_readonly. diesel's
-            // DatabaseErrorInformation doesn't expose the SQLSTATE on this
-            // diesel version, so we match on the message string instead.
-            // wallet_account_duplicate (WLT02) is intentionally not mapped
-            // here: it indicates a broken wallet_account_user_uq invariant
-            // that needs human intervention, so it falls through to the
-            // generic Db variant and surfaces as a 500.
-            match info.message() {
-                "wallet_account_missing" | "wallet_balance_missing" => {
-                    return WalletError::AccountMissing;
-                }
-                _ => {}
+        let mapped = match &e {
+            DieselError::DatabaseError(kind, info) => {
+                let msg = info.message();
+                let code = match kind {
+                    DatabaseErrorKind::UniqueViolation => Some("23505"),
+                    DatabaseErrorKind::ForeignKeyViolation => Some("23503"),
+                    DatabaseErrorKind::CheckViolation => Some("23514"),
+                    DatabaseErrorKind::NotNullViolation => Some("23502"),
+                    DatabaseErrorKind::SerializationFailure => Some("40001"),
+                    _ if is_staff_refusal(msg) => Some("P2003"),
+                    _ => match raise_of(msg) {
+                        Some((_, format)) if BROKEN_INVARIANTS.contains(&format) => None,
+                        raised => raised.map(|(code, _)| code),
+                    },
+                };
+                code.and_then(|c| Self::from_sqlstate(c, msg))
             }
-        }
-        if let DieselError::DatabaseError(kind, ref info) = e {
-            // First pass: structural kinds that map cleanly.
-            match kind {
-                DatabaseErrorKind::SerializationFailure => {
-                    return WalletError::ReplayMismatch;
-                }
-                DatabaseErrorKind::ForeignKeyViolation => {
-                    // Our SQL raises 23503 for "coupon not found" /
-                    // "account has no balance row" pre-debit.
-                    return WalletError::NotFound(info.message().to_string());
-                }
-                DatabaseErrorKind::CheckViolation => {
-                    // Balance check, ledger.delta<>0, coupon state checks, etc.
-                    return WalletError::InvalidArgument(info.message().to_string());
-                }
-                DatabaseErrorKind::NotNullViolation => {
-                    return WalletError::NullArgument(info.message().to_string());
-                }
-                _ => {}
+            _ => None,
+        };
+        mapped.unwrap_or(WalletError::Db(e))
+    }
+
+    /// `None` is a fault rather than a refusal: a broken invariant (P1008,
+    /// WLT02, the append-only guards) or a code the functions do not raise.
+    pub fn from_sqlstate(code: &str, msg: &str) -> Option<Self> {
+        let m = || msg.to_string();
+        Some(match code {
+            "WLT01" => WalletError::AccountMissing,
+            "53100" => WalletError::InsufficientFunds,
+            "22003" | "INV16" => WalletError::Overflow,
+            "28000" => WalletError::NotAuthenticated,
+            "INV30" => WalletError::MfaRequired,
+            "22004" | "23502" => WalletError::NullArgument(m()),
+            "22001" | "22023" | "23514" | "P1009" | "P1010" | "P2004" | "P2006" | "INV13"
+            | "INV15" => WalletError::InvalidArgument(m()),
+            "23503" | "P0002" | "P1001" | "P2001" | "INV10" => WalletError::NotFound(m()),
+            "23505" | "55006" | "P1002" | "P1003" | "P1004" | "P1005" | "P1006" | "P1007"
+            | "P1020" | "P2002" | "P2005" | "P2007" | "INV12" | "INV20" | "INV21" | "INV22" => {
+                WalletError::Conflict(m())
             }
-
-            // Second pass: prefix-match against the raised messages our SQL uses.
-            let msg = info.message();
-            return classify_message(msg).unwrap_or(WalletError::Db(e));
-        }
-
-        WalletError::Db(e)
+            "40001" | "P1012" => WalletError::ReplayMismatch,
+            "P1013" | "P2003" | "INV11" | "INV23" => WalletError::NotAuthorized,
+            "42501" if msg == "coupon expired" => WalletError::CouponExpired,
+            "42501" if msg.contains("coupon") => WalletError::CouponNotRedeemable(m()),
+            "42501" => WalletError::NotAuthorized,
+            "0A000" | "P1011" => WalletError::Unimplemented(m()),
+            _ => return None,
+        })
     }
-}
-
-fn classify_message(msg: &str) -> Option<WalletError> {
-    use std::sync::LazyLock;
-
-    // Match wallet_firecracker.sql before an identifier can trigger a generic substring rule.
-    static SHORTFALL: LazyLock<regex::Regex> = LazyLock::new(|| {
-        regex::Regex::new(
-            r"\Ainsufficient credits: balance=[0-9]+, active_holds=[0-9]+, needed=[0-9]+\z",
-        )
-        .expect("credit shortfall template")
-    });
-    if msg == "vm_id must be 8-128 chars" {
-        return Some(WalletError::InvalidArgument(msg.into()));
-    }
-    if SHORTFALL.is_match(msg) {
-        return Some(WalletError::InsufficientFunds);
-    }
-    if let Some(suffix) = msg.strip_prefix("firecracker hold not found for vm_id ")
-        && (8..=128).contains(&suffix.chars().count())
-    {
-        return Some(WalletError::NotFound("firecracker hold".into()));
-    }
-
-    let m = msg.to_lowercase();
-    if m.contains("insufficient funds") {
-        return Some(WalletError::InsufficientFunds);
-    }
-    // POD shipment arrived before its order identity was ACKed — retryable.
-    if m.contains("no matching order") {
-        return Some(WalletError::NotFound(msg.to_string()));
-    }
-    if m.contains("idempotency_key reused")
-        || m.contains("replay parameter mismatch")
-        || m.contains("replay payload mismatch")
-        || m.contains("current bid cache mismatch")
-    {
-        return Some(WalletError::ReplayMismatch);
-    }
-    if m.contains("overflow") || m.contains("would overflow") {
-        return Some(WalletError::Overflow);
-    }
-    if m.contains("not authenticated") || m.contains("not_authenticated") {
-        return Some(WalletError::NotAuthenticated);
-    }
-    if m.contains("mfa_required") || m.contains("mfa required") {
-        return Some(WalletError::MfaRequired);
-    }
-    if m.contains("service_role required")
-        || m.contains("not owned by seller")
-        || m.contains("cannot settle listing")
-        || m.contains("does not own listing")
-    {
-        return Some(WalletError::NotAuthorized);
-    }
-    if m.contains("legacy listing rpc disabled") {
-        return Some(WalletError::Unimplemented(msg.to_string()));
-    }
-    if m.contains("coupon expired") {
-        return Some(WalletError::CouponExpired);
-    }
-    if m.contains("coupon not found") {
-        return Some(WalletError::NotFound("coupon".into()));
-    }
-    if m.contains("not redeemable")
-        || m.contains("template is inactive")
-        || m.contains("cannot revoke a redeemed coupon")
-    {
-        return Some(WalletError::CouponNotRedeemable(msg.to_string()));
-    }
-    if m.contains("not yet wired") || m.contains("not implemented") {
-        return Some(WalletError::Unimplemented(msg.to_string()));
-    }
-    // Topup webhook permanent validation failures (SQLSTATE 22023). These never
-    // succeed on retry, so they must classify as InvalidArgument and let the
-    // webhook ack rather than 500-loop until Stripe disables the endpoint.
-    if m.contains("does not match pack")
-        || m.contains("topup pack")
-        || m.contains("exceeds maximum")
-        || m.contains("3-letter iso")
-    {
-        return Some(WalletError::InvalidArgument(msg.to_string()));
-    }
-    if m.contains("must be positive") || m.contains("must differ") || m.contains("invalid") {
-        return Some(WalletError::InvalidArgument(msg.to_string()));
-    }
-    if m.contains("is required") || m.contains("cannot be null") {
-        return Some(WalletError::NullArgument(msg.to_string()));
-    }
-    None
 }
 
 impl From<bb8::RunError<diesel_async::pooled_connection::PoolError>> for WalletError {
@@ -217,63 +129,231 @@ impl From<diesel_async::pooled_connection::PoolError> for WalletError {
 pub type Result<T> = std::result::Result<T, WalletError>;
 
 #[cfg(test)]
-mod tests {
-    use super::{WalletError, classify_message};
+mod classify_tests {
+    use super::*;
+    use crate::wallet::sqlstate::RAISED;
+
+    fn raised(kind: DatabaseErrorKind, msg: &str) -> WalletError {
+        WalletError::from_diesel(DieselError::DatabaseError(kind, Box::new(msg.to_string())))
+    }
+
+    fn unknown(msg: &str) -> WalletError {
+        raised(DatabaseErrorKind::Unknown, msg)
+    }
 
     #[test]
-    fn firecracker_invalid_vm_length() {
+    fn a_market_or_store_refusal_is_a_4xx_variant() {
+        for msg in [
+            "listing 12 not found",
+            "store product hat not found",
+            "store product hat not active",
+            "store variant 4 not found or not active",
+            "order 9 not found",
+            "pod shipment: no matching order for printful/77",
+        ] {
+            assert!(matches!(unknown(msg), WalletError::NotFound(_)), "{msg}");
+        }
+        for msg in [
+            "listing 12 not active (status=sold)",
+            "listing 12 has expired",
+            "amount 5 below min_bid 10",
+            "amount 5 must exceed current_bid 10",
+            "amount 50 exceeds buy_now_price 40; use buy_now instead",
+            "seller cannot bid on own listing",
+            "seller cannot buy own listing",
+            "listing 12 is buy-now only",
+            "listing 12 is auction-only",
+            "variant 4 out of stock",
+            "order 9 already submitted to POD provider",
+            "order 9 already leased for POD fulfillment",
+            "order 9 twin no longer revocable (state=held, owner_moved=t)",
+        ] {
+            assert!(matches!(unknown(msg), WalletError::Conflict(_)), "{msg}");
+        }
         assert!(matches!(
-            classify_message("vm_id must be 8-128 chars"),
-            Some(WalletError::InvalidArgument(_))
+            unknown("min_bid must be positive"),
+            WalletError::InvalidArgument(_)
+        ));
+        assert!(matches!(
+            unknown("insufficient credits: balance=1, active_holds=0, needed=5"),
+            WalletError::InsufficientFunds
+        ));
+        assert!(matches!(
+            unknown("coupon expired"),
+            WalletError::CouponExpired
+        ));
+        assert!(matches!(
+            unknown("coupon is not redeemable (status=redeemed)"),
+            WalletError::CouponNotRedeemable(_)
+        ));
+        assert!(matches!(
+            unknown("seller_account does not own listing 3"),
+            WalletError::NotAuthorized
+        ));
+        assert!(matches!(
+            unknown("wallet_account_missing"),
+            WalletError::AccountMissing
         ));
     }
 
     #[test]
-    fn firecracker_credit_shortfall_hides_amounts() {
-        let err = classify_message("insufficient credits: balance=25, active_holds=0, needed=100")
-            .expect("credit shortfall");
-        assert!(matches!(err, WalletError::InsufficientFunds));
-        assert_eq!(err.to_string(), "insufficient funds");
-    }
-
-    #[test]
-    fn firecracker_missing_hold_hides_vm_id_and_precedes_generic_matches() {
-        let longest = "界".repeat(128);
-        for id in [
-            "fc-12345",
-            "fc-overflow",
-            "fc-12345 more",
-            "vm insufficient funds overflow",
-            "界界界界界界界界",
-            longest.as_str(),
+    fn a_contract_refusal_is_a_4xx_variant() {
+        let not_found = "contract 0b7c1a52-7d0e-4a8e-9a54-3f0c1d2e9b11 not found";
+        assert!(matches!(unknown(not_found), WalletError::NotFound(_)));
+        for msg in [
+            "only the poster releases a milestone",
+            "caller cannot decide this dispute",
+            "staff permission required",
         ] {
-            let err = classify_message(&format!("firecracker hold not found for vm_id {id}"))
-                .expect("missing hold");
-            assert!(matches!(err, WalletError::NotFound(_)));
-            assert_eq!(err.to_string(), "not found: firecracker hold");
+            assert!(matches!(unknown(msg), WalletError::NotAuthorized), "{msg}");
         }
-        for len in [7, 129] {
-            let id = "界".repeat(len);
+        for msg in [
+            "contract is proposed; cannot dispute",
+            "terms_version 1 is stale; current is 2",
+            "milestone 1 is open, not submitted",
+        ] {
+            assert!(matches!(unknown(msg), WalletError::Conflict(_)), "{msg}");
+        }
+        for msg in [
+            "poster, taker and arbiter must be three different users",
+            "user 0b7c1a52-7d0e-4a8e-9a54-3f0c1d2e9b11 is not an arbiter",
+            "arbiter_fee must be between 0 and 10% of total",
+        ] {
             assert!(
-                classify_message(&format!("firecracker hold not found for vm_id {id}")).is_none()
+                matches!(unknown(msg), WalletError::InvalidArgument(_)),
+                "{msg}"
             );
         }
+        assert!(matches!(
+            unknown("wallet.contract_event is append-only; UPDATE blocked"),
+            WalletError::Db(_)
+        ));
     }
 
     #[test]
-    fn firecracker_unrelated_messages_stay_unclassified() {
+    fn a_missing_staff_permission_is_not_authorized() {
+        let sql = include_str!("../../../../schemas/sql/schema/staff/staff.sql");
+        for format in crate::wallet::sqlstate::STAFF_REFUSALS {
+            assert!(
+                sql.contains(&format!("RAISE EXCEPTION '{format}'")),
+                "{format}"
+            );
+            let msg = format.replace('%', "7");
+            assert!(matches!(unknown(&msg), WalletError::NotAuthorized), "{msg}");
+        }
+    }
+
+    #[test]
+    fn diesel_kinds_classify_by_their_sqlstate() {
+        assert!(matches!(
+            raised(
+                DatabaseErrorKind::UniqueViolation,
+                "sku x already belongs to another product"
+            ),
+            WalletError::Conflict(_)
+        ));
+        assert!(matches!(
+            raised(DatabaseErrorKind::SerializationFailure, "anything"),
+            WalletError::ReplayMismatch
+        ));
+        assert!(matches!(
+            raised(DatabaseErrorKind::ForeignKeyViolation, "coupon not found"),
+            WalletError::NotFound(_)
+        ));
+    }
+
+    #[test]
+    fn a_broken_invariant_or_unknown_message_stays_a_db_fault() {
         for msg in [
-            "other: vm_id must be 8-128 chars",
-            "vm_id must be 8-128 chars here",
-            "other: insufficient credits: balance=25, active_holds=0, needed=100",
-            "insufficient credits: balance=25, active_holds=0, needed=100 more",
-            "insufficient credits: balance=x, active_holds=0, needed=100",
-            "insufficient credits: balance=25, needed=100",
-            "other: firecracker hold not found for vm_id fc-12345",
-            "firecracker hold not found for vm_id ",
-            "firecracker hold not found for vm_id short",
+            "winning bid 1 is not current bid 2 for listing 3",
+            "wallet_account_duplicate",
+            "canceling statement due to statement timeout",
+            "listing 12 not found, and more",
         ] {
-            assert!(classify_message(msg).is_none(), "{msg}");
+            assert!(matches!(unknown(msg), WalletError::Db(_)), "{msg}");
+        }
+    }
+
+    #[test]
+    fn an_empty_argument_still_classifies() {
+        assert!(matches!(
+            unknown("store product  not found"),
+            WalletError::NotFound(_)
+        ));
+    }
+
+    #[test]
+    fn caller_text_inside_an_argument_cannot_pass_as_another_raise() {
+        let key = "k replay parameter mismatch on bridge_request x";
+        let msg =
+            format!("idempotency_key {key} replay parameter mismatch on listing 4 (qty differs)");
+        assert!(
+            matches!(unknown(&msg), WalletError::ReplayMismatch),
+            "{msg}"
+        );
+    }
+
+    #[test]
+    fn an_append_only_guard_is_a_db_fault() {
+        for msg in [
+            "wallet.ledger is append-only; UPDATE blocked",
+            "wallet.audit_log is append-only; DELETE blocked",
+            "store.order_event is append-only",
+        ] {
+            assert!(matches!(unknown(msg), WalletError::Db(_)), "{msg}");
+        }
+    }
+
+    fn sql_raises() -> Vec<(String, String)> {
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../schemas/sql/schema");
+        let mut files = Vec::new();
+        for dir in ["wallet", "store"] {
+            for entry in std::fs::read_dir(format!("{root}/{dir}")).unwrap() {
+                files.push(entry.unwrap().path());
+            }
+        }
+        files.push(format!("{root}/inventory/inventory_rpcs.sql").into());
+        let raise = regex::Regex::new(r"(?is)RAISE\s+EXCEPTION\s+'((?:[^']|'')*)'(.*?);").unwrap();
+        let errcode = regex::Regex::new(r"ERRCODE\s*=\s*'([A-Z0-9]+)'").unwrap();
+        let mut out = Vec::new();
+        for f in files {
+            let sql = std::fs::read_to_string(&f).unwrap();
+            for c in raise.captures_iter(&sql) {
+                let code = errcode
+                    .captures(&c[2])
+                    .map_or("P0001".to_string(), |e| e[1].to_string());
+                out.push((code, c[1].replace("''", "'")));
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn every_raise_in_the_sql_resolves_to_its_own_sqlstate() {
+        let raises = sql_raises();
+        assert!(raises.len() > 200, "found {} raises", raises.len());
+        for (code, format) in &raises {
+            if ["23503", "23505", "23514", "40001"].contains(&code.as_str()) {
+                continue;
+            }
+            let sample = format.replace('%', "7");
+            assert_eq!(
+                raise_of(&sample),
+                Some((code.as_str(), format.as_str())),
+                "{format}"
+            );
+            let blank = format.replace('%', "");
+            assert_eq!(
+                raise_of(&blank).map(|r| r.0),
+                Some(code.as_str()),
+                "{format}"
+            );
+        }
+        for (code, format) in RAISED {
+            assert!(
+                raises.iter().any(|(c, f)| c == code && f == format),
+                "{code} {format} is no longer raised"
+            );
         }
     }
 }

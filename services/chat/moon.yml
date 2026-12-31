@@ -1,8 +1,21 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
+# Moon id, set by hand because the directory name is taken. packages/chat is the
+# TypeScript wire-format library -- envelope codec and IRC line parsing for the
+# browser -- and this is the Rust server that speaks that format. Both are
+# honestly called chat, and moon derives an id from the directory, so one of them
+# has to say which it is.
+#
+# This one gives way because it already has another name: the binary, the image
+# and the kube Application are all irc-gateway. packages/chat has no second name
+# to fall back on.
+id: 'irc-gateway'
+
 layer: 'application'
 language: 'rust'
-tags: ['rust', 'docker']
+
+owners:
+    defaultOwner: '@h0lybyte'
 
 tasks:
     # No astro-irc:build dep any more -- this service stopped serving a site.
@@ -23,12 +36,12 @@ tasks:
     # site; with the site gone there is one project left, so it is the one CI
     # dispatches -- docs/project/irc-gateway.mdx `e2e_name` names it.
     e2e:
-        script: 'moon run irc-gateway:test && moon run irc-e2e:e2e && docker rm -f irc-e2e-test 2>/dev/null || true && moon run irc-gateway:containerx && moon run irc-e2e:e2e-docker; EC=$?; docker rm -f irc-e2e-test 2>/dev/null || true; exit $EC'
+        script: 'moon run irc-gateway:test && moon run irc-gateway:e2e && docker rm -f irc-e2e-test 2>/dev/null || true && moon run irc-gateway:containerx && moon run irc-e2e:e2e-docker; EC=$?; docker rm -f irc-e2e-test 2>/dev/null || true; exit $EC'
         options:
             runFromWorkspaceRoot: true
             cache: false
 
-    # What CI runs. It drops the non-docker `irc-e2e:e2e` leg of the task
+    # What CI runs. It drops the non-docker `irc-gateway:e2e` leg of the task
     # above: the docker leg covers the same suite against a real container, and
     # running both doubles a slow job for one signal.
     e2e-ci:
@@ -44,10 +57,10 @@ tasks:
             cache: false
 
     containerx:
-        # The Dockerfile copies packages/proto, a gitignored tree that only
-        # exists once protobuf:build has run -- the same reason the inherited
-        # container task carries this dep.
-        deps: ['protobuf:build']
+        # Not because the build needs generating -- crates/kbve-proto/src/gen is
+        # committed, and the Dockerfile copies the crate whole. It is so the
+        # image is never built from generated code that has drifted from the
+        # .proto it came out of; `generate` is what reconciles the two.
         # The version tag is what the e2e and deploy tasks run; tagging only
         # :latest left them pulling a tag that a publish alone had produced.
         script: "v=$(grep '^version' services/chat/Cargo.toml | head -1 | sed 's/.*\"\\(.*\\)\"/\\1/') && docker buildx build --load -f services/chat/Dockerfile -t kbve/irc-gateway:latest -t kbve/irc-gateway:$v ."
@@ -56,16 +69,8 @@ tasks:
             cache: false
 
     containerx-publish:
-        deps: ['protobuf:build']
-        script: 'docker buildx build --load --cache-from=type=registry,ref=ghcr.io/kbve/irc-gateway:buildcache --cache-to=type=registry,ref=ghcr.io/kbve/irc-gateway:buildcache,mode=max -f services/chat/Dockerfile -t ghcr.io/kbve/irc-gateway:latest -t kbve/irc-gateway:latest .'
+        script: 'docker buildx build --load --cache-from=type=registry,ref=ghcr.io/kbve/kbve/irc-gateway:buildcache --cache-to=type=registry,ref=ghcr.io/kbve/kbve/irc-gateway:buildcache,mode=max -f services/chat/Dockerfile -t ghcr.io/kbve/kbve/irc-gateway:latest -t kbve/irc-gateway:latest .'
         options:
             runFromWorkspaceRoot: true
             cache: false
             runInCI: true
-
-env:
-    # The kube manifests whose image tag a release of this project pins.
-    # Publishing an image does not change what the cluster runs; ArgoCD deploys
-    # what the manifest says, so the tag has to be written into it. This was the
-    # dispatch manifest's deployment_yaml/deployment_yamls field.
-    KUBE_DEPLOYMENT_YAMLS: '["apps/kube/irc/manifests/irc-gateway-deployment.yaml"]'
