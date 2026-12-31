@@ -13,9 +13,20 @@ tasks:
             python3 tools/labels/labels.py uses &&
             python3 -m unittest discover -s tools/labels -p 'test_*.py'
         toolchains: ['system']
+        inputs:
+            - '**/*'
+            - '/**/*.{rs,py,ts,tsx,js,mjs,yml,yaml}'
         options:
             runFromWorkspaceRoot: true
             cache: false
+
+    uses:
+        command: 'python3 tools/labels/labels.py uses'
+        toolchains: ['system']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
 
     # The three below talk to GitHub, so they need a token and CI does not run
     # them: `GITHUB_TOKEN=$(gh auth token) moon run labels:plan`. labels.yml
