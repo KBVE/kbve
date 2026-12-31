@@ -9,8 +9,7 @@ on:
         paths:
             - 'tools/steam/**'
 
-permissions:
-    contents: read
+permissions: {}
 
 jobs:
     watch:
@@ -20,6 +19,8 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 15
         continue-on-error: ${{ github.event_name == 'push' }}
+        permissions:
+            contents: read
         environment: steam-login
         concurrency:
             group: steam-builder-login
