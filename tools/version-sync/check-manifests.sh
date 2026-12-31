@@ -19,8 +19,36 @@
 # cannot read is a failure rather than a pass.
 set -eu
 
+# Resolve relative opt-ins from the caller's directory, before entering checkout.
+manifest_root=
+if [ "${VERSION_SYNC_MANIFEST_ROOT+x}" = x ]; then
+    if [ -z "$VERSION_SYNC_MANIFEST_ROOT" ]; then
+        echo 'check-manifests: VERSION_SYNC_MANIFEST_ROOT is empty' >&2
+        exit 1
+    fi
+    if [ ! -d "$VERSION_SYNC_MANIFEST_ROOT" ]; then
+        echo 'check-manifests: VERSION_SYNC_MANIFEST_ROOT must be an existing directory' >&2
+        exit 1
+    fi
+    manifest_root=$(CDPATH='' cd -- "$VERSION_SYNC_MANIFEST_ROOT" 2>/dev/null && pwd) || {
+        echo 'check-manifests: VERSION_SYNC_MANIFEST_ROOT cannot be accessed' >&2
+        exit 1
+    }
+    if [ ! -d "$manifest_root/kube" ]; then
+        echo 'check-manifests: VERSION_SYNC_MANIFEST_ROOT must contain a kube/ directory' >&2
+        exit 1
+    fi
+fi
+
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 cd "$root"
+
+source_path() {
+    case $1 in
+        kube/*) printf '%s\n' "${manifest_root:-$root}/$1" ;;
+        *) printf '%s\n' "$1" ;;
+    esac
+}
 
 fail=0
 checked=0
@@ -35,8 +63,8 @@ scalar() {
 # "version_toml version" for the doc and each of its parts that names one.
 versioned() {
     awk '
-        function val(s) { sub(/^[^:]*:[[:space:]]*/, "", s); gsub(/["'\'' ]/, "", s); return s }
-        function flush() { if (toml != "") print toml, ver; toml = ver = "" }
+        function val(s) { sub(/^[^:]*:[[:space:]]*/, "", s); sub(/[[:space:]]*$/, "", s); sub(/^["'\'']/, "", s); sub(/["'\'']$/, "", s); return s }
+        function flush() { if (toml != "") printf "%s\t%s\n", toml, ver; toml = ver = "" }
         /^[^ ]/ || /^    - / { flush() }
         /^[^ ]/ { part = 0 }
         /^    - / { part = 1 }
@@ -81,17 +109,23 @@ report() { printf '%-6s %-24s %s\n' "$1" "$2" "$3" >&2; }
 
 for doc in docs/project/*.mdx; do
     fm=$(frontmatter "$doc")
-    for path in $(printf '%s\n' "$fm" | sed -nE 's/^[[:space:]]*(-[[:space:]]+)?(version_toml|version_target):[[:space:]]*//p' | tr -d "\"'"); do
-        if [ ! -e "$path" ]; then
-            report FAIL "$(basename "$doc" .mdx)" "names $path, which is not in the tree"
-            fail=1
-        fi
-    done
+    printf '%s\n' "$fm" | sed -nE 's/^[[:space:]]*(-[[:space:]]+)?(version_toml|version_target):[[:space:]]*//p' |
+        sed 's/[[:space:]]*$//; s/^["'\'']//; s/["'\'']$//' | {
+        bad=0
+        while IFS= read -r path; do
+            if [ ! -e "$(source_path "$path")" ]; then
+                report FAIL "$(basename "$doc" .mdx)" "names $path, which is not in the tree"
+                bad=1
+            fi
+        done
+        exit "$bad"
+    } || fail=1
     printf '%s\n' "$fm" | versioned | {
         bad=0
-        while read -r toml ver; do
-            [ -f "$toml" ] || continue
-            have=$(sed -nE 's/^version[[:space:]]*=[[:space:]]*"([^"]*)".*/\1/p' "$toml" | head -1)
+        while IFS="$(printf '\t')" read -r toml ver; do
+            source=$(source_path "$toml")
+            [ -f "$source" ] || continue
+            have=$(sed -nE 's/^version[[:space:]]*=[[:space:]]*"([^"]*)".*/\1/p' "$source" | head -1)
             case $have in
                 "$ver" | "$ver".* | "$ver"-*) ;;
                 *)
@@ -102,22 +136,30 @@ for doc in docs/project/*.mdx; do
         done
         exit "$bad"
     } || fail=1
+    for field in service_yaml deployment_yaml; do
+        reference=$(scalar "$fm" "$field")
+        if [ -n "$reference" ] && [ ! -f "$(source_path "$reference")" ]; then
+            report FAIL "$(basename "$doc" .mdx)" "$field '$reference' is missing"
+            fail=1
+        fi
+    done
     printf '%s\n' "$fm" | grep -qE '^(ports|ssh_host_key):' || continue
     checked=$((checked + 1))
     app=$(basename "$doc" .mdx)
     deployment=$(scalar "$fm" deployment_yaml)
-
+    deployment_source=$(source_path "$deployment")
     if printf '%s\n' "$fm" | grep -q '^ports:'; then
         service=$(scalar "$fm" service_yaml)
+        service_source=$(source_path "$service")
         want=$(printf '%s\n' "$fm" | ports_of /dev/stdin target_port 0)
         if [ -z "$want" ]; then
             report FAIL "$app" "declares ports: but none could be read"
             fail=1
-        elif [ -z "$service" ] || [ ! -f "$service" ]; then
+        elif [ -z "$service" ] || [ ! -f "$service_source" ]; then
             report FAIL "$app" "declares ports: but service_yaml '${service}' is missing"
             fail=1
         else
-            have=$(ports_of "$service" targetPort 1)
+            have=$(ports_of "$service_source" targetPort 1)
             if [ "$want" != "$have" ]; then
                 report DRIFT "$app" "$service ports differ from the doc"
                 printf '  doc:     %s\n' $(printf '%s\n' "$want" | tr ' ' ':') >&2
@@ -126,9 +168,9 @@ for doc in docs/project/*.mdx; do
             else
                 printf 'ok     %-24s %s ports match %s\n' "$app" "$(printf '%s\n' "$want" | wc -l | tr -d ' ')" "$service"
             fi
-            if [ -n "$deployment" ] && [ -f "$deployment" ]; then
+            if [ -n "$deployment" ] && [ -f "$deployment_source" ]; then
                 for target in $(printf '%s\n' "$want" | awk '{ print $3 }'); do
-                    if ! grep -qE "containerPort:[[:space:]]*$target\$" "$deployment"; then
+                    if ! grep -qE "containerPort:[[:space:]]*$target\$" "$deployment_source"; then
                         report DRIFT "$app" "$deployment opens no containerPort $target"
                         fail=1
                     fi
@@ -139,11 +181,14 @@ for doc in docs/project/*.mdx; do
 
     key=$(scalar "$fm" ssh_host_key)
     if [ -n "$key" ]; then
+        if [ -n "$deployment" ] && [ ! -f "$deployment_source" ]; then
+            continue
+        fi
         served=$(awk '
             /-[[:space:]]*name:[[:space:]]*SSH_HOST_KEY_FINGERPRINT[[:space:]]*$/ { hit = 1; next }
             hit && /value:/ { sub(/^[^:]*:[[:space:]]*/, ""); gsub(/["'\'' ]/, ""); print; exit }
             hit && /-[[:space:]]*name:/ { exit }
-        ' "${deployment:-/dev/null}")
+        ' "${deployment_source:-/dev/null}")
         if [ "$served" != "$key" ]; then
             report DRIFT "$app" "SSH_HOST_KEY_FINGERPRINT in ${deployment:-no deployment_yaml} is '${served}', doc says $key"
             fail=1

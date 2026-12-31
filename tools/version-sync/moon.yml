@@ -55,6 +55,8 @@ tasks:
         command: 'sh tools/version-sync/test-check-drift.sh'
         deps: ['~:test-pinned', '~:test-manifests', '~:test-deploy-branch']
         inputs:
+            - 'check-manifests.sh'
+            - 'test-check-manifests.sh'
             - '/.prototools'
             - '/.moon/toolchains.yml'
             - '/package.json'
@@ -104,10 +106,11 @@ tasks:
     # Not part of `check`. The docs name manifests under kube/ and version files
     # under services/ and apps/ that are not all in this repository, so on this
     # tree it would fail once for each of them. Without kube/ it says so and
-    # stops; the GitLab job version-sync-check-manifests ran it where they are.
+    # stops unless VERSION_SYNC_MANIFEST_ROOT explicitly supplies kube/. The
+    # GitLab job version-sync-check-manifests ran it where they are.
     check-manifests:
         script: >-
-            [ -d kube ] || { echo 'check-manifests: no kube/ in this tree, so the manifests the project docs point at are not here to compare'; exit 0; };
+            [ -d kube ] || [ "${VERSION_SYNC_MANIFEST_ROOT+x}" = x ] || { echo 'check-manifests: no kube/ in this tree, so the manifests the project docs point at are not here to compare'; exit 0; };
             sh tools/version-sync/check-manifests.sh
         inputs:
             - '/docs/project/*.mdx'
@@ -116,6 +119,7 @@ tasks:
             - 'check-manifests.sh'
         options:
             runFromWorkspaceRoot: true
+            cache: false
 
     test-manifests:
         command: 'sh tools/version-sync/test-check-manifests.sh'
