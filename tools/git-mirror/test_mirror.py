@@ -1,6 +1,7 @@
 import functools
 import http.server
 import importlib.util
+import json
 import os
 import shutil
 import subprocess
@@ -537,6 +538,23 @@ class RealFolder(unittest.TestCase):
         for e in entries:
             _, held = m.screen(e, src, guard)
             self.assertEqual(held, [], e["repo"])
+
+    @unittest.skipUnless(shutil.which("moon"), "needs moon for affected-task selection")
+    def test_published_folder_changes_select_screening_and_tests(self):
+        for path, expected in (
+            ("schemas/proto/kbve/agent/v1/agent.proto", True),
+            ("unreal/KBVEULID/KBVEULID.uplugin", True),
+            ("unrelated-example/foo.txt", False),
+        ):
+            with self.subTest(path=path):
+                result = subprocess.run(
+                    ["moon", "query", "tasks", "--affected", "--downstream", "deep"],
+                    input=path + "\n", cwd=REAL_ROOT, capture_output=True,
+                    text=True, check=True, timeout=60,
+                )
+                tasks = json.loads(result.stdout)["tasks"].get("git-mirror", {})
+                self.assertEqual("check" in tasks, expected)
+                self.assertEqual("test" in tasks, expected)
 
 
 if __name__ == "__main__":
