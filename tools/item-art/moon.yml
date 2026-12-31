@@ -1,0 +1,42 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The pictures of items, made from their Aseprite sources in docs/itemdb/art.
+# Aseprite is not provisioned by proto and is not on the CI runner, so it is
+# found on PATH, and nothing that exports runs in CI: only `check` (syntax) and
+# `test` (the script against a stand-in aseprite) are named for the CI plan.
+layer: 'tool'
+language: 'bash'
+stack: 'infrastructure'
+
+tasks:
+    # New with the move, as GitLab ran nothing for this folder. Parses export.sh
+    # with bash and with sh, which is what runs it. Syntax only: recolour.lua
+    # is run by Aseprite alone, which is not installed in CI.
+    check:
+        script: 'bash -n tools/item-art/export.sh && sh -n tools/item-art/export.sh'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # export.sh against a cargo and an aseprite that only report their arguments:
+    # each recoloured picture's path, source and colours reach recolour.lua as
+    # three values. No Aseprite, no build, no sources.
+    test:
+        command: 'sh tools/item-art/test.sh'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # Needs Aseprite, and cargo for registry-gen, which names the recoloured
+    # items. Reads docs/itemdb/art, which is not in this repo yet (until it is,
+    # the task says so and stops), and writes apps/kbve/web/public/assets/items.
+    # Run by hand: nothing schedules it.
+    export:
+        command: 'sh tools/item-art/export.sh'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

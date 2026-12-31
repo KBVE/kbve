@@ -18,3 +18,17 @@ owners:
 # and must never be pushed to a registry.
 
 tags: ['crates']
+
+tasks:
+    test:
+        # Keep database-backed wallet tests separate from the offline suite.
+        command: 'cargo test --features gate,image-gen,kv,supabase,wallet -- --skip wallet::tests::'
+        inputs:
+            - '@group(sources)'
+            - '@group(tests)'
+            - '@group(manifests)'
+            - '/schemas/sql/schema/{wallet,store,inventory,staff}/*.sql'
+            - '/packages/data/sql/schema/{wallet,store,inventory,staff}/*.sql'
+            - '$KBVE_TEST_SQL_SCHEMA'
+        options:
+            mergeArgs: 'replace'
