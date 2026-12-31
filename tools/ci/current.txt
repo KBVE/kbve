@@ -38,7 +38,10 @@ tools/errors
 tools/git-mirror
 tools/hooks
 tools/item-art
+tools/kube-policy
 tools/labels
 tools/openrouter
 tools/protoc-gen-prost
 tools/release-watch
+tools/steam
+tools/unreal-check

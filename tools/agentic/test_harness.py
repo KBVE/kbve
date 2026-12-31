@@ -2165,12 +2165,15 @@ class ReviewPr(unittest.TestCase):
 
     def test_a_pull_request_from_a_fork_is_refused(self):
         self.pr["base"]["repo"] = {"full_name": "o/r"}
+        self.pr["head"]["ref"] = "dev"
         for repo in ({"full_name": "someone/r"}, None):
             self.pr["head"]["repo"] = repo
-            with self.assertRaises(SystemExit) as e:
-                self.review()
-            self.assertIn("read it by hand", str(e.exception.code))
+            for operation in (self.review, lambda: harness.resolve_pr(claude.Claude(), args(number=7))):
+                with self.assertRaises(SystemExit) as e:
+                    operation()
+                self.assertIn("read it by hand", str(e.exception.code))
         self.assertEqual(self.prompts, [])
+        self.assertFalse(any(call[0] == "git" for call in self.calls))
 
     def test_a_branch_of_a_person_is_reviewed_by_any_engine(self):
         self.pr["head"]["ref"] = "trunk/kbve-lot-reads-1798634365"

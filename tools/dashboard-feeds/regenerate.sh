@@ -6,12 +6,7 @@
 #
 # Usage: moon run dashboard-feeds:regenerate
 #
-# On GitLab a pipeline schedule (DASHBOARD_FEEDS=weekly) ran this on a private
-# runner, reset to the default branch's tip, then committed what changed to one
-# fixed branch and opened a merge request that merged itself. Nothing
-# schedules it on GitHub yet and no workflow is added; a workflow that commits
-# the result would do it as github-actions[bot]
-# (41898282+github-actions[bot]@users.noreply.github.com).
+# The opt-in GitHub workflow publishes updates to a draft PR for review.
 #
 # Needs a full clone with its tags, pnpm, cargo-audit, uv, node, moon, and
 # tools/release-watch, which platform asks for the pins. kanban reads this

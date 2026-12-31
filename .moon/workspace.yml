@@ -61,8 +61,14 @@ projects:
         # Screens the folders tools/git-mirror/public.toml lists for what must never be published.
         git-mirror: 'tools/git-mirror'
 
+        # Holds the Unreal plugins to one license, version and URL baseline.
+        unreal-check: 'tools/unreal-check'
+
         # Commit message validation, and the scope lock the hook reads.
         commit: 'tools/commit'
+
+        # The Steam builder login every game's CI upload shares, and its watch.
+        steam: 'tools/steam'
 
         # Regenerates the public dashboard feeds (deps, releases, security,
         # kanban, platform) into the site's data directory.
@@ -96,6 +102,11 @@ projects:
 
         # The label vocabulary and its sync to GitHub.
         labels: 'tools/labels'
+
+        # Renders the kube manifests the way Argo does and fails a change that a
+        # Kyverno Deny policy would refuse; keeps the copies of Cloudflare's
+        # ranges equal.
+        kube-policy: 'tools/kube-policy'
 
         # Validates the workflow call graph -- the permission ceiling actionlint
         # cannot model.
