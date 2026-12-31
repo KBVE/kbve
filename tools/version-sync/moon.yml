@@ -49,11 +49,11 @@ tasks:
         options:
             runFromWorkspaceRoot: true
 
-    # Also runs test-pinned and test-manifests, which are hermetic: they build
+    # Also runs the other hermetic tests, which build
     # scratch trees and never read the manifests this repository lacks.
     test:
         command: 'sh tools/version-sync/test-check-drift.sh'
-        deps: ['~:test-pinned', '~:test-manifests', '~:test-deploy-branch']
+        deps: ['~:test-pinned', '~:test-manifests', '~:test-deploy-branch', '~:test-pin-global']
         inputs:
             - '/.prototools'
             - '/.moon/toolchains.yml'
@@ -67,6 +67,8 @@ tasks:
             - '/docker/runner/Dockerfile'
             - 'check-drift.sh'
             - 'test-check-drift.sh'
+            - 'pin-global.sh*'
+            - 'test-pin-global.sh*'
         options:
             runFromWorkspaceRoot: true
 
@@ -84,13 +86,24 @@ tasks:
         options:
             runFromWorkspaceRoot: true
 
+    test-pin-global:
+        command: 'sh tools/version-sync/test-pin-global.sh'
+        inputs: ['pin-global.sh', 'test-pin-global.sh']
+        options:
+            runFromWorkspaceRoot: true
+
     # Carries the kubectl and talosctl pins to proto's global config, so a
     # shell outside the repo runs the cluster's versions too. Run after either
     # pin moves; it touches only this machine.
     #
     # Needs .prototools to pin kubectl and talosctl and to name their plugin
-    # files, which this repository's does not yet; until it does the script
-    # stops with "no pin or plugin for kubectl".
+    # files. This repository does not contain them; operators may explicitly
+    # set VERSION_SYNC_PIN_ROOT to a directory containing a compatible
+    # .prototools and its file://./ plugin files. Without it, pins come from
+    # the current directory and plugins from the main checkout, as before.
+    # This task changes the local global proto configuration and installs tools.
+    # Each tool is applied as it is checked, so a later failure can leave a
+    # partial update.
     pin-global:
         command: 'sh tools/version-sync/pin-global.sh'
         options:

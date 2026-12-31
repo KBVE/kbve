@@ -39,6 +39,21 @@ class Platform(unittest.TestCase):
         self.assertIsNone(out["items"][1]["behind"])
 
 
+class IncompletePins(unittest.TestCase):
+    def test_a_refused_watch_keeps_the_last_platform_feed(self):
+        refused = unittest.mock.Mock(returncode=1, stdout="", stderr="2 configured pins cannot be read")
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.object(
+            feeds.subprocess, "run", return_value=refused
+        ) as run, unittest.mock.patch.object(feeds, "OUT", feeds.OUT):
+            last = Path(d) / "platform.json"
+            last.write_bytes(b'{"last":"week"}\n')
+            self.assertEqual(feeds.main(["platform", "--out", d]), 1)
+            self.assertEqual(last.read_bytes(), b'{"last":"week"}\n')
+            self.assertEqual(
+                run.call_args.args[0][-3:], ["tools/release-watch/watch.py", "--json", "--require-complete"]
+            )
+
+
 class OneFeedFailing(unittest.TestCase):
     def test_the_rest_are_written_and_the_run_is_red(self):
         def broken():
