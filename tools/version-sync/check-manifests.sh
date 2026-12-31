@@ -45,7 +45,13 @@ cd "$root"
 
 source_path() {
     case $1 in
-        kube/*) printf '%s\n' "${manifest_root:-$root}/$1" ;;
+        kube/*)
+            if [ -n "$manifest_root" ]; then
+                printf '%s\n' "$manifest_root/$1"
+            else
+                printf '%s\n' "$1"
+            fi
+            ;;
         *) printf '%s\n' "$1" ;;
     esac
 }
@@ -109,6 +115,30 @@ report() { printf '%-6s %-24s %s\n' "$1" "$2" "$3" >&2; }
 
 for doc in docs/project/*.mdx; do
     fm=$(frontmatter "$doc")
+    if [ -n "$manifest_root" ]; then
+        if ! printf '%s\n' "$fm" |
+            sed -nE 's/^[[:space:]]*(-[[:space:]]+)?(version_toml|version_target|service_yaml|deployment_yaml):[[:space:]]*//p' |
+            sed 's/[[:space:]]*$//; s/^["'\'']//; s/["'\'']$//' | {
+            bad=0
+            while IFS= read -r reference; do
+                case $reference in
+                    kube/*)
+                        normalized=$(printf '%s\n' "$reference" | tr '\134' '/')
+                        case "/$normalized/" in
+                            */../*)
+                                report FAIL "$(basename "$doc" .mdx)" 'opted-in kube reference contains traversal'
+                                bad=1
+                                ;;
+                        esac
+                        ;;
+                esac
+            done
+            exit "$bad"
+        }; then
+            fail=1
+            continue
+        fi
+    fi
     printf '%s\n' "$fm" | sed -nE 's/^[[:space:]]*(-[[:space:]]+)?(version_toml|version_target):[[:space:]]*//p' |
         sed 's/[[:space:]]*$//; s/^["'\'']//; s/["'\'']$//' | {
         bad=0
@@ -136,13 +166,15 @@ for doc in docs/project/*.mdx; do
         done
         exit "$bad"
     } || fail=1
-    for field in service_yaml deployment_yaml; do
-        reference=$(scalar "$fm" "$field")
-        if [ -n "$reference" ] && [ ! -f "$(source_path "$reference")" ]; then
-            report FAIL "$(basename "$doc" .mdx)" "$field '$reference' is missing"
-            fail=1
-        fi
-    done
+    if [ -n "$manifest_root" ]; then
+        for field in service_yaml deployment_yaml; do
+            reference=$(scalar "$fm" "$field")
+            if [ -n "$reference" ] && [ ! -f "$(source_path "$reference")" ]; then
+                report FAIL "$(basename "$doc" .mdx)" "$field '$reference' is missing"
+                fail=1
+            fi
+        done
+    fi
     printf '%s\n' "$fm" | grep -qE '^(ports|ssh_host_key):' || continue
     checked=$((checked + 1))
     app=$(basename "$doc" .mdx)
@@ -181,7 +213,7 @@ for doc in docs/project/*.mdx; do
 
     key=$(scalar "$fm" ssh_host_key)
     if [ -n "$key" ]; then
-        if [ -n "$deployment" ] && [ ! -f "$deployment_source" ]; then
+        if [ -n "$manifest_root" ] && [ -n "$deployment" ] && [ ! -f "$deployment_source" ]; then
             continue
         fi
         served=$(awk '

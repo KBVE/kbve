@@ -140,8 +140,29 @@ expect 'external SSH fingerprint drift fails' 1 '^DRIFT  demo .*SSH_HOST_KEY_FIN
 cp "$tmp/kube/demo/deployment file.yaml" "$external/kube/demo/deployment file.yaml"
 
 doc apps/demo/version.toml apps/demo/Cargo.toml apps/demo/version.toml
-sed -i '/^title:/a deployment_yaml: "kube/demo/missing.yaml"' "$tmp/docs/project/demo.mdx"
+sed -i '/^title:/a\
+service_yaml: "kube/demo/missing-service.yaml"\
+deployment_yaml: "kube/demo/missing.yaml"' "$tmp/docs/project/demo.mdx"
+unset VERSION_SYNC_MANIFEST_ROOT
+expect 'default ignores unused missing service and deployment references' 0 'no project doc declares' "$script"
+export VERSION_SYNC_MANIFEST_ROOT="$external"
 expect 'missing declared deployment fails even without ports or SSH metadata' 1 '^FAIL   demo .*deployment_yaml .*missing' "$script"
+expect 'opt-in fails unused missing service reference' 1 '^FAIL   demo .*service_yaml .*missing' "$script"
+manifest_doc
+sed -i '/^ssh_host_key:/d; s|kube/demo/deployment file.yaml|kube/demo/missing.yaml|' "$tmp/docs/project/demo.mdx"
+sed -i 's/9999/8081/' "$tmp/kube/demo/service file.yaml"
+unset VERSION_SYNC_MANIFEST_ROOT
+expect 'default keeps ports-only missing deployment behavior' 0 'ports match' "$script"
+export VERSION_SYNC_MANIFEST_ROOT="$external"
+expect 'opt-in fails ports-only missing deployment' 1 '^FAIL   demo .*deployment_yaml .*missing' "$script"
+manifest_doc
+sed -i 's|kube/demo/deployment file.yaml|kube/demo/missing.yaml|' "$tmp/docs/project/demo.mdx"
+unset VERSION_SYNC_MANIFEST_ROOT
+missing_status=0
+awk '{ print }' "$tmp/kube/demo/missing.yaml" >/dev/null 2>&1 || missing_status=$?
+expect 'default missing SSH deployment still fails rather than silently continuing' "$missing_status" 'missing.yaml' "$script"
+export VERSION_SYNC_MANIFEST_ROOT="$external"
+expect 'opt-in missing SSH deployment fails clearly' 1 '^FAIL   demo .*deployment_yaml .*missing' "$script"
 manifest_doc
 
 rm "$external/kube/demo/service file.yaml"
@@ -160,6 +181,31 @@ echo 'version = "1.2.0"' >"$external/kube/demo/version.toml"
 rm "$external/kube/demo/target.yaml"
 expect 'missing external target does not fall back' 1 '^FAIL   demo .*kube/demo/target.yaml' "$script"
 : >"$external/kube/demo/target.yaml"
+
+# Existing outside files must not make traversal references valid.
+echo 'version = "1.2.0"' >"$external/outside.toml"
+: >"$external/outside.yaml"
+doc kube/../outside.toml kube/demo/target.yaml apps/demo/version.toml
+expect 'opt-in rejects version traversal before reading an existing outside file' 1 'opted-in kube reference contains traversal' "$script"
+echo 'version = "1.2.0"' >"$tmp/outside.toml"
+unset VERSION_SYNC_MANIFEST_ROOT
+expect 'default retains existing relative kube reference resolution' 0 'no project doc declares' "$script"
+export VERSION_SYNC_MANIFEST_ROOT="$external"
+doc kube/demo/version.toml kube/../outside.yaml apps/demo/version.toml
+expect 'opt-in rejects target traversal' 1 'opted-in kube reference contains traversal' "$script"
+doc apps/demo/version.toml apps/demo/Cargo.toml kube/demo/../../outside.toml
+expect 'opt-in rejects nested part version traversal' 1 'opted-in kube reference contains traversal' "$script"
+manifest_doc
+sed -i 's|kube/demo/service file.yaml|kube/../outside.yaml|' "$tmp/docs/project/demo.mdx"
+expect 'opt-in rejects service traversal' 1 'opted-in kube reference contains traversal' "$script"
+manifest_doc
+sed -i 's|kube/demo/deployment file.yaml|kube/demo/..|' "$tmp/docs/project/demo.mdx"
+expect 'opt-in rejects terminal deployment traversal component' 1 'opted-in kube reference contains traversal' "$script"
+doc 'kube/..\outside.toml' kube/demo/target.yaml apps/demo/version.toml
+expect 'opt-in rejects backslash-separated traversal' 1 'opted-in kube reference contains traversal' "$script"
+echo 'version = "1.2.0"' >"$external/kube/demo/..version.toml"
+doc kube/demo/..version.toml kube/demo/target.yaml apps/demo/version.toml
+expect 'opt-in permits filenames beginning with two dots' 0 'no project doc declares' "$script"
 
 doc apps/demo/version.toml apps/demo/Cargo.toml apps/demo/version.toml
 cp "$tmp/apps/demo/Cargo.toml" "$external/apps/demo/Cargo.toml"

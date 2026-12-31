@@ -55,8 +55,9 @@ tasks:
         command: 'sh tools/version-sync/test-check-drift.sh'
         deps: ['~:test-pinned', '~:test-manifests', '~:test-deploy-branch']
         inputs:
-            - 'check-manifests.sh'
-            - 'test-check-manifests.sh'
+            # Narrow globs also match changed-file stdin retaining a Windows CR.
+            - 'check-manifests.sh*'
+            - 'test-check-manifests.sh*'
             - '/.prototools'
             - '/.moon/toolchains.yml'
             - '/package.json'

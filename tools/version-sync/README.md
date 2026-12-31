@@ -18,6 +18,11 @@ from the script's invocation directory (the workspace root when run via Moon).
 Spaces are supported; quote shell arguments. An explicitly empty root, a missing
 or non-directory root, or a root without a `kube/` directory fails. Missing
 referenced files fail without falling back to the checkout's `kube/`.
+Opted-in `kube/` references containing a `..` path component are rejected
+before reading referenced files, including components separated by backslashes.
+The stricter manifest-reference existence checks apply only with the opt-in;
+without it, unused references and missing deployments retain their original
+check semantics.
 
 This is a read-only source comparison: no networking, cluster access, deployment,
 or copying of the external tree. It reads and may print information from source
