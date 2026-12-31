@@ -13,8 +13,8 @@ COPY . .
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store,id=pnpm-store \
     pnpm install --frozen-lockfile --filter @kbve/rareicon-web... && \
     node apps/rareicon/web/codegen/proto-to-zod.mjs && \
-    cd apps/rareicon/web && \
-    NODE_OPTIONS="--max-old-space-size=8192" ./node_modules/.bin/astro build --root astro
+    NODE_OPTIONS="--max-old-space-size=8192" \
+    ./node_modules/.bin/astro build --root apps/rareicon/web/astro
 
 FROM --platform=linux/amd64 ghcr.io/kbve/kbve/base-builder:0.2.8 AS wasm
 
