@@ -4,6 +4,7 @@ use crate::player::PlayerId;
 use std::collections::HashMap;
 use std::time::Instant;
 
+use rand::Rng;
 use serde::ser::SerializeMap;
 
 // ── Re-exports from bevy_battle (canonical game types) ────────────
@@ -181,7 +182,9 @@ pub type ShortSid = String;
 
 /// Generate a new UUID and return its 8-char hex prefix.
 pub fn new_short_sid() -> (uuid::Uuid, ShortSid) {
-    let id = uuid::Uuid::new_v4();
+    let mut bytes = [0u8; 16];
+    crate::dice::rng().fill_bytes(&mut bytes);
+    let id = uuid::Builder::from_random_bytes(bytes).into_uuid();
     let short = id.simple().to_string()[..8].to_owned();
     (id, short)
 }

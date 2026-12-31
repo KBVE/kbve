@@ -6,7 +6,7 @@ title: 'Barrow Valley'
 sidebar:
     label: 'Barrow Valley'
     hidden: true
-description: 'Two valleys and the high pass between them, with a village by the barrows and another by the lake.'
+description: 'Two valleys and the high pass between them, with a village by the barrows, another by the lake and a hamlet of woodcutters under the pass.'
 type: 'overworld'
 biome: 'mountain'
 tags:
@@ -28,6 +28,14 @@ pois:
           y: 0.0
           z: -668
       radius: 8
+    - ref: 'passfoot'
+      name: 'Passfoot'
+      type: 'village'
+      position:
+          x: -110
+          y: 0.0
+          z: -470
+      radius: 6
 objects:
     - object_def_ref: 'peasants-house-large-b'
       position:
@@ -101,8 +109,38 @@ objects:
           y: 0.0
           z: -687
       rotation_y: 69.9
+    - object_def_ref: 'peasants-house-large-a'
+      position:
+          x: -112
+          y: 0.0
+          z: -489
+      rotation_y: 180
+    - object_def_ref: 'viking-small-house-a'
+      position:
+          x: -89
+          y: 0.0
+          z: -472
+      rotation_y: -90
+    - object_def_ref: 'viking-small-house-a'
+      position:
+          x: -105
+          y: 0.0
+          z: -450
+      rotation_y: 180
+    - object_def_ref: 'peasants-house-medium-b'
+      position:
+          x: -125
+          y: 0.0
+          z: -455
+      rotation_y: -20
+    - object_def_ref: 'peasant-house-small-a'
+      position:
+          x: -93
+          y: 0.0
+          z: -492
+      rotation_y: 165
 extensions:
-    - { key: paths, string_value: '16 17 8 16 -1 15 | -19 14.4 -26 14.4 | -13.5 6.3 -16 -4 -16 -12 | -16 22 -28 34 -31 50 -28 56 -17.5 56.6 1.5 59 16 58 | -112 -668 -98 -669 -86 -668 | -74 -661 -72 -650 -69 -640 -69 -632 | -70.5 -664.5 -66 -660 | -70 -669 -63 -671.5 | -75 -675.5 -69 -683 -67 -684.5 | -79 -676 -81 -685 | -84 -662.5 -92 -657 | -86 -671 -92 -679' }
+    - { key: paths, string_value: '16 17 8 16 -1 15 | -19 14.4 -26 14.4 | -13.5 6.3 -16 -4 -16 -12 | -16 22 -28 34 -31 50 -28 56 -17.5 56.6 1.5 59 16 58 | -112 -668 -98 -669 -86 -668 | -74 -661 -72 -650 -69 -640 -69 -632 | -70.5 -664.5 -66 -660 | -70 -669 -63 -671.5 | -75 -675.5 -69 -683 -67 -684.5 | -79 -676 -81 -685 | -84 -662.5 -92 -657 | -86 -671 -92 -679 | -146 -468 -128 -469 -116 -470 -110 -470 | -111 -476 -113 -481 -113.2 -484 | -104 -470 -96 -472 | -109.5 -464 -106 -458.5 | -111.7 -464.2 -123.5 -460.5 | -108.6 -475.8 -102 -482 -95.5 -486' }
 ---
 
 The valley `apps/chuckrpg/game` is played in. Its ground is made from the game's
@@ -115,7 +153,8 @@ Saves and the zone know a house by its kind and its `z` to the metre, so one
 that stands is not moved, two of a kind never share a `z`, and new ones go last.
 The nearer a house is turned to a multiple of 90 degrees the better: allies find no
 way through a narrow door that lies aslant (`src/hamlet-ways.test.ts` walks them all). Lanes keep two metres from the four
-lamps of a green (`LAMPS` in `src/valley.ts`).
+lamps of a green (`LAMPS` in `src/valley.ts`). Where a log would lie on a green, a lane runs on to its middle.
+A village's name on the map is `chart.<ref>` in the game's words; people meet on a green within 45 metres of their home.
 
 After an edit: `moon run kbve-registry:generate proto-zod:rows`, then in the game
 `node bake/valley.mjs` and `node bake/rules.mjs`, as trees and stones give way.

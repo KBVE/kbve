@@ -1,0 +1,105 @@
+---
+title: 'Passfoot Dweller'
+template: splash
+sidebar:
+    label: 'Passfoot Dweller'
+    hidden: true
+description: |
+    Lives at the foot of the pass, and sees everyone who goes up it and most who come down.
+ref: 'passfoot-dweller'
+id: '01MATET8JGDSPKQ8E6GX0JQZHM'
+name: 'Passfoot Dweller'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 7
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - chuckrpg
+tags:
+    - villager
+routine:
+    stops:
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 9.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 11.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 12.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 14.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 17.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 19.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 2.0
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: yellow-jacket
+        - slot: legs
+          item_ref: blue-trousers
+        - slot: feet
+          item_ref: leather-shoes
+flavor_text:
+    - trigger: 'greet'
+      messages:
+          - "Down from the pass? Sit. Your knees will thank you."
+          - "This is Passfoot. It is at the foot of the pass. We did not think about it for long."
+          - "Going up, are you? Eat first."
+    - trigger: 'chatter'
+      messages:
+          - "They go up past here whistling. They come down quiet."
+          - "There is no inn here. Everyone asks."
+          - "The lake people have the water. We have the wood. Each of us thinks we won."
+          - "When the axes stop, everybody looks up."
+          - "The wind comes down off the pass at night and tries every door."
+          - "My neighbour talks of moving to the lake. That has been nine years now."
+    - trigger: 'asleep'
+      messages:
+          - "This is a house, and it is asleep."
+          - "The pass is that way. Good night."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Anyone of the hamlet at the foot of the pass who does not fell trees. Their day goes between home and their own green, by each stop's `task`.
+
+</NpcLeaf>

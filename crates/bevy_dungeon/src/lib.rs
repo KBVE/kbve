@@ -18,6 +18,7 @@
 
 pub mod battle_bridge;
 pub mod content;
+pub mod dice;
 pub mod logic;
 pub mod pathfinding;
 pub mod player;

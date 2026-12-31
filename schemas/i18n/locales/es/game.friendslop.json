@@ -1,0 +1,149 @@
+{
+	"title": {
+		"name": "Friendslop",
+		"play_guest": "Jugar como invitado",
+		"singleplayer": "Un jugador",
+		"sign_in": "Iniciar sesión",
+		"sign_in_hint": "El inicio de sesión llegará pronto: el servidor nombra a los invitados.",
+		"guest_status": "Jugando como invitado",
+		"signing_in": "Esperando a tu navegador…",
+		"signed_in_as": "Sesión iniciada como {name}",
+		"sign_out": "Cerrar sesión",
+		"play_as_account": "Jugar como {{name}}",
+		"sign_in_with": "Entrar con {provider}",
+		"sign_in_browser": "Se abrirá tu navegador — vuelve aquí cuando termine.",
+		"build": "v{version}  ·  protocolo {protocol}",
+		"server_protocol": "protocolo del servidor {protocol}",
+		"protocol_mismatch": "esta versión no puede unirse a ese servidor",
+		"server_unreachable": "servidor inaccesible",
+		"server_protocol_unknown": "protocolo del servidor desconocido",
+		"welcome": "¡Bienvenido!",
+		"welcome_back": "¡Bienvenido de nuevo, {{name}}!",
+		"welcome_named": "¡Bienvenido, {{name}}!"
+	},
+	"pause": {
+		"log_off": "Cerrar sesión"
+	},
+	"settings": {
+		"graphics": "Gráficos",
+		"gameplay": "Juego",
+		"codex": "Códice",
+		"language": "Idioma",
+		"preset": "Preajuste",
+		"quality": "Calidad",
+		"ground_detail": "Detalle del suelo",
+		"resolution": "Resolución",
+		"shadows": "Sombras",
+		"grass": "Hierba",
+		"post_fx": "Post FX",
+		"camera": "Cámara",
+		"crosshair": "Mira",
+		"grass_density": "{{count}}/m2",
+		"preset_name": {
+			"potato": "Mínimo",
+			"low": "Bajo",
+			"medium": "Medio",
+			"high": "Alto",
+			"epic": "Épico",
+			"custom": "Personalizado"
+		},
+		"detail_name": {
+			"off": "No",
+			"low": "Bajo",
+			"high": "Alto"
+		},
+		"camera_name": {
+			"first_person": "Primera persona",
+			"third_person": "Tercera persona",
+			"over_shoulder": "Sobre el hombro"
+		},
+		"bisect": "Ocultar capas",
+		"bisect_hint": "Oculta partes del mundo una a una, para que veas en qué se gasta el fotograma."
+	},
+	"hud": {
+		"connecting": "Conectando a {{url}}…",
+		"joined": "Conectado como {{name}}",
+		"disconnected": "Desconectado: {{reason}}  (Esc para salir)",
+		"roster_you": "{{name}} (tú)",
+		"roster": "{{count}} aquí — {{names}}",
+		"pets": "Robots: {{count}}  ·  [G] desplegar  ·  [H] recoger todos"
+	},
+	"prompt": {
+		"talk": "[{{key}}]  Hablar"
+	},
+	"dlg": {
+		"continue": "[{{key}}]  Continuar",
+		"close": "Salir de la conversación",
+		"player": "Tú",
+		"met": "Acabas de conocer a"
+	},
+	"quest": {
+		"taken": "Aceptada: {{title}}",
+		"done": "Terminada: {{title}} — vuelve y avisa",
+		"ready": "Lista para entregar",
+		"handed": "Entregada: {{title}}",
+		"reward_xp": "+{{amount}} de experiencia",
+		"tracker": "En curso"
+	},
+	"wardrobe": {
+		"title": "Vestuario",
+		"none": "Nada",
+		"head": "Cabeza",
+		"chest": "Cuerpo",
+		"hands": "Brazos",
+		"legs": "Piernas",
+		"feet": "Pies",
+		"neck": "Cuello",
+		"back": "Hombros"
+	},
+	"account": {
+		"loading": "leyendo saldo…",
+		"signed_in": "sesión iniciada",
+		"wallet": "{credits} créditos  ·  {khash} khash"
+	},
+	"username": {
+		"prompt": "Elige un nombre de usuario",
+		"placeholder": "usuario",
+		"rule": "3–24 caracteres, empezando por una letra. Letras, números y guiones bajos.",
+		"claim": "Reclamarlo",
+		"claiming": "reclamando…",
+		"taken": "Ese ya está ocupado."
+	},
+	"toast": {
+		"gained": "+{{count}} {{item}}",
+		"no_room": "Bolsa llena — no hay espacio para {{count}} {{item}}"
+	},
+	"satchel": {
+		"title": "Zurrón",
+		"cells": "{used} / {total} casillas",
+		"weight": "{weight} kg",
+		"drop": "suelta para tirarlo",
+		"empty": "vacío"
+	},
+	"chat": {
+		"signin_required": "Inicia sesión para usar el chat.",
+		"reconnecting": "Reconectando el chat…",
+		"send_failed": "Mensaje no enviado.",
+		"open": "[Enter] Chat",
+		"unreachable": "Servidor de chat inaccesible.",
+		"unavailable": "El chat no está disponible ahora."
+	},
+	"tip": {
+		"play": "Únete al mundo en línea con otros jugadores.",
+		"singleplayer": "Juega por tu cuenta, sin conexión.",
+		"sign_in": "Inicia sesión con tu cuenta de KBVE.",
+		"sign_out": "Cierra la sesión de esta cuenta.",
+		"settings": "Gráficos, juego e idioma.",
+		"quit": "Cierra el juego.",
+		"language": "Cambia el idioma del menú.",
+		"sign_in_with": "Inicia sesión con tu cuenta de {provider}."
+	},
+	"api": {
+		"not_signed_in": "sesión no iniciada",
+		"request_failed": "falló la petición ({{code}})",
+		"no_answer": "sin respuesta ({{code}})",
+		"session_expired": "la sesión ha caducado",
+		"http_error": "http {{code}}",
+		"unreadable_balance": "saldo ilegible"
+	}
+}
