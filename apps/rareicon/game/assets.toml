@@ -1,0 +1,10 @@
+# The published art container this build embeds.
+#
+# Its own number, deliberately not the game's. The art changes when somebody
+# buys or draws something; the game changes every day. Tying them together
+# would mean either republishing 6 MB of unchanged sheets on every release, or
+# a release that quietly picks up art nobody meant to ship.
+#
+# The container is private: the sheets in it are licensed, so it is published from
+# a machine that has them and never from this repository.
+version = "26"

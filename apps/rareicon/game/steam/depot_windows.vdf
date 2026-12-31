@@ -1,0 +1,11 @@
+"DepotBuild"
+{
+	"DepotID" "@STEAM_DEPOT_WINDOWS@"
+	"ContentRoot" "../windows/"
+	"FileMapping"
+	{
+		"LocalPath" "*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+}

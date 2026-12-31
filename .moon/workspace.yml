@@ -160,6 +160,8 @@ projects:
 
         # Sites
         chuckrpg-web: 'apps/chuckrpg/web'
+        rareicon: 'apps/rareicon/game'
+        rareicon-server: 'apps/rareicon/server'
         chuckrpg-game: 'apps/chuckrpg/game'
         chuckrpg-hd: 'apps/chuckrpg/hd'
         rareicon-web: 'apps/rareicon/web'

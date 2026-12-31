@@ -1,0 +1,373 @@
+# The LPC character pack is built, not authored.
+#
+# `lpc-ingest` produces it from a checkout of the upstream generator: ~52,800
+# files and 123 MB, none of it edited by hand and all of it reproducible from
+# the ingest plus an upstream revision. Committing it would put a build output
+# under version control and make every clone of this workspace pay for it.
+#
+# Rebuild with:
+#   cargo run --release -p lpc --features ingest --bin lpc-ingest -- <upstream> assets/lpc
+#
+# Distribution of the built pack is a separate question -- see the packaging
+# notes in the game README.
+/lpc/
+
+# The Mana Seed pack is bought, not authored, and not yet hooked up.
+#
+# 2,146 files and 28 MB of sprite sheets. Two separate reasons to keep it out
+# of the history, and either one alone would be enough:
+#
+# * It is the same kind of thing as the pack above -- art nobody here edits,
+#   that every clone of the workspace would otherwise pay for forever. There
+#   is no LFS rule covering this directory either: `.gitattributes` puts
+#   `apps/arcade/**` behind LFS and nothing else, so this would go in raw.
+#
+# * It is licensed art. Where a bought pack may be redistributed is a question
+#   about the licence, and a git remote is redistribution whatever the repo's
+#   visibility happens to be today.
+#
+# Unlike the LPC pack there is no command that rebuilds it: it comes from the
+# purchase and is dropped in here by hand. Until the rig is hooked up properly
+# and that question has an answer, the code that reads it stays out of the
+# tree too -- a committed module whose assets are ignored is a game that does
+# not run from a fresh clone.
+/manaseed/
+
+# The Memao pack is bought, not authored, and is the rig the characters are
+# built on.
+#
+# 947 sheets and 6.4 MB, dropped in here by hand from the purchase the same
+# way the pack above was. Both reasons given there apply unchanged: it is art
+# nobody in this repository edits, and it is licensed art, which makes a push
+# to a remote a redistribution question rather than a storage one.
+#
+# This licence answers that question explicitly and answers it no. From
+# `License.txt`: the sprite sheets may not be resold, redistributed or shared
+# as standalone assets, edited or unedited. A git remote is exactly that, so
+# this directory stays out of the history whatever the repo's visibility is
+# today. Shipping them inside a built game is permitted and is a different
+# act.
+#
+# Layout, so that a fresh checkout can be filled in without measuring it
+# again:
+#
+# * Three sets -- `Main`, `Battle`, `Daily Life` -- sharing one vocabulary of
+#   37 layer folders. Every sheet in a set is the same size and is cut the
+#   same way, so a character is one cell of each layer stacked.
+# * 48x48 cells, 8 columns. Main and Battle are 20 rows, Daily Life 17.
+# * A row holds *two* four-frame clips, not one eight-frame animation, which
+#   is why the last row of Main uses only four of its eight cells. Daily Life
+#   is not on that grid at all: its clips are three frames, four directions
+#   each, streaming across the rows without stopping at one -- so a clip there
+#   can start in one row and finish in the next, and a reader who assumes the
+#   Main layout lands a frame or two off. The tool layers say which cells are
+#   whose, since a tool is only drawn where it is in shot: `Eat` holds flat
+#   cells 0 to 11 and `Drink` 12 to 23. Measured
+#   off the transparent gaps rather than by dividing the width, which is worth
+#   saying because 384 also divides by 64 exactly: the wrong cut tiles
+#   perfectly and draws two half-figures a frame. See `actor::summoning` for
+#   the last time that caught us.
+# * `z_index_player_library.json` is the draw order, per layer, per facing.
+#   `left` and `right` carry the same numbers, so left is the mirror of right
+#   -- the same three-direction trick the golem pack uses.
+#
+# Credit to Memao is encouraged by the licence rather than required. See
+# `docs/npcdb` for where the other packs' credits live.
+/memao/
+
+# The Garden Birds pack is CC0 and tiny -- one 14 KB sheet -- so neither of
+# the reasons above applies to it. It is out of the tree all the same, to keep
+# one rule for art in this game: nothing here is authored in this repository,
+# and none of it is committed to it. Drop `Spritesheet.png` from the pack in
+# here as `birds.png` and the birds appear; without it bevy logs a missing
+# asset, the birds are invisible and nothing else in the game notices.
+#
+# The code stays in, unlike the Mana Seed rig: a missing bird is a missing
+# bird, not a 123 MB pack the whole character system is built on.
+/gardenbirds/
+
+# The worm, by the same rule as the birds above: art nobody here authored,
+# kept out of the tree. One 32x32 sheet of three rows -- drop it in as
+# `worm/worm.png` and the worms appear, leave it out and the ground is quiet.
+/worm/
+
+# Spell and status effects, by the same rule as the packs above: art nobody
+# here authored, kept out of the tree. Drop the poison burst in as
+# `effects/poison.png` -- a 256x256 sheet of sixteen 64-pixel frames -- and
+# a poisoned body gets its motes; leave it out and bevy logs one missing
+# asset, the burst is invisible and the poison still does its damage.
+#
+# The Holy Shield goes beside it as `effects/holy-shield.png`, a 704x64
+# strip of eleven 64-pixel frames, and behaves the same way: without it the
+# blessing is cast, lends its armour and runs its hour with nothing drawn.
+#
+# The sleep bubble is `effects/zzz.png`, a 112x32 strip of four 28x32
+# frames -- one z, two, three, and an empty one for the pause. Leave it out
+# and a sleeping turtle is still asleep, with nothing over its head.
+#
+# The wand's ice shard is `effects/ice-shard.png`, a 1008x32 strip of
+# twenty-one 48x32 frames pointing east: the pack's `Ice VFX 1` Start1-3,
+# Repeatable1-10 and Hit1-8 from its `Separated Frames`, in that order. The
+# frost burst on whatever it breaks on is `effects/frost-burst.png`, a
+# 1152x32 strip of thirty-six 32x32 frames: `Ice VFX 2` Start1-9, Active1-9
+# and Ending1-18. Leave either out and the shard still flies and still hurts,
+# with nothing drawn.
+/effects/
+
+# The slimes, by the same rule as the packs above: art nobody here authored,
+# kept out of the tree. Eighteen sheets -- six animations for each of three
+# kinds -- dropped in as `slime/<kind>/<animation>.png`:
+#
+#   slime/poison/{idle,walk,run,attack,hurt,death}.png
+#   slime/demonic/...
+#   slime/volcanic/...
+#
+# Take the pack's `Without_shadow` variants. The shadow under a slime is
+# thrown by this game's own clock and lamps -- see `actor::fauna::slime` --
+# and a painted one would point the wrong way at dusk.
+#
+# Without them `fauna::slime::stitch_sheets` never finishes, no `Slimes`
+# resource is inserted and the field is simply empty: no slimes, no panic,
+# and everything else runs.
+/slime/
+
+# The box turtle, by the same rule as the packs above: art nobody here
+# authored, kept out of the tree. One 128x384 sheet -- four columns of
+# 32x32, twelve rows, walk then hide then eat in four facings each --
+# dropped in as `turtle/turtle.png`.
+#
+# Without it bevy logs one missing asset, the turtles are invisible and
+# everything else about them still runs: they wander, they shut when you
+# come near, they snap, and they can be killed and carved for meat.
+/turtle/
+
+# The golem, by the same rule as the packs above: art nobody here authored,
+# kept out of the tree. Nine 32x32-celled sheets -- three rows of facings
+# (south, east, north; west is the east row mirrored) -- dropped in as
+# `golem/<animation>.png`:
+#
+#   golem/{idle,walk,hurt,death}.png
+#   golem/{water_idle,water_swim,water_sink,water_hurt}.png
+#   golem/portrait.png
+#
+# It is one grey golem in the pack and eight minions in the game: every
+# sheet is refilled at startup with the palette of the ground it was raised
+# out of -- see `actor::minion::filled`. Nothing is tinted at draw time, so
+# the pack's own colours are never seen.
+#
+# Without them `minion::stitch_sheets` never finishes, no `Minions` resource
+# is inserted and the spell simply raises nothing: no minion, no panic, and
+# every other spell still casts.
+/golem/
+
+# The ErisEsra character template, by the same rule as the packs above: art
+# nobody here authored, kept out of the tree. Six sheets of 64x64 cells,
+# four rows of real facings -- south, east, north, west, none of them
+# mirrored -- dropped in as `eris/<animation>.png`:
+#
+#   eris/{Idle,Walk,Attack,Hurt,Death}.png
+#   eris/Tools-Axe.png
+#
+# This is what a minion becomes when it lives out its hour beside the
+# person who raised it -- see `actor::minion`, the risen form. The body is
+# a five-step skin ramp and it is refilled with the ground the minion was
+# raised from, exactly as the golem's stone is; the axe's wood and steel,
+# the eyes and the hurt flash are left as drawn, because a tool is not the
+# creature holding it.
+#
+# Without them nothing rises: a minion that earned its place goes on being
+# a full-grown golem, `rise` tries again next frame, and every other thing
+# a minion does still runs.
+/eris/
+
+# Agis, by the same rule as the packs above: art nobody here authored, kept
+# out of the tree. Four sheets from the pack's full set, each one row of
+# 320x320 cells, renamed on the way in so the act rather than the pack's
+# filing is what the code reads:
+#
+#   demon/teleport-in.png    30 frames   (the pack's `teleport in`)
+#   demon/wrath.png          70 frames   (the pack's `attack3`)
+#   demon/giving.png         65 frames   (the pack's `death`)
+#   demon/teleport-out.png   25 frames   (the pack's `teleport out`)
+#
+# The giving is played backwards to make him rise again -- the pack has no
+# rising sheet -- so those 65 frames are used twice. See `actor::summoning`
+# for the order of the five acts, and `docs/npcdb/agis.mdx` for what he is.
+#
+# 320 is the only cell that divides every sheet in the pack. That is worth
+# checking rather than assuming: the pack's other Agis sheet is 3360 wide,
+# which fifteen 224s and fourteen 240s both divide exactly, and cutting it
+# the wrong way tiles perfectly and draws two half-demons a frame.
+#
+# Without them bevy logs four missing assets, nothing looms, and the
+# summoning still works exactly as it did -- it is just eight seconds of
+# standing still with nothing to look at.
+/demon/
+
+# The Grass Pack, by the same rule as the packs above: art nobody here
+# authored, kept out of the tree. Fifty 800x512 sheets dropped in as
+#
+#   grass/tufts{1..25}.png    the pack's `Grass{N}.png`
+#   grass/shade{1..25}.png    the pack's `Grass Shadow{N}.png`
+#
+# Twenty-five different lawns, not twenty-five frames of one, though the
+# pack's preview gif plays them in order and reads like wind. Each sheet is
+# a 9x9 grid of tufts on an 80x48 pitch from (40, 40), every tuft drawn over
+# a 64x32 diamond -- two of our tiles a side in the isometric view. The
+# tufts are repainted in the grass's own ramp as they load; see `iso::tufts`.
+#
+# Without them the isometric lawn is bare and nothing else notices.
+/grass/
+
+# The blue jay's own sheet, by the same rule as the packs above: art nobody
+# here authored, kept out of the tree. One 96x256 sheet of 32x32 cells, three
+# frames across -- fly then walk, each facing west, north, south, east --
+# dropped in as `bluejay/bluejay.png`.
+#
+# The jay alone leaves the garden birds' shared sheet, so it is a second draw
+# call among the birds. Without it the jay is invisible and every other
+# species still flies.
+/bluejay/
+
+# The airship, by the same rule as the packs above: a model nobody here
+# authored, rendered rather than drawn. Made by `render_ship.py --size 1280`
+# from `dist/airship/airship_decked.blend`: the model with a planked deck at its
+# rail, a hatch, a stair to the hold and a guardrail with a gate each side,
+# built onto it by the scripts in `dist/airship/deck/` (the rail split into
+# loose `Rail.*` pieces, a rail round the hatch, planks in the deck's own
+# material, a heavier cap rail, the deck's barrels, crates, rope and lanterns,
+# and the stern wings set back off the rail). Packed by `pack_indexed.py` at
+# `--colors 40`: one palette for every layer and each pixel its index, a byte
+# where RGBA took four, each facing cropped to its window and shelf-packed into
+# 4096 sheets. Index 0 is clear and 1 the ink round the silhouette; a gap inside
+# the rail is left unoutlined (`--hole`), or it read as a black slot.
+#
+#   airship/palette.png     the colours, a row, index 0 clear
+#   airship/hull.wings, hull-<n>.idx
+#                           the hull without its stern wings, thirty-two
+#                           facings of a 1280 cell, bow toward the camera first
+#                           and turning clockwise seen from above (south, west
+#                           at eight, north at sixteen, east at twenty-four)
+#   airship/wings.wings, wings-<n>.idx
+#                           the stern wings, up, level and down (flap 30, 0,
+#                           -25), one window a facing holding all three
+#   airship/fore.wings, fore-<n>.idx
+#                           `--layer fore`: the rail nearer the camera at each
+#                           facing, which the hull leaves out, drawn in front
+#                           of whoever is aboard
+#   airship/gates_back.wings, gates_fore.wings and their sheets
+#                           each facing's far gate and near one, behind and in
+#                           front of them; drawn while the ship flies and left
+#                           off while it is tied up, the rail opened
+#   airship/envelope.wings, envelope-<n>.idx
+#                           `--layer envelope`: the balloon and the ropes round
+#                           it, everything else held out, drawn over whoever
+#                           is aboard. Packed by `pack_envelope.py` onto the
+#                           palette above rather than with the rest, and where
+#                           the hull is solid its index is kept, so it looks
+#                           as the hull under it does
+#   airship/reflection.png, reflection_wings.png, reflection.wings
+#                           the underside the water shows, RGBA, still the
+#                           undecked half-size ship rendered turned over at 320
+#                           a cell and drawn four times up
+#
+# Without them the airship is invisible and still goes round.
+/airship/
+
+# The carts, by the same rule: a model pack nobody here authored, its licence
+# not yet read. Rendered by `dist/cart/render_cart.py` from
+# `dist/cart/Carriage_Export.blend` in its Old_Blue finish, on the kit's grid,
+# camera and sun at twice the world's density, and packed by
+# `dist/cart/pack_cart.py --colors 32 --hole 200`: the airship's packer with
+# the body for the hull and the wheels' spin for the wings' poses. Each kind is
+# a folder of its own, with its own palette:
+#
+#   cart/hand-cart/         `--cart Iteration4`, 96 a cell
+#   cart/wagon/             `--cart Iteration5 --cell 128`
+#
+#   <kind>/palette.png      the colours, a row, index 0 clear
+#   <kind>/body.wings, body-<n>.idx
+#                           the body without its wheels, sixteen facings, the
+#                           shafts toward the camera first and turning
+#                           clockwise seen from above
+#   <kind>/wheels.wings, wheels-<n>.idx
+#                           the wheels with the body held out, spun 0, 7.5, 15
+#                           and 22.5 degrees: a twelve-spoked wheel's turn
+#
+# Without them a cart is invisible and still stands where it is laid.
+/cart/
+
+# The boat: Poly Haven's ship_pinnace (CC0), a model nobody here authored, so
+# out of the tree like the packs above. Fetched by `dist/boat/fetch.py`,
+# rendered by `dist/boat/render_boat.py` from its 1k blend on the kit's grid,
+# camera and sun at twice the world's density, sixteen facings of an 864 cell,
+# eighteen tiles stem to stern, true to a person, and packed by
+# `dist/boat/pack_boat.py`:
+#
+#   boat/palette.png        the hull's colours, a row, index 0 clear, 1 ink
+#   boat/hull.wings, hull-<n>.idx
+#                           hull, masts, yards and rigging, every sail out,
+#                           the bow toward the camera first and turning
+#                           clockwise seen from above; nothing under the
+#                           waterline, which is the cell's middle
+#   boat/sails.png          the sails' grey ramp, darkest first, after clear
+#                           and ink: dyed in the game, one colour a faction
+#   boat/sails_set.wings, sails_set-<n>.idx
+#   boat/sails_furled.wings, sails_furled-<n>.idx
+#                           the sails let down and gathered to their yards,
+#                           the hull held out so it cuts what it hides
+#   boat/deck.json          the deck's height and breadth every half tile,
+#                           bow along +x: not read yet, kept for boarding
+#
+# Without them a boat is invisible and still lies where it is moored.
+/boat/
+
+# The dragon: a rigged model nobody here authored, so out of the tree like the
+# packs above. Turned on kbve-blender-turntable from dist/dragon's
+# Dragon_Baked_Actions.blend, its game layers (Flg 2, dragon_fire) borrowed
+# from BGE_Dragon_2.9_Animation_Only.blend, skinned with Dragon_ground_color
+# through UV_NO_mirror at 2048 texels, 552 a render; packed by
+# kbve-turntable-clips --per-facing --wrap 4 --own-windows --aim-frame 3:
+#
+#   dragon/<clip>/<facing>.png
+#                       idle, walk, run, rise, fly, sink, special, attack;
+#                       a sheet a facing of each clip, each clip cut to its
+#                       own window, four cells across
+#   dragon/fire.png     the pack's Ani_Fire_A flipbook, five by five
+#
+# Without them the dragon is invisible and still wanders.
+/dragon/
+
+# The building kit: every piece rendered on the game's own grid and camera,
+# pixelled and packed by tools/kit from CC0 Poly Haven textures committed
+# there. Out of the tree because it is a build output, reproducible from
+# tools/kit and the sizes in rareicon_world::sizing:
+#
+#   moon run kit:install
+#
+#   kit/kit.png   every piece, cropped and packed
+#   kit/kit.kit   JSON: each piece's rectangle, and where its ground origin is
+#
+# Without them nothing built is drawn, and the towers are still solid.
+/kit/
+
+# Each itemdb row's picture, from the site's public/assets/items, packed into
+# one atlas by tools/pack_icons.py:
+#
+#   uv run --script apps/rareicon/game/tools/pack_icons.py
+#
+#   items/icons.png    every row with a picture, a 64px cell each
+#   items/icons.icons  JSON: each row's ref to its cell
+/items/
+
+# The adventurer's eight-way body, cut from sheets/adventurer/characters.aseprite
+# (LFS) by tools/pack_adventurer.py:
+#
+#   uv run --script apps/rareicon/game/tools/pack_adventurer.py
+#
+#   adventurer/body.png  idle, walk, run, a row a facing, 64px cells
+/adventurer/
+
+# Relic sprites are painted by tools/relic-art from the icon catalog and laid
+# into the item atlas by pack_icons.py; hand-drawn overrides live with the tool.
+/relics/

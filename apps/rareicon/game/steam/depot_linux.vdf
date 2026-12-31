@@ -1,0 +1,11 @@
+"DepotBuild"
+{
+	"DepotID" "@STEAM_DEPOT_LINUX@"
+	"ContentRoot" "../linux/"
+	"FileMapping"
+	{
+		"LocalPath" "*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+}

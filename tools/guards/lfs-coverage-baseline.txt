@@ -86,6 +86,13 @@ apps/chuckrpg/game/public/title.webp
 apps/chuckrpg/game/sim/src/valley.bin
 apps/chuckrpg/game/src/fonts/alagard.ttf
 apps/chuckrpg/game/zone/src/sources.bin
+apps/rareicon/game/src/iso/rock_face.png
+apps/rareicon/game/src/iso/rocks.png
+apps/rareicon/game/src/ui/fonts/Lora.ttf
+apps/rareicon/game/src/ui/fonts/PlayfairDisplay.ttf
+apps/rareicon/game/src/world/river_bed.png
+apps/rareicon/game/tools/relic-art/overrides/sigil-of-crossed-blades.png
+apps/rareicon/game/tools/relic-art/overrides/sigil-of-the-shade.png
 apps/rareicon/web/astro/public/apple-touch-icon.png
 apps/rareicon/web/astro/public/assets/icon/rareicon_low_res_256px.png
 apps/rareicon/web/astro/public/assets/screens/demonic-slime-720.webp

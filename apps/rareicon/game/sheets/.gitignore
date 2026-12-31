@@ -1,0 +1,4 @@
+# Licensed art the cliffs were once drawn from, kept by hand as what our own was matched to. Kept
+# out of git: a remote is redistribution, and every clone would carry the pngs forever. When art
+# here is committed it goes through LFS -- see the rule for this directory in .gitattributes.
+*.png

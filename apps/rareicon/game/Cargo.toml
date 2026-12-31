@@ -1,0 +1,386 @@
+[package]
+name = "rareicon"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.5"
+edition.workspace = true
+rust-version.workspace = true
+# Not the workspace MIT: RareIcon is proprietary, terms at https://kbve.com/legal/.
+license-file = "../LICENSE.md"
+repository.workspace = true
+description = "RareIcon: a 2D MMORPG client built on Bevy."
+publish = false
+
+[[bin]]
+name = "rareicon"
+path = "src/main.rs"
+
+[dependencies]
+# The `2d` feature group is bevy's 2D-only umbrella: sprite rendering, winit,
+# asset loading, state and logging. It deliberately does not pull in `3d`
+# (bevy_pbr, gltf, mesh picking) or `ui`/`audio`. Add features here one at a
+# time as the game reaches for them, rather than switching to the defaults.
+bevy = { workspace = true, features = [
+    "2d",
+    # Every system that can run beside another one does, natively. Wasm is
+    # unaffected and cannot be: bevy 0.20 picks its executor on the target
+    # rather than on this feature -- `default_executor` returns the
+    # single-threaded one for `target_arch = "wasm32"` whatever is asked for
+    # here. See the `web` feature below for what that leaves as the browser's
+    # only lever.
+    #
+    # Absent until now, and the comment explaining the absence was about wasm:
+    # the feature lives on the dependency both targets share, so leaving it off
+    # for the browser's sake left the native build on one core too.
+    "multi_threaded",
+    "keyboard",
+    # The scroll wheel drives camera zoom. `2d` brings winit but not the
+    # per-device input readers, so mouse is asked for by name the way
+    # keyboard is.
+    "mouse",
+    "png",
+    # Added for the harvest prompt. The `2d` group leaves UI out, so these are
+    # the four crates a line of text on screen actually needs: the layout tree,
+    # its renderer, text shaping, and a font to shape it with. Without
+    # `default_font` there is no font at all and text renders as nothing.
+    "bevy_ui",
+    "bevy_ui_render",
+    # `ui::pointed`: a pressable piece is its `Button`, which also gives it
+    # its role to a screen reader.
+    "bevy_ui_widgets",
+    "bevy_text",
+    "default_font",
+    # The world is drawn in 3D, looking down at a 2:1 diamond; see `iso`.
+    "bevy_pbr",
+    # A creature drawn live from its model rather than from sheets: the
+    # model, its skeleton and its clips. See `actor::fauna::dragon::live`.
+    "bevy_gltf",
+    "bevy_animation",
+    "gltf_animation",
+    "bevy_world_serialization",
+] }
+serde = { workspace = true, features = ["derive"] }
+
+# The character pack: the frame layout and manifest types, plus the loaders
+# the game needs to read one. The ingest half of the crate stays behind its
+# own feature and is not built here.
+lpc = { path = "../../../crates/lpc" }
+postcard = { workspace = true, features = ["alloc"] }
+# Decoding indexed sheets, whose samples are palette positions rather than
+# colours, so bevy's image loader cannot be used for them.
+image = { workspace = true }
+thiserror = { workspace = true }
+
+# The spells, from the tables rather than from a copy of them. `kbve-registry`
+# carries `docs/spelldb` already encoded -- one `include_bytes!` and no build
+# step -- and `bevy_spells` is the lookup over it. Not optional and not behind
+# a feature, unlike the creature sheets above: a spell's cost and cooldown are
+# read on the frame a key is pressed, so there is no version of this game that
+# does not want them.
+bevy_spells = { path = "../../../crates/bevy_spells", version = "0.1.0" }
+kbve-registry = { path = "../../../crates/kbve-registry", version = "0.1.0" }
+# What the website states about the game, as a message the site reads too;
+# see `facts`. prost to decode the callings from the same baked table
+# `rareicon_world::calling` reads, which keeps no list of its own to offer.
+kbve-proto = { path = "../../../crates/kbve-proto", version = "0.1.0" }
+prost = { workspace = true }
+# Conversations, walked over the same baked registry the server walks: the
+# server names a node and the words are looked up here. The core only.
+bevy_kbve_dialogue = { path = "../../../crates/bevy_kbve_dialogue", version = "0.1.0", default-features = false }
+# What gathering pays, from the same baked registry: offline this end decides
+# it by these tables, online the server does by the same ones.
+bevy_items = { path = "../../../crates/bevy_items", version = "0.1.1", default-features = false }
+bevy_skills = { path = "../../../crates/bevy_skills", version = "0.1.0", default-features = false, features = ["professions"] }
+# Words on screen, out of schemas/i18n. Read at build time by build.rs too, so
+# a key English lacks fails to compile.
+kbve-i18n = { path = "../../../crates/kbve-i18n", version = "0.1.0", features = ["bevy"] }
+
+# The art, as one file, embedded. Behind `pack`: a dev build reads loose
+# sheets off disk, and a shipped one -- browser, desktop or phone -- has no
+# `assets/` beside it, because the sheets are licensed and never in a checkout.
+spritepack = { path = "../../../crates/spritepack", version = "0.1.0", optional = true }
+
+# The deterministic world: the noise the ground is made of and the grid it is
+# addressed by. Shared with `apps/rareicon/server`, which has to agree with this
+# process about where the ponds are. The `bevy` feature adds the `Component`
+# derive the client needs and the server does not.
+rareicon_world = { path = "../../../crates/rareicon_world", version = "0.1.0", features = [
+    "bevy",
+] }
+
+# Work that is not the frame's: chunk generation today, and whatever else
+# stops being cheap later. Not bevy's task pool, which on wasm is not a pool --
+# see the note in `world::forge`, which is the one seam that uses it.
+bevy_tasker = { path = "../../../crates/bevy_tasker", version = "0.1.0" }
+# Statics the frame and a worker both build: the main thread of a browser
+# cannot wait for another thread to finish one, so both race and one wins.
+once_cell = { workspace = true }
+
+# What a minion decides to do with itself -- see `actor::minion`. The default
+# feature set, with no `bevy`: that flag adds derives and an in-ECS plugin the
+# crate's own docs still call future work, and what this game wants is the pure
+# half -- a tree of nodes that reads a snapshot and answers with orders. The
+# ECS is this side of the line, which is the point of the split.
+bevy_behavior = { path = "../../../crates/bevy_behavior", version = "0.1.0" }
+
+# The wire, shared with `apps/rareicon/server`. Behind the `net` feature and
+# optional, because the offline game does not open a socket -- see the feature
+# note above. `2d` is which half of that crate's protocol this game speaks.
+mmorpg_net = { path = "../../../crates/mmorpg_net", version = "0.1.0", features = [
+    "2d",
+], optional = true }
+# The transports are not here. A browser cannot open a UDP socket at all, so
+# `udp` is asked for in the native block below and `websocket` in both -- see
+# the note there. What is left is the protocol, which is the same either way.
+lightyear = { workspace = true, features = [
+    "client",
+    "replication",
+    "prediction",
+    "interpolation",
+    "input_native",
+    "netcode",
+], optional = true }
+# The server's rules, run in-process for the `host` feature. Without `deploy`:
+# no sockets, no door, no tokio.
+rareicon-server = { path = "../server", version = "0.1.32", default-features = false, optional = true }
+serde_json = { workspace = true }
+base64 = { workspace = true, optional = true }
+# The answer crosses back from that thread on this, rather than on
+# `std::sync::mpsc`, whose `Receiver` is `!Sync` and so cannot be a resource.
+crossbeam-channel = { workspace = true, optional = true }
+bevy_span_clock = { path = "../../../crates/bevy_span_clock", version = "0.1.0", optional = true }
+
+# Tests stream nothing, so what they ask of the roads and the generated
+# places is worked out where they ask it.
+[dev-dependencies]
+rareicon_world = { path = "../../../crates/rareicon_world", version = "0.1.0", features = ["lay-on-ask"] }
+
+# The preview panel's copy button. Already in the lockfile by way of another
+# project here, so this pins nothing new; it is asked for by name because the
+# report is meant to leave the game and land in a message to somebody.
+#
+# Native only. arboard talks to a platform clipboard -- X11, Wayland, AppKit,
+# the Win32 one -- and has no wasm backend at all: on wasm32 its `platform`
+# module is empty and the crate fails to compile before anything in this game
+# is looked at. The browser's clipboard is reached through the DOM instead, and
+# only from inside a user gesture, so it is not the same shape of call and is
+# not worth a shim that pretends it is. See `ui::preview::hand_over`.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# The same server as above, keeping a world played alone in a file: see
+# `saves`. Only here, because a browser has no file to keep one in.
+rareicon-server = { path = "../server", version = "0.1.32", default-features = false, features = ["sqlite"], optional = true }
+arboard = "3.6"
+# Where Options are kept between runs; see `settings`. A browser keeps them in
+# the page's storage instead.
+dirs = { workspace = true }
+# GoTrue, for the `login` feature: the authorize URL, the callback exchange and
+# the session refresh behind it. `auth` and not `native` -- the PostgREST half
+# of that crate wants reqwest and this game reads no tables.
+bevy_supa = { path = "../../../crates/bevy_supa", version = "0.2.0", default-features = false, features = [
+    "auth",
+    "bevy",
+], optional = true }
+# Both transports on a desktop. UDP is the one a native client actually uses;
+# websocket comes along so that one binary can reach a server behind an ingress
+# that only speaks TCP.
+lightyear = { workspace = true, features = ["udp", "websocket", "crossbeam"], optional = true }
+# The one HTTP call a native client makes: asking the server's door for a token
+# before it opens a socket. Blocking, on a thread of its own -- the game links
+# no async runtime and should not gain one for a single request.
+#
+# Native only, and not for want of a wasm port. ureq pulls rustls, rustls pulls
+# ring, and ring's build script wants a C compiler targeting wasm32 that
+# nothing in this toolchain provides. It does not stop `--features net,web`:
+# this block is `cfg(not(wasm32))`, so cargo never resolves `dep:ureq` for the
+# browser target and the browser reaches its door through `fetch` instead --
+# which is the same request with no crates behind it. See `net::admission`.
+ureq = { workspace = true, optional = true }
+# The same version `crates/q` ships against. Desktop only: there is no Steam
+# client in a browser tab to hand out a ticket. `raw-bindings` for the lobby
+# calls 0.13 does not wrap: its type, its seats, and an invite to one friend.
+steamworks = { version = "0.13", optional = true, features = ["raw-bindings"] }
+
+# The browser. Only three of these are the game's own business -- the rest of
+# the wasm surface belongs to bevy and comes in through it.
+#
+# `getrandom` is not called anywhere in this crate. It is named because
+# `wasm32-unknown-unknown` has no entropy source the crate can find on its own:
+# since 0.3 the browser backend is opt-in, and a build that does not opt in
+# fails to *link*, with an error naming `getrandom` and nothing about this
+# game. The workspace's own `.cargo/config.toml` carries the matching `--cfg`,
+# because a feature alone is not enough for that crate -- and it lives there
+# rather than here because cargo reads config from the invocation directory
+# upwards, and CI invokes from the root.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = { workspace = true }
+wasm-bindgen-futures = { workspace = true }
+js-sys = { workspace = true }
+getrandom = { workspace = true, features = ["wasm_js"] }
+# The handle bevy is given for that canvas in place of a winit window.
+raw-window-handle = { workspace = true }
+# What `world::cellar` keeps a built chunk as. Browser-only: a desktop reads
+# the world off disk and has no quota to answer to.
+postcard = { workspace = true, features = ["alloc"] }
+# The only transport a browser has to a server elsewhere. No `udp`: a page
+# cannot open a UDP socket, and lightyear's udp feature does not compile to
+# wasm32 anyway. `crossbeam` is the hosted server's link, on a worker of its own.
+lightyear = { workspace = true, features = ["websocket", "crossbeam"], optional = true }
+# What the browser is asked for: `fetch` for the connect token, and the two
+# document objects the canvas and the crossOriginIsolated flag are read off.
+web-sys = { workspace = true, features = [
+    "Window",
+    "Document",
+    "Element",
+    "Location",
+    # The canvas the page hands the game's worker; see `offscreen`.
+    "OffscreenCanvas",
+    # Said before there is a log to say it in, when no canvas came.
+    "console",
+    "AbortController",
+    "AbortSignal",
+    "Request",
+    "RequestInit",
+    "Response",
+    "Headers",
+] }
+
+# Without `nightly`, parking_lot parks on wasm by panicking even when the module
+# has atomics, so the first contended lock -- dashmap under lightyear, once the
+# pool's workers share one with the game -- ends the game with "Parking not
+# supported on this platform". The game runs in a worker, where waiting is
+# allowed. Only the threaded build: the feature needs a nightly compiler.
+[target.'cfg(all(target_arch = "wasm32", target_feature = "atomics"))'.dependencies]
+parking_lot_core = { version = "0.9", features = ["nightly"] }
+
+[features]
+# Playing alone is the server's simulation, run in this process: one rulebook,
+# whether a body is a slime, a villager or a goblin scout, and whether anybody
+# else is connected. `--no-default-features` is the old offline-only client,
+# kept for nothing but bisecting.
+default = ["host"]
+# Faster iteration: bevy hot-reloads assets and links its own crates
+# dynamically. Never enable for a release build.
+dev = ["bevy/file_watcher", "bevy/dynamic_linking", "rareicon_world/dev"]
+# Names the systems behind every frame over budget, from bevy's own system
+# spans; see `hitch`. The spans cost a little on every system, so never for a
+# release.
+clock = ["bevy/trace", "dep:bevy_span_clock", "rareicon-server?/bench"]
+# The protocol, and dialling `apps/rareicon/server` when something names one.
+# On by default through `host`, which joins an in-process server the same way;
+# a client that cannot start without a server to dial is still never built --
+# with nothing named, `host` serves it.
+#
+# Both transports come along. A native build reaches the server over UDP and a
+# wasm one has to use WebSocket, and which of those a binary is was decided
+# before this feature was.
+#
+# The browser modules are built with it on -- see `wasm.sh` -- and *connecting*
+# is decided at runtime there rather than at compile time. Which renderer a
+# browser gets is a fact about its GPU, and whether a player wants to play with
+# other people is not: coupling the two gave WebGL2 players no way online at
+# all. Compiled in costs them under a megabyte on the wire, brotli'd, against
+# the whole module; a separate pair of modules cost two more release builds of
+# bevy and tens of megabytes in the image. See `net::wanted` for the switch.
+net = ["dep:mmorpg_net", "dep:lightyear", "dep:ureq", "dep:base64", "dep:crossbeam-channel"]
+# Sign in from a desktop, in the player's own browser. Not a browser build's
+# business: there the page holds the session and hands over a token, and this
+# feature's whole content -- a loopback socket and a system browser -- is
+# meaningless in a tab. See `net::signin`.
+#
+# Off by default and separate from `net` because it is a second stack (GoTrue
+# over ehttp) for a thing a guest never does, and because the offline game has
+# nobody to be signed in to.
+login = ["net", "dep:bevy_supa"]
+# Alone, but against the server's rules rather than this crate's copy of them:
+# `apps/rareicon/server` runs in this process and this end joins it as a
+# lightyear host-client, natively and in a browser tab alike. On by default,
+# so no build plays by a second copy of the rules; see `net::host`.
+host = ["net", "dep:rareicon-server"]
+# The build shipped through Steam: a Web API ticket goes to the door, and with
+# nothing named in the environment it dials the live world instead of hosting.
+# Not `pack`, though every Steam depot wants the art in it -- features here say
+# one thing each, and the build that uploads asks for both. See `net::steam`.
+steam = ["host", "dep:steamworks", "lightyear/steam"]
+
+# The browser build. Asked for by name rather than keyed off `target_arch`,
+# because cargo resolves features before it knows the target and a feature that
+# tried to switch on one would be on for the native build too.
+#
+# `bevy/web` is the platform: the asset reader becomes `fetch`, the clock
+# becomes the browser's, and winit attaches to a canvas instead of opening a
+# window. `bevy/webgpu` is the renderer, and it is a choice rather than the
+# default -- bevy ships WebGL2 unless told otherwise, and WebGL2 has no compute
+# stage and no storage buffers at all.
+#
+# What it deliberately does *not* turn on is `bevy/multi_threaded`. Not an
+# oversight and not something the deployment can fix: bevy 0.20 defines its
+# threading alias as `all(not(target_arch = "wasm32"), feature =
+# "multi_threaded")`, so the wasm schedule is single-threaded whatever this
+# crate asks for and whatever headers the page is served with. The
+# cross-origin isolation the web server sets up is still worth having -- it is
+# the precondition, it has to be in place before any of this can change, and
+# `SharedArrayBuffer` is what wgpu and the asset pipeline will want first --
+# but no frame of this build runs on a second core today.
+web = ["browser", "bevy/webgpu"]
+
+# What every browser build is, whichever renderer draws it.
+#
+# This exists because its absence shipped a bug. `web` and `web-gl2` are
+# siblings -- neither implies the other, because `bevy/webgpu` and
+# `bevy/webgl2` pick the backend at compile time and a binary asking for both
+# carries only the first. So anything gated on `feature = "web"` was silently
+# absent from the WebGL2 module, and the art was: `mod pack` was `web`-only,
+# which meant the fallback renderer shipped with no sprites at all and drew an
+# empty world. It was live, and it had never worked.
+#
+# Anything true of "this is the browser" belongs here rather than in either
+# renderer's feature, so there is one flag to gate on and no way to remember
+# one sibling and forget the other.
+browser = ["bevy/web", "pack"]
+
+# The art embedded rather than read off disk. Every build that leaves this
+# machine wants it; `cargo run` does not, so a sheet edit shows without a repack.
+pack = ["dep:spritepack"]
+
+# The same browser build, drawn through WebGL2 instead. A second module rather
+# than a switch inside one: `bevy/webgpu` and `bevy/webgl2` pick the wgpu
+# backend at compile time, and a binary that asked for both would still only
+# carry the first.
+#
+# What it is for is the browser that has WebGPU and cannot use it. No adapter
+# behind it, a driver the browser has blocklisted, a shader its compiler
+# refuses -- all of which look like a black canvas, and none of which the page
+# can fix by asking again. WebGL2 is everywhere those are not.
+#
+# What it costs: WebGL2 has no compute stage and no storage buffers, so bevy
+# batches through uniforms and the draw call count goes up. This game draws
+# sprites and four 2d materials, so that is a price it can pay.
+web-gl2 = ["browser", "bevy/webgl2"]
+
+# Clippy lints turned off here rather than
+# argued with at ~50 call sites.
+#
+# `type_complexity` fires on every non-trivial system signature, because a
+# bevy query IS its type: `Query<(&mut Transform, &Facing), (With<Player>,
+# Without<Camera>)>` is not an accident of factoring, it is the declaration of
+# what the system reads and writes, and the lint's own advice -- hide it behind
+# a `type` alias -- makes the one thing worth reading in a system signature
+# harder to read. 41 of them.
+#
+# `too_many_arguments` fires for the same reason: a system's arguments are its
+# dependencies, and bevy injects them. Bundling them into a struct to satisfy
+# a counter means writing a `SystemParam` whose only purpose is to be a smaller
+# number. 10 of them.
+#
+# `assertions_on_constants` fires on the tests that hold a tuning constant to a
+# bound. Those are the point of the tests, and a `const` block cannot carry the
+# formatted message that says which number broke.
+#
+# Deliberately narrow. Everything else clippy says about this crate is still an
+# error under `-D warnings`, which is the point -- see the `game-clippy` task.
+[lints.clippy]
+type_complexity = "allow"
+too_many_arguments = "allow"
+assertions_on_constants = "allow"
+
+[build-dependencies]
+kbve-i18n = { path = "../../../crates/kbve-i18n", version = "0.1.0" }

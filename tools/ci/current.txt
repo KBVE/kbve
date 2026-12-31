@@ -10,6 +10,8 @@ apps/geoatlas/
 apps/mc/lobby
 apps/mc/server
 apps/mc/velocity
+apps/rareicon/game
+apps/rareicon/server
 docker/
 docker/browser
 docker/godot

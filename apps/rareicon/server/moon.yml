@@ -1,0 +1,45 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The authoritative RareIcon server: headless, on Agones. A library to moon, as
+# the client links it to host a world in its own process.
+layer: 'library'
+language: 'rust'
+
+owners:
+    defaultOwner: '@h0lybyte'
+
+tasks:
+    # The image's features only add tests, so this runs the default build's too.
+    test:
+        command: 'cargo test --features agones,supabase'
+        options: { mergeArgs: 'replace' }
+
+    lint:
+        command: 'cargo clippy --features agones,supabase,bench --all-targets -- -D warnings'
+        options: { mergeArgs: 'replace' }
+
+    # As the client hosts it in its own process.
+    lint-host:
+        command: 'cargo clippy --no-default-features --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs: ['@group(sources)', '@group(manifests)']
+
+    # One transport alone.
+    lint-websocket:
+        command: 'cargo clippy --no-default-features --features deploy,websocket --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs: ['@group(sources)', '@group(manifests)']
+
+    # Runs on the published zero key, so never on a machine that can be reached.
+    dev:
+        command: 'cargo run -p rareicon-server'
+        toolchains: ['rust']
+        preset: 'server'
+        env: { RAREICON_DEV: 'true' }
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    # The tick, system by system: BENCH_PLAYERS, BENCH_TICKS and BENCH_BUDGET_MS steer it.
+    bench:
+        command: 'cargo run --release -p rareicon-server --features bench --bin rareicon-bench'
+        toolchains: ['rust']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
