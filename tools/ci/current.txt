@@ -33,5 +33,6 @@ tools/docs-claims
 tools/errors
 tools/git-mirror
 tools/labels
+tools/protoc-gen-kbve-ue
 tools/protoc-gen-prost
 tools/release-watch

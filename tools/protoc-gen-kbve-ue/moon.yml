@@ -1,0 +1,26 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Generates the KBVERegistry plugin's types and decoders from crates/kbve-proto's
+# descriptor set, one config/<db>.json per registry.
+#
+# `test` is what the GitLab protoc-gen-kbve-ue-test job became. It fails where the
+# plugin's committed files are behind the protos, and runs their decoders over the
+# registries in crates/kbve-registry/data without an engine. The plugin is not in this
+# repository yet, so those tests skip and say so; add
+# /packages/unreal/KBVERegistry/Source/**/* to the inputs below when it moves here.
+layer: 'tool'
+language: 'rust'
+stack: 'infrastructure'
+
+# Added to the inherited group, which already has tests/**/*.
+fileGroups:
+    tests:
+        - 'config/**/*'
+
+tasks:
+    # The inherited test, which also reads the registries and the descriptor set.
+    test:
+        inputs:
+            - '/crates/kbve-registry/data/*.binpb'
+            - '/crates/kbve-proto/**/*'
+            - '/schemas/proto/**/*'
