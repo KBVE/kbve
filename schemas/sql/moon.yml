@@ -5,8 +5,53 @@ language: 'unknown'
 stack: 'systems'
 tags: ['sql', 'contract']
 
-# These need docker, dbmate and psql. CI runs the same tests in its own job, Migrations.
 tasks:
+    # Files that exist twice: here, and in kube/, whose Argo apps cannot read this tree.
+    check:
+        deps: ['~:advisor-sync', '~:drift-sync', '~:verify-seed-sync']
+
+    advisor-sync:
+        script: 'sh schemas/sql/advisor/render.sh | diff -u kube/kilobase/manifests/supabase-advisor-sql.yaml -'
+        toolchains: ['system']
+        inputs: ['advisor/*', '/kube/kilobase/manifests/supabase-advisor-sql.yaml']
+        options: { cache: false, runFromWorkspaceRoot: true }
+
+    drift-sync:
+        script: 'sh schemas/sql/dbmate/drift-render.sh | diff -u kube/kilobase/manifests/sql-drift-sql.yaml -'
+        toolchains: ['system']
+        inputs: ['dbmate/drift-render.sh', 'dbmate/prod-parity.sql', '/kube/kilobase/manifests/sql-drift-sql.yaml']
+        options: { cache: false, runFromWorkspaceRoot: true }
+
+    verify-seed-sync:
+        command: 'diff -u schemas/sql/schema/ows/seed/tenants_init.sql kube/rows/tenants/base/tenants_init.sql'
+        toolchains: ['system']
+        inputs: ['schema/ows/seed/tenants_init.sql', '/kube/rows/tenants/base/tenants_init.sql']
+        options: { cache: false, runFromWorkspaceRoot: true }
+
+    test:
+        command: 'python3 schemas/sql/dbmate/test_prod_parity.py'
+        toolchains: ['system']
+        inputs: ['dbmate/prod-parity*', 'dbmate/test_prod_parity.py']
+        options: { cache: false, runFromWorkspaceRoot: true }
+
+    # These three read the live database and change nothing. They need kubectl.
+    # The first two also need a replica: `smoke-keep` for one, `mirror-check.sh --keep` for the other.
+    kilobase-parity:
+        command: 'bash schemas/sql/dbmate/cluster-parity.sh'
+        toolchains: ['system']
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
+
+    prod-parity:
+        command: 'bash schemas/sql/dbmate/prod-parity.sh'
+        toolchains: ['system']
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
+
+    cron-check:
+        command: 'bash schemas/sql/dbmate/cron-check.sh'
+        toolchains: ['system']
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
+
+    # The rest need docker, dbmate and psql. CI runs the same tests in its own job, Migrations.
     # Every migration this checkout adds or edits, then the mirrors. Run it before a pull request.
     test-changed:
         command: 'bash schemas/sql/dbmate/test-changed.sh --base origin/dev'

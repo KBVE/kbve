@@ -37,6 +37,21 @@ Rules the tests hold you to:
   `PUBLIC`.
 - **Extensions come from migrations**, never by hand.
 
+## Copies in `kube/`
+
+The advisor's query, the restore drill's fingerprint and the ROWS tenant seed exist a second
+time under `kube/`. `moon run sql:check` fails while a pair differs. For the first two, change
+the file here and print the copy again; the command is at the top of `advisor/render.sh` and
+`dbmate/drift-render.sh`.
+
+## Against the live database
+
+These only read, and need `kubectl` and access to the cluster:
+
+- `sql:prod-parity`: does production match what the migrations build? Start a replica with `mirror-check.sh --keep` first.
+- `sql:kilobase-parity`: do the replica's settings, extensions and roles match? Start one with `sql:smoke-keep` first.
+- `sql:cron-check`: does pg_cron run every job it lists?
+
 ## The replica
 
 `dbmate/kilobase-docker-compose.yml` starts the [`kilobase`](../../services/kilobase)
