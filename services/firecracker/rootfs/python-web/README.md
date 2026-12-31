@@ -19,20 +19,9 @@ For short-lived runs or arbitrary dependency sets, the cheaper path is the exist
 
 ## Output
 
-- Container image: `ghcr.io/kbve/firecracker-python-web:<version>` (alpine layer carrying `/rootfs.ext4` with a `cp` entrypoint)
-- Extracted ext4 (via `moon run firecracker-python-web:extract`): `dist/python-web.ext4`
+- Container image: `ghcr.io/kbve/kbve/firecracker-python-web:<version>` (alpine layer carrying `/rootfs.ext4` with a `cp` entrypoint)
 
-## Build
+## Build and publish
 
-```bash
-moon run firecracker-python-web:container
-moon run firecracker-python-web:extract
-```
-
-## Publish
-
-```bash
-moon run firecracker-python-web:container-production
-```
-
-Pushes `ghcr.io/kbve/firecracker-python-web:latest` and `:<version>`.
+`moon run firecracker-python-web:containerx` builds it here. To publish, raise the version in
+`version.toml` and merge to `main`.

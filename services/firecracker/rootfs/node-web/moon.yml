@@ -1,0 +1,20 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# firecracker-node-web: the root filesystem of a Firecracker VM, Node with a Fastify stack.
+layer: 'library'
+language: 'unknown'
+
+owners:
+    defaultOwner: '@h0lybyte'
+tags: ['docker']
+
+tasks:
+    containerx:
+        script: >-
+            docker buildx build --load --platform linux/amd64
+            -t kbve/firecracker-node-web:latest
+            $projectSource
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
