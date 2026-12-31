@@ -31,8 +31,8 @@ jobs:
             - name: Test Windows processes and locks
               shell: pwsh
               run: |
+                  uv run --no-project --managed-python --python 3.14 python tools/agentic/test_process.py -v
+                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
                   if (-not (Test-Path tools/hooks/claim_guard.py)) {
                       throw 'The claim guard is missing; the full Windows test cannot run.'
                   }
-                  uv run --no-project --managed-python --python 3.14 python tools/agentic/test_process.py -v
-                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
