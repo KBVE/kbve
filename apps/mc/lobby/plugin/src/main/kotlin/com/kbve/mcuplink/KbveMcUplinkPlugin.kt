@@ -6,7 +6,7 @@ import org.bukkit.plugin.java.JavaPlugin
  * KBVE MC Uplink — Paper edition
  *
  * Forwards backend gameplay events (death, advancement) to the
- * Velocity-side `kbve-discord-relay` plugin over the `kbve:relay-events`
+ * Velocity-side `kbve-mc-relay` plugin over the `kbve:relay-events`
  * plugin-messaging channel. The relay owns the Discord webhook;
  * this plugin holds no Discord credentials and makes no HTTP calls.
  *
