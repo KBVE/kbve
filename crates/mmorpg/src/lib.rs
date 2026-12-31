@@ -40,7 +40,7 @@ pub use bevy_kbve_dialogue;
 #[cfg(feature = "state")]
 pub use bevy_statemachine;
 
-#[cfg(feature = "net")]
+#[cfg(any(feature = "net-2d", feature = "net-3d"))]
 pub use mmorpg_net;
 
 pub mod prelude {
@@ -79,11 +79,18 @@ pub mod prelude {
     #[cfg(feature = "social")]
     pub use bevy_chat::{ChatInbox, ChatMessage, ChatOutbox, ChatPlugin, IncomingChatEvent};
 
-    #[cfg(feature = "net")]
-    pub use mmorpg_net::{
-        Guest, MMORPG_PROTOCOL_ID, MmorpgProtocolPlugin, MoveIntent, PlayerId, PlayerInput,
-        PlayerName, TICK_HZ,
-    };
+    // The dimension-free half of the protocol, glob-exported either way.
+    #[cfg(any(feature = "net-2d", feature = "net-3d"))]
+    pub use mmorpg_net::{Guest, Health, PlayerId, PlayerName, Strike, TICK_HZ, TargetId};
+
+    // The rest is named by dimension rather than re-exported flat: `MoveIntent`
+    // means different fields in each, and a prelude that glob-imported both
+    // would collide -- loudly if a game enables both, silently wrong if it
+    // switches.
+    #[cfg(feature = "net-2d")]
+    pub use mmorpg_net::dim2;
+    #[cfg(feature = "net-3d")]
+    pub use mmorpg_net::dim3;
 
     pub use crate::MmorpgPlugins;
 }
@@ -133,9 +140,13 @@ impl PluginGroup for MmorpgPlugins {
         {
             group = group.add(bevy_kbve_dialogue::BevyDialoguePlugin);
         }
-        #[cfg(feature = "net")]
+        #[cfg(feature = "net-2d")]
         {
-            group = group.add(mmorpg_net::MmorpgProtocolPlugin);
+            group = group.add(mmorpg_net::dim2::ProtocolPlugin);
+        }
+        #[cfg(feature = "net-3d")]
+        {
+            group = group.add(mmorpg_net::dim3::ProtocolPlugin);
         }
 
         group

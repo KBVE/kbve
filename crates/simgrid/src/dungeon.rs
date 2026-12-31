@@ -1,8 +1,7 @@
 //! Deterministic procedural map generation (dungeons + towns).
 //!
-//! Seed in -> identical grid out, byte-for-byte matched by the client
-//! TypeScript port (apps/cryptothrone .../data/dungeon.ts). Both sides use
-//! the same Mulberry32 PRNG and the same carve/placement order.
+//! Seed in -> identical grid out. A client port has to use the same Mulberry32
+//! PRNG and the same carve/placement order; none is in the tree.
 //!
 //! Generators emit a **role grid** (semantic TileRole per tile, matching the
 //! mapdb TileRole enum). Collision derives from the role via [`role_blocks`],

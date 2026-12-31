@@ -24,7 +24,11 @@ combat = ["dep:bevy_battle"]
 social = ["dep:bevy_chat", "bevy_chat/plugin"]
 dialogue = ["dep:bevy_kbve_dialogue"]
 state = ["dep:bevy_statemachine"]
-net = ["dep:mmorpg_net"]
+# A dimension, not just "networking". `mmorpg_net` replicates different
+# components for a 3D character than for a top-down 2D one, so there is no
+# honest `net` that picks for you -- see that crate's feature note.
+net-2d = ["dep:mmorpg_net", "mmorpg_net/2d"]
+net-3d = ["dep:mmorpg_net", "mmorpg_net/3d"]
 
 full = [
 	"character",
@@ -36,7 +40,8 @@ full = [
 	"social",
 	"dialogue",
 	"state",
-	"net",
+	# The 3D half, to match `character`/`camera`, which are avian3d bodies.
+	"net-3d",
 ]
 
 [dependencies]

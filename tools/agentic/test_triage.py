@@ -1,5 +1,7 @@
 import functools
+import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -361,7 +363,12 @@ class Table(unittest.TestCase):
                         f"no input of the test task in tools/agentic/moon.yml covers {path}",
                     )
 
-        covered([".moon/workspace.yml", "pnpm-workspace.yaml", "tools/agentic/guard.py"])
+        covered([
+            ".moon/workspace.yml",
+            "pnpm-workspace.yaml",
+            "tools/agentic/guard.py",
+            "services/metrics/src/redact.rs",
+        ])
         for slug, entry in self.table.items():
             with self.subTest(slug=slug):
                 self.moved(slug)
@@ -373,6 +380,36 @@ class Table(unittest.TestCase):
                     if row == slug:
                         read += [root + name for name in names.split()]
                 covered(read)
+
+    def test_game_changes_run_the_task_even_before_the_trees_move(self):
+        patterns = agentic_test_inputs()
+        for path in (
+            "apps/rareicon/game/assets.pak",
+            "apps/rareicon/game/src/net/session.rs",
+            "apps/rareicon/server/src/steam/inventory.rs",
+            "apps/chuckrpg/game/src/model.test.ts",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(any(pattern.fullmatch(path) for pattern in patterns))
+
+    @unittest.skipUnless(shutil.which("moon"), "needs moon for affected-task selection")
+    def test_cross_tree_changes_select_the_agentic_test(self):
+        for path, expected in (
+            ("apps/rareicon/game/src/net/session.rs", True),
+            ("services/metrics/src/redact.rs", True),
+            ("unrelated-example/foo.txt", False),
+        ):
+            with self.subTest(path=path):
+                result = subprocess.run(
+                    ["moon", "query", "tasks", "--affected", "--downstream", "deep"],
+                    input=path + "\n",
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                tasks = json.loads(result.stdout)["tasks"].get("agentic", {})
+                self.assertEqual("test" in tasks, expected)
 
     def test_an_input_is_read_as_moon_reads_it(self):
         text = (

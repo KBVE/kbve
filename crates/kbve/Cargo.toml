@@ -16,14 +16,11 @@ gate = ["gate-auth", "axum/ws", "reqwest/stream", "dep:tokio-tungstenite", "dep:
 gate-auth = ["dep:lru"]
 image-gen = ["dep:resvg"]
 kv = ["supabase", "jedi/valkey"]
-legacy-sync-db = ["diesel/postgres", "diesel/r2d2", "dep:r2d2"]
 supabase = ["dep:bevy_supa", "dep:lru", "dep:uuid"]
 wallet = ["dep:uuid"]
 
 [dependencies]
 ammonia = { workspace = true }
-anyhow = { workspace = true }
-argon2 = { workspace = true }
 askama = { workspace = true }
 async-trait = { workspace = true }
 axum = { workspace = true, features = ["default", "macros"] }
@@ -32,9 +29,7 @@ axum-extra = { workspace = true, features = ["cookie"] }
 # `supabase` does not link reqwest twice over.
 bevy_supa = { version = "0.2.0", path = "../bevy_supa", optional = true }
 bb8 = { workspace = true }
-chrono = { workspace = true, features = ["default", "serde"] }
 dashmap = { workspace = true, features = ["serde"] }
-dotenvy = { workspace = true }
 futures-util = { workspace = true, features = ["default"] }
 jiff = { workspace = true, features = ["std", "serde"] }
 jsonwebtoken = { workspace = true, features = ["default", "rust_crypto"] }
@@ -47,7 +42,6 @@ tokio = { workspace = true, features = ["default", "full"] }
 tower = { workspace = true, features = ["timeout", "util"] }
 tower-http = { workspace = true, features = ["cors", "fs"] }
 tracing = { workspace = true }
-tracing-subscriber = { workspace = true, features = ["default", "env-filter"] }
 ulid = { workspace = true, features = ["std"] }
 url = { workspace = true }
 
@@ -56,11 +50,7 @@ jedi = { version = "0.2.3", path = "../jedi" }
 
 # Pinned here rather than in the workspace table: nothing else in this
 # repository talks to Diesel or needs these.
-diesel = { version = "2.3.7", default-features = false, features = [
-    "chrono",
-    "serde_json",
-    "uuid",
-] }
+diesel = { version = "2.3.7", default-features = false, features = ["serde_json", "uuid"] }
 diesel-async = { version = "0.9", features = ["postgres", "bb8"] }
 num-bigint = "0.4"
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
@@ -70,7 +60,6 @@ time = "0.3.47"
 # Optional, behind the feature of the same name above.
 lru = { workspace = true, optional = true }
 metrics = { workspace = true, optional = true }
-r2d2 = { version = "0.8.9", optional = true }
 resvg = { version = "0.48.1", optional = true }
 tokio-tungstenite = { workspace = true, features = ["default", "rustls-tls-webpki-roots"], optional = true }
 uuid = { workspace = true, optional = true, features = ["v4", "serde"] }

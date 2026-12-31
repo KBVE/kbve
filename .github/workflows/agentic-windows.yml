@@ -36,3 +36,5 @@ jobs:
                   if (-not (Test-Path tools/hooks/claim_guard.py)) {
                       throw 'The claim guard is missing; the full Windows test cannot run.'
                   }
+            - name: Test Windows runner process-tree cleanup
+              run: uv run --no-project --managed-python --python 3.14 python tools/agentic/test_runner.py LostLease.test_stop_ends_the_engines_children -v
