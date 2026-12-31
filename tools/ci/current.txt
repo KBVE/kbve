@@ -4,7 +4,11 @@
 # A folder ending in a slash also stands for the projects below it.
 apps/arpg/server
 apps/discordsh/bot
+apps/geoatlas/
 docker/
+docker/browser
+docker/godot
+godot/
 packages/kbve-py
 schemas/
 services/agent
@@ -46,7 +50,7 @@ tools/dashboard-feeds
 tools/devstack
 tools/docs-claims
 tools/errors
-tools/git-mirror
+tools/guards
 tools/hooks
 tools/item-art
 tools/kit
@@ -62,3 +66,4 @@ tools/unreal-check
 tools/version-sync
 tools/wg
 tools/windows
+unreal/

@@ -11,13 +11,8 @@
  * Outputs:
  *   packages/data/codegen/generated/questdb-data.json   (proto-canonical camelCase JSON)
  *   packages/data/codegen/generated/questdb-data.binpb  (wire-format proto binary)
- *   apps/rareicon/unity/Assets/StreamingAssets/questdb.json   (mirror)
- *   apps/rareicon/unity/Assets/StreamingAssets/questdb.binpb  (mirror)
  *   apps/friendslop/godot-friendslop/assets/questdb/questdb.json       (mirror)
  *   apps/friendslop/godot-friendslop/assets/questdb/questdb.binpb      (mirror)
- *
- * Also regenerates apps/rareicon/.../Generated/Proto/Questdb.cs (+ Common.cs)
- * so the Unity QuestSeedSystem stays aligned with the proto shape.
  *
  * Usage:
  *   node packages/data/codegen/gen-questdb-data.mjs
@@ -132,13 +127,6 @@ function main() {
 	const localeArtifacts = encodeLocaleTables(locales, 'questdb');
 
 	const syncTargets = [
-		{
-			name: 'rareicon',
-			dir: resolve(
-				repoRoot,
-				'apps/rareicon/unity/Assets/StreamingAssets',
-			),
-		},
 		{
 			name: 'friendslop',
 			dir: resolve(repoRoot, 'apps/friendslop/godot-friendslop/assets/questdb'),

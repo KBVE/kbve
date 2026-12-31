@@ -669,22 +669,6 @@ export const skillDocs: SkillDocsEntry[] = [
 		],
 	},
 	{
-		skillId: 'cryptothrone',
-		docs: [
-			{
-				title: 'JavaScript',
-				path: '/application/javascript/',
-				description: 'Web development',
-			},
-			{
-				title: 'Supabase',
-				path: '/application/supabase/',
-				description: 'Backend',
-			},
-			{ title: 'API', path: '/project/api/', description: 'API design' },
-		],
-	},
-	{
 		skillId: 'rareicon',
 		docs: [
 			{

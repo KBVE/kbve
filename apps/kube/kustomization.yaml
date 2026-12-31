@@ -83,7 +83,6 @@ resources:
     - agones/rows-tenants/chuckrpg-beta/application.yaml
     # - agones/rows-tenants/chuckrpg-prod/application.yaml  # DISABLED: prod fleet scaffolded; enable per chuckrpg-prod/application.yaml steps
     - agones/mc/application.yaml
-    - agones/cryptothrone/application.yaml
     - agones/arpg/application.yaml
     # - agones/herbmail/application.yaml  # DISABLED: enable once ghcr.io/kbve/herbmail-server:<version> is published and game.herbmail.com resolves
     - agones/friendslop/application.yaml
@@ -101,7 +100,6 @@ resources:
     # KASM — VPN-tunneled desktop workspaces (Gluetun + WireGuard)
     - kasm/application.yaml
     - rentearth/application.yaml
-    - cryptothrone/application.yaml
     # AngelScript UE dedicated server
     - angelscript/application.yaml
     # GitHub Actions Runner Controller (ARC)

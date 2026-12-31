@@ -1,0 +1,13 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'library'
+language: 'unknown'
+tags: ['unreal']
+
+tasks:
+    test:
+        script: 'mkdir -p dist && clang++ -std=c++20 -Wall -Wextra -Werror tests/ulid_test.cpp -o dist/ulid_test && dist/ulid_test'
+        toolchain: 'system'
+        inputs:
+            - 'Source/KBVEULID/Private/KBVEULIDAlgorithm.h'
+            - 'tests/**/*'

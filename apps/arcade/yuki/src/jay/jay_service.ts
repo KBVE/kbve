@@ -277,13 +277,6 @@ export const softSkills: Skill[] = [
 		link: '/project/api/',
 	},
 	{
-		id: 'cryptothrone',
-		name: 'CryptoThrone',
-		description: 'Browser-based strategy game with blockchain elements',
-		level: 'advanced',
-		link: '/project/cryptothrone/',
-	},
-	{
 		id: 'rareicon',
 		name: 'RareIcon',
 		description: 'Collectible and digital asset game project',

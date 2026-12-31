@@ -1,0 +1,55 @@
+{
+	"FileVersion": 3,
+	"Version": 1000,
+	"VersionName": "0.1.0",
+	"FriendlyName": "KBVE World",
+	"Description": "Procedural world toolkit: noise-driven terrain chunks, SQLite chunk cache, async grass/foliage HISM placement, sky + post-process defaults. Game-agnostic.",
+	"Category": "KBVE",
+	"CreatedBy": "KBVE",
+	"CreatedByURL": "https://kbve.com",
+	"DocsURL": "https://kbve.com",
+	"SupportURL": "https://kbve.com/project/kbveworld/",
+	"CanContainContent": true,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"EnabledByDefault": false,
+	"Modules": [
+		{
+			"Name": "KBVEWorldCore",
+			"Type": "Runtime",
+			"LoadingPhase": "PostConfigInit"
+		},
+		{
+			"Name": "KBVEWorld",
+			"Type": "Runtime",
+			"LoadingPhase": "PostConfigInit"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "MassGameplay",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVESQLite",
+			"Enabled": true
+		},
+		{
+			"Name": "ProceduralMeshComponent",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEPerf",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEGameplay",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEMover",
+			"Enabled": true
+		}
+	]
+}
