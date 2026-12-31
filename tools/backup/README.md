@@ -59,6 +59,21 @@ backup-host-host-a:
 list each runner tag of the row. `test_scripts.py` also looks in the file for the
 `environment: backup-host` block the credential is scoped to.
 
+## Windows CI and private member probe
+
+`backup-windows.yml` runs the crate tests and sample-inventory check on GitHub-hosted Windows for
+relevant pull requests and pushes. The private member's `whoami` and `drives` probes are a separate
+manual job, disabled unless `BACKUP_WINDOWS_ENABLED=true`; it never runs pull-request code.
+
+Before enabling that job, promote the workflow to protected `main`, create a `backup-windows`
+environment restricted to protected `main`, and register a dedicated Windows runner labeled
+`backup-windows`. The runner name and labels appear in GitHub Actions and must not disclose private
+hostnames. Install the pinned Rust toolchain on the runner. Create a private, ACL-restricted
+`%USERPROFILE%\.config\kbve\backup-windows.json` with absolute `data_dir`, `wg_dir` and `log_dir`
+paths outside the checkout and a `member` name from the private inventory. The log directory must
+already exist and be ACL-restricted; probe output remains there, not in GitHub artifacts.
+Coordinate runner use with GitLab before enabling the job.
+
 ## The generated manifests
 
 The RBAC and the alert rule are applied from a cluster repository that is not this one. Here the
@@ -93,6 +108,7 @@ affected project, and nothing else, so `alerts-test` and `scripts-test` are in C
 | `drives`, `drive-report`, `enroll`, `eject` | the enrolled drives: where they are, their copies for the dashboard, a new one, power off | no |
 | `whoami` | which inventory member this machine is | no |
 | `install-host` | the host credential and its schedule, on GitLab (owner only) | no |
+| `install-host-github` | provision the GitHub environment credential (owner only) | no |
 
 The Python tests that run the scripts need a Unix shell and skip on Windows.
 
@@ -105,18 +121,71 @@ The GitLab `ci.yml` of this folder had these jobs, none of which is copied:
 | `backup-test` | `test` and `check` |
 | `backup-alerts-test` | `alerts-test`, with docker in place of the job's image |
 | `backup-scripts-test` | `scripts-test` |
-| `backup-host-<member>` | `host-run` and `host-post`, not run in CI; the hourly schedule and the private runners stay on GitLab |
-| `backup-windows` | `test-windows`, not run in CI; it needed a private Windows runner |
+| `backup-host-<member>` | `host-run` and `host-post`; the opt-in GitHub `backup-host` workflow needs private runners and cutover |
+| `backup-windows` | hosted Windows tests and an opt-in private member probe |
 
 ### Host copies and `install-host.sh`
 
 The host copy is a scheduled job on a member's own runner, with a cluster credential that only that
-job can read. None of it runs on GitHub: nothing here schedules a job, and no secret is stored here.
-`install-host.sh` still provisions that credential for the GitLab project in `REPO`: a token for the
+job can read. `install-host.sh` still provisions that credential for the GitLab project in `REPO`: a token for the
 ServiceAccount the HOST rows name, stored as the CI variable they name, plus the hourly schedule.
 It reads those three names from the rows, so they are the rows' and not the script's.
+
+### GitHub host schedule
+
+The `backup-host` workflow is disabled unless `BACKUP_HOST_ENABLED=true`. Before enabling:
+
+1. Promote the workflow to `main`, protect `main`, and create the `backup-host` environment with
+   deployment restricted to protected `main`. Store the scoped kubeconfig as its
+   `BACKUP_HOST_GITHUB_KUBECONFIG` secret. Do not define that name at repository or organization
+   scope: GitHub falls back to broader secrets when the environment secret is missing.
+2. Register one dedicated self-hosted runner per member, all with the `backup-host` label and each
+   with a distinct non-sensitive label. Set `BACKUP_RUNNER_LABELS` to a JSON array of those unique
+   labels. Runner names and labels appear in GitHub Actions; do not put private hostnames in them.
+3. On each host, install Python 3, the pinned Rust toolchain, and a verified kubectl. Put the real
+   `targets.json`, `drives.json`, and `inventory.toml` outside the checkout. Create the private
+   `~/.config/kbve/backup-github.json` with mode `0600`:
+
+   ```json
+   {"host":"host-a","data_dir":"/private/backup-data","kubectl":"/private/bin/kubectl"}
+   ```
+
+   The names and paths above are examples. An optional `target` forces one row; remove it afterward.
+4. Stop the corresponding GitLab schedules and coordinate any other users of the hosts before
+   enabling the GitHub schedule. GitHub concurrency does not lock GitLab. Enable the workflow,
+   dispatch it manually, and verify the host's private report and logs; the hourly schedule may
+   also start as soon as it is enabled.
+
+The job keeps output and its report under `~/.local/state/kbve-backup`, not GitHub artifacts, because
+they may contain private infrastructure details. Protect and rotate those local logs. On failure or
+cancellation it stops the copy's process group and retries the post hooks; a machine crash or forced
+runner termination cannot guarantee cleanup. The GitLab-specific `install-host.sh` does not provision
+GitHub secrets or turn on the GitHub schedule.
 
 The schedule is the one described `backup hosts, hourly`, active on the default branch, hourly in UTC,
 with the one variable `BACKUP_HOST=due`. A schedule made earlier under another description that
 starts the host jobs is found too, but is not that one: the script stops and shows what it has, and
 renaming it once is enough.
+
+### GitHub credential provisioning
+
+After the GitHub host workflow and this installer have been promoted to protected `main`, an owner
+with cluster-admin kubectl and GitHub administrative access can set `BACKUP_GITHUB_REPO` to the
+GitHub `owner/name`, `BACKUP_HOST_SERVER` to the cluster's HTTPS origin, and `BACKUP_DATA_DIR` to
+the absolute path of the private deployment inventory outside the checkout. Then run
+`moon run backup:install-host-github`. `BACKUP_CREDENTIAL_DAYS` defaults to 90 (15–365).
+
+The installer requires a pre-existing `backup-host` GitHub environment restricted to protected
+branches, no environment approvals or wait, and no secret named `BACKUP_HOST_GITHUB_KUBECONFIG`
+at repository scope or among organization secrets available to this repository. Do not define that
+name at any broader scope: GitHub can fall back to it if the environment secret is absent. It
+checks the checkout against `origin/main`, creates a separate time-limited, Secret-bound service
+account token, checks named-pod access and rejects cluster-wide pod exec, then writes the kubeconfig
+to that environment secret. Values are not printed.
+
+GitHub does not expose the stored secret value or an atomic compare-and-swap for secret updates.
+Unlike the GitLab installer, this command **does not revoke earlier credentials**: active jobs may
+still use them, and an uncertain upload must not strand backups. After confirming a successful
+GitHub backup and that no jobs use an old credential, an administrator must retire old GitHub-labeled
+anchors separately. Failed or concurrent installations may leave unused anchors until retired or
+expired. This command neither enables the GitHub schedule nor disables GitLab.
