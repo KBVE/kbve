@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Lists, or with --apply removes, what parallel sessions leave behind once it
-# holds nothing origin/dev lacks. "Holds nothing" is judged by subject, not
-# hash: a pull request is squash-merged, so what landed is a new commit with the
-# pull request's title and a trailing " (#N)".
+# holds nothing origin/dev lacks. Subjects and patches must match, and unmerged
+# merge commits are kept because git cherry does not examine their contents.
 #
 #   moon run reclaim:report
 #   moon run reclaim:sweep
@@ -30,7 +29,9 @@ mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1"; }
 size() { du -sh "$1" 2>/dev/null | cut -f1; }
 
 all_landed() {
-	local subject
+	local subject merges
+	merges=$(git -C "$1" rev-list --merges "origin/dev..$2") || return 1
+	[[ -z $merges ]] || return 1
 	while IFS= read -r subject; do
 		grep -qxF -- "$subject" "$landed" || return 1
 	done < <(git -C "$1" log --format=%s "origin/dev..$2")

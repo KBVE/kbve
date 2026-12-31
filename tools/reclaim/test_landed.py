@@ -99,6 +99,23 @@ class Landed(unittest.TestCase):
         self.reclaim("--apply")
         self.assertEqual(self.branches(), ["backup/same-subject", "backup/several", "backup/unlanded"])
 
+    @unittest.skipIf(sys.platform == "win32", "needs bash and a POSIX userland")
+    def test_a_merge_with_unique_content_is_kept_even_if_subjects_match(self):
+        git(self.repo, "switch", "-qc", "backup/merge", "dev")
+        (self.repo / "merge-only").write_text("not on dev")
+        git(self.repo, "add", "merge-only")
+        tree = subprocess.check_output(["git", "write-tree"], cwd=self.repo, text=True).strip()
+        merge = subprocess.check_output(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+             "commit-tree", tree, "-p", "dev", "-p", "dev^", "-m", "feat(x): add c"],
+            cwd=self.repo, text=True,
+        ).strip()
+        git(self.repo, "update-ref", "refs/heads/backup/merge", merge)
+        git(self.repo, "switch", "-q", "dev")
+        out = self.reclaim("--apply")
+        self.assertIn("  keep backup/merge (commits not on origin/dev)\n", out)
+        self.assertIn("backup/merge", self.branches())
+
     def test_status_reads_a_squash_subject_as_landed(self):
         landed = status.landed_subjects(str(self.repo))
         self.assertLessEqual({"feat(x): add a", "feat(x): add a (#12)", "feat(x): add c"}, landed)
