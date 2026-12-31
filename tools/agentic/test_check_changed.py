@@ -503,7 +503,7 @@ sys.exit(any(t in bad for t in targets))
                     self.assertIn("FAILED: a:test\n" if bad else "ALL PASSED: 1", out)
                 self.assertIn("WAITING: another check-changed is under way", said)
 
-    WASM = {"rareicon": {"game-check-wasm": cargo("check", "-p", "rareicon")}, "a": {"test": node()}}
+    WASM = {"rareicon": {"check-wasm": cargo("check", "-p", "rareicon")}, "a": {"test": node()}}
 
     def test_a_missing_file_is_copied_from_the_main_checkout(self):
         (self.main / self.pak).write_bytes(PACK)
@@ -519,7 +519,7 @@ sys.exit(any(t in bad for t in targets))
         self.assertEqual((r.returncode, r.stderr), (1, ""))
         self.assertIn(f"MISSING: {self.pak}. {self.main / self.pak} is not a whole pack", r.stdout)
         self.assertIn("a:test", self.ran())
-        self.assertNotIn("game-check-wasm", self.ran())
+        self.assertNotIn("check-wasm", self.ran())
         self.assertFalse((self.wt / self.pak).exists())
 
     def test_a_copy_that_fails_holds_back_its_check_alone(self):
@@ -530,7 +530,7 @@ sys.exit(any(t in bad for t in targets))
         self.assertEqual((r.returncode, r.stderr), (1, ""))
         self.assertRegex(r.stdout, f"MISSING: {self.pak}. Copying it from .* failed: ")
         self.assertIn("a:test", self.ran())
-        self.assertRegex(r.stdout, r"NEVER RAN, .*: rareicon:game-check-wasm\n")
+        self.assertRegex(r.stdout, r"NEVER RAN, .*: rareicon:check-wasm\n")
 
     def test_the_games_left_to_the_pipeline_are_named_at_the_end(self):
         every = {"rareicon": {"game-test": cargo("test", "-p", "rareicon")}, "a": {"lint": cargo("clippy", "-p", "a")}}
@@ -566,8 +566,8 @@ sys.exit(any(t in bad for t in targets))
         self.assertEqual(r.returncode, 1)
         self.assertIn(f"MISSING: {self.pak}. To get it: moon run rareicon:game-assets", r.stdout)
         self.assertIn("a:test", self.ran())
-        self.assertNotIn("game-check-wasm", self.ran())
-        self.assertRegex(r.stdout, r"NEVER RAN, .*: rareicon:game-check-wasm\n")
+        self.assertNotIn("check-wasm", self.ran())
+        self.assertRegex(r.stdout, r"NEVER RAN, .*: rareicon:check-wasm\n")
 
     def test_a_list_copies_and_runs_nothing(self):
         (self.main / self.pak).write_bytes(b"SPAK")
