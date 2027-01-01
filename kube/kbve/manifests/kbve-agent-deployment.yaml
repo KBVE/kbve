@@ -51,8 +51,6 @@ spec:
         spec:
             serviceAccountName: kbve-agent
             automountServiceAccountToken: false
-            imagePullSecrets:
-                - name: gitlab-registry
             terminationGracePeriodSeconds: 15
             securityContext:
                 runAsNonRoot: true
@@ -63,7 +61,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: kbve-agent
-                  image: registry.gitlab.com/kbve/workspace/kbve-agent:0.1.1
+                  image: ghcr.io/kbve/kbve/kbve-agent:0.1.1
                   imagePullPolicy: IfNotPresent
                   env:
                       - name: AGENT_LEDGER
