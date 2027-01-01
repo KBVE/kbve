@@ -442,6 +442,33 @@ body {
 .account {
 	padding-bottom: var(--section-gap-s);
 }
+.account__loading .rows dd {
+	display: grid;
+	gap: var(--space-sm);
+}
+.account__bar,
+.account__button {
+	display: block;
+	background: var(--color-paper-3);
+	border-radius: var(--radius-input);
+}
+.account__bar {
+	width: min(100%, 24rem);
+	height: 1.45em;
+}
+.account__bar--short {
+	width: min(70%, 17rem);
+}
+.account__bar--medium {
+	width: min(85%, 21rem);
+}
+.account__button {
+	width: 9rem;
+	height: 54px;
+}
+.account__button--wide {
+	width: 14rem;
+}
 .account__actions {
 	display: flex;
 	flex-wrap: wrap;
