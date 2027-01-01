@@ -23,11 +23,6 @@ spec:
                 app: memes
                 version: '0.2.0'
         spec:
-            # registry.gitlab.com is private. Delivered into this namespace by
-            # gitlab-registry-externalsecret.yaml; without it the pull fails
-            # unauthenticated and the pod sits in ImagePullBackOff.
-            imagePullSecrets:
-                - name: gitlab-registry
             serviceAccountName: memes-sa
             automountServiceAccountToken: false
             terminationGracePeriodSeconds: 30
@@ -40,7 +35,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: memes
-                  image: registry.gitlab.com/kbve/workspace/memesh-web:0.2.8
+                  image: ghcr.io/kbve/kbve/memesh-web:0.2.8
                   imagePullPolicy: Always
                   ports:
                       - containerPort: 4321
