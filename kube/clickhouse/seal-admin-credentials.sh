@@ -71,6 +71,10 @@ kubectl create secret generic clickhouse-admin-credentials \
     --controller-name=sealed-secrets-controller \
     --controller-namespace=kube-system \
     --format=yaml \
+| awk '{ print } /^metadata:$/ && !done { done = 1
+    print "  # Before ClickHouse, which reads the password only when it starts."
+    print "  annotations:"
+    print "    argocd.argoproj.io/sync-wave: \"-1\"" }' \
 > "${OUTPUT_FILE}"
 
 echo ""
@@ -78,7 +82,6 @@ echo "Sealed secret written to: ${OUTPUT_FILE}"
 echo "Plaintext credentials were never written to disk."
 echo ""
 echo "Next steps:"
-echo "  1. git add ${OUTPUT_FILE}"
-echo "  2. Uncomment '- sealed-clickhouse-admin.yaml' in manifests/kustomization.yaml"
-echo "  3. Commit and push — ArgoCD will sync the SealedSecret"
-echo "  4. The ch-ingest-grants Job will use admin creds to grant the kbve_ingest user"
+echo "  1. Commit ${OUTPUT_FILE} by a pull request to dev; Argo CD syncs it from main."
+echo "  2. ClickHouse reads the password at start, so its pod has to be replaced."
+echo "  3. Cube's copy follows within minutes, and Reloader restarts its two deployments."
