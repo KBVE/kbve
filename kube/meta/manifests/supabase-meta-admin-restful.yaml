@@ -21,11 +21,9 @@ spec:
                 component: meta
         spec:
             automountServiceAccountToken: false
-            imagePullSecrets:
-                - name: gitlab-registry
             containers:
                 - name: postgres-meta
-                  image: registry.gitlab.com/kbve/workspace/postgres-meta:0.1.1
+                  image: ghcr.io/kbve/kbve/postgres-meta:0.1.1
                   ports:
                       - containerPort: 8080
                         name: http
