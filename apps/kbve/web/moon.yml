@@ -57,7 +57,7 @@ tasks:
     test:
         command: 'vitest run'
         toolchains: ['node']
-        inputs: ['**/*', '@group(packages)']
+        inputs: ['**/*', '/kube/**/*.yaml', '/.prototools', '/services/firecracker/Dockerfile', '@group(packages)']
         options:
             cache: false
 

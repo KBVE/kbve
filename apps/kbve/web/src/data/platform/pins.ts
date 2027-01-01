@@ -52,7 +52,7 @@ export const SELECTORS: Selector[] = [
 		name: 'firecracker-ctl',
 		file: 'kube/firecracker/manifests/firecracker-deployment.yaml',
 		source: PIN_SOURCE_IMAGE,
-		image: 'registry.gitlab.com/kbve/workspace/firecracker-ctl',
+		image: 'ghcr.io/kbve/kbve/firecracker-ctl',
 	},
 	{
 		id: 'argo-cd',
