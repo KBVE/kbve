@@ -57,4 +57,14 @@ grep -Fxq 'version = "2.0.0"' part/version.toml
 echo 'version = "1.1.0.001-2"' >version.toml
 sync stamp app >/dev/null
 grep -Fxq 'version = "1.1.0.001-2"' version.toml
+
+# A main-published image cannot be named by the live manifest until main has
+# merged and the protected runner has published its new tag.
+printf 'version = "1.1.0"\npublish_on = "main"\n' >version.toml
+sync bump app 1.2.0 >/dev/null
+grep -Fxq 'version = "1.2.0"' version.toml
+[ "$(sync version app)" = 1.2.0 ]
+grep -Fxq '      image: ghcr.io/kbve/kbve/app:1.1.0' kube/app.yaml
+sync deploy app >/dev/null
+grep -Fxq '      image: ghcr.io/kbve/kbve/app:1.2.0' kube/app.yaml
 echo 'test-bump: passed'

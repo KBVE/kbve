@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { changedImages, findImages, isPublished, parseImage, namedImages } from './images.mjs';
+import { changedImages, findImages, imageRef, imagesForPhase, isPublished, parseImage, namedImages, readyRefs } from './images.mjs';
 
 const toml = (image, more = '') => `version = "1.2.3"\nimage = "${image}"\n${more}`;
 const find = (files) => findImages(Object.keys(files), (f) => files[f], () => true);
@@ -22,6 +22,16 @@ test('a name, version or context it cannot use is refused', () => {
     for (const bad of ['', 'A', 'a/b', 'a:1', 'a; rm']) assert.throws(() => parseImage('x', toml(bad)), /plain name/, bad);
     assert.throws(() => parseImage('x', 'version = "latest"\nimage = "a"\n'), /1\.2\.3/);
     assert.throws(() => parseImage('x', toml('a', 'context = "../b"\n')), /context/);
+    assert.throws(() => parseImage('x', toml('a', 'publish_on = "pr"\n')), /publish_on/);
+});
+
+test('main images wait for a main build, but deployed refs must already exist', () => {
+    const dev = parseImage('apps/a', toml('a'));
+    const main = parseImage('apps/b', toml('b', 'publish_on = "main"\n'));
+    assert.deepEqual(imagesForPhase([dev, main], 'dev'), [dev]);
+    assert.deepEqual(imagesForPhase([dev, main], 'main'), [main]);
+    assert.deepEqual(readyRefs([dev, main], []), [imageRef(dev)]);
+    assert.deepEqual(readyRefs([dev, main], [imageRef(main)]), [imageRef(dev), imageRef(main)]);
 });
 
 test('two folders cannot be one image, and each needs a Dockerfile', () => {
