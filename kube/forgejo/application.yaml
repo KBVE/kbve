@@ -37,6 +37,10 @@ spec:
                           nodePort: 30022
                   ingress:
                       enabled: false
+                  # Forgejo never calls the cluster, so its pod carries no token.
+                  serviceAccount:
+                      create: true
+                      automountServiceAccountToken: false
                   persistence:
                       enabled: true
                       size: 50Gi
