@@ -75,7 +75,7 @@ CREATE POLICY attachments_public_read ON forum.attachments
     USING (
         (parent_kind = 'thread' AND EXISTS (SELECT 1 FROM forum.threads t WHERE t.id = parent_id))
         OR (parent_kind = 'comment' AND EXISTS (SELECT 1 FROM forum.comments c WHERE c.id = parent_id))
-        OR (parent_kind = 'space' AND EXISTS (SELECT 1 FROM forum.spaces s WHERE s.id::TEXT = parent_id))
+        OR (parent_kind = 'space' AND EXISTS (SELECT 1 FROM forum.spaces s WHERE s.id::TEXT = lower(parent_id)))
         OR parent_kind = 'user'
     );
 

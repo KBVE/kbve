@@ -4,7 +4,8 @@
 -- A visible, a hidden and a scheduled thread, and a visible and a hidden meme,
 -- each with the same children. A signed-out reader and a stranger see only the
 -- visible parents'. The author also sees their scheduled thread's and their hidden
--- meme's. The stranger reacted to the hidden meme, and can take that back.
+-- meme's. The stranger commented on and reacted to the hidden meme, still sees
+-- only their own, and can take both back.
 
 -- SEED
 
@@ -40,7 +41,8 @@ BEGIN
         v_comm := forum.service_create_comment(v_author, v_thread, 'a comment');
         INSERT INTO meme.memes (author_id, asset_url, title, status, published_at)
         VALUES (v_author, 'https://example.com/' || v_k || '.png', v_k, 3, now()) RETURNING id INTO v_meme;
-        INSERT INTO meme.meme_comments (meme_id, author_id, body) VALUES (v_meme, v_author, 'a comment');
+        INSERT INTO meme.meme_comments (meme_id, author_id, body) VALUES
+            (v_meme, v_author, 'a comment'), (v_meme, v_other_user, 'a stranger''s comment');
         INSERT INTO meme.meme_reactions (meme_id, user_id, reaction) VALUES (v_meme, v_author, 1), (v_meme, v_other_user, 2);
         INSERT INTO meme.meme_card_stats (meme_id, flavor_text) VALUES (v_meme, 'a card');
         INSERT INTO public.__hidden_fixture VALUES
@@ -121,8 +123,8 @@ BEGIN
                 (SELECT count(*) FROM meme.meme_comments WHERE meme_id = m.v),
                 (SELECT count(*) FROM meme.meme_reactions WHERE meme_id = m.v)
             ] INTO v_got FROM public.__hidden_fixture m WHERE m.k = v_kind || '_meme';
-            IF v_got <> (CASE WHEN v_kind = 'open' OR v_who = 'author' THEN ARRAY[1, 1, 2]
-                             WHEN v_who = 'stranger' THEN ARRAY[0, 0, 1]
+            IF v_got <> (CASE WHEN v_kind = 'open' OR v_who = 'author' THEN ARRAY[1, 2, 2]
+                             WHEN v_who = 'stranger' THEN ARRAY[0, 1, 1]
                              ELSE ARRAY[0, 0, 0] END) THEN
                 RAISE EXCEPTION 'fail: % reads % of the % meme''s card, comments, reactions', v_who, v_got, v_kind;
             END IF;
@@ -134,6 +136,12 @@ BEGIN
             GET DIAGNOSTICS v_rows = ROW_COUNT;
             IF v_rows <> 1 THEN
                 RAISE EXCEPTION 'fail: a reaction on a hidden meme cannot be taken back';
+            END IF;
+            DELETE FROM meme.meme_comments
+             WHERE meme_id = (SELECT v FROM public.__hidden_fixture WHERE k = 'hidden_meme');
+            GET DIAGNOSTICS v_rows = ROW_COUNT;
+            IF v_rows <> 1 THEN
+                RAISE EXCEPTION 'fail: a comment on a hidden meme cannot be taken back';
             END IF;
         END IF;
         PERFORM set_config('role', 'postgres', true);
