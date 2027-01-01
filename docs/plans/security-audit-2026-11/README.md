@@ -1,5 +1,5 @@
 ---
-audited: 2026-11-26
+audited: 2026-12-31
 status: partial
 issues: [134]
 ---
@@ -30,6 +30,27 @@ proposals are in the files beside this one:
   `tracker` PUBLIC grants, `user_search`. Verified with the public anon key.
 - `942de232`: the kilobase extension closes what it makes at install; ships
   with the next kilobase image.
+
+## Closed since
+
+Checked against the code on 2026-12-31. The tables below are the original
+findings and are not edited as they close.
+
+- RabbitMQ and ClickHouse accept only their listed clients.
+- ballot, metrics and the edge functions believe `cf-connecting-ip` only from a
+  Cloudflare peer.
+- kbve-gate checks `Origin` on cookie writes and WebSocket upgrades.
+- The markdown image allowlist resolves `//host` the way a browser does.
+- rows refuses password sign-in and registration unless `ROWS_LEGACY_AUTH` is on.
+- firecracker-ctl bounds CPU, memory and time, and refuses `boot_args`.
+- The BBS saves an SSH key only when the player asks for it.
+- Every edge function checks the caller's role, apart from `forum`, which
+  signed-out readers use.
+- No localhost origins in CORS, no stale `mc-git` or `irc-redirect` routes, and
+  no `.env` in the kilobase build.
+- The RareIcon WebSocket takes 64 KiB at most before a token is checked.
+- Comments, tags, reactions, bids and attachments follow their parent's
+  visibility, once `20261231235500` is applied.
 
 ## Where it stands
 
