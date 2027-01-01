@@ -32,8 +32,6 @@ spec:
             serviceAccountName: discordsh-sa
             automountServiceAccountToken: false
             terminationGracePeriodSeconds: 30
-            imagePullSecrets:
-                - name: gitlab-registry
             securityContext:
                 runAsNonRoot: true
                 runAsUser: 10001
@@ -43,7 +41,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: kbve-ballot
-                  image: registry.gitlab.com/kbve/workspace/kbve-ballot:0.1.15
+                  image: ghcr.io/kbve/kbve/kbve-ballot:0.1.15
                   imagePullPolicy: IfNotPresent
                   ports:
                       - name: http
