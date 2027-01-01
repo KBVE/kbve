@@ -10,6 +10,7 @@ apps/geoatlas/
 apps/mc/lobby
 apps/mc/server
 apps/mc/velocity
+apps/opsz/
 apps/rareicon/game
 apps/rareicon/server
 apps/rentearth/game

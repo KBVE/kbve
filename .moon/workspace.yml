@@ -217,6 +217,7 @@ projects:
         kbve-profile: 'services/api/profile'
         agent: 'services/agent'
         geoatlas: 'apps/geoatlas'
+        opsz: 'apps/opsz'
         godot-ecs: 'godot/ecs'
         godot-supabase: 'godot/supabase'
         base-browser: 'docker/browser'

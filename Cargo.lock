@@ -14398,6 +14398,35 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7c87def4c32ab89d880effc9e097653c8da5d6ef28e6b539d313baaacfbafcbe"
 
 [[package]]
+name = "opsz-bridge"
+version = "0.1.0"
+dependencies = [
+ "godot",
+ "opsz-town",
+ "serde",
+ "simgrid",
+]
+
+[[package]]
+name = "opsz-server"
+version = "0.1.0"
+dependencies = [
+ "axum 0.8.9",
+ "bevy",
+ "kbve-registry",
+ "opsz-town",
+ "serde",
+ "simgrid",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "opsz-town"
+version = "0.1.0"
+
+[[package]]
 name = "option-ext"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

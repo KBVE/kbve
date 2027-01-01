@@ -1,0 +1,138 @@
+//! One street and three houses. The server walks by this layout and the client
+//! draws it, so a wall is always where it looks to be.
+
+pub const WIDTH: i32 = 48;
+pub const HEIGHT: i32 = 32;
+/// Where players come in, on the road.
+pub const START: (i32, i32) = (23, 15);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum Cell {
+    Grass = 0,
+    Road = 1,
+    Pavement = 2,
+    Floor = 3,
+    Wall = 4,
+}
+
+/// A house by its outer walls, with one doorway in them.
+#[derive(Clone, Copy, Debug)]
+pub struct House {
+    pub x: i32,
+    pub y: i32,
+    pub w: i32,
+    pub h: i32,
+    pub door: (i32, i32),
+}
+
+impl House {
+    pub fn holds(&self, x: i32, y: i32) -> bool {
+        x >= self.x && y >= self.y && x < self.x + self.w && y < self.y + self.h
+    }
+
+    fn edge(&self, x: i32, y: i32) -> bool {
+        self.holds(x, y)
+            && (x == self.x || y == self.y || x == self.x + self.w - 1 || y == self.y + self.h - 1)
+    }
+}
+
+pub const HOUSES: [House; 3] = [
+    House {
+        x: 6,
+        y: 3,
+        w: 9,
+        h: 8,
+        door: (10, 10),
+    },
+    House {
+        x: 29,
+        y: 2,
+        w: 11,
+        h: 9,
+        door: (34, 10),
+    },
+    House {
+        x: 16,
+        y: 21,
+        w: 11,
+        h: 8,
+        door: (21, 21),
+    },
+];
+
+pub fn inside(x: i32, y: i32) -> bool {
+    x >= 0 && y >= 0 && x < WIDTH && y < HEIGHT
+}
+
+pub fn cell(x: i32, y: i32) -> Cell {
+    if let Some(house) = HOUSES.iter().find(|h| h.holds(x, y)) {
+        return if house.edge(x, y) && house.door != (x, y) {
+            Cell::Wall
+        } else {
+            Cell::Floor
+        };
+    }
+    match y {
+        14..=17 => Cell::Road,
+        13 | 18 => Cell::Pavement,
+        _ => Cell::Grass,
+    }
+}
+
+pub fn blocked(x: i32, y: i32) -> bool {
+    !inside(x, y) || cell(x, y) == Cell::Wall
+}
+
+/// Whether nothing stands between two tiles. It is the same from either end.
+pub fn sees(a: (i32, i32), b: (i32, i32)) -> bool {
+    let (a, b) = if a <= b { (a, b) } else { (b, a) };
+    let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+    let steps = dx.abs().max(dy.abs()) * 4;
+    (1..steps).all(|i| {
+        let at = |from: i32, by: i32| {
+            (from as f32 + by as f32 * i as f32 / steps as f32 + 0.5).floor() as i32
+        };
+        !blocked(at(a.0, dx), at(a.1, dy))
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_house_can_be_entered() {
+        for h in HOUSES {
+            let (x, y) = h.door;
+            assert!(h.edge(x, y) && !blocked(x, y), "{h:?}");
+            let out = if y == h.y { y - 1 } else { y + 1 };
+            let back = if y == h.y { y + 1 } else { y - 1 };
+            assert!(!blocked(x, out) && !blocked(x, back), "{h:?}");
+        }
+    }
+
+    #[test]
+    fn players_come_in_on_the_road() {
+        assert_eq!(cell(START.0, START.1), Cell::Road);
+    }
+
+    #[test]
+    fn walls_hide_and_doorways_do_not() {
+        let h = HOUSES[0];
+        let (x, y) = h.door;
+        assert!(sees((x, y - 2), (x, y + 3)));
+        assert!(!sees((x + 2, y - 2), (x + 2, y + 2)));
+        assert!(blocked(-1, 4) && blocked(WIDTH, 4));
+    }
+
+    #[test]
+    fn sight_goes_both_ways() {
+        for a in 0..WIDTH * HEIGHT {
+            let a = (a % WIDTH, a / WIDTH);
+            for b in [(8, 6), (34, 12), START] {
+                assert_eq!(sees(a, b), sees(b, a), "{a:?} {b:?}");
+            }
+        }
+    }
+}
