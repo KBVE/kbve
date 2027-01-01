@@ -1,0 +1,10 @@
+{
+	"name": "@kbve/marmor-models",
+	"version": "0.1.0",
+	"description": "Props the games share, each a short Marmor script.",
+	"private": true,
+	"type": "module",
+	"devDependencies": {
+		"marmor-3d": "catalog:"
+	}
+}
