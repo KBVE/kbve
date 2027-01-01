@@ -1,25 +1,25 @@
 name: Dev to main
 
-# Keeps one pull request open from dev to main, listing what is waiting. A
-# maintainer reads and merges it, as a merge commit; nothing here can.
+# Opens one fixed release snapshot at a time. A maintainer reads and merges it
+# as a merge commit; later dev commits wait for the next snapshot.
 on:
     push:
-        branches: [dev]
+        branches: [dev, main]
     workflow_dispatch:
 
 permissions: {}
 
 concurrency:
     group: dev-to-main
-    cancel-in-progress: true
+    cancel-in-progress: false
 
 jobs:
     open:
-        name: Open or update
+        name: Open next snapshot
         runs-on: ubuntu-latest
         timeout-minutes: 5
         permissions:
-            contents: read
+            contents: write
             pull-requests: write
         steps:
             - uses: actions/checkout@v7

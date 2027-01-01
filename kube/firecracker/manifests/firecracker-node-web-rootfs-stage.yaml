@@ -25,11 +25,9 @@ spec:
                 app: firecracker-rootfs-init
         spec:
             restartPolicy: OnFailure
-            imagePullSecrets:
-                - name: gitlab-registry
             containers:
                 - name: stage
-                  image: registry.gitlab.com/kbve/workspace/firecracker-node-web:0.1.2
+                  image: ghcr.io/kbve/kbve/firecracker-node-web:0.1.3
                   imagePullPolicy: IfNotPresent
                   args:
                       - /rootfs.ext4

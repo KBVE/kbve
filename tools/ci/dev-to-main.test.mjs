@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { describe } from './dev-to-main.mjs';
+import { describe, isReleasePR } from './dev-to-main.mjs';
+
+test('an open release snapshot keeps its scope fixed', () => {
+    assert.equal(isReleasePR({ headRefName: 'dev', isCrossRepository: false }), true);
+    assert.equal(isReleasePR({ headRefName: 'release/dev-abc', isCrossRepository: false }), true);
+    assert.equal(isReleasePR({ headRefName: 'release/dev-abc', isCrossRepository: true }), false);
+    assert.equal(isReleasePR({ headRefName: 'feature/other', isCrossRepository: false }), false);
+});
 
 test('the title counts each kind, and the body lists them', () => {
     const { title, body } = describe([

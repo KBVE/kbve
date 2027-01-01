@@ -33,6 +33,14 @@ impl TownMap {
             .collect()
     }
 
+    #[func]
+    fn trees() -> Array<Vector2i> {
+        opsz_town::TREES
+            .iter()
+            .map(|&(x, y)| Vector2i::new(x, y))
+            .collect()
+    }
+
     /// The tiles to go by from one to another, without the first; none if there is no way.
     #[func]
     fn way(from: Vector2i, to: Vector2i) -> Array<Vector2i> {

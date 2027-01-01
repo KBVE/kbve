@@ -3,3 +3,4 @@ image = "kbve-web"
 context = "."
 publish_on = "main"
 publish = true
+sitemap = "apps/kbve/web/src docs"

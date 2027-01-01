@@ -35,13 +35,13 @@ runners:
           ]
 
           # How many job requests this runner polls for at once. The default of
-          # 1 means a single long-poll in flight, so with `concurrent = 14` the
-          # runner can hold six builds but only ever asks for one at a time --
+          # 1 means a single long-poll in flight, so the
+          # runner can hold `concurrent` builds but only asks for one at a time --
           # each additional job waits out GitLab's long-polling timeout before
           # it is even offered. The runner logs this as a request bottleneck on
           # every config reload. Matched to `concurrent` so the poll depth is
           # not the thing that limits throughput.
-          request_concurrency = 14
+          request_concurrency = 4
 
           [runners.kubernetes]
             namespace = "{{ .Values.runners.jobNamespace }}"
@@ -214,12 +214,10 @@ runners:
     # container builds.
     cache: {}
 
-# Maximum job pods in flight across this manager. A job requests 0.6 CPU and
-# ~1.1Gi against a 64-core node; with ten running, its p95 was 47 busy cores
-# (2026-12-26). The limit is etcd, which shares their disk: go back to ten if
-# apiserver-to-etcd update p99 passes a second while the slots are full. The
-# buildkit jobs serialise on their resource_group whatever this is.
-concurrent: 14
+# Maximum job pods in flight. GitLab only builds what has not moved to GitHub yet,
+# and the node is shared with GitHub's runner: three or fewer ran 99% of the time
+# (2027-01-01). The disk they share with etcd caps this at ten.
+concurrent: 4
 checkInterval: 3
 
 # Off on purpose. With a glrt- authentication token the runner object is created

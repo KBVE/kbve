@@ -61,6 +61,28 @@ pub const HOUSES: [House; 3] = [
     },
 ];
 
+/// Trees are shared scenery: their trunks stop movement and block sight.
+pub const TREES: [(i32, i32); 18] = [
+    (2, 3),
+    (3, 9),
+    (19, 4),
+    (24, 7),
+    (43, 4),
+    (45, 10),
+    (5, 21),
+    (9, 26),
+    (12, 30),
+    (30, 24),
+    (34, 29),
+    (42, 22),
+    (45, 29),
+    (20, 11),
+    (27, 12),
+    (15, 11),
+    (37, 12),
+    (6, 12),
+];
+
 pub fn inside(x: i32, y: i32) -> bool {
     x >= 0 && y >= 0 && x < WIDTH && y < HEIGHT
 }
@@ -81,7 +103,7 @@ pub fn cell(x: i32, y: i32) -> Cell {
 }
 
 pub fn blocked(x: i32, y: i32) -> bool {
-    !inside(x, y) || cell(x, y) == Cell::Wall
+    !inside(x, y) || cell(x, y) == Cell::Wall || TREES.contains(&(x, y))
 }
 
 /// Whether nothing stands between two tiles. It is the same from either end.
@@ -133,6 +155,15 @@ mod tests {
             for b in [(8, 6), (34, 12), START] {
                 assert_eq!(sees(a, b), sees(b, a), "{a:?} {b:?}");
             }
+        }
+    }
+
+    #[test]
+    fn trees_stand_on_grass_and_block_a_tile() {
+        for (i, &(x, y)) in TREES.iter().enumerate() {
+            assert!(inside(x, y) && cell(x, y) == Cell::Grass);
+            assert!(blocked(x, y));
+            assert!(!TREES[..i].contains(&(x, y)));
         }
     }
 }

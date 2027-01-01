@@ -53,15 +53,9 @@ spec:
                       limits:
                           cpu: 100m
                           memory: 32Mi
-            # Named before the image moves, and harmless until it does: a pull
-            # secret that does not match the registry in use is ignored, and
-            # ghcr.io is pulled anonymously. Landing it first means the
-            # credential is in place when the image line changes.
-            imagePullSecrets:
-                - name: gitlab-registry
             containers:
                 - name: firecracker-ctl
-                  image: registry.gitlab.com/kbve/workspace/firecracker-ctl:0.1.52
+                  image: ghcr.io/kbve/kbve/firecracker-ctl:0.1.52
                   ports:
                       - containerPort: 9001
                         name: api

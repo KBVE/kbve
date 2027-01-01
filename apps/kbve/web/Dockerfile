@@ -10,6 +10,7 @@ COPY . .
 # 7600 pages in one build run past node's default heap.
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store,id=pnpm-store \
     pnpm install --frozen-lockfile --filter @kbve/kbve-web... && \
+    if [ -s .sitemap-lastmod.json ]; then export SITEMAP_LASTMOD_FILE=/app/.sitemap-lastmod.json; fi && \
     NODE_OPTIONS=--max-old-space-size=8192 UV_THREADPOOL_SIZE=4 \
     ./node_modules/.bin/astro build --root apps/kbve/web
 
@@ -26,6 +27,9 @@ RUN find . -type f \( -name "*.css" -o -name "*.js" -o -name "*.json" -o -name "
 # images copy askama/ and 404.html, and the server loads 404.html at boot.
 RUN find . -type f -name "*.html" ! -path "./askama/*" ! -path "./404.html" \
         -exec sh -c 'for f; do [ -s "$f.gz" ] && [ -s "$f.br" ] && rm "$f" || exit 1; done' _ {} +
+
+# kbve-cdn copies every bundle this lists, so old pages keep their scripts after a release.
+RUN cd _kbve && find . -maxdepth 1 -type f -printf '%f\n' > /tmp/release && mv /tmp/release .release
 
 FROM --platform=linux/amd64 ghcr.io/kbve/kbve/base-builder:0.2.8 AS builder
 

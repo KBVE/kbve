@@ -71,6 +71,9 @@ jobs:
         steps:
             - uses: actions/checkout@v7
               with:
+                  # The page dates come from the history.
+                  fetch-depth: 0
+                  filter: blob:none
                   persist-credentials: false
             - name: Check the builder
               run: |
@@ -87,6 +90,7 @@ jobs:
                   for app in $(sh tools/version-sync/sync.sh apps "$FOLDER/version.toml"); do
                       sh tools/version-sync/sync.sh stamp "$app"
                   done
+                  sh tools/ci/sitemap-dates.sh "$FOLDER"
                   mkdir -p "$DOCKER_CONFIG"
                   auth=$(printf '%s:%s' "$GITHUB_ACTOR" "$TOKEN" | base64 -w0)
                   printf '{"auths":{"ghcr.io":{"auth":"%s"}}}\n' "$auth" > "$DOCKER_CONFIG/config.json"

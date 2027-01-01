@@ -51,7 +51,11 @@ test('a change builds its own image, and a change to the builder tries one', () 
 test('only a clear no counts as not published', () => {
     assert.equal(isPublished('r', () => ({ status: 0, output: '{}' })), true);
     assert.equal(isPublished('r', () => ({ status: 1, output: 'manifest unknown' })), false);
-    assert.throws(() => isPublished('r', () => ({ status: 1, output: 'denied' })), /cannot tell/);
+    const waits = [];
+    assert.throws(() => isPublished('r', () => ({ status: 1, output: 'denied' }), (s) => waits.push(s)), /cannot tell/);
+    assert.deepEqual(waits, [5, 20]);
+    const answers = [{ status: 1, output: 'context deadline exceeded' }, { status: 0, output: '{}' }];
+    assert.equal(isPublished('r', () => answers.shift(), () => {}), true);
 });
 
 test("a rebuild of someone else's release keeps its number", () => {
