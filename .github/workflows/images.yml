@@ -62,6 +62,9 @@ jobs:
         steps:
             - uses: actions/checkout@v7
               with:
+                  # A site's page dates come from the history.
+                  fetch-depth: 0
+                  filter: blob:none
                   persist-credentials: false
             - name: Fetch LFS files
               if: matrix.lfs != ''

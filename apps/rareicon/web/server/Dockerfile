@@ -13,6 +13,7 @@ COPY . .
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store,id=pnpm-store \
     pnpm install --frozen-lockfile --filter @kbve/rareicon-web... && \
     node apps/rareicon/web/codegen/proto-to-zod.mjs && \
+    if [ -s .sitemap-lastmod.json ]; then export SITEMAP_LASTMOD_FILE=/app/.sitemap-lastmod.json; fi && \
     NODE_OPTIONS="--max-old-space-size=8192" \
     ./node_modules/.bin/astro build --root apps/rareicon/web/astro
 
