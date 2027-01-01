@@ -18,8 +18,8 @@ const GIVES: f64 = 2.4;
 const STEPS: f64 = 0.4;
 const BEGINS: f64 = 0.25;
 const KEEPS: f64 = 0.7;
-const BLOW: f64 = 1.1;
-const QUICK: f64 = 1.8;
+pub const BLOW: f64 = 1.1;
+pub const QUICK: f64 = 1.8;
 const REST: f64 = 0.7;
 const MORE: f64 = 0.45;
 const STANDS: f64 = 2.2;
@@ -43,8 +43,8 @@ const DRAWS: f64 = 0.45;
 const ASKANCE: f64 = 1.5;
 
 /// Of a whole blow, as src/swing.ts has them.
-const COMES: f64 = 0.55;
-const LANDS: f64 = 0.65;
+pub const COMES: f64 = 0.55;
+pub const LANDS: f64 = 0.65;
 const CHAIN: f64 = 0.9;
 
 /// `FIST` of src/foe.ts, and how many blows bare hands have in src/swing.ts.

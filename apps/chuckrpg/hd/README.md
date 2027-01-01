@@ -21,6 +21,7 @@ of characters, rules and rows; only what is seen, heard and pressed is its own.
 Godot has no pin in `.prototools`; take 4.8 from godotengine.org.
 
     cargo build -p chuckrpg-hd
+    sh apps/chuckrpg/hd/models.sh                     # needs the models from LFS
     moon run chuckrpg-game:zone-dev                   # in a terminal of its own
     godot --path apps/chuckrpg/hd/godot --editor      # once, to find the extension
     godot --path apps/chuckrpg/hd/godot -- --name=ann
@@ -42,5 +43,8 @@ which 4.8 runs; the one after brings 4.8's.
 - Signing in: the zone lets nobody in by a token who does not say which page
   they are, so that has to be settled with it first. Then playing a kept character, and
   what lies on the ground or in houses.
-- Models: everything built is a block, and everyone is a capsule.
+- Clothes and hair (`armour.glb`, `hair.glb`), and what is in people's hands.
+- A cast, a kick, a hand put out and a flinch, which the page poses bone by bone,
+  and a body that falls as it was struck. The dead are laid on their backs.
+- Houses: everything built is a block. Without the models everyone is a capsule.
 - An export; the extension is loaded from `dist/target/`.

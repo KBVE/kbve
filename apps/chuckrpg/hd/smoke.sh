@@ -25,13 +25,16 @@ for at in "$ZONE $PORT" "$GUARDED $CLOSED"; do
 	done
 done
 # Listed before the import: Godot 4.8 aborts when it quits soon after an import has found an extension.
+sh apps/chuckrpg/hd/models.sh
 mkdir -p apps/chuckrpg/hd/godot/.godot
 echo res://chuckrpg_hd.gdextension >apps/chuckrpg/hd/godot/.godot/extension_list.cfg
 "$GODOT" --headless --path apps/chuckrpg/hd/godot --import >"$LOG" 2>&1 || { cat "$LOG"; exit 1; }
 "$GODOT" --headless --path apps/chuckrpg/hd/godot --script res://tests/smoke.gd -- "ws://127.0.0.1:$PORT/ws" 2>&1 | tee "$LOG"
 "$GODOT" --headless --path apps/chuckrpg/hd/godot --quit-after 200 -- "--zone=ws://127.0.0.1:$PORT/ws" >>"$LOG" 2>&1
 "$GODOT" --headless --path apps/chuckrpg/hd/godot --script res://tests/refused.gd -- "ws://127.0.0.1:$CLOSED/ws" 2>&1 | tee -a "$LOG"
+"$GODOT" --headless --path apps/chuckrpg/hd/godot --script res://tests/bodies.gd 2>&1 | tee -a "$LOG"
 grep -q '^REFUSED$' "$LOG" || exit 1
+grep -q '^BODIES$' "$LOG" || { [ -z "${CI:-}" ] && grep -q '^NO MODELS$' "$LOG"; } || exit 1
 # A script that does not parse leaves Godot's own exit code at 0.
 grep -q '^PASSED$' "$LOG" || exit 1
-if grep -A4 'SCRIPT ERROR\|panicked' "$LOG"; then exit 1; fi
+if grep -A4 'SCRIPT ERROR\|SHADER ERROR\|panicked' "$LOG"; then exit 1; fi
