@@ -1,6 +1,7 @@
 runnerScaleSetName: arc-runner-set
-githubConfigUrl: https://github.com/kbve
+githubConfigUrl: https://github.com/KBVE/kbve
 githubConfigSecret: github-arc-token
+runnerGroup: kbve-main-cluster
 
 controllerServiceAccount:
     name: arc-controller

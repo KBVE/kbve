@@ -2,12 +2,20 @@
 
 Argo CD reads this configuration from GitHub `main`. The `arc-controller`
 application installs ARC 0.15.1 in `arc-systems`;
-the `arc-runners` application registers one organization-scoped scale set named
-`arc-runner-set`. Its job pods use `ghcr.io/kbve/kbve/runner:0.1.0`, have no
+the `arc-runners` application registers one repository-scoped scale set named
+`arc-runner-set` in the `kbve-main-cluster` runner group. The group allows only
+`KBVE/kbve` and selected workflows on `refs/heads/main`. Its job pods use
+`ghcr.io/kbve/kbve/runner:0.1.0`, have no
 Kubernetes service account token or Docker daemon, and can reach public HTTPS
 and `buildkitd` only. Pull-request checks stay on GitHub-hosted runners.
 Argo CD pulls the public charts from a repository registered in
 `kube/argocd/manifests/arc-chart-repository.yaml`.
+
+The organization runner group `kbve-main-cluster` must allow public repository
+`KBVE/kbve` alone and restrict workflows to
+`KBVE/kbve/.github/workflows/arc-runner-smoke.yml@refs/heads/main` before this
+scale set is deployed. Add other reviewed main workflows to the allowlist only
+when their cluster jobs are ready.
 
 ## Credential
 
@@ -31,7 +39,7 @@ kubectl -n arc-runners get autoscalingrunnerset,autoscalinglistener,ephemeralrun
 kubectl -n arc-runners get pods -l actions.github.com/scale-set-name=arc-runner-set
 ```
 
-The scale set should appear in KBVE organization Settings → Actions → Runners. With
+The scale set should appear in KBVE repository Settings → Actions → Runners. With
 `minRunners: 0`, no job pod is expected until a trusted `main` job requests
 `runs-on: arc-runner-set`. Dispatch a main-only smoke job to check registration,
 the published runner image, and `buildctl`. The scale set stays at one runner
