@@ -22,16 +22,9 @@ spec:
                 rollout-restart: '2026-09-09T15:14:38Z'
         spec:
             automountServiceAccountToken: false
-            # Named before the image moves, and harmless until it does: a pull
-            # secret that does not match the registry in use is ignored, and
-            # ghcr.io is pulled anonymously. Ordering it this way means the
-            # credential is already in place when the image line changes, rather
-            # than the two landing together and the pod racing its own secret.
-            imagePullSecrets:
-                - name: gitlab-registry
             containers:
                 - name: edge-functions
-                  image: registry.gitlab.com/kbve/workspace/edge:0.1.64
+                  image: ghcr.io/kbve/kbve/edge:0.1.64
                   imagePullPolicy: Always
                   command:
                       - edge-runtime
