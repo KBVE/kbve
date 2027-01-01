@@ -25,7 +25,7 @@ func _ready() -> void:
 		var material := ShaderMaterial.new()
 		material.shader = GROUND
 		material.set_shader_parameter("kind", kind)
-		_boxes(ground[kind], Vector3(1, 0.1, 1), Color.WHITE, self, material)
+		_boxes(ground[kind], Vector3(1.01, 0.1, 1.01), Color.WHITE, self, material)
 	_boxes(
 		[Vector3((size.x - 1) / 2.0, 0.035, 13.5), Vector3((size.x - 1) / 2.0, 0.035, 17.5)],
 		Vector3(size.x, 0.14, 0.1), Color(0.57, 0.54, 0.48), self

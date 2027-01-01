@@ -15,8 +15,8 @@ pub const HAIR_LIT: u8 = 12;
 /// The middle of the ball in a head's box, and how far across it is to where a face lies.
 pub const MIDDLE: Vec2 = Vec2::new(44.0, 46.0);
 const ROUND: f32 = 40.0;
-/// Detail is kept to this grid, so that a face does not shimmer as it moves.
-const GRID: f32 = 4.0;
+/// Detail is kept to this grid, which is the painter's, so that a face does not shimmer as it moves.
+const GRID: f32 = 8.0;
 /// How far round to each side the eyes are, and how high.
 const EYES: f32 = 0.45;
 const EYE_ROW: f32 = 0.0;
@@ -117,16 +117,16 @@ impl Head {
             let wide = mix(4.0, 7.0, (self.facing + side * EYES).cos());
             let (x, y) = (at.x - middle, at.y - EYE_ROW);
             if x.abs() < wide {
-                let lid = if self.shut { 0.0..4.0 } else { -4.0..0.0 };
+                let lid = if self.shut { 0.0..GRID } else { -GRID..0.0 };
                 if lid.contains(&y) {
                     return Some(DARK);
                 }
-                if !self.shut && (0.0..4.0).contains(&y) {
+                if !self.shut && (0.0..GRID).contains(&y) {
                     let iris = (x - self.glance * 2.0 - self.facing.sin() * 3.0).abs() < 4.0;
                     return Some(if iris && !self.lit { DARK } else { WHITE });
                 }
             }
-            if x.abs() < wide + 1.0 && (-12.0..-8.0).contains(&y) {
+            if x.abs() < wide + 1.0 && (-2.0 * GRID..-GRID).contains(&y) {
                 return Some(HAIR);
             }
         }

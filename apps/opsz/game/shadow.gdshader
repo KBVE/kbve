@@ -23,7 +23,7 @@ void fragment() {
 	vec2 at = UV * cell;
 	// Sharp at the feet, and softer and fainter the further off what casts it is.
 	float high = clamp((foot.y - at.y) / foot.y, 0.0, 1.0);
-	float soft = mix(0.7, 5.0, high);
+	float soft = mix(0.35, 2.5, high);
 	float sum = 0.0;
 	for (int y = -2; y <= 2; y++) {
 		for (int x = -2; x <= 2; x++) {
@@ -33,7 +33,7 @@ void fragment() {
 	ALBEDO = color;
 	float cast = sum / 25.0 * dark * mix(1.0, 0.6, high) * much;
 	// Where the feet keep the sky off the ground, whichever of them is down.
-	vec2 off = (at - foot) / vec2(26.0, 20.0);
+	vec2 off = (at - foot) / vec2(13.0, 10.0);
 	float under = 0.5 * exp(-dot(off, off) * 1.6);
 	ALPHA = 1.0 - (1.0 - cast) * (1.0 - under);
 }

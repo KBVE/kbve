@@ -76,6 +76,14 @@ static func shadow_for(among: Figures) -> ShaderMaterial:
 	return dark
 
 
+## The nearest place to `at` on the grid of the picture, whose pixels are as large as the art's.
+static func snap(at: Vector3, view: Basis) -> Vector3:
+	var metre := Figures.pixels_per_metre()
+	var off := Vector2(at.dot(view.x), at.dot(view.y))
+	var by := (off * metre).round() / metre - off
+	return at + view.x * by.x + view.y * by.y
+
+
 func strike(at: Node3D) -> void:
 	foe = at
 	toward = yaw
@@ -125,6 +133,8 @@ func _process(dt: float) -> void:
 		var off := foe.position - position
 		if Vector2(off.x, off.z).length() > 0.05:
 			toward = atan2(off.x, off.z)
+	if eye:
+		skin.position = snap(position, eye.basis) - position
 	cast.step(layer, dt, position, toward if faces > 0.0 else yaw, seen)
 
 
@@ -164,11 +174,13 @@ static func _card() -> ArrayMesh:
 	var top := foot.y / metre / cos(TILT)
 	var near := (cell.y - foot.y) / metre / sin(TILT)
 	var split := foot.y / cell.y
+	# Off the ground, and as much nearer as leaves it where it is in the picture.
+	var lift := Vector3(0, 0.02, 0.02 / tan(TILT))
 	var make_it := SurfaceTool.new()
 	make_it.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for edge: Array in [[top, 0.0, 0.0], [0.02, 0.0, split], [0.02, near, 1.0]]:
+	for edge: Array in [[top, 0.0, 0.0], [0.0, 0.0, split], [0.0, near, 1.0]]:
 		for side: Array in [[left, 0.0], [right, 1.0]]:
 			make_it.set_uv(Vector2(side[1], edge[2]))
-			make_it.add_vertex(Vector3(side[0], edge[0], edge[1]))
+			make_it.add_vertex(Vector3(side[0], edge[0], edge[1]) + lift)
 	_shape = make_it.commit()
 	return _shape

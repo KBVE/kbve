@@ -18,6 +18,8 @@ const CLICK_REACH := 1.2
 var server := "ws://127.0.0.1:7985/ws"
 var called := "Operator %d" % (randi() % 1000)
 var rested := 0.0
+## How many metres high a view is asked for.
+var view := 7.0
 ## Whom to strike and where, and how long that is still asked for.
 var asked := -1
 var asked_at := Vector3.INF
@@ -37,6 +39,7 @@ func _ready() -> void:
 		elif arg.begins_with("--name="):
 			called = arg.trim_prefix("--name=")
 	eye.rotation = Vector3(TILT, TURN, 0)
+	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_NEAREST
 	link.joined.connect(func(_slot: int) -> void: hud.say(""))
 	link.parted.connect(_parted)
 	link.struck.connect(crowd.struck)
@@ -77,7 +80,7 @@ func _process(dt: float) -> void:
 	_strike_when_rested(dt)
 	crowd.show_all(link.others(), foot, dt)
 	town.open_around(foot)
-	eye.position = foot + eye.basis.z * BACK
+	_look(foot)
 	var left := link.health()
 	hud.health(Vector2i(mini(left.x + crowd.owed(), left.y), left.y))
 
@@ -86,16 +89,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
-				_zoom(eye.size - 0.75)
+				_zoom(_high(_times() + 1))
 			MOUSE_BUTTON_WHEEL_DOWN:
-				_zoom(eye.size + 0.75)
+				_zoom(_high(_times() - 1))
 			MOUSE_BUTTON_LEFT:
 				_click(event.position)
 	# A trackpad's pinch, and two fingers up or down it.
 	elif event is InputEventMagnifyGesture:
-		_zoom(eye.size / event.factor)
+		_zoom(view / event.factor)
 	elif event is InputEventPanGesture:
-		_zoom(eye.size * exp(event.delta.y * SCROLL))
+		_zoom(view * exp(event.delta.y * SCROLL))
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_SPACE:
@@ -107,7 +110,31 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _zoom(size: float) -> void:
-	eye.size = clampf(size, NEAREST, FURTHEST)
+	view = clampf(size, NEAREST, FURTHEST)
+
+
+## How many metres a view is high in which a pixel of the art is so many of the screen's.
+func _high(times: int) -> float:
+	return get_window().size.y / maxf(times, 1.0) / Figures.pixels_per_metre()
+
+
+## The whole number of the screen's pixels to one of the art's that is nearest to the view asked for.
+func _times() -> int:
+	return maxi(roundi(_high(1) / view), 1)
+
+
+## Draws the world in pixels as large as the art's, and keeps the camera on their grid so that
+## nothing that stands still shimmers.
+func _look(foot: Vector3) -> void:
+	var screen := get_window().size
+	var times := _times()
+	var pixels := screen / times
+	get_viewport().scaling_3d_scale = minf((pixels.y + 0.5) / screen.y, 1.0)
+	var metre := Figures.pixels_per_metre()
+	eye.size = pixels.y / metre
+	# The middle of an odd number of pixels is the middle of one, and not its edge.
+	var odd := Vector2(pixels.x % 2, pixels.y % 2) * 0.5 / metre
+	eye.position = Figure.snap(foot, eye.basis) + eye.basis * Vector3(odd.x, odd.y, BACK)
 
 
 func _click(at: Vector2) -> void:

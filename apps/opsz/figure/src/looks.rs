@@ -5,7 +5,7 @@ use std::f32::consts::{FRAC_PI_2, FRAC_PI_3, PI};
 use glam::{Vec2, Vec3};
 
 use crate::draw::*;
-use crate::head::{HAIR_LIT, Head};
+use crate::head::{HAIR_LIT, Head, MIDDLE};
 use crate::rig::{ARMS, Bone, LEGS, Pose};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -181,6 +181,8 @@ pub fn palette() -> Vec<u8> {
 
 /// How far down a foot slopes from its ankle to its ball when it stands flat.
 const SOLE: f32 = 0.54;
+/// How near to upright a head is to be shown as quite so, as a cosine.
+const UPRIGHT: f32 = 0.96;
 
 /// What the skeleton says of a bone: the way it points on screen, and how much of its length
 /// is seen, against one that hangs straight down.
@@ -544,6 +546,16 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
     pieces.sort_by(|a, b| a.0.total_cmp(&b.0));
     for (_, _, lay) in &mut pieces {
         lay.root += slip;
+        // A face is too few pixels to turn a little or to lie across two, so it does neither.
+        if lay.head.is_some() && lay.along.dot(Vec2::NEG_Y) > UPRIGHT {
+            lay.along = Vec2::NEG_Y;
+            let middle = lay.put(HEAD.off([
+                f32::from(HEAD.from[0]) + MIDDLE.x,
+                f32::from(HEAD.from[1]) + MIDDLE.y,
+            ]));
+            let pixel = PIXEL as f32;
+            lay.root += (middle / pixel).round() * pixel - middle;
+        }
     }
     pieces
 }

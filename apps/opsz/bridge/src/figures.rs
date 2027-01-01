@@ -26,11 +26,11 @@ pub struct Figures {
 
 fn picture(cell: &draw::Cell) -> Option<Gd<Image>> {
     Image::create_from_data(
-        draw::WIDTH as i32,
-        draw::HEIGHT as i32,
+        (draw::WIDTH / draw::PIXEL) as i32,
+        (draw::HEIGHT / draw::PIXEL) as i32,
         false,
         Format::R8,
-        &PackedByteArray::from(cell.0.as_slice()),
+        &PackedByteArray::from(cell.grain()),
     )
 }
 
@@ -201,17 +201,17 @@ impl Figures {
 
     #[func]
     fn cell() -> Vector2 {
-        Vector2::new(draw::WIDTH as f32, draw::HEIGHT as f32)
+        Vector2::new(draw::WIDTH as f32, draw::HEIGHT as f32) / draw::PIXEL as f32
     }
 
     /// The pixel of a cell that is on the ground beneath the body.
     #[func]
     fn foot() -> Vector2 {
-        Vector2::new(draw::FOOT.x, draw::FOOT.y)
+        Vector2::new(draw::FOOT.x, draw::FOOT.y) / draw::PIXEL as f32
     }
 
     #[func]
     fn pixels_per_metre() -> f32 {
-        draw::SCALE
+        draw::SCALE / draw::PIXEL as f32
     }
 }
