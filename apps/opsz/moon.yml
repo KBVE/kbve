@@ -1,0 +1,99 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Operations of Zeta, on Godot 4.8.
+#
+#   town/     the layout, shared by the two below
+#   server/   the simgrid game server
+#   bridge/   the server's wire and the player's prediction, as Godot nodes
+#   game/     the Godot project
+layer: 'application'
+language: 'rust'
+
+owners:
+    defaultOwner: '@h0lybyte'
+stack: 'frontend'
+tags: ['godot']
+
+dependsOn:
+    - 'simgrid'
+    - 'kbve-registry'
+
+fileGroups:
+    rust:
+        - 'town/**/*'
+        - 'server/**/*'
+        - 'bridge/**/*'
+        - '/crates/simgrid/src/**/*'
+        - '/crates/kbve-registry/data/npcdb.binpb'
+        - '/Cargo.toml'
+        - '/Cargo.lock'
+
+tasks:
+    build:
+        command: 'cargo build -p opsz-server -p opsz-bridge'
+        toolchains: ['rust']
+        inputs: ['@group(rust)']
+        options:
+            mergeArgs: 'replace'
+            runFromWorkspaceRoot: true
+
+    test:
+        command: 'cargo test -p opsz-town -p opsz-server -p opsz-bridge'
+        toolchains: ['rust']
+        inputs: ['@group(rust)']
+        options:
+            mergeArgs: 'replace'
+            runFromWorkspaceRoot: true
+
+    lint:
+        command: 'cargo clippy -p opsz-town -p opsz-server -p opsz-bridge --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs: ['@group(rust)']
+        options:
+            mergeArgs: 'replace'
+            runFromWorkspaceRoot: true
+
+    format:
+        command: 'cargo fmt -p opsz-town -p opsz-server -p opsz-bridge -- --check'
+        toolchains: ['rust']
+        inputs: ['town/**/*', 'server/**/*', 'bridge/**/*', '/rustfmt.toml']
+        options:
+            mergeArgs: 'replace'
+            runFromWorkspaceRoot: true
+
+    # The town, on 127.0.0.1:7985, for anyone on this machine.
+    server:
+        command: 'cargo run -p opsz-server'
+        toolchains: ['rust']
+        preset: 'server'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # A player, in a window. For a second: moon run opsz:play -- --name=bea
+    play:
+        type: 'run'
+        command: 'sh play.sh'
+        toolchains: ['system']
+        deps: ['~:build']
+        options:
+            cache: false
+            runInCI: false
+
+    editor:
+        type: 'run'
+        script: 'sh import.sh && "$(sh ../../godot/find.sh)" --editor --path game'
+        toolchains: ['system']
+        deps: ['~:build']
+        options:
+            cache: false
+            runInCI: false
+
+    # The game with no window: two players, a duel, and the horde.
+    smoke:
+        command: 'sh smoke.sh'
+        toolchains: ['rust']
+        options:
+            cache: false
+            runInCI: false

@@ -1,0 +1,20 @@
+[package]
+name = "opsz-server"
+description = "Operations of Zeta's server: simgrid's town of zombies, companion bots and wild-bot duels."
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+opsz-town = { path = "../town" }
+simgrid = { path = "../../../crates/simgrid" }
+serde = { workspace = true }
+kbve-registry = { path = "../../../crates/kbve-registry" }
+bevy = { workspace = true, features = ["bevy_state"] }
+axum = { workspace = true, features = ["ws", "http1", "tokio"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal", "sync", "time", "net"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["default", "env-filter", "fmt"] }
