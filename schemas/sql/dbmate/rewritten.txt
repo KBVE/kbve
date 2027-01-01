@@ -2,3 +2,4 @@
 # part, because production never applied them: check `dbmate-status` first. A
 # person adds the line, not an agent. One a line, the text after the second
 # word saying why; the second is `gone`, or `git hash-object` of the new file.
+20261231235500_hidden_parents_hide_their_children 3d15ea54cc7e59a198f3e30277f278d7e1ccc43a never applied to any database; edited before its first run
