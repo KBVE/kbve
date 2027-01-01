@@ -2,7 +2,9 @@
 import '../styles/page.css';
 import { Font } from 'astro:assets';
 import AgeGate from '../components/AgeGate.astro';
+import FollowSession from '../components/FollowSession.astro';
 import { ADULT_HEAD, ADULT_STYLE } from '../lib/adult';
+import { PRIVATE } from '../lib/sw';
 import { version } from '../lib/version';
 
 interface Props {
@@ -13,7 +15,9 @@ interface Props {
 
 const { title, description, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const onAccount = ['/account/', '/login/'].includes(Astro.url.pathname);
+const signedInHere = Astro.url.pathname === '/account/';
+const onAccount = signedInHere || Astro.url.pathname === '/login/';
+const follows = !PRIVATE.some((path) => Astro.url.pathname.startsWith(path));
 const inArcade = Astro.url.pathname.startsWith('/arcade/');
 ---
 
@@ -35,6 +39,8 @@ const inArcade = Astro.url.pathname.startsWith('/arcade/');
 		<meta property="og:url" content={canonical} />
 		<meta name="theme-color" content="#f8f5ec" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="manifest" href="/site.webmanifest" />
 		<Font cssVariable="--font-chillax" preload />
 	</head>
 	<body>
@@ -50,10 +56,9 @@ const inArcade = Astro.url.pathname.startsWith('/arcade/');
 				</a>
 				<a href="/#dating">Dating</a>
 				<a
-					href="/account/"
-					aria-current={onAccount ? 'page' : undefined}>
-					Account
-				</a>
+					href={signedInHere ? '/account/' : '/login/'}
+					aria-current={onAccount ? 'page' : undefined}
+					data-account-link>{signedInHere ? 'Account' : 'Sign in'}</a>
 			</nav>
 		</header>
 		<main id="main" tabindex="-1"><slot /></main>
@@ -79,5 +84,7 @@ const inArcade = Astro.url.pathname.startsWith('/arcade/');
 				</div>
 			</div>
 		</footer>
+		{follows && <FollowSession />}
+		{import.meta.env.PROD && <script is:inline>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>}
 	</body>
 </html>

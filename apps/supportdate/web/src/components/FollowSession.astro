@@ -1,0 +1,17 @@
+<script>
+	const link = document.querySelector<HTMLAnchorElement>(
+		'[data-account-link]',
+	)!;
+	const follow = async () => {
+		const { followSession } = await import('../lib/worker');
+		await followSession((signedIn) => {
+			link.href = signedIn ? '/account/' : '/login/';
+			link.textContent = signedIn ? 'Account' : 'Sign in';
+		});
+	};
+	// The link works without the worker, so a failure changes nothing.
+	const start = () => void follow().catch(() => {});
+	if ('requestIdleCallback' in window)
+		requestIdleCallback(start, { timeout: 4000 });
+	else setTimeout(start, 1500);
+</script>

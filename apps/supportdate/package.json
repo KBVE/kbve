@@ -8,6 +8,7 @@
 		"@astrojs/sitemap": "catalog:",
 		"@kbve/arcade": "workspace:*",
 		"@kbve/astro": "workspace:*",
+		"@kbve/droid": "workspace:*",
 		"@supabase/supabase-js": "catalog:",
 		"@tailwindcss/vite": "catalog:",
 		"astro": "catalog:",

@@ -135,7 +135,7 @@ test('every page is behind the question, with or without the stylesheet', () => 
 	const pages = readdirSync(new URL('pages/', src), {
 		recursive: true,
 		encoding: 'utf8',
-	}).filter((path) => /\.\w+$/.test(path));
+	}).filter((path) => /\.\w+$/.test(path) && path !== 'sw.js.ts');
 	assert.ok(pages.length >= 7);
 	for (const page of pages)
 		assert.match(read(`pages/${page}`), /<(Layout|GameLayout)\b/, page);

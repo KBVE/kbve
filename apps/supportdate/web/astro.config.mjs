@@ -24,11 +24,30 @@ export default defineConfig({
 		'/privacy/': 'https://kbve.com/legal/privacy/',
 		'/terms/': 'https://kbve.com/legal/tos/',
 	},
-	integrations: [react(), sitemap({ filter: (page) => !/\/(account|login|auth)\//.test(page) })],
+	integrations: [
+		react(),
+		sitemap({
+			filter: (page) => !/\/(account|login|auth|offline)\//.test(page),
+		}),
+	],
 	vite: {
 		plugins: [tailwindcss()],
 		// These export raw TypeScript, which node cannot follow.
-		ssr: { noExternal: ['@kbve/arcade', '@kbve/astro', '@kbve/laser', '@kbve/droid'] },
-		optimizeDeps: { exclude: ['@kbve/arcade', '@kbve/astro', '@kbve/laser', '@kbve/droid'] },
+		ssr: {
+			noExternal: [
+				'@kbve/arcade',
+				'@kbve/astro',
+				'@kbve/laser',
+				'@kbve/droid',
+			],
+		},
+		optimizeDeps: {
+			exclude: [
+				'@kbve/arcade',
+				'@kbve/astro',
+				'@kbve/laser',
+				'@kbve/droid',
+			],
+		},
 	},
 });
