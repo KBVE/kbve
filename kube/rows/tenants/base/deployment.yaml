@@ -28,8 +28,6 @@ spec:
                 app.kubernetes.io/part-of: ows
         spec:
             serviceAccountName: rows-instancelauncher
-            imagePullSecrets:
-                - name: gitlab-registry
             terminationGracePeriodSeconds: 30
             securityContext:
                 runAsNonRoot: true
@@ -37,7 +35,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: rows
-                  image: registry.gitlab.com/kbve/workspace/rows:0.1.54
+                  image: ghcr.io/kbve/kbve/rows:0.1.54
                   imagePullPolicy: IfNotPresent
                   securityContext:
                       allowPrivilegeEscalation: false
