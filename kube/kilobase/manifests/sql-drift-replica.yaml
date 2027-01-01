@@ -179,7 +179,7 @@ data:
                 # The drill hands it over by exec, so the drill pod itself
                 # never needs to reach past the API server.
                 - name: report
-                  image: registry.gitlab.com/kbve/workspace/kubectl:0.1.15
+                  image: ghcr.io/kbve/kbve/kubectl:0.1.15
                   command:
                       - /bin/bash
                       - -c

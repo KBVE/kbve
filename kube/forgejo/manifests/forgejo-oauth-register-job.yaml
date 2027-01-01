@@ -77,14 +77,9 @@ spec:
                 fsGroup: 65534
                 seccompProfile:
                     type: RuntimeDefault
-            # registry.gitlab.com is private. Delivered into this namespace by the
-            # ClusterExternalSecret in kube/gitlab/system -- the kubelet reads a pull
-            # credential only from the pod's own namespace.
-            imagePullSecrets:
-                - name: gitlab-registry
             containers:
                 - name: register-client
-                  image: registry.gitlab.com/kbve/workspace/kubectl:0.1.15
+                  image: ghcr.io/kbve/kbve/kubectl:0.1.15
                   imagePullPolicy: IfNotPresent
                   securityContext:
                       allowPrivilegeEscalation: false
