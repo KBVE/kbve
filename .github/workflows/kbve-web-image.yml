@@ -42,7 +42,13 @@ jobs:
             - id: find
               env:
                   BUILD_ONLY: ${{ inputs.build_only }}
+                  BUILDKIT_HOST: ${{ secrets.BUILDKIT_HOST }}
               run: |
+                  if [ -z "$BUILDKIT_HOST" ]; then
+                      echo '::warning::BUILDKIT_HOST is not configured; skipping the main build'
+                      echo 'images=[]' >> "$GITHUB_OUTPUT"
+                      exit 0
+                  fi
                   if [ "$BUILD_ONLY" = true ]; then
                       images=$(node tools/ci/images.mjs)
                   else
@@ -65,7 +71,7 @@ jobs:
             matrix:
                 include: ${{ fromJSON(needs.find.outputs.images) }}
         env:
-            BUILDKIT_HOST: ${{ vars.BUILDKIT_HOST }}
+            BUILDKIT_HOST: ${{ secrets.BUILDKIT_HOST }}
             IMAGE: ghcr.io/kbve/kbve/${{ matrix.name }}:${{ matrix.version }}
             FOLDER: ${{ matrix.folder }}
             BUILD_ONLY: ${{ inputs.build_only }}

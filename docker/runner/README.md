@@ -6,7 +6,7 @@ The image our self-hosted GitHub runners start from: the official runner plus
 
 `kbve-web-image.yml` uses this runner after a kbve.com version reaches protected
 `main`. Its short registry check runs on a GitHub-hosted runner and skips a tag
-that already exists. Set the repository's `BUILDKIT_HOST` variable and allow
+that already exists. Set the repository's `BUILDKIT_HOST` secret and allow
 `KBVE/kbve/.github/workflows/kbve-web-image.yml@refs/heads/main` in the runner
 group before dispatching a build. A `build_only` dispatch tests the full build
 without pushing a tag.
