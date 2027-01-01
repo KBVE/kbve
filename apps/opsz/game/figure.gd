@@ -1,0 +1,144 @@
+class_name Figure
+extends Node3D
+## A person, as a flat picture that stands where they do.
+##
+## The picture is upright above their feet and lies along the ground below them, which the
+## camera cannot tell from one that faces it. So walls hide it, and it hides others, as a body would.
+
+const TURN := PI / 4
+const TILT := PI / 6
+const FADE := 0.16
+## The way the light of main.tscn's Sun goes.
+const SUN := Vector3(0.3164, -0.7513, -0.5792)
+const LIE := 5.0
+const SINK := 1.5
+
+static var _shape: ArrayMesh
+static var _shade: ArrayMesh
+
+var yaw := 0.0
+var layer := -1
+var fallen := false
+var cast: Figures
+var skin := MeshInstance3D.new()
+var shade := MeshInstance3D.new()
+
+
+static func make(among: Figures, paint: ShaderMaterial, dark: ShaderMaterial, look: int, scheme: int) -> Figure:
+	var it := Figure.new()
+	it.cast = among
+	it.layer = among.enter(look)
+	it.skin.visible = it.layer >= 0
+	it.skin.mesh = _card()
+	it.skin.material_override = paint
+	it.skin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	it.skin.rotation.y = TURN
+	it.skin.set_instance_shader_parameter("layer", maxi(it.layer, 0))
+	it.skin.set_instance_shader_parameter("scheme", scheme)
+	it.add_child(it.skin)
+	it.shade.mesh = _laid()
+	it.shade.visible = it.skin.visible
+	it.shade.material_override = dark
+	it.shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	it.shade.position.y = 0.014
+	it.shade.set_instance_shader_parameter("layer", maxi(it.layer, 0))
+	it.add_child(it.shade)
+	return it
+
+
+static func paint_for(among: Figures) -> ShaderMaterial:
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://figure.gdshader")
+	paint.set_shader_parameter("layers", among.layers())
+	paint.set_shader_parameter("palette", ImageTexture.create_from_image(Figures.palette()))
+	paint.set_shader_parameter("cell", Figures.cell())
+	return paint
+
+
+static func shadow_for(among: Figures) -> ShaderMaterial:
+	var dark := ShaderMaterial.new()
+	dark.shader = preload("res://shadow.gdshader")
+	dark.set_shader_parameter("layers", among.layers())
+	dark.set_shader_parameter("cell", Figures.cell())
+	dark.set_shader_parameter("foot", Figures.foot())
+	return dark
+
+
+func strike() -> void:
+	cast.strike(layer)
+
+
+func flash() -> void:
+	var fade := create_tween()
+	fade.tween_method(
+		func(much: float) -> void: skin.set_instance_shader_parameter("flash", much), 0.9, 0.0, FADE
+	)
+
+
+## Falls, lies a while, and is gone.
+func fall() -> void:
+	if fallen:
+		return
+	fallen = true
+	cast.fall(layer)
+	# Whoever lies down has hardly any height to cast a shadow with.
+	var fade := create_tween()
+	fade.tween_method(
+		func(much: float) -> void: shade.set_instance_shader_parameter("much", much), 1.0, 0.25, Figures.fall_time()
+	)
+	var end := create_tween()
+	end.tween_interval(Figures.fall_time() + LIE)
+	end.tween_property(self, "position:y", -1.0, SINK)
+	end.tween_callback(queue_free)
+
+
+func _process(dt: float) -> void:
+	var eye := get_viewport().get_camera_3d()
+	var seen := not eye or eye.is_position_in_frustum(position) or eye.is_position_in_frustum(position + Vector3.UP * 1.8)
+	cast.step(layer, dt, position, yaw, seen)
+
+
+func _exit_tree() -> void:
+	cast.leave(layer)
+
+
+## A picture's shape as the sun lays it on the ground: away from the feet by its height, and across
+## the light by its width.
+static func _laid() -> ArrayMesh:
+	if _shade:
+		return _shade
+	var cell := Figures.cell()
+	var foot := Figures.foot()
+	var metre := Figures.pixels_per_metre()
+	var away := Vector3(SUN.x, 0, SUN.z) / -SUN.y
+	var across := Vector3(-away.z, 0, away.x).normalized()
+	var make_it := SurfaceTool.new()
+	make_it.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for v: float in [0.0, 1.0]:
+		for u: float in [0.0, 1.0]:
+			var high := (foot.y - v * cell.y) / metre / cos(TILT)
+			make_it.set_uv(Vector2(u, v))
+			make_it.add_vertex(away * high + across * (u * cell.x - foot.x) / metre)
+	_shade = make_it.commit()
+	return _shade
+
+
+static func _card() -> ArrayMesh:
+	if _shape:
+		return _shape
+	var cell := Figures.cell()
+	var foot := Figures.foot()
+	var metre := Figures.pixels_per_metre()
+	var left := -foot.x / metre
+	var right := (cell.x - foot.x) / metre
+	var top := foot.y / metre / cos(TILT)
+	var near := (cell.y - foot.y) / metre / sin(TILT)
+	var split := foot.y / cell.y
+	var make_it := SurfaceTool.new()
+	make_it.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for edge: Array in [[top, 0.0, 0.0], [0.02, 0.0, split], [0.02, near, 1.0]]:
+		for side: Array in [[left, 0.0], [right, 1.0]]:
+			make_it.set_uv(Vector2(side[1], edge[2]))
+			make_it.add_vertex(Vector3(side[0], edge[0], edge[1]))
+	_shape = make_it.commit()
+	return _shape

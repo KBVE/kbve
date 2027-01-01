@@ -1,0 +1,560 @@
+//! Painted pieces, one to a bone, laid between joints as the game's camera sees them.
+
+use std::f32::consts::{FRAC_PI_4, FRAC_PI_6, PI, SQRT_2, TAU};
+use std::sync::LazyLock;
+
+use glam::{Quat, Vec2, Vec3};
+
+use crate::body;
+
+pub const WIDTH: usize = 256;
+pub const HEIGHT: usize = 256;
+/// The pixel a body stands on.
+pub const FOOT: Vec2 = Vec2::new(128.0, 204.0);
+/// Pixels to a metre, at which the art is two pixels to each of its own. A tile is 144 across.
+pub const SCALE: f32 = 72.0 * SQRT_2;
+/// The camera's pitch below level. Two across to one up.
+pub const TILT: f32 = FRAC_PI_6;
+/// The camera's turn about the world's up.
+pub const TURN: f32 = FRAC_PI_4;
+
+/// Colours to a part, the first of which is nothing.
+pub const COLORS: usize = 16;
+
+/// What a piece belongs to, each with colours of its own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum Part {
+    Head,
+    Coat,
+    Arm,
+    Legs,
+    Gear,
+}
+
+pub const PARTS: usize = 5;
+
+/// A box of the art, and the two points in it that go on a bone's ends. All are as in the
+/// eightfold picture, whose pieces point down and face left.
+#[derive(Clone, Copy, Debug)]
+pub struct Piece {
+    pub part: Part,
+    pub from: [i16; 2],
+    pub to: [i16; 2],
+    pub root: [f32; 2],
+    pub tip: [f32; 2],
+}
+
+const fn piece(part: Part, from: [i16; 2], to: [i16; 2], root: [f32; 2], tip: [f32; 2]) -> Piece {
+    Piece {
+        part,
+        from,
+        to,
+        root,
+        tip,
+    }
+}
+
+pub const HEAD: Piece = piece(
+    Part::Head,
+    [150, 13],
+    [238, 117],
+    [192.0, 100.0],
+    [192.0, 20.0],
+);
+pub const HEAD_LIT: Piece = piece(
+    Part::Head,
+    [150, 117],
+    [238, 221],
+    [192.0, 204.0],
+    [192.0, 124.0],
+);
+/// Hips, the near thigh's and the far one's joint in the art, and then those of the coat.
+pub const HIPS_FRONT: Piece = piece(
+    Part::Legs,
+    [151, 421],
+    [262, 494],
+    [206.0, 462.0],
+    [206.0, 426.0],
+);
+pub const HIPS_SIDE: Piece = piece(
+    Part::Legs,
+    [639, 333],
+    [710, 405],
+    [674.0, 374.0],
+    [674.0, 338.0],
+);
+pub const COAT_FRONT: Piece = piece(
+    Part::Coat,
+    [127, 229],
+    [271, 414],
+    [199.0, 396.0],
+    [194.0, 246.0],
+);
+pub const COAT_SIDE: Piece = piece(
+    Part::Coat,
+    [622, 117],
+    [726, 309],
+    [678.0, 292.0],
+    [662.0, 136.0],
+);
+pub const COAT_BACK: Piece = piece(
+    Part::Coat,
+    [847, 126],
+    [991, 306],
+    [918.0, 290.0],
+    [914.0, 142.0],
+);
+/// Each limb's near piece, and then its far one.
+pub const UPPERARM: [Piece; 2] = [
+    piece(
+        Part::Coat,
+        [302, 229],
+        [358, 365],
+        [324.0, 246.0],
+        [338.0, 352.0],
+    ),
+    piece(
+        Part::Coat,
+        [46, 229],
+        [102, 365],
+        [78.0, 246.0],
+        [68.0, 352.0],
+    ),
+];
+pub const FOREARM: [Piece; 2] = [
+    piece(
+        Part::Arm,
+        [326, 397],
+        [350, 485],
+        [338.0, 408.0],
+        [342.0, 482.0],
+    ),
+    piece(
+        Part::Arm,
+        [78, 397],
+        [102, 485],
+        [90.0, 408.0],
+        [86.0, 482.0],
+    ),
+];
+pub const HAND: [Piece; 2] = [
+    piece(
+        Part::Arm,
+        [342, 501],
+        [366, 533],
+        [352.0, 506.0],
+        [354.0, 531.0],
+    ),
+    piece(
+        Part::Arm,
+        [62, 501],
+        [86, 533],
+        [76.0, 506.0],
+        [74.0, 531.0],
+    ),
+];
+pub const THIGH: [Piece; 2] = [
+    piece(
+        Part::Legs,
+        [238, 517],
+        [294, 669],
+        [266.0, 546.0],
+        [262.0, 652.0],
+    ),
+    piece(
+        Part::Legs,
+        [134, 517],
+        [198, 669],
+        [166.0, 546.0],
+        [158.0, 652.0],
+    ),
+];
+pub const CALF: [Piece; 2] = [
+    piece(
+        Part::Legs,
+        [238, 685],
+        [294, 813],
+        [266.0, 702.0],
+        [270.0, 806.0],
+    ),
+    piece(
+        Part::Legs,
+        [134, 685],
+        [190, 813],
+        [162.0, 702.0],
+        [166.0, 806.0],
+    ),
+];
+pub const BOOT: [Piece; 2] = [
+    piece(
+        Part::Legs,
+        [230, 829],
+        [286, 869],
+        [270.0, 836.0],
+        [240.0, 862.0],
+    ),
+    piece(
+        Part::Legs,
+        [118, 829],
+        [182, 869],
+        [166.0, 836.0],
+        [128.0, 862.0],
+    ),
+];
+pub const SWORD: Piece = piece(
+    Part::Gear,
+    [438, 701],
+    [750, 717],
+    [714.0, 709.0],
+    [442.0, 709.0],
+);
+
+/// The coat and hips of a view, and where in them the limbs and head go.
+pub struct Trunk {
+    pub hips: Piece,
+    pub coat: Piece,
+    /// The near shoulder and the far one, in the coat.
+    pub shoulders: [[f32; 2]; 2],
+    /// The near thigh and the far one, in the hips.
+    pub thighs: [[f32; 2]; 2],
+}
+
+pub const FRONT: Trunk = Trunk {
+    hips: HIPS_FRONT,
+    coat: COAT_FRONT,
+    shoulders: [[250.0, 268.0], [146.0, 268.0]],
+    thighs: [[234.0, 470.0], [180.0, 470.0]],
+};
+pub const SIDE: Trunk = Trunk {
+    hips: HIPS_SIDE,
+    coat: COAT_SIDE,
+    shoulders: [[692.0, 172.0], [650.0, 168.0]],
+    thighs: [[678.0, 380.0], [668.0, 380.0]],
+};
+/// Seen from behind, the near side is the one on the left.
+pub const BACK: Trunk = Trunk {
+    hips: HIPS_FRONT,
+    coat: COAT_BACK,
+    shoulders: [[872.0, 172.0], [966.0, 172.0]],
+    thighs: [[180.0, 470.0], [234.0, 470.0]],
+};
+
+struct Art {
+    across: usize,
+    down: usize,
+    colors: Vec<u8>,
+}
+
+/// Pixels of the eightfold picture to one as drawn, and to one of `pieces.bin`, and where that
+/// starts in it.
+const STEP: f32 = 4.0;
+const GRAIN: f32 = 2.0;
+const CORNER: Vec2 = Vec2::new(6.0, 5.0);
+
+/// The art is the painter's own, and is not in a copy of the repository made without access to
+/// it: there, this is a few lines of text that say where it is kept.
+const PIECES: &[u8] = include_bytes!("pieces.bin");
+
+static ART: LazyLock<Art> =
+    LazyLock::new(|| Art::read(PIECES).unwrap_or_else(|| Art::paint(body::plain)));
+static BARE: LazyLock<Art> = LazyLock::new(|| Art::paint(body::bare));
+
+impl Art {
+    const ACROSS: usize = 586;
+    const DOWN: usize = 440;
+
+    fn read(bytes: &[u8]) -> Option<Self> {
+        let side = |i: usize| {
+            Some(usize::from(u16::from_le_bytes([
+                *bytes.get(i)?,
+                *bytes.get(i + 1)?,
+            ])))
+        };
+        let (across, down) = (side(0)?, side(2)?);
+        (bytes.len() == 4 + across * down).then(|| Self {
+            across,
+            down,
+            colors: bytes[4..].to_vec(),
+        })
+    }
+
+    fn paint(by: fn(Vec2) -> u8) -> Self {
+        let at = |i: usize| {
+            Vec2::new(
+                (i % Self::ACROSS) as f32 + 0.5,
+                (i / Self::ACROSS) as f32 + 0.5,
+            )
+        };
+        Self {
+            across: Self::ACROSS,
+            down: Self::DOWN,
+            colors: (0..Self::ACROSS * Self::DOWN)
+                .map(|i| by(at(i) * GRAIN + CORNER))
+                .collect(),
+        }
+    }
+}
+
+/// How far from the middle of a head its face goes as it turns, as it is painted, and half its width.
+const FACE_SWING: f32 = 24.0;
+const FACE_MIDDLE: f32 = 40.0;
+const FACE_HALF: f32 = 26.0;
+/// The face's top and bottom in a head's box.
+const FACE_ROWS: [f32; 2] = [0.0, 104.0];
+const HAIR: u8 = 3;
+
+impl Art {
+    fn is_face(color: u8) -> bool {
+        (7..=9).contains(&color)
+    }
+
+    /// What is seen at a pixel of a head once its face has gone round: a face painted on a ball.
+    fn face(&self, head: &Piece, (u, v): (usize, usize), facing: f32, over: bool) -> Option<u8> {
+        let left = (f32::from(head.from[0]) - CORNER.x) / GRAIN;
+        let top = (f32::from(head.from[1]) - CORNER.y) / GRAIN;
+        let (x, y) = ((u as f32 - left) * GRAIN, (v as f32 - top) * GRAIN);
+        if !(FACE_ROWS[0]..FACE_ROWS[1]).contains(&y) {
+            return None;
+        }
+        let was = self.colors[v * self.across + u];
+        let bare = if Self::is_face(was) { HAIR } else { was };
+        let turn = if over { -facing } else { facing };
+        if facing.cos() < -0.35 {
+            return Some(bare);
+        }
+        // Left on screen is where facing is below 0.
+        let narrow = 0.55 + 0.45 * facing.cos().max(0.0);
+        let middle =
+            FACE_MIDDLE + turn.sin() * FACE_SWING * if facing.cos() < 0.0 { 1.25 } else { 1.0 };
+        let from = (x - middle) / narrow;
+        if from.abs() > FACE_HALF {
+            return Some(bare);
+        }
+        let column = (left + (from + FACE_MIDDLE) / GRAIN) as usize;
+        let seen = self.colors[v * self.across + column.min(self.across - 1)];
+        // Eyes are as dark as hair, and count as face for having some on both sides of them.
+        let skin = |x: usize| Self::is_face(self.colors[v * self.across + x]);
+        let eye = (1..8).any(|d| skin(column - d)) && (1..8).any(|d| skin(column + d));
+        Some(if Self::is_face(seen) || eye {
+            seen
+        } else {
+            bare
+        })
+    }
+}
+
+/// The camera's right, up and back, for a body that has turned by `yaw`.
+pub struct Camera {
+    pub right: Vec3,
+    pub up: Vec3,
+    pub back: Vec3,
+    /// Which way the body faces as it is seen: 0 is to the camera, and then round by its left.
+    pub facing: f32,
+}
+
+impl Camera {
+    pub fn new(yaw: f32) -> Self {
+        let view = Quat::from_rotation_y(TURN - yaw) * Quat::from_rotation_x(-TILT);
+        Self {
+            right: view * Vec3::X,
+            up: view * Vec3::Y,
+            back: view * Vec3::Z,
+            facing: (yaw - TURN + PI).rem_euclid(TAU) - PI,
+        }
+    }
+
+    pub fn see(&self, at: Vec3) -> Vec2 {
+        FOOT + Vec2::new(at.dot(self.right), -at.dot(self.up)) * SCALE
+    }
+
+    pub fn depth(&self, at: Vec3) -> f32 {
+        at.dot(self.back)
+    }
+}
+
+/// A byte to a pixel: 0 where there is nothing, and else its part times `COLORS` plus its colour.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Cell(pub Vec<u8>);
+
+impl Default for Cell {
+    fn default() -> Self {
+        Self(vec![0; WIDTH * HEIGHT])
+    }
+}
+
+/// How a piece is laid down: where its root goes, the way it points, and its size against the art.
+#[derive(Clone, Copy, Debug)]
+pub struct Lay {
+    pub root: Vec2,
+    pub along: Vec2,
+    /// Less than 1 as it points to or from the camera.
+    pub long: f32,
+    /// Turned over, to face right.
+    pub over: bool,
+    /// Which way a head has turned from the camera, for its face to go round with it.
+    pub face: Option<f32>,
+    /// Its breadth against the art, as what it is on turns from the camera.
+    pub wide: f32,
+    /// What is under it instead of it.
+    pub bare: bool,
+}
+
+impl Lay {
+    pub fn new(root: Vec2, along: Vec2, long: f32, over: bool) -> Self {
+        Self {
+            root,
+            along,
+            long,
+            over,
+            face: None,
+            wide: 1.0,
+            bare: false,
+        }
+    }
+
+    /// Where a point comes to that is so far along a piece from its root, and so far across it.
+    pub fn put(&self, off: Vec2) -> Vec2 {
+        let side = self.along.perp() * if self.over { -1.0 } else { 1.0 };
+        self.root + (self.along * off.x * self.long + side * off.y * self.wide) / STEP
+    }
+}
+
+impl Piece {
+    /// The way it points as it is painted.
+    pub fn painted(&self, over: bool) -> Vec2 {
+        let way = (Vec2::from(self.tip) - Vec2::from(self.root)).normalize();
+        if over { Vec2::new(-way.x, way.y) } else { way }
+    }
+
+    /// How far along the piece from its root a point of the art is, and how far across it.
+    pub fn off(&self, art: [f32; 2]) -> Vec2 {
+        let bone = (Vec2::from(self.tip) - Vec2::from(self.root)).normalize();
+        let off = Vec2::from(art) - Vec2::from(self.root);
+        Vec2::new(off.dot(bone), off.dot(bone.perp()))
+    }
+
+    /// Where a point of the art comes to when the piece is laid.
+    pub fn place(&self, lay: &Lay, art: [f32; 2]) -> Vec2 {
+        lay.put(self.off(art))
+    }
+}
+
+impl Cell {
+    pub fn at(&self, x: usize, y: usize) -> u8 {
+        self.0[y * WIDTH + x]
+    }
+
+    pub fn lay(&mut self, piece: &Piece, lay: &Lay) {
+        let root = Vec2::from(piece.root);
+        let bone = (Vec2::from(piece.tip) - root).normalize();
+        let over = if lay.over { -1.0 } else { 1.0 };
+        let (mut low, mut high) = (Vec2::INFINITY, Vec2::NEG_INFINITY);
+        for x in [piece.from[0], piece.to[0]] {
+            for y in [piece.from[1], piece.to[1]] {
+                let at = piece.place(lay, [f32::from(x), f32::from(y)]);
+                (low, high) = (low.min(at), high.max(at));
+            }
+        }
+        let (low, high) = (low.floor().max(Vec2::ZERO), high.ceil().max(Vec2::ZERO));
+        let art = if lay.bare { &*BARE } else { &*ART };
+        for y in low.y as usize..(high.y as usize).min(HEIGHT) {
+            for x in low.x as usize..(high.x as usize).min(WIDTH) {
+                let off = Vec2::new(x as f32 + 0.5, y as f32 + 0.5) - lay.root;
+                let at = bone * (off.dot(lay.along) / lay.long)
+                    + bone.perp() * (off.dot(lay.along.perp()) * over / lay.wide);
+                let at = root + at * STEP;
+                let inside = at.x >= f32::from(piece.from[0])
+                    && at.x < f32::from(piece.to[0])
+                    && at.y >= f32::from(piece.from[1])
+                    && at.y < f32::from(piece.to[1]);
+                let at = (at - CORNER) / GRAIN;
+                if !inside || at.x < 0.0 || at.y < 0.0 {
+                    continue;
+                }
+                let (u, v) = (at.x as usize, at.y as usize);
+                if u >= art.across || v >= art.down {
+                    continue;
+                }
+                let mut color = art.colors[v * art.across + u];
+                if color == 0 {
+                    continue;
+                }
+                if let Some(facing) = lay.face {
+                    color = art.face(piece, (u, v), facing, lay.over).unwrap_or(color);
+                }
+                // What is bare has its part with it, for skin is the same wherever it is.
+                self.0[y * WIDTH + x] = if lay.bare {
+                    color
+                } else {
+                    piece.part as u8 * COLORS as u8 + color
+                };
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn without_the_art_there_is_something_to_see_in_every_box() {
+        assert!(Art::read(b"version https://git-lfs.github.com/spec/v1").is_none());
+        let plain = Art::paint(body::plain);
+        for p in [
+            HEAD, HEAD_LIT, HIPS_FRONT, HIPS_SIDE, COAT_FRONT, COAT_SIDE, COAT_BACK, SWORD,
+        ]
+        .into_iter()
+        .chain(
+            [UPPERARM, FOREARM, HAND, THIGH, CALF, BOOT]
+                .into_iter()
+                .flatten(),
+        ) {
+            for art in [&plain, &*BARE] {
+                if std::ptr::eq(art, &*BARE) && matches!(p.part, Part::Head | Part::Gear) {
+                    continue;
+                }
+                let at = |p: [i16; 2]| p.map(|n| usize::from(n.unsigned_abs() - 5) / 2);
+                let ([left, top], [right, bottom]) = (at(p.from), at(p.to));
+                let drawn = (top..bottom)
+                    .flat_map(|y| (left..right).map(move |x| y * art.across + x))
+                    .filter(|i| art.colors[*i] > 0)
+                    .count();
+                let all = (right - left) * (bottom - top);
+                assert!(drawn * 4 > all, "{p:?}: {drawn} of {all}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_tile_is_two_across_to_one_down() {
+        let camera = Camera::new(0.0);
+        let off = |at| camera.see(at) - camera.see(Vec3::ZERO);
+        assert!(off(Vec3::X).distance(Vec2::new(72.0, 36.0)) < 1e-3);
+        assert!(off(Vec3::Z).distance(Vec2::new(-72.0, 36.0)) < 1e-3);
+    }
+
+    #[test]
+    fn a_piece_laid_as_it_was_painted_comes_out_as_it_was_painted() {
+        for p in [HEAD, COAT_FRONT, COAT_SIDE, COAT_BACK, THIGH[0], SWORD] {
+            let root = Vec2::splat(100.0) + ((Vec2::from(p.root) - CORNER) / STEP).fract();
+            let lay = Lay::new(root, p.painted(false), 1.0, false);
+            let mut cell = Cell::default();
+            cell.lay(&p, &lay);
+            let drawn = cell.0.iter().filter(|c| **c > 0).count();
+            let mut painted = 0;
+            for y in (p.from[1]..p.to[1]).step_by(4) {
+                for x in (p.from[0]..p.to[0]).step_by(4) {
+                    let at = (Vec2::new(f32::from(x), f32::from(y)) + 2.0 - CORNER) / GRAIN;
+                    painted +=
+                        usize::from(ART.colors[at.y as usize * ART.across + at.x as usize] > 0);
+                }
+            }
+            assert!(
+                drawn.abs_diff(painted) * 20 < painted,
+                "{p:?}: {drawn} of {painted}"
+            );
+        }
+    }
+}

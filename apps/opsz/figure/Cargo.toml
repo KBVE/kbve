@@ -1,0 +1,15 @@
+[package]
+name = "opsz-figure"
+description = "The people of Operations of Zeta: painted pieces that a skeleton turns."
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+glam = { workspace = true, features = ["std"] }
+
+[dev-dependencies]
+image = { workspace = true }

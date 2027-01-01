@@ -13,6 +13,7 @@ name = "opsz"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+opsz-figure = { path = "../figure" }
 opsz-town = { path = "../town" }
 simgrid = { path = "../../../crates/simgrid", default-features = false }
 godot = { workspace = true }

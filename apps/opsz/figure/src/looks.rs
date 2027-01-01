@@ -1,0 +1,601 @@
+//! Which pieces someone is put together from, in what order, and their colours.
+
+use std::f32::consts::{FRAC_PI_2, FRAC_PI_3, PI};
+
+use glam::{Vec2, Vec3};
+
+use crate::draw::*;
+use crate::rig::{ARMS, Bone, LEGS, Pose};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Look {
+    Operative,
+    Zombie,
+}
+
+impl Look {
+    pub const ALL: [Look; 2] = [Look::Operative, Look::Zombie];
+}
+
+/// The art's own colours, from nothing on, and then three for the plain cloth under clothes.
+const ART: [u32; 15] = [
+    0, 0x32163e, 0x432151, 0x73265f, 0xab1d63, 0xd1497d, 0xfa2a7b, 0xea94cb, 0xffc9e0, 0xffffff,
+    0x42a2ff, 0x48d6ff, 0x4b4f63, 0x666c84, 0x8b92aa,
+];
+
+/// A scheme: for each part, the colours that are not as the art has them.
+type Scheme = [&'static [(usize, u32)]; PARTS];
+
+const SICK: [(usize, u32); 2] = [(7, 0x6f8f5e), (8, 0xa3bd7f)];
+const ASHEN: [(usize, u32); 2] = [(7, 0x7c8798), (8, 0xb0bcc4)];
+
+/// The first three are for the living and the last three for the dead.
+pub const SCHEMES: [Scheme; 6] = [
+    [&[], &[], &[], &[], &[]],
+    [
+        &[(2, 0x3a2a20), (3, 0x6b4630), (1, 0x2a1c18)],
+        &[
+            (4, 0x1565a0),
+            (5, 0x6cc4ee),
+            (6, 0x1f9be0),
+            (10, 0xffa62e),
+            (11, 0xffd35c),
+        ],
+        &[],
+        &[(1, 0x1b2340), (2, 0x2a3560), (10, 0xffa62e), (11, 0xffd35c)],
+        &[(10, 0xffa62e), (11, 0xffd35c)],
+    ],
+    [
+        &[
+            (2, 0x1f1a24),
+            (3, 0x3a3040),
+            (1, 0x17131b),
+            (7, 0x9a5f45),
+            (8, 0xc98a63),
+        ],
+        &[
+            (4, 0xb5720f),
+            (5, 0xffe08a),
+            (6, 0xf7b52c),
+            (7, 0x9a5f45),
+            (8, 0xc98a63),
+        ],
+        &[(7, 0x9a5f45), (8, 0xc98a63)],
+        &[(1, 0x22301f), (2, 0x354a30)],
+        &[],
+    ],
+    [
+        &[
+            (1, 0x241c22),
+            (2, 0x33282e),
+            (3, 0x4d3c40),
+            (7, 0x6f8f5e),
+            (8, 0xa3bd7f),
+            (9, 0xffe04a),
+        ],
+        &[
+            (1, 0x2b2530),
+            (2, 0x3b3340),
+            (4, 0x5d4a52),
+            (5, 0x8d3038),
+            (6, 0x8a7076),
+            (7, 0x6f8f5e),
+            (8, 0xa3bd7f),
+            (10, 0x8d3038),
+            (11, 0xa83a3c),
+        ],
+        &SICK,
+        &[(1, 0x252a38), (2, 0x343c50), (10, 0x8d3038), (11, 0x8d3038)],
+        &[],
+    ],
+    [
+        &[
+            (1, 0x2b2018),
+            (2, 0x46341f),
+            (3, 0x6a5030),
+            (7, 0x7c8798),
+            (8, 0xb0bcc4),
+            (9, 0xffe04a),
+        ],
+        &[
+            (1, 0x22282c),
+            (2, 0x30393f),
+            (4, 0x3f5a66),
+            (5, 0x8d3038),
+            (6, 0x5f8291),
+            (7, 0x7c8798),
+            (8, 0xb0bcc4),
+            (10, 0x8d3038),
+            (11, 0xa83a3c),
+        ],
+        &ASHEN,
+        &[(1, 0x33291f), (2, 0x4a3c2c), (10, 0x8d3038), (11, 0x8d3038)],
+        &[],
+    ],
+    [
+        &[
+            (1, 0x1c1c20),
+            (2, 0x2b2b30),
+            (3, 0x45454c),
+            (7, 0x6f8f5e),
+            (8, 0xa3bd7f),
+            (9, 0xffe04a),
+        ],
+        &[
+            (1, 0x2a1d18),
+            (2, 0x3a2a22),
+            (4, 0x7d4526),
+            (5, 0x8d1f28),
+            (6, 0xb06a38),
+            (7, 0x6f8f5e),
+            (8, 0xa3bd7f),
+            (10, 0x8d1f28),
+            (11, 0xa83a3c),
+        ],
+        &SICK,
+        &[(1, 0x22262a), (2, 0x343a3f), (10, 0x8d1f28), (11, 0x8d1f28)],
+        &[],
+    ],
+];
+
+/// Every scheme, a row each, as RGBA: the colours of each part in turn.
+pub fn palette() -> Vec<u8> {
+    let mut out = Vec::new();
+    for scheme in SCHEMES {
+        for part in scheme {
+            for color in 0..COLORS {
+                let own = part.iter().find(|(c, _)| *c == color).map(|(_, rgb)| *rgb);
+                let rgb = own.or(ART.get(color).copied()).unwrap_or(0);
+                out.extend_from_slice(&rgb.to_be_bytes()[1..]);
+                out.push(255);
+            }
+        }
+    }
+    out
+}
+
+/// How far down a foot slopes from its ankle to its ball when it stands flat.
+const SOLE: f32 = 0.54;
+
+/// What the skeleton says of a bone: the way it points on screen, and how much of its length
+/// is seen, against one that hangs straight down.
+fn aim(camera: &Camera, a: Vec3, b: Vec3, least: f32) -> (Vec2, f32) {
+    let seen = camera.see(b) - camera.see(a);
+    let full = a.distance(b) * SCALE * TILT.cos();
+    (
+        seen.try_normalize().unwrap_or(Vec2::Y),
+        (seen.length() / full.max(0.01)).hypot(least).min(1.0),
+    )
+}
+
+/// The pieces for a way of facing, and whether they are turned over.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct View {
+    side: Side,
+    over: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Side {
+    Front,
+    Flank,
+    Back,
+}
+
+/// How much further round than where the view changes one has to go for it to change back.
+const KEEP: f32 = 0.09;
+
+impl View {
+    fn of(facing: f32) -> Self {
+        let side = if facing.abs() < FRAC_PI_3 {
+            Side::Front
+        } else if facing.abs() < 2.0 * FRAC_PI_3 {
+            Side::Flank
+        } else {
+            Side::Back
+        };
+        // The art faces left.
+        Self {
+            side,
+            over: facing > 0.0,
+        }
+    }
+
+    /// The view of someone who turned to `yaw`, and was seen so before.
+    pub fn after(was: Option<Self>, yaw: f32) -> Self {
+        let facing = Camera::new(yaw).facing;
+        was.filter(|was| [-KEEP, KEEP].iter().any(|d| Self::of(facing + d) == *was))
+            .unwrap_or(Self::of(facing))
+    }
+
+    fn trunk(self) -> &'static Trunk {
+        match self.side {
+            Side::Front => &FRONT,
+            Side::Flank => &SIDE,
+            Side::Back => &BACK,
+        }
+    }
+
+    /// The breadth of its coat and hips, which meet those of the next view where one becomes the other.
+    fn wide(self, turned: f32) -> (f32, f32) {
+        let slant = |from: f32| smooth((from - FLAT) / (FRAC_PI_3 - FLAT));
+        match self.side {
+            Side::Front => (1.0 - 0.15 * slant(turned), 1.0 - 0.2 * slant(turned)),
+            Side::Back => (
+                1.0 - 0.15 * slant(PI - turned),
+                1.0 - 0.2 * slant(PI - turned),
+            ),
+            Side::Flank => {
+                let slant = smooth((turned - FRAC_PI_2).abs() / (FRAC_PI_2 - FRAC_PI_3));
+                (1.0 + 0.18 * slant, 1.0 + 0.25 * slant)
+            }
+        }
+    }
+}
+
+/// How far from straight on a view is as it was painted.
+const FLAT: f32 = 0.52;
+
+fn smooth(t: f32) -> f32 {
+    let t = t.clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// A joint of the trunk, which goes from its place in one view to that in the next as the body turns.
+fn joint(turned: f32, of: impl Fn(&Trunk) -> Vec2) -> Vec2 {
+    let (view, from) = if turned < FRAC_PI_2 {
+        (&FRONT, turned)
+    } else {
+        (&BACK, PI - turned)
+    };
+    of(view).lerp(of(&SIDE), smooth((from - FLAT) / (FRAC_PI_2 - FLAT)))
+}
+
+/// What someone has on. Under it is what they always have on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Wear {
+    pub coat: bool,
+    pub trousers: bool,
+    pub boots: bool,
+    pub blade: bool,
+}
+
+impl Wear {
+    pub const ALL: Wear = Wear {
+        coat: true,
+        trousers: true,
+        boots: true,
+        blade: true,
+    };
+    pub const NONE: Wear = Wear {
+        coat: false,
+        trousers: false,
+        boots: false,
+        blade: false,
+    };
+}
+
+/// Everything there is to know of someone to draw them.
+pub struct Stance {
+    pub look: Look,
+    pub pose: Pose,
+    pub yaw: f32,
+    /// Which way the head has turned.
+    pub gaze: f32,
+    /// Whether their eyes glow.
+    pub lit: bool,
+    pub wear: Wear,
+    pub view: View,
+}
+
+impl Stance {
+    pub fn new(look: Look, pose: Pose, yaw: f32) -> Self {
+        Self {
+            look,
+            pose,
+            yaw,
+            gaze: yaw,
+            lit: false,
+            wear: Wear {
+                blade: false,
+                ..Wear::ALL
+            },
+            view: View::after(None, yaw),
+        }
+    }
+}
+
+/// Someone as they are seen.
+///
+/// The art has the say in every size and joint, and the skeleton only in which way each
+/// piece points. So whoever stands still is the art as it was painted, put together.
+pub fn dress(stance: &Stance) -> Cell {
+    let mut cell = Cell::default();
+    for (_, piece, lay) in &arrange(stance) {
+        cell.lay(piece, lay);
+    }
+    cell
+}
+
+/// The pieces of someone as they are laid, the furthest first.
+pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
+    use Bone::*;
+    let Stance {
+        look,
+        pose: p,
+        yaw,
+        gaze,
+        lit,
+        wear,
+        view,
+    } = stance;
+    let camera = Camera::new(*yaw);
+    let turned = camera.facing.abs();
+    let (trunk, over) = (view.trunk(), view.over);
+    let behind = view.side == Side::Back;
+    let wide = view.wide(turned);
+    let lay = |root: Vec2, (along, long): (Vec2, f32), worn: bool| Lay {
+        bare: !worn,
+        ..Lay::new(root, along, long, over)
+    };
+    let mut pieces: Vec<(f32, Piece, Lay)> = Vec::with_capacity(18);
+
+    let middle = (p[ThighL] + p[ThighR]) / 2.0;
+    let mid = camera.depth(middle);
+    let spine = aim(&camera, middle, p[Neck], 0.5);
+    let hips = lay(
+        camera.see(middle),
+        ((spine.0 + Vec2::NEG_Y).normalize_or(spine.0), 1.0),
+        wear.trousers,
+    );
+    let coat = lay(trunk.hips.place(&hips, trunk.hips.tip), spine, wear.coat);
+    let broad = |lay: Lay, wide: f32| Lay { wide, ..lay };
+    pieces.push((mid + 0.04, trunk.hips, broad(hips, wide.1)));
+    pieces.push((mid + 0.09, trunk.coat, broad(coat, wide.0)));
+
+    // The living keep their heads up and their eyes ahead.
+    let level = if *look == Look::Zombie { 0.0 } else { 1.5 };
+    let nod = aim(&camera, p[Head], p[Crown], 1.0).0;
+    let face = if *lit || *look == Look::Zombie {
+        HEAD_LIT
+    } else {
+        HEAD
+    };
+    let mut head = lay(
+        coat.put(joint(turned, |t| t.coat.off(t.coat.tip))),
+        (
+            (spine.0 * 0.5 + nod * 0.5 + Vec2::NEG_Y * level).normalize_or(Vec2::NEG_Y),
+            1.0,
+        ),
+        true,
+    );
+    // Their own hair hangs to the same side of them whichever way they look.
+    let look_at = Camera::new(*gaze).facing;
+    head.over = look_at.cos() < 0.0;
+    head.face = Some(look_at);
+    // Hung forward and seen from behind, a head is beyond the shoulders.
+    let hung = behind && camera.depth(p[Head]) < camera.depth(p[Spine1]) - 0.12;
+    pieces.push((mid + if hung { 0.05 } else { 0.2 }, face, head));
+
+    // Facing left, the left side is the near one. The hips may twist the other way, but the art does not.
+    let left_near = !over;
+    for (i, [_, upper, lower, hand]) in ARMS.into_iter().enumerate() {
+        let far = usize::from((i == 0) != left_near);
+        let depth = |at: Vec3| camera.depth(at) + if far == 1 { -0.03 } else { 0.03 };
+        let sleeve = lay(
+            coat.put(joint(turned, |t| t.coat.off(t.shoulders[far]))),
+            aim(&camera, p[upper], p[lower], 0.2),
+            wear.coat,
+        );
+        let elbow = UPPERARM[far].place(&sleeve, UPPERARM[far].tip);
+        let fore = lay(elbow, aim(&camera, p[lower], p[hand], 0.2), true);
+        let blade = (hand == HandR && wear.blade).then(|| aim(&camera, p[HandR], p[Blade], 0.25));
+        // A fist goes round a hilt, as far as a wrist lets it, and not along it.
+        let along = blade.map_or(fore.along, |(way, _)| {
+            (fore.along - way * way.dot(fore.along) * 0.75).normalize_or(fore.along)
+        });
+        let wrist = lay(
+            FOREARM[far].place(&fore, FOREARM[far].tip),
+            (along, 1.0),
+            true,
+        );
+        let fold = depth((p[lower] + p[hand]) / 2.0);
+        pieces.push((fold, FOREARM[far], fore));
+        pieces.push((fold + 0.01, HAND[far], wrist));
+        pieces.push((
+            depth((p[upper] + p[lower]) / 2.0).max(fold + 0.02),
+            UPPERARM[far],
+            sleeve,
+        ));
+        if let Some(blade) = blade {
+            let grip = wrist.root.lerp(HAND[far].place(&wrist, HAND[far].tip), 0.6);
+            pieces.push((fold + 0.005, SWORD, lay(grip, blade, true)));
+        }
+    }
+
+    let (mut slip, mut weight) = (Vec2::ZERO, 0.0);
+    for (i, [thigh, calf, foot, ball]) in LEGS.into_iter().enumerate() {
+        let far = usize::from((i == 0) != left_near);
+        // Legs pass one before the other by which is the near one, and not by which foot is ahead.
+        let depth = mid - 0.1 - 0.1 * far as f32;
+        let upper = lay(
+            hips.put(joint(turned, |t| t.hips.off(t.thighs[far]))),
+            aim(&camera, p[thigh], p[calf], 0.25),
+            wear.trousers,
+        );
+        let lower = lay(
+            THIGH[far].place(&upper, THIGH[far].tip),
+            aim(&camera, p[calf], p[foot], 0.25),
+            wear.trousers,
+        );
+        // The boot is painted from its side, flat on the ground, and tips as the heel comes up.
+        let sole = p[foot] - p[ball];
+        let tip = sole.y.atan2(-sole.z) - SOLE;
+        // A foot left behind trails from its shin, more than it does in life, or it looks like a hook.
+        let shin = p[calf] - p[foot];
+        let behind = smooth((p[thigh].z - p[foot].z) / 0.3);
+        let trail = (shin.z.atan2(shin.y) - 0.35).max(0.0) * 1.2 * behind;
+        let tip = tip.max(trail);
+        let flat = BOOT[far].painted(over);
+        let tip =
+            Vec2::from_angle(if over { tip } else { -tip } * (turned.sin() * 1.2 + 0.2).min(1.0));
+        let boot = lay(
+            CALF[far].place(&lower, CALF[far].tip),
+            // Toes that point to the camera or from it are short, and can then change sides.
+            (tip.rotate(flat), 0.5 + 0.5 * smooth(turned.sin() / 0.42)),
+            wear.boots,
+        );
+        pieces.push((depth, THIGH[far], upper));
+        pieces.push((depth + 0.01, CALF[far], lower));
+        pieces.push((depth + 0.005, BOOT[far], boot));
+
+        // Whichever foot is down keeps its place on the ground, and the rest is hung from it.
+        let firm = (-30.0 * p[ball].y.max(0.0)).exp() + 1e-4;
+        let ankle = camera.see(p[ball] + sole.with_y(0.0)) - Vec2::Y * 7.0;
+        slip += (ankle - boot.root) * firm;
+        weight += firm;
+    }
+    let slip = slip / weight;
+
+    pieces.sort_by(|a, b| a.0.total_cmp(&b.0));
+    for (_, _, lay) in &mut pieces {
+        lay.root += slip;
+    }
+    pieces
+}
+
+/// The art put together as it was painted, with nothing turned: what everyone is to look like.
+pub fn goal(trunk: &Trunk) -> Cell {
+    let as_is = |piece: &Piece, root: Vec2| Lay::new(root, piece.painted(false), 1.0, false);
+    let mut cell = Cell::default();
+    let hips = as_is(&trunk.hips, FOOT - Vec2::Y * 64.0);
+    let coat = as_is(&trunk.coat, trunk.hips.place(&hips, trunk.hips.tip));
+    for side in [1, 0] {
+        let thigh = as_is(&THIGH[side], trunk.hips.place(&hips, trunk.thighs[side]));
+        let calf = as_is(&CALF[side], THIGH[side].place(&thigh, THIGH[side].tip));
+        let boot = as_is(&BOOT[side], CALF[side].place(&calf, CALF[side].tip));
+        cell.lay(&THIGH[side], &thigh);
+        cell.lay(&BOOT[side], &boot);
+        cell.lay(&CALF[side], &calf);
+    }
+    cell.lay(&trunk.hips, &hips);
+    for side in [1, 0] {
+        let sleeve = as_is(
+            &UPPERARM[side],
+            trunk.coat.place(&coat, trunk.shoulders[side]),
+        );
+        let fore = as_is(
+            &FOREARM[side],
+            UPPERARM[side].place(&sleeve, UPPERARM[side].tip),
+        );
+        let hand = as_is(&HAND[side], FOREARM[side].place(&fore, FOREARM[side].tip));
+        cell.lay(&FOREARM[side], &fore);
+        cell.lay(&HAND[side], &hand);
+        cell.lay(&UPPERARM[side], &sleeve);
+    }
+    cell.lay(&trunk.coat, &coat);
+    cell.lay(
+        &HEAD,
+        &as_is(&HEAD, trunk.coat.place(&coat, trunk.coat.tip)),
+    );
+    cell
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::clips::Clip;
+
+    #[test]
+    fn a_face_is_seen_from_before_and_not_from_behind() {
+        let pose = Clip::Idle.at(0.0);
+        let skin = |yaw: f32| {
+            let cell = dress(&Stance::new(Look::Operative, pose, yaw));
+            cell.0.iter().filter(|c| matches!(**c, 7 | 8)).count()
+        };
+        assert!(skin(TURN) > 60);
+        assert!(skin(TURN + PI / 2.0) > 60);
+        assert_eq!(skin(TURN + PI), 0);
+    }
+
+    #[test]
+    fn limbs_hang_from_their_own_side() {
+        for i in 0..72 {
+            let yaw = i as f32 * PI / 36.0;
+            let camera = Camera::new(yaw);
+            // Side on, one shoulder hides the other.
+            if camera.right.x.abs() < 0.5 {
+                continue;
+            }
+            let stance = Stance::new(Look::Operative, Clip::Idle.at(0.0), yaw);
+            let laid = arrange(&stance);
+            let root = |piece: &Piece| {
+                laid.iter()
+                    .find(|(_, p, _)| p.from == piece.from)
+                    .unwrap()
+                    .2
+                    .root
+            };
+            for [near, far] in [UPPERARM, THIGH] {
+                // The near side is the left, or else the art is turned over.
+                let left = (root(&near) - root(&far)).x * if stance.view.over { -1.0 } else { 1.0 };
+                assert!(left * camera.right.x > 0.0, "facing {}", camera.facing);
+            }
+        }
+    }
+
+    #[test]
+    fn what_is_taken_off_bares_what_is_under_it_and_nothing_else() {
+        let worn = |wear: Wear| {
+            let mut stance = Stance::new(Look::Operative, Clip::Idle.at(0.0), TURN - 0.5);
+            stance.wear = wear;
+            let cell = dress(&stance);
+            [Part::Coat, Part::Legs, Part::Gear].map(|part| {
+                cell.0
+                    .iter()
+                    .any(|c| *c > 0 && *c as usize / COLORS == part as usize)
+            })
+        };
+        assert_eq!(worn(Wear::ALL), [true, true, true]);
+        assert_eq!(worn(Wear::NONE), [false, false, false]);
+        let coat = Wear {
+            coat: true,
+            ..Wear::NONE
+        };
+        assert_eq!(worn(coat), [true, false, false]);
+    }
+
+    /// Everyone who stands still has every piece whole and its own size.
+    #[test]
+    fn standing_still_is_the_goal() {
+        let count = |cell: &Cell, part: Part| {
+            cell.0
+                .iter()
+                .filter(|c| **c > 0 && **c as usize / COLORS == part as usize)
+                .count() as f32
+        };
+        // From the side, one leg hides as much of the other as the stance has it.
+        for (trunk, turn, parts) in [
+            (&FRONT, -0.5, &[Part::Head, Part::Coat, Part::Legs][..]),
+            (&SIDE, -PI / 2.0, &[Part::Head, Part::Coat]),
+        ] {
+            let goal = goal(trunk);
+            let stood = dress(&Stance::new(
+                Look::Operative,
+                Clip::Idle.at(0.0),
+                TURN + turn,
+            ));
+            for &part in parts {
+                let ratio = count(&stood, part) / count(&goal, part);
+                assert!((0.85..1.15).contains(&ratio), "{part:?} at {turn}: {ratio}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_scheme_changes_colors_and_not_the_drawing() {
+        let palette = palette();
+        assert_eq!(palette.len(), SCHEMES.len() * PARTS * COLORS * 4);
+        assert_eq!(&palette[6 * 4..6 * 4 + 3], &[0xfa, 0x2a, 0x7b]);
+    }
+}

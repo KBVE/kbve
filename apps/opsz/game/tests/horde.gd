@@ -18,6 +18,9 @@ func _run() -> void:
 	while not main.link.placed():
 		await process_frame
 	await create_timer(1.0).timeout
+	var sun: Vector3 = -main.get_node("Sun").global_basis.z
+	if sun.distance_to(Figure.SUN) > 0.001:
+		return _end("the sun shines along %s, and figures' shadows lie by another" % sun)
 	var drawn := 0
 	for body: Node3D in main.crowd.bodies.values():
 		drawn += int(body.get_meta("kind") == "zombie")

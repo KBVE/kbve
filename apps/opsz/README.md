@@ -6,8 +6,9 @@ in it. Godot 4.8 draws it; `crates/simgrid` runs it.
 | Part | Holds |
 | --- | --- |
 | `town/` | The layout: one street, three houses. Server and client share it |
+| `figure/` | The people: painted pieces, and the skeleton that turns them |
 | `server/` | The horde, noise, companion bots, and duels with wild ones |
-| `bridge/` | `TownLink`, the wire and the player's prediction, and `TownMap` |
+| `bridge/` | `TownLink`, the wire and the player's prediction, `TownMap` and `Figures` |
 | `game/` | The Godot project |
 
 ## Running it
@@ -43,10 +44,43 @@ is set. The client cannot sign in yet.
 - The town does not wait for a duel. Walking off or dying ends it, and a turn
   not taken in ten seconds is taken for you.
 
+## People
+
+Everyone is a paper puppet: painted pieces, one to a bone, which a skeleton turns.
+The art decides what someone looks like, and the skeleton only how they move.
+
+- **The goal** is the art put together as painted. `moon run opsz:goal -- <file> 2`
+  draws it beside how people stand in the game, and the two have to match. Look
+  at it after any change here.
+- `bake/pieces.py` takes the pieces out of the eightfold atlas. Their boxes and
+  joints are in `draw.rs`, in the atlas's own pixels. New gear is a new box.
+- The atlas is its artist's, so `pieces.bin` is in the private LFS store and not
+  in this repository. With access: `git lfs pull -I 'apps/opsz/**' -X ''`.
+  Without it, and in CI, `body.rs` paints a head, plain clothes and a blade by
+  rule, and everything else is the same.
+- `body.rs` also paints what is under the clothes. `Wear` says what is on, piece
+  by piece: `moon run opsz:wardrobe -- <file> 2` shows it. New gear is one more
+  piece over the same joints, and moves and casts a shadow with no more work.
+- The art has eleven flat colours, so a teammate or a zombie is a row of other
+  ones in `looks.rs`, and no new art.
+- There are three views, front, side and back, turned over for the other way.
+- `bake/clips.py` takes the motion out of Quaternius's Universal Animation
+  Libraries (CC0). The 21 bones have the names and parents of Unreal's Manny, so
+  other clips made for those names can be baked too. Nothing of Epic's is in here.
+- Each person is drawn afresh as they move, into a layer of one texture. So they
+  turn smoothly, and `actor.rs` can blend a walk into a run or a blow.
+
+- A head goes first and the body after it. Its face slides round the hair as if
+  painted on a ball, so the one drawing does for every way it looks.
+- A shadow is the same picture again, laid on the ground along the light of
+  `main.tscn`'s Sun. `figure.gd` has that direction, and `opsz:smoke` checks it.
+
+`moon run opsz:strip -- <folder> 2` draws film strips of everyone on the move.
+
 ## Not there yet
 
 - Loot, hunger, injuries, building, doors that shut, and a second floor.
 - Duels between players; experience, evolution and a choice of active bot.
   `simgrid` has the parts, and `apps/arpg/server` shows their use.
 - The server does not limit how often a player strikes; the client does.
-- Anything kept between runs of the server, models, sound, and an export.
+- Anything kept between runs of the server, pictures for the bots, sound, and an export.
