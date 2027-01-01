@@ -1,4 +1,4 @@
-# The builder reaches out over HTTPS only -- gitlab.com for the clone, ghcr.io
+# The builder reaches out over HTTPS only -- github.com for the clone, ghcr.io
 # for the toolchain plugins moon loads to read the project graph -- and nothing
 # inside the cluster. The server answers the gateway and nothing else.
 apiVersion: cilium.io/v2
