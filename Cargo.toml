@@ -19,6 +19,7 @@ members = [
 	'apps/geoatlas/core',
 	'apps/geoatlas/gdext',
 	'apps/opsz/town',
+	'apps/opsz/figure',
 	'apps/opsz/server',
 	'apps/opsz/bridge',
 	'godot/supabase',

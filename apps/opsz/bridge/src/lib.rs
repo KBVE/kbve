@@ -1,5 +1,6 @@
-//! Operations of Zeta's server and town as Godot nodes.
+//! Operations of Zeta's server, town and people, for Godot.
 
+mod figures;
 mod link;
 mod map;
 pub mod predict;

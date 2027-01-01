@@ -4,8 +4,8 @@ extends Node3D
 const TURN := PI / 4
 const TILT := -PI / 6
 const BACK := 40.0
-const NEAREST := 8.0
-const FURTHEST := 30.0
+const NEAREST := 3.5
+const FURTHEST := 18.0
 const AGAIN := 3.0
 const STRIKE_EVERY := 0.45
 const STRIKE_REACH := 1.9
@@ -76,9 +76,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
-				eye.size = maxf(eye.size - 1.5, NEAREST)
+				eye.size = maxf(eye.size - 0.75, NEAREST)
 			MOUSE_BUTTON_WHEEL_DOWN:
-				eye.size = minf(eye.size + 1.5, FURTHEST)
+				eye.size = minf(eye.size + 0.75, FURTHEST)
 			MOUSE_BUTTON_LEFT:
 				_click(event.position)
 	elif event is InputEventKey and event.pressed and not event.echo:
@@ -102,7 +102,7 @@ func _click(at: Vector2) -> void:
 func strike(id: int) -> void:
 	if id >= 0 and rested >= STRIKE_EVERY:
 		rested = 0.0
-		crowd.swing()
+		crowd.swing(id)
 		link.strike(id)
 
 

@@ -14402,9 +14402,18 @@ name = "opsz-bridge"
 version = "0.1.0"
 dependencies = [
  "godot",
+ "opsz-figure",
  "opsz-town",
  "serde",
  "simgrid",
+]
+
+[[package]]
+name = "opsz-figure"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "image",
 ]
 
 [[package]]

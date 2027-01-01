@@ -3,6 +3,7 @@ $schema: 'https://moonrepo.dev/schemas/project.json'
 # Operations of Zeta, on Godot 4.8.
 #
 #   town/     the layout, shared by the two below
+#   figure/   the people: their bones, poses and pixels
 #   server/   the simgrid game server
 #   bridge/   the server's wire and the player's prediction, as Godot nodes
 #   game/     the Godot project
@@ -21,6 +22,7 @@ dependsOn:
 fileGroups:
     rust:
         - 'town/**/*'
+        - 'figure/**/*'
         - 'server/**/*'
         - 'bridge/**/*'
         - '/crates/simgrid/src/**/*'
@@ -38,7 +40,7 @@ tasks:
             runFromWorkspaceRoot: true
 
     test:
-        command: 'cargo test -p opsz-town -p opsz-server -p opsz-bridge'
+        command: 'cargo test -p opsz-town -p opsz-figure -p opsz-server -p opsz-bridge'
         toolchains: ['rust']
         inputs: ['@group(rust)']
         options:
@@ -46,7 +48,7 @@ tasks:
             runFromWorkspaceRoot: true
 
     lint:
-        command: 'cargo clippy -p opsz-town -p opsz-server -p opsz-bridge --all-targets -- -D warnings'
+        command: 'cargo clippy -p opsz-town -p opsz-figure -p opsz-server -p opsz-bridge --all-targets -- -D warnings'
         toolchains: ['rust']
         inputs: ['@group(rust)']
         options:
@@ -54,9 +56,9 @@ tasks:
             runFromWorkspaceRoot: true
 
     format:
-        command: 'cargo fmt -p opsz-town -p opsz-server -p opsz-bridge -- --check'
+        command: 'cargo fmt -p opsz-town -p opsz-figure -p opsz-server -p opsz-bridge -- --check'
         toolchains: ['rust']
-        inputs: ['town/**/*', 'server/**/*', 'bridge/**/*', '/rustfmt.toml']
+        inputs: ['town/**/*', 'figure/**/*', 'server/**/*', 'bridge/**/*', '/rustfmt.toml']
         options:
             mergeArgs: 'replace'
             runFromWorkspaceRoot: true
@@ -87,6 +89,51 @@ tasks:
         toolchains: ['system']
         deps: ['~:build']
         options:
+            cache: false
+            runInCI: false
+
+    # Everyone on the move, as film strips, twice as large: moon run opsz:strip -- <folder> 2
+    strip:
+        command: 'cargo run -p opsz-figure --example strip --'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # The art put together as painted, beside how it stands in the game: moon run opsz:goal -- <file> 2
+    goal:
+        command: 'cargo run -p opsz-figure --example goal --'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # The operative turning all the way round: moon run opsz:turn -- <file> 2
+    turn:
+        command: 'cargo run -p opsz-figure --example turn --'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Her head going round, and leading a turn: moon run opsz:head -- <file> 2
+    head:
+        command: 'cargo run -p opsz-figure --example head --'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # The operative with more and more on: moon run opsz:wardrobe -- <file> 2
+    wardrobe:
+        command: 'cargo run -p opsz-figure --example wardrobe --'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
             cache: false
             runInCI: false
 

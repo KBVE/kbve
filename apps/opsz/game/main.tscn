@@ -11,7 +11,6 @@ background_color = Color(0.05, 0.06, 0.08, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.5, 0.56, 0.7, 1)
 ambient_light_energy = 0.55
-tonemap_mode = 3
 ssao_enabled = true
 
 [node name="Main" type="Node3D"]
@@ -36,7 +35,7 @@ script = ExtResource("3")
 
 [node name="Eye" type="Camera3D" parent="."]
 projection = 1
-size = 16.0
+size = 7.07
 far = 120.0
 
 [node name="Hud" type="CanvasLayer" parent="."]
