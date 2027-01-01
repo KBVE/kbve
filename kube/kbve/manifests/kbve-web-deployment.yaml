@@ -27,8 +27,6 @@ spec:
             labels:
                 app: kbve-web
         spec:
-            imagePullSecrets:
-                - name: gitlab-registry
             automountServiceAccountToken: false
             terminationGracePeriodSeconds: 30
             securityContext:
@@ -40,7 +38,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: kbve-web
-                  image: registry.gitlab.com/kbve/workspace/kbve-web:1.0.475
+                  image: ghcr.io/kbve/kbve/kbve-web:1.0.476
                   imagePullPolicy: Always
                   ports:
                       - containerPort: 8080

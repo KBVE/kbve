@@ -328,7 +328,14 @@ impl Camera {
     }
 }
 
-/// A byte to a pixel: 0 where there is nothing, and else its part times `COLORS` plus its colour.
+/// What is added to a pixel of the right leg.
+pub const RIGHT_LEG: u8 = 128;
+
+/// What is added to the air where there is a body behind it, which does cast a shadow.
+pub const BEHIND: u8 = 128;
+
+/// A byte to a pixel: 0 where there is nothing, and else its part times `COLORS` plus its colour,
+/// and `RIGHT_LEG` or `BEHIND` if it is that.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Cell(pub Vec<u8>);
 
@@ -355,6 +362,10 @@ pub struct Lay {
     pub bare: bool,
     /// Of a man, for what is under it is his.
     pub male: bool,
+    /// For a boot that is not seen from its side, where its toes are from its heel.
+    pub toes: Option<Vec2>,
+    /// Of the right leg, which has a shadow from its own foot.
+    pub right_leg: bool,
 }
 
 impl Lay {
@@ -368,6 +379,8 @@ impl Lay {
             wide: 1.0,
             bare: false,
             male: false,
+            toes: None,
+            right_leg: false,
         }
     }
 
@@ -430,17 +443,49 @@ impl Cell {
                         continue;
                     }
                     let color = AIR + u8::from(out > 0.6) + u8::from(out > 0.88);
-                    self.0[y * WIDTH + x] = Part::Gear as u8 * COLORS as u8 + color;
+                    let pixel = &mut self.0[y * WIDTH + x];
+                    let gear = Part::Gear as u8 * COLORS as u8;
+                    // Over more air, whatever was behind that still is.
+                    let body = (*pixel > 0 && *pixel < gear) || *pixel & BEHIND > 0;
+                    *pixel = gear + color + if body { BEHIND } else { 0 };
                 }
             }
         }
     }
 
     pub fn at(&self, x: usize, y: usize) -> u8 {
-        self.0[y * WIDTH + x]
+        self.0[y * WIDTH + x] & !RIGHT_LEG
+    }
+
+    /// Paints a boot by rule: a shaft, and a foot that goes from the heel to the toes.
+    fn boot(&mut self, lay: &Lay, toes: Vec2, dark: bool) {
+        let heel = lay.root + Vec2::new(0.0, 4.5);
+        let near = |at: Vec2, a: Vec2, b: Vec2| {
+            let way = b - a;
+            let t = (at - a).dot(way) / way.length_squared().max(0.01);
+            at.distance(a + way * t.clamp(0.0, 1.0))
+        };
+        let (low, high) = (lay.root - 14.0, lay.root + 18.0);
+        for y in low.y.max(0.0) as usize..(high.y.max(0.0) as usize).min(HEIGHT) {
+            for x in low.x.max(0.0) as usize..(high.x.max(0.0) as usize).min(WIDTH) {
+                let at = Vec2::new(x as f32 + 0.5, y as f32 + 0.5);
+                let foot = near(at, heel, heel + toes);
+                if foot > 4.2 && near(at, lay.root, heel) > 3.4 {
+                    continue;
+                }
+                let sole = at.y > heel.y + toes.y.max(0.0) + 2.0;
+                let color = if dark || sole { 1 } else { 2 };
+                self.0[y * WIDTH + x] = Part::Legs as u8 * COLORS as u8
+                    + color
+                    + if lay.right_leg { RIGHT_LEG } else { 0 };
+            }
+        }
     }
 
     pub fn lay(&mut self, piece: &Piece, lay: &Lay) {
+        if let Some(toes) = lay.toes {
+            return self.boot(lay, toes, piece.from == BOOT[1].from);
+        }
         let root = Vec2::from(piece.root);
         let bone = (Vec2::from(piece.tip) - root).normalize();
         let over = if lay.over { -1.0 } else { 1.0 };
@@ -488,11 +533,12 @@ impl Cell {
                     continue;
                 }
                 // What is bare has its part with it, for skin is the same wherever it is.
-                self.0[y * WIDTH + x] = if lay.bare {
+                let color = if lay.bare {
                     color
                 } else {
                     piece.part as u8 * COLORS as u8 + color
                 };
+                self.0[y * WIDTH + x] = color | if lay.right_leg { RIGHT_LEG } else { 0 };
             }
         }
     }
