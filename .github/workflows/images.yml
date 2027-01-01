@@ -14,9 +14,11 @@ on:
 
 permissions: {}
 
-# Runs wait for each other, so two never publish one version.
+# Publishing runs wait for each other, so two never publish one version. A
+# merge queue check publishes nothing and has a group of its own: GitHub cancels
+# the older run waiting in a group, and a cancelled check holds up the release.
 concurrency:
-    group: images
+    group: images${{ github.event_name == 'merge_group' && format('-{0}', github.ref) || '' }}
 
 jobs:
     find:
