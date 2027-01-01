@@ -64,12 +64,12 @@ retired.
 
 ## Releasing
 
-| Step | What happens |
-| ---- | ------------ |
-| Bump `version:` above | The only edit a release needs |
-| `kbve-web` job | Stamps `version.toml` and the crate manifest, builds, pushes `$IMAGE:$VERSION` |
-| `kbve-web-deploy` job | Opens a merge request repointing `kbve-web-deployment.yaml` |
-| ArgoCD | Syncs the default branch |
+| Step                                                      | What happens                                                                                |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Bump `version:` above and `version.toml` in a PR to `dev` | PR checks build and smoke-test the image on a GitHub-hosted runner                          |
+| Merge `dev` to `main`                                     | The image check allows the new version while the live manifest still names its old image    |
+| `kbve.com image` on protected `main`                      | The ARC runner stamps the version, builds with BuildKit and publishes the new GHCR tag once |
+| Change `kbve-web-deployment.yaml` in a later PR           | The main merge queue checks that the GHCR tag is public before Argo syncs it                |
 
 The version continues kbve.com's own line, from the last axum-kbve build of
 the site at 1.0.296, and the footer reads `version.toml`, so the number a
