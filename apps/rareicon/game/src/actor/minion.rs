@@ -208,7 +208,7 @@ const STAGGER: f32 = 0.18;
 
 use rareicon_world::spells::MINION_NEAR_ENOUGH as NEAR_ENOUGH;
 
-use rareicon_world::spells::MINION_RIPE as RIPE;
+use rareicon_world::spells::{MinionFate, minion_fate, minion_grown};
 
 /// Seconds without progress before a minion gives up on a tree; long enough to
 /// squeeze round a trunk.
@@ -226,12 +226,11 @@ const SHUNNED: f32 = 20.0;
 const NEWBORN: f32 = 0.55;
 const FULL_GROWN: f32 = 1.0;
 
-/// Exponent on growth: above one it stays small most of the hour and fills out
-/// near the end, instead of visibly scaling linearly.
+/// Exponent on growth: above one it stays small most of its growing and fills
+/// out near the end, instead of visibly scaling linearly.
 const SWELLING: f32 = 2.4;
 
-/// The size curve only; whether it has earned rising is [`RIPE`] against the
-/// unbent share.
+/// The size curve only; whether it has earned rising is [`minion_fate`]'s.
 fn swelling(grown: f32) -> f32 {
     grown.clamp(0.0, 1.0).powf(SWELLING)
 }
@@ -390,11 +389,11 @@ pub struct Minion {
     pub(crate) owner: Entity,
     left: Timer,
     /// A `Duration`, not a summed `f32` share, which drifted short of one over a
-    /// whole hour.
+    /// whole growing.
     near: Duration,
     wet: bool,
     walking: bool,
-    /// The spell's `power` at casting, kept for the whole hour.
+    /// The spell's `power` at casting, kept for as long as it stays.
     hits_for: u32,
     /// Held so it does not flip between two equidistant trees.
     felling: Option<Entity>,
@@ -458,14 +457,8 @@ impl Minion {
         }
     }
 
-    /// Share of its hour spent near its owner, 0 to 1. A share so editing the
-    /// spell's `duration_ms` does not change what counts as grown.
     fn grown(&self) -> f32 {
-        let hour = self.left.duration().as_secs_f32();
-        if hour <= 0.0 {
-            return 0.0;
-        }
-        (self.near.as_secs_f32() / hour).min(1.0)
+        minion_grown(self.near.as_secs_f32())
     }
 
     fn pose_of(&self, pose: Pose) -> Clip {
@@ -1498,8 +1491,8 @@ fn carry_out(
     }
 }
 
-/// At the end of its hour a minion rises if [`RIPE`], otherwise plays its
-/// death (or sink, in water) and is despawned.
+/// A minion kept company enough rises, by [`minion_fate`]; one whose hours are up
+/// first plays its death (or sink, in water) and is despawned.
 fn expire(
     mut commands: Commands,
     time: Res<Time>,
@@ -1515,13 +1508,14 @@ fn expire(
         if minion.risen {
             continue;
         }
-        if minion.left.tick(time.delta()).is_finished() {
-            if minion.grown() >= RIPE {
-                minion.risen = true;
-                continue;
+        let up = minion.left.tick(time.delta()).is_finished();
+        match minion_fate(minion.near.as_secs_f32(), up) {
+            MinionFate::Stays => {}
+            MinionFate::Rises => minion.risen = true,
+            MinionFate::Crumbles => {
+                minion.dying = true;
+                playing.play(minion.pose_of(Pose::Dying));
             }
-            minion.dying = true;
-            playing.play(minion.pose_of(Pose::Dying));
         }
     }
 }
@@ -2151,7 +2145,7 @@ mod tests {
         assert_eq!(filled([0, 0, 0, 0], Footing::Grass), Some([0, 0, 0, 0]));
     }
 
-    /// A minion that has spent `near` of an hour `hour` seconds long.
+    /// A minion that has spent `near` of its `hour` seconds by its owner.
     fn grown_for(near: Duration, hour: f32) -> Minion {
         Minion {
             kind: Footing::Grass,
@@ -2687,24 +2681,16 @@ mod tests {
     }
 
     #[test]
-    fn an_hour_spent_entirely_near_its_owner_comes_to_exactly_one() {
-        for hour in [10.0_f32, 50.0, 3600.0] {
-            for frame in [1.0_f32 / 30.0, 1.0 / 60.0, 1.0 / 144.0] {
-                let mut minion = grown_for(Duration::ZERO, hour);
-                let step = Duration::from_secs_f32(frame);
-                let mut spent = Duration::ZERO;
-                let whole = Duration::from_secs_f32(hour);
-                while spent < whole {
-                    minion.near += step;
-                    spent += step;
-                }
-                assert!(
-                    (minion.grown() - 1.0).abs() < 1e-3,
-                    "an hour of {hour}s at {frame}s a frame came to {}",
-                    minion.grown()
-                );
+    fn forty_five_seconds_near_its_owner_make_a_minion_full_grown() {
+        for frame in [1.0_f32 / 30.0, 1.0 / 60.0, 1.0 / 144.0] {
+            let mut minion = grown_for(Duration::ZERO, Spell::SummonMinion.seconds());
+            let step = Duration::from_secs_f32(frame);
+            while minion.near < Duration::from_secs(45) {
+                minion.near += step;
             }
+            assert_eq!(minion.grown(), 1.0, "at {frame}s a frame");
         }
+        assert!(grown_for(Duration::from_secs(44), 900.0).grown() < 1.0);
     }
 
     #[test]
@@ -2714,20 +2700,37 @@ mod tests {
 
     #[test]
     fn growing_is_capped_at_one_however_long_it_is_kept() {
-        // A risen minion's paused hour keeps accruing `near`.
+        // A risen minion keeps accruing `near`.
         let minion = grown_for(Duration::from_secs(500), 50.0);
         assert_eq!(minion.grown(), 1.0);
     }
 
     #[test]
-    fn a_minion_with_no_hour_at_all_has_not_grown() {
-        // `duration_ms` is optional in the schema.
-        assert_eq!(grown_for(Duration::from_secs(9), 0.0).grown(), 0.0);
-    }
-
-    #[test]
-    fn a_minion_may_stray_for_some_of_its_hour_and_still_be_kept() {
-        assert!(RIPE > 0.0 && RIPE < 1.0, "the hour has to be a decision");
+    fn a_minion_kept_45_seconds_rises_at_once_and_one_short_of_it_crumbles_at_the_end() {
+        let mut app = App::new();
+        app.init_resource::<Time>().add_systems(Update, expire);
+        let hours = Spell::SummonMinion.seconds();
+        let [kept, strayed] = [45, 44].map(|near| {
+            let minion = grown_for(Duration::from_secs(near), hours);
+            let playing = Playing::new(minion.pose_of(Pose::Idle), minion.cells());
+            app.world_mut().spawn((minion, playing)).id()
+        });
+        let after = |app: &mut App, seconds: f32| {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(Duration::from_secs_f32(seconds));
+            app.update();
+            [kept, strayed].map(|who| {
+                let minion = app.world().get::<Minion>(who).unwrap();
+                (minion.risen, minion.dying)
+            })
+        };
+        assert_eq!(after(&mut app, 0.1), [(true, false), (false, false)]);
+        assert_eq!(
+            after(&mut app, hours - 1.0),
+            [(true, false), (false, false)]
+        );
+        assert_eq!(after(&mut app, 2.0), [(true, false), (false, true)]);
     }
 
     #[test]

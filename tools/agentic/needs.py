@@ -207,4 +207,4 @@ def fetch(top, path, oid):
 
 
 def command(path):
-    return MADE_BY.get(path) or f"git lfs pull -I '{path}'"
+    return MADE_BY.get(path) or f"git lfs pull -I '{path}' -X ''"

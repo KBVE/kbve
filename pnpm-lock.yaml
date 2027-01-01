@@ -287,6 +287,9 @@ catalogs:
     marked:
       specifier: ^18.1.1
       version: 18.4.4
+    marmor-3d:
+      specifier: 0.8.0
+      version: 0.8.0
     meshoptimizer:
       specifier: 1.3.0
       version: 1.3.0
@@ -2238,6 +2241,9 @@ importers:
       astro:
         specifier: 'catalog:'
         version: 7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@planetscale/database@1.19.0)(@types/node@24.19.2)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1)
+      fake-indexeddb:
+        specifier: 'catalog:'
+        version: 6.2.9
       jsdom:
         specifier: 'catalog:'
         version: 30.1.3
@@ -2521,6 +2527,12 @@ importers:
         version: 6.0.3
 
   packages/ui: {}
+
+  tools/marmor:
+    devDependencies:
+      marmor-3d:
+        specifier: 'catalog:'
+        version: 0.8.0
 
 packages:
 
@@ -11148,6 +11160,11 @@ packages:
 
   marky@1.3.0:
     resolution: {integrity: sha512-ocnPZQLNpvbedwTy9kNrQEsknEfgvcLMvOtz3sFeWApDq1MXH1TqkCIx58xlpESsfwQOnuBO9beyQuNGzVvuhQ==}
+
+  marmor-3d@0.8.0:
+    resolution: {integrity: sha512-NhBAVGMVt00EbJJclrcVaDFCJ5m+S8/d7bQ9WTtrDWJbjC1jBaRn7b+gH2ruNQIg7SjzEUxShb9kdKKm+wl6Yw==}
+    engines: {node: '>=18.0.0'}
+    hasBin: true
 
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
@@ -25366,6 +25383,8 @@ snapshots:
   marked@18.4.4: {}
 
   marky@1.3.0: {}
+
+  marmor-3d@0.8.0: {}
 
   math-intrinsics@1.1.0: {}
 

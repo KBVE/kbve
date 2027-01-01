@@ -1043,8 +1043,8 @@ pub struct Minion {
     pub ground: Ground,
     /// Whose it is: who it heels to, and who it goes with.
     pub owner: PlayerId,
-    /// Whether it has risen: kept by its owner's company through its hour, it
-    /// stays for good and fells trees, where one left alone crumbles.
+    /// Whether it has risen: kept company enough by its owner, it stays for
+    /// good and fells trees, where one left alone crumbles.
     pub risen: bool,
 }
 

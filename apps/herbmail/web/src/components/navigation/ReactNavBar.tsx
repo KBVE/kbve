@@ -11,6 +11,7 @@ import {
 } from '@kbve/droid';
 import { initSupa } from '../../lib/supa';
 import { loginHref } from '../../lib/next';
+import { forgetIfSignedOut } from '../../lib/signedOut';
 import { getMailbox } from '../../lib/api';
 import {
 	Home,
@@ -128,7 +129,10 @@ export default function ReactNavBar({
 	const [knownUsername] = useState(() => remembered.get());
 
 	useEffect(() => {
-		if (auth.tone === 'anon') remembered.set(null);
+		if (auth.tone === 'anon') {
+			remembered.set(null);
+			forgetIfSignedOut().catch(() => {});
+		}
 		if (auth.tone === 'anon' || auth.tone === 'auth') rememberAvatar(auth.tone === 'auth' ? auth.avatar : null);
 	}, [auth.tone, auth.avatar]);
 

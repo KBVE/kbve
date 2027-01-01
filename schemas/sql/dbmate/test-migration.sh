@@ -21,6 +21,9 @@
 # temp dir holding only files up to the target, so `rollback` reverts
 # the target itself instead of whatever happens to be newest.
 #
+# DATABASE_URL and PSQL_URL may name the replica another way; the script stops
+# before its first write if either ends at any other server.
+#
 # Usage:
 #   test-migration.sh <migration_basename_or_path>
 #
@@ -32,6 +35,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 cd "$SCRIPT_DIR"
+. ./replica.sh
 
 ARG="${1:-}"
 if [[ -z "$ARG" ]]; then
@@ -67,18 +71,19 @@ DB_NAME="supabase"
 DB_USER="postgres"
 DB_PASS="postgres"
 PORT="${KILOBASE_PORT:-54322}"
+export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-dbmate}"
 
-PSQL_URL="${PSQL_URL:-postgresql://${DB_USER}:${DB_PASS}@localhost:${PORT}/${DB_NAME}?sslmode=disable}"
+PSQL_URL="${PSQL_URL:-postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:${PORT}/${DB_NAME}?sslmode=disable}"
 
 if [[ -z "${DATABASE_URL:-}" ]]; then
-    DATABASE_URL="postgresql://${DB_USER}:${DB_PASS}@localhost:${PORT}/${DB_NAME}?sslmode=disable&search_path=dbmate,public"
+    DATABASE_URL="postgresql://${DB_USER}:${DB_PASS}@127.0.0.1:${PORT}/${DB_NAME}?sslmode=disable&search_path=dbmate,public"
 fi
 export DATABASE_URL
 
 # Inventory down migration refuses to run unless this GUC is set on the
 # session. Local test harness opts in; prod URLs never set it, so a
 # stray `dbmate rollback` against prod aborts before any drop.
-export PGOPTIONS="${PGOPTIONS:-} -c app.allow_destructive_inventory_down=true -c app.allow_marketplace_unsafe_down=on -c app.allow_legacy_marketplace_proxy_restore=on -c app.allow_extension_functions_down=on"
+export PGOPTIONS="-c app.allow_destructive_inventory_down=true -c app.allow_marketplace_unsafe_down=on -c app.allow_legacy_marketplace_proxy_restore=on -c app.allow_extension_functions_down=on"
 
 WORK_MIGRATIONS=""
 cleanup() {
@@ -98,7 +103,7 @@ bring_up_compose() {
     for _ in $(seq 1 90); do
         # pg_isready flips true before supabase's bundled migrate.sh has
         # created auth.*, so gate on a real query instead.
-        if PGPASSWORD="$DB_PASS" psql -h localhost -p "$PORT" -U "$DB_USER" -d "$DB_NAME" \
+        if PGPASSWORD="$DB_PASS" psql -h 127.0.0.1 -p "$PORT" -U "$DB_USER" -d "$DB_NAME" -X \
                 -c 'SELECT 1 FROM auth.users LIMIT 0' >/dev/null 2>&1; then
             for _ in $(seq 1 120); do
                 [ "$(docker inspect -f '{{.State.Status}} {{.State.ExitCode}}' "$(docker compose -f "$COMPOSE_FILE" ps -aq gotrue-migrate)" 2>/dev/null)" = "exited 0" ] && return 0
@@ -164,10 +169,14 @@ stage_migrations() {
 }
 
 dbm() {
-    dbmate --no-dump-schema --migrations-dir "$WORK_MIGRATIONS" "$@"
+    run_dbmate "$WORK_MIGRATIONS" "$@"
 }
 
 bring_up_compose
+
+# psql refuses dbmate's search_path parameter.
+must_reach "$COMPOSE_PROJECT_NAME" psql "$(sed -E 's/([?&])search_path=[^&]*&?/\1/; s/[?&]$//' <<< "$DATABASE_URL")"
+must_reach "$COMPOSE_PROJECT_NAME" psql "$PSQL_URL"
 
 # Migrations newer than the target have to come off first, or dbmate's
 # rollback reverts one of them instead. Uses the full dir so their down
@@ -175,7 +184,7 @@ bring_up_compose
 newest="$(latest_applied)"
 while [[ -n "$newest" && "$newest" > "$VERSION" ]]; do
     echo "→ rolling back newer migration $newest (target $VERSION must be head)"
-    dbmate --no-dump-schema --migrations-dir migrations rollback >/dev/null
+    run_dbmate migrations rollback >/dev/null
     prev="$newest"
     newest="$(latest_applied)"
     if [[ "$newest" == "$prev" ]]; then
@@ -231,6 +240,6 @@ dbm up >/dev/null
 # migrations peeled off above (and anything the staged dir never had),
 # so the harness never leaves a half-migrated database behind.
 echo "→ re-apply anything newer than the target"
-dbmate --no-dump-schema --migrations-dir migrations up >/dev/null
+run_dbmate migrations up >/dev/null
 
 echo "✓ migration test passed: $BASENAME"

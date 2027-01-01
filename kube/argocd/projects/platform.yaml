@@ -23,6 +23,7 @@ spec:
         - https://github.com/kubernetes-sigs/security-profiles-operator
         - https://github.com/KBVE/kbve.git
         - https://gitlab.com/kbve/workspace.git
+        - ghcr.io/actions/actions-runner-controller-charts
         - https://helm.cilium.io
         - https://kedacore.github.io/charts
         - https://kyverno.github.io/kyverno
@@ -37,6 +38,8 @@ spec:
           namespace: agones-system
         - server: https://kubernetes.default.svc
           namespace: arc-runners
+        - server: https://kubernetes.default.svc
+          namespace: arc-systems
         - server: https://kubernetes.default.svc
           namespace: argocd
         - server: https://kubernetes.default.svc

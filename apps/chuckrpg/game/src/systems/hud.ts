@@ -351,7 +351,7 @@ export function hud(game: Game, draw: Draw): System {
 			allies: [
 				...company(game).filter((e) => !Enemy[e].fallen).map((e) => ({ id: home(e), name: allyName(e), left: Enemy[e].left, parts: parts(Enemy[e]) })),
 				...game.hounds.filter(({ hound }) => !hound.fallen).map(({ e, hound }) => ({ id: `hound ${e}`, name: words('names.risen_wolf'), left: hound.left, parts: {} })),
-				// In minutes, as all that is written is drawn anew for each.
+				// In sixtieths, as all that is written is drawn anew for each.
 				...(game.golem ? [{ id: 'golem', name: words('names.golem'), left: game.golem.left(), parts: {}, stays: Math.ceil(game.golem.stays() * 60) / 60 }] : []),
 			],
 			target: shows && { name: Side[shows.e] === 'ally' ? allyName(shows.e) : (game.hunts.of(warren.seed, home(shows.e))?.name ?? gloss(npcdb[rival(home(shows.e) ?? '') ? 'barrow-necromancer' : shows.of.kind].name)), ally: Side[shows.e] === 'ally', parts: shows.of instanceof Wolf ? null : parts(shows.of as Foe), left: shows.of.left },

@@ -283,11 +283,30 @@ pub(crate) mod tests {
     use http_body_util::BodyExt;
     use serde_json::json;
     use std::collections::HashMap;
+    use std::io::{self, Write};
+    use std::sync::Once;
     use tower::ServiceExt;
 
     const USER: &str = "6f1c2a7e-3b0d-4c55-9a51-1b7f0e2d9c11";
     const ACCOUNT: &str = "0b9e5b0a-0f3c-4d77-8e1f-2c4b6a8d0e13";
     const KEY: &str = "5d3a8f2e-1c4b-4e6d-9f7a-0b2c4d6e8f10";
+
+    /// None skips the test, except where a run has to have a database.
+    pub(crate) fn database_url() -> Option<String> {
+        static SAID: Once = Once::new();
+        let url = std::env::var("WALLET_TEST_DATABASE_URL").ok();
+        if url.is_none() {
+            assert!(
+                std::env::var_os("WALLET_TEST_DATABASE_REQUIRED").is_none(),
+                "WALLET_TEST_DATABASE_REQUIRED is set and WALLET_TEST_DATABASE_URL is not"
+            );
+            // Not eprintln!, which the harness hides when a test passes.
+            SAID.call_once(|| {
+                let _ = writeln!(io::stderr(), "SKIP: WALLET_TEST_DATABASE_URL unset");
+            });
+        }
+        url
+    }
 
     async fn send(state: AppState, req: Request<Body>) -> (StatusCode, HeaderMap, String) {
         let res = router(Arc::new(state)).oneshot(req).await.unwrap();

@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { announceSessionEnded, storedSessionId } from '@kbve/droid/session-ended';
 import { IDBStorage } from './IDBStorage';
 import { withDeadline } from './deadline';
 import { detachable } from './detachable';
@@ -78,6 +79,23 @@ export class AuthBridge {
 		this.anonKey = anonKey;
 		this.callbackPath = callbackPath;
 		this.scopes = options.scopes ?? {};
+	}
+
+	/** Where supabase-js keeps the session of `url` by default. */
+	private get storageKey(): string {
+		return `sb-${new URL(this.url).hostname.split('.')[0]}-auth-token`;
+	}
+
+	/**
+	 * Whose session is stored, or null for nobody's: known also while offline or with a renewal
+	 * due. Rejects when the store cannot be read, which is no sign-out.
+	 */
+	async storedUserId(): Promise<string | null> {
+		const stored = await this.storage.read(this.storageKey);
+		if (!stored) return null;
+		const id = JSON.parse(stored)?.user?.id;
+		if (typeof id !== 'string' || !id) throw new Error('the stored session names nobody');
+		return id;
 	}
 
 	private ensureClient(): SupabaseClient {
@@ -197,15 +215,21 @@ export class AuthBridge {
 			this.clearProviderToken(p);
 		}
 		const client = this.ensureClient();
+		let ended: string | null = null;
+		const leave = async () => {
+			ended = storedSessionId(await this.storage.getItem(this.storageKey));
+			return client.auth.signOut();
+		};
 		try {
-			const { error } = await withDeadline(client.auth.signOut());
+			const { error } = await withDeadline(leave());
 			if (error) throw error;
 		} catch (error) {
 			this.detachClient();
-			await this.storage.clearAll();
+			await withDeadline(this.storage.clearAll()).catch(() => {});
 			throw error;
 		} finally {
 			clearSharedToken();
+			announceSessionEnded(ended);
 		}
 	}
 
@@ -215,7 +239,7 @@ export class AuthBridge {
 	 */
 	async destroy() {
 		try {
-			await this.storage.clearAll();
+			await withDeadline(this.storage.clearAll());
 		} catch {
 			// best-effort
 		}

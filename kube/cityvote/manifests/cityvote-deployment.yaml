@@ -21,8 +21,6 @@ spec:
                 app: cityvote
         spec:
             serviceAccountName: cityvote-sa
-            imagePullSecrets:
-                - name: gitlab-registry
             automountServiceAccountToken: false
             terminationGracePeriodSeconds: 30
             securityContext:
@@ -34,7 +32,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: cityvote
-                  image: registry.gitlab.com/kbve/workspace/cityvote-web:1.0.51
+                  image: ghcr.io/kbve/kbve/cityvote-web:1.0.52
                   imagePullPolicy: IfNotPresent
                   ports:
                       - name: http

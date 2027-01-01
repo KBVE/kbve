@@ -1,0 +1,31 @@
+# The site answers the gateway and the kubelet's probes, and calls nothing.
+# herbmail-deployment is left out: Stalwart still posts its mail hook there.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: herbmail-web
+    namespace: herbmail
+    labels:
+        kbve.com/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app: herbmail-web
+    ingress:
+        - fromEntities:
+              - host
+          toPorts:
+              - ports:
+                    - port: '8080'
+                      protocol: TCP
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kbve
+                    gateway.envoyproxy.io/owning-gateway-name: kbve-gateway
+          toPorts:
+              - ports:
+                    - port: '8080'
+                      protocol: TCP
+    # An empty rule turns on default-deny and allows nothing.
+    egress:
+        - {}

@@ -230,9 +230,10 @@ impl Raider {
             self.way.clear();
             return to;
         }
-        if self.routed <= 0.0 {
-            self.way = woods.path(at, to).unwrap_or_default();
-            self.routed = REROUTES;
+        if self.routed <= 0.0
+            && let Some(way) = woods.turn(at, to)
+        {
+            (self.way, self.routed) = (way, REROUTES);
         }
         // Among walls none may be clear, and then it is one after another.
         while self.way.first().is_some_and(|&p| apart(at, p) < 0.1) {

@@ -243,6 +243,7 @@
 		"manifest",
 		"mapdb",
 		"markets",
+		"marmor",
 		"mc",
 		"mc-lobby",
 		"mc-velocity",

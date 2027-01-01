@@ -1,6 +1,8 @@
 #![cfg(test)]
 
 use std::env;
+use std::io::{self, Write};
+use std::sync::Once;
 
 use diesel::QueryableByName;
 use diesel::sql_query;
@@ -17,25 +19,37 @@ use super::{
 };
 use jiff::{SignedDuration, Timestamp};
 
-const TEST_URL_ENV: &str = "WALLET_TEST_DATABASE_URL";
-
-fn test_database_url() -> Option<String> {
-    let url = env::var(TEST_URL_ENV).ok()?;
-    assert!(!url.trim().is_empty(), "{TEST_URL_ENV} must not be blank");
-    Some(url)
+/// None skips the test, except where a run has to have a database.
+fn database_url() -> Option<String> {
+    static SAID: Once = Once::new();
+    let url = env::var("WALLET_TEST_DATABASE_URL").ok();
+    if url.is_none() {
+        assert!(
+            env::var_os("WALLET_TEST_DATABASE_REQUIRED").is_none(),
+            "WALLET_TEST_DATABASE_REQUIRED is set and WALLET_TEST_DATABASE_URL is not"
+        );
+        // Not eprintln!, which the harness hides when a test passes.
+        SAID.call_once(|| {
+            let _ = writeln!(io::stderr(), "SKIP: WALLET_TEST_DATABASE_URL unset");
+        });
+    }
+    assert!(
+        url.as_deref().is_none_or(|u| !u.trim().is_empty()),
+        "WALLET_TEST_DATABASE_URL must not be blank"
+    );
+    url
 }
 
 async fn client() -> Option<WalletClient> {
-    let pool = super::client::build_pool(test_database_url()?)
+    let pool = super::client::build_pool(database_url()?)
         .await
         .expect("wallet test pool");
     Some(WalletClient::new(pool, None))
 }
 
 async fn admin_conn() -> Option<AsyncPgConnection> {
-    AsyncPgConnection::establish(&test_database_url()?)
-        .await
-        .ok()
+    let conn = AsyncPgConnection::establish(&database_url()?).await;
+    Some(conn.expect("connect to WALLET_TEST_DATABASE_URL"))
 }
 
 async fn fixture_account() -> Option<(Uuid, Uuid)> {
@@ -137,7 +151,6 @@ async fn test_client_reads_its_own_writes() {
 #[serial]
 async fn credit_then_replay_returns_same_ledger_id() {
     let Some(client) = client().await else {
-        eprintln!("SKIP: WALLET_TEST_DATABASE_URL unset");
         return;
     };
     let (_user, account) = fixture_account().await.expect("fixture");
@@ -439,7 +452,6 @@ async fn credit_khash(client: &WalletClient, account: Uuid, amount: i64) {
 #[serial]
 async fn market_create_listing_replay_returns_same_id() {
     let Some(client) = client().await else {
-        eprintln!("SKIP: WALLET_TEST_DATABASE_URL unset");
         return;
     };
     let (user, account) = fixture_account().await.expect("fixture");
@@ -781,7 +793,6 @@ fn fresh_vm_id() -> String {
 #[serial]
 async fn firecracker_place_hold_happy_path_and_idempotent_replay() {
     let Some(client) = client().await else {
-        eprintln!("SKIP: WALLET_TEST_DATABASE_URL unset");
         return;
     };
     let (_user, account) = fixture_account().await.expect("fixture");

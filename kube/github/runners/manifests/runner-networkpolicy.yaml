@@ -1,0 +1,46 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    name: arc-runner-egress
+    namespace: arc-runners
+spec:
+    podSelector:
+        matchLabels:
+            actions.github.com/scale-set-name: arc-runner-set
+    policyTypes:
+        - Egress
+    egress:
+        - to:
+              - namespaceSelector:
+                    matchLabels:
+                        kubernetes.io/metadata.name: kube-system
+                podSelector:
+                    matchLabels:
+                        k8s-app: kube-dns
+          ports:
+              - port: 53
+                protocol: UDP
+              - port: 53
+                protocol: TCP
+        - to:
+              - ipBlock:
+                    cidr: 0.0.0.0/0
+                    except:
+                        - 10.0.0.0/8
+                        - 100.64.0.0/10
+                        - 172.16.0.0/12
+                        - 192.168.0.0/16
+                        - 169.254.0.0/16
+          ports:
+              - port: 443
+                protocol: TCP
+        - to:
+              - namespaceSelector:
+                    matchLabels:
+                        kubernetes.io/metadata.name: buildkit
+                podSelector:
+                    matchLabels:
+                        app.kubernetes.io/name: buildkitd
+          ports:
+              - port: 1234
+                protocol: TCP

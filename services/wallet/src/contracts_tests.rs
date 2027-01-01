@@ -1,5 +1,6 @@
 //! The routes against a migrated database; skipped unless
-//! `WALLET_TEST_DATABASE_URL` names one (`test-migration.sh` leaves one up).
+//! `WALLET_TEST_DATABASE_URL` names one (`schemas/sql/dbmate/replica-up.sh`
+//! leaves one up).
 
 use axum::Router;
 use diesel::sql_query;
@@ -11,7 +12,7 @@ use kbve::wallet::{CreditRequest, CurrencyKind, SourceKind, WalletClient};
 use tower::ServiceExt;
 
 use super::*;
-use crate::http::tests::{authed, fake_staff, request, token_for};
+use crate::http::tests::{authed, database_url, fake_staff, request, token_for};
 
 const VIEW: i32 = 0x400;
 const MANAGE: i32 = 0x800;
@@ -31,10 +32,7 @@ struct Parties {
 
 impl Api {
     async fn connect() -> Option<Self> {
-        let Ok(url) = std::env::var("WALLET_TEST_DATABASE_URL") else {
-            eprintln!("SKIP: WALLET_TEST_DATABASE_URL unset");
-            return None;
-        };
+        let url = database_url()?;
         let manager = AsyncDieselConnectionManager::<AsyncPgConnection>::new(&url);
         let pool = Pool::builder().max_size(2).build(manager).await.unwrap();
         let wallet = WalletClient::new(pool, None);

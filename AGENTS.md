@@ -40,7 +40,8 @@ needs a line in `tools/ci/current.txt`.
 ## Set up
 
 Install [proto](https://moonrepo.dev/proto) and `git-lfs`. proto reads the tool
-versions in `.prototools`; the push hook fails without `git-lfs`.
+versions in `.prototools`; without `git-lfs` the push hook refuses a push that
+changes LFS files.
 
 Work in a worktree cut from `dev`, never on `dev` or `main`:
 
@@ -56,7 +57,9 @@ pnpm install          # skip it for docs, workflow or Rust-only changes
 
 `GIT_LFS_SKIP_SMUDGE=1` is required. Game assets stay as small pointer files,
 because their store is private: a file starting with `version https://git-lfs`
-is one of those, not a corrupt asset.
+is one of those, not a corrupt asset. With access, name what you need:
+`git lfs pull -I '<path>/**' -X ''`. Without `-X ''` it downloads
+nothing and reports no error.
 
 ## Find your way
 

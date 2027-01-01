@@ -80,6 +80,13 @@ pub struct Prey {
     pub y: Option<f32>,
 }
 
+impl Prey {
+    fn foot(&self, land: &Valley) -> [f32; 3] {
+        let [x, z] = self.at;
+        [x, self.y.unwrap_or_else(|| land.height(x, z)), z]
+    }
+}
+
 /// All that can be hunted in the valley this tick.
 #[derive(Resource, Default)]
 pub struct Preys(pub Vec<Prey>);
@@ -146,6 +153,10 @@ pub struct Mind {
     roused: bool,
     way: Vec<Spot>,
     routed: f32,
+    /// Until it looks for a wall before whom it is near enough to bite again,
+    /// seconds, and whether there was one.
+    looks: f32,
+    walled: bool,
     /// Where it was before it hunted, and whether it is on its way to where its
     /// pack keeps, and not back from a hunt.
     from: Spot,
@@ -174,6 +185,8 @@ impl Mind {
             roused: false,
             way: Vec::new(),
             routed: 0.0,
+            looks: 0.0,
+            walled: false,
             from: [0.0; 2],
             treks: false,
             lost: 0.0,
@@ -268,6 +281,7 @@ const IDLES: [f32; 2] = [3.0, 9.0];
 const RESTS: [f32; 2] = [16.0, 26.0];
 const BREATHES: [f32; 2] = [1.1, 2.2];
 const REROUTES: f32 = 0.6;
+const SEES: f32 = 0.25;
 const SHAKEN: f32 = 0.45;
 /// How long each clip of wolf.glb is, seconds, and when in it the jaws close.
 const HOWL: f32 = 2.833;
@@ -453,6 +467,10 @@ impl Body<'_> {
         }
     }
 
+    fn barred(&self, them: &Prey) -> bool {
+        self.woods.walls(self.stance.foot, them.foot(self.land))
+    }
+
     /// Where to head for `goal`: straight at it, or along a way round.
     fn steer(&mut self, goal: Spot) -> Spot {
         let at = self.stance.spot();
@@ -461,11 +479,15 @@ impl Body<'_> {
             self.mind.way.clear();
             return goal;
         }
-        if self.mind.routed <= 0.0 {
-            self.mind.way = self.woods.path(at, goal).unwrap_or_default();
-            self.mind.routed = REROUTES;
+        if self.mind.routed <= 0.0
+            && let Some(way) = self.woods.turn(at, goal)
+        {
+            (self.mind.way, self.mind.routed) = (way, REROUTES);
         }
-        let way = &self.mind.way;
+        let way = &mut self.mind.way;
+        while way.len() > 1 && apart(at, way[0]) < 0.4 {
+            way.remove(0);
+        }
         way.iter()
             .rev()
             .find(|&&p| self.woods.clear(at, p))
@@ -505,6 +527,7 @@ pub(crate) fn prowl(
     mut bites: ResMut<Bites>,
     mut all: Query<(&Creature, &mut Den, &mut Stance, &mut Health, &mut Mind)>,
 ) {
+    woods.renew();
     let hours = hour(foes.now);
     for (id, mut den, mut stance, mut health, mut mind) in &mut all {
         let seat = keeps(den.pack, hours);
@@ -565,9 +588,12 @@ pub(crate) fn prowl(
             woods: &woods,
             land: &land.0,
         };
-        if let Some((who, harm, way)) = think(&mut body, &den, &mut health, &preys) {
+        let bite = think(&mut body, &den, &mut health, &preys);
+        body.stance.foot[1] = settled(body.land, body.stance);
+        if let Some((who, harm, way)) = bite {
+            // From where a leap has brought it.
             let to = preys.iter().find(|p| p.who == who);
-            if who.as_villager().is_none() || to.is_some_and(|p| woods.open(at, p.at)) {
+            if to.is_some_and(|p| !body.barred(p)) {
                 bites.0.push(Bite {
                     by: id.0,
                     who,
@@ -579,7 +605,6 @@ pub(crate) fn prowl(
         if mind.after != hunted {
             mind.lost = 0.0;
         }
-        stance.foot[1] = settled(&land.0, &stance);
     }
 }
 
@@ -681,7 +706,7 @@ fn think(
         }
         Does::Hunt => match on {
             Some(p) if far <= LOSES && !astray && body.mind.under < TIRES => {
-                hunt(body, den.place, p.at, far)
+                hunt(body, den.place, p, far)
             }
             _ => {
                 body.mind.treks &= !astray;
@@ -711,8 +736,8 @@ fn think(
     None
 }
 
-fn hunt(body: &mut Body, place: f32, them: Spot, far: f32) {
-    let at = body.stance.spot();
+fn hunt(body: &mut Body, place: f32, prey: &Prey, far: f32) {
+    let (at, them) = (body.stance.spot(), prey.at);
     let waits = body.mind.breath > 0.0;
     // While it waits its turn it keeps its own place about them, and closes in
     // for the bite.
@@ -724,20 +749,28 @@ fn hunt(body: &mut Body, place: f32, them: Spot, far: f32) {
         them
     };
     let to = body.steer(ring);
-    let off = body.face(to, TURNS[1]);
+    let near = !waits && far < BITES;
+    body.mind.looks = if near { body.mind.looks - DT } else { 0.0 };
+    if near && body.mind.looks <= 0.0 {
+        (body.mind.looks, body.mind.walled) = (SEES, body.barred(prey));
+    }
+    let reaches = near && !body.mind.walled;
+    // Its way may lead aside of whom it already reaches.
+    let off = body.face(if reaches { them } else { to }, TURNS[1]);
     let aims = round(toward(at, them) - body.stance.yaw).abs();
-    if !waits && far < BITES && aims < 0.6 {
+    if reaches && aims < 0.6 {
         body.mind.begin(Does::Bite);
     } else if !waits
         && far > LEAPS[0]
         && far < LEAPS[1]
         && aims < 0.25
         && body.mind.chance() < DT * 1.5
+        && !body.barred(prey)
     {
         body.mind.begin(Does::Leap);
     } else if waits {
         body.go((RUNS * 0.6).min(apart(ring, at) * 2.0));
-    } else if far >= BITES {
+    } else if !reaches {
         body.go(RUNS * (1.0 - off.abs() / 2.0).max(0.3));
     }
 }
@@ -870,6 +903,7 @@ pub(crate) fn renew(preys: Res<Preys>, mut foes: ResMut<Foes>, mut all: Query<Bu
 mod tests {
     use super::*;
     use crate::woods::Solid;
+    use std::collections::{HashMap, HashSet};
 
     const ME: Quarry = Quarry {
         player: 1,
@@ -1206,6 +1240,7 @@ mod tests {
             w,
             d,
             r: 0.0,
+            wall: None,
         };
         let house = vec![
             wall(1.5, 0.0, 0.3, 3.3),
@@ -1214,6 +1249,198 @@ mod tests {
             wall(0.0, -1.5, 3.3, 0.3),
         ];
         assert_eq!(smith(at, Some(house)), 1.0);
+    }
+
+    #[test]
+    fn a_pack_bites_a_player_in_at_a_doorway_and_over_a_floor_but_not_through_a_thin_wall() {
+        let at = along(DEN, 0.6, 7.0);
+        let bites = |of: &[[f32; 4]], wall| {
+            let mut v = valley();
+            let solids = of.iter().map(|&[x, z, w, d]| Solid {
+                x: at[0] + x,
+                z: at[1] + z,
+                yaw: 0.0,
+                w,
+                d,
+                r: 0.0,
+                wall,
+            });
+            v.0.insert_resource(Woods::new(solids.collect()));
+            run(&mut v, 20.0, |_| vec![(ME, at)]).len()
+        };
+        let stands = Some([-99.0, 99.0]);
+        let sides = [
+            [0.8, 0.0, 0.1, 1.7],
+            [-0.8, 0.0, 0.1, 1.7],
+            [0.0, 0.8, 1.7, 0.1],
+        ];
+        let shut = [&sides[..], &[[0.0, -0.8, 1.7, 0.1]]].concat();
+        let door = [
+            &sides[..],
+            &[[0.65, -0.8, 0.3, 0.1], [-0.65, -0.8, 0.3, 0.1]],
+        ]
+        .concat();
+        assert_eq!(bites(&shut, stands), 0);
+        assert!(bites(&door, stands) > 0);
+        assert!(bites(&[[0.0, 0.0, 1.7, 1.7]], None) > 0);
+    }
+
+    #[test]
+    fn a_leap_bites_past_the_end_of_a_wall_from_where_it_has_come_to() {
+        let bites = |x: f32| {
+            let (mut world, mut schedule) = valley();
+            world.insert_resource(Woods::new(vec![Solid {
+                x: DEN[0] + x + 0.1,
+                z: DEN[1] + 1.1,
+                yaw: 0.0,
+                w: 0.2,
+                d: 0.1,
+                r: 0.0,
+                wall: Some([-99.0, 99.0]),
+            }]));
+            let mut all = world.query::<(&Creature, &mut Stance, &mut Mind)>();
+            for (_, mut stance, mut mind) in all.iter_mut(&mut world).filter(|(id, ..)| id.0 == 1) {
+                (stance.foot[0], stance.foot[2], stance.yaw) = (DEN[0], DEN[1], 0.0);
+                mind.from = DEN;
+                mind.begin(Does::Leap);
+                mind.t = LEAP.0 * LEAP.1[0];
+            }
+            let them = |_| vec![(ME, [DEN[0] + 1.0, DEN[1] + 1.6])];
+            run_at((&mut world, &mut schedule), DT * 1.5, None, them).len()
+        };
+        // Between them only after the leap, and only before it.
+        assert_eq!((bites(0.45), bites(0.7)), (0, 1));
+    }
+
+    #[test]
+    fn a_leap_up_a_slope_looks_for_a_wall_from_the_height_it_has_come_to() {
+        let at = [48.0, 148.0];
+        let land = Valley::baked();
+        let far = LUNGE * DT / (LEAP.0 * LEAP.1[1]);
+        let [low, high] = [at[1], at[1] + far].map(|z| {
+            let foot = [at[0], 0.0, z];
+            settled(&land, &Stance { foot, yaw: 0.0 })
+        });
+        assert!(high - low > 0.1, "{low} to {high}");
+        let bites = |from: f32| {
+            let (mut world, mut schedule) = valley();
+            world.insert_resource(Woods::new(vec![Solid {
+                x: at[0] + 0.6,
+                z: at[1] + 0.8,
+                yaw: 0.0,
+                w: 0.4,
+                d: 0.1,
+                r: 0.0,
+                wall: Some([low + (high - low) * from, 99.0]),
+            }]));
+            let mut all = world.query::<(&Creature, &mut Stance, &mut Mind)>();
+            for (_, mut stance, mut mind) in all.iter_mut(&mut world).filter(|(id, ..)| id.0 == 1) {
+                (stance.foot, stance.yaw) = ([at[0], low, at[1]], 0.0);
+                mind.from = at;
+                mind.begin(Does::Leap);
+                mind.t = LEAP.0 * LEAP.1[0];
+            }
+            let them = |_| vec![(ME, [at[0] + 1.0, at[1] + 1.6])];
+            run_at((&mut world, &mut schedule), DT * 1.5, Some(high), them).len()
+        };
+        // From `low` the line to them is not yet half way up to `high` at the wall.
+        assert_eq!((bites(0.75), bites(1.25)), (0, 1));
+    }
+
+    #[test]
+    fn a_pack_on_a_floor_or_a_step_beside_a_wall_goes_round_it_to_bite() {
+        let stands = Some([-99.0, 99.0]);
+        let (floor, step) = ([0.0, 0.0, 1.0, 0.5], [0.0, 0.3, 2.0, 0.4]);
+        for (under, from) in [(floor, [-0.05, -0.1, -0.15]), (step, [0.25, 0.2, 0.15])] {
+            let (mut world, mut schedule) = valley();
+            let solids = [(under, None), ([0.0, 0.6, 10.0, 0.2], stands)];
+            world.insert_resource(Woods::new(
+                solids
+                    .iter()
+                    .map(|&([x, z, w, d], wall)| Solid {
+                        x: DEN[0] + x,
+                        z: DEN[1] + z,
+                        yaw: 0.0,
+                        w,
+                        d,
+                        r: 0.0,
+                        wall,
+                    })
+                    .collect(),
+            ));
+            let mut all = world.query::<(&Creature, &Den, &mut Stance, &mut Mind)>();
+            for (id, _, mut stance, mut mind) in all
+                .iter_mut(&mut world)
+                .filter(|(_, den, ..)| den.pack == 0)
+            {
+                let n = id.0 as usize - 1;
+                (stance.foot[0], stance.foot[2]) =
+                    (DEN[0] + n as f32 * 0.3 - 0.3, DEN[1] + from[n]);
+                mind.from = DEN;
+                mind.begin(Does::Hunt);
+            }
+            let (mut bitten, mut begun) = ([0; 3], HashSet::new());
+            for _ in 0..TICK_HZ * 40 {
+                let was: HashMap<u32, Spot> = all
+                    .iter(&world)
+                    .map(|(id, _, stance, _)| (id.0, stance.spot()))
+                    .collect();
+                let them = |_| vec![(ME, [DEN[0], DEN[1] + 6.0])];
+                for (_, bite) in run_at((&mut world, &mut schedule), DT * 1.5, None, them) {
+                    bitten[bite.by as usize - 1] += 1;
+                }
+                let woods = world.resource::<Woods>();
+                for (id, _, _, mind) in all.iter(&world) {
+                    if mind.way.is_empty() {
+                        continue;
+                    }
+                    // The first way begins where it stood; of others the begin may be past.
+                    let first = begun.insert(id.0);
+                    let mut at = if first { was[&id.0] } else { mind.way[0] };
+                    for &p in &mind.way {
+                        let [a, b] = [at, p].map(|[x, z]| [x, 0.0, z]);
+                        assert!(!woods.walls(a, b), "{id:?}: {at:?} to {p:?}");
+                        at = p;
+                    }
+                }
+            }
+            assert!(
+                begun.len() == 3 && bitten.iter().all(|&n| n > 0),
+                "{begun:?} {bitten:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_pack_looks_for_no_more_than_two_ways_in_a_tick() {
+        let (mut world, mut schedule) = valley();
+        let wall = Solid {
+            x: DEN[0],
+            z: DEN[1] + 8.0,
+            yaw: 0.0,
+            w: 20.0,
+            d: 1.0,
+            r: 0.0,
+            wall: None,
+        };
+        world.insert_resource(Woods::new(vec![wall]));
+        let mut all = world.query::<(&Den, &mut Stance, &mut Mind)>();
+        for (den, mut stance, mut mind) in all.iter_mut(&mut world) {
+            if den.pack == 0 {
+                (stance.foot[0], stance.foot[2]) = (DEN[0] + den.place, DEN[1]);
+                mind.from = DEN;
+                mind.begin(Does::Hunt);
+            }
+        }
+        let mut known = || {
+            let them = |_| vec![(ME, [DEN[0], DEN[1] + 12.0])];
+            run_at((&mut world, &mut schedule), DT * 1.5, None, them);
+            let mut all = world.query::<(&Den, &Mind)>();
+            all.iter(&world)
+                .filter(|(den, mind)| den.pack == 0 && !mind.way.is_empty())
+                .count()
+        };
+        assert_eq!((known(), known()), (2, 3));
     }
 
     #[test]

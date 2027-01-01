@@ -305,7 +305,17 @@
 	"hotbar": {
 		"held": "{{key}}  {{verb}} (hold)",
 		"interrupted": "{{spell}}: Interrupted",
-		"fizzled": "{{spell}}: {{why}}"
+		"fizzled": "{{spell}}: {{why}}",
+		"why": {
+			"no_rune": "Out of runes",
+			"no_mana": "Not enough mana",
+			"too_soon": "Not ready",
+			"busy": "Already casting",
+			"no_room": "No room to summon",
+			"no_target": "Nobody to cast it on",
+			"no_wand": "No wand in hand",
+			"standing": "Your last minion still stands"
+		}
 	},
 	"floater": {
 		"earned": "+{{xp}} {{skill}}",

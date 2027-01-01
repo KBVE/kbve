@@ -48,7 +48,7 @@ while [ -n "$pending" ]; do
     pass=$((pass + 1)); left=""
     for f in $pending; do
         name=$(echo "$f" | sed 's#^\.\./schema/##; s#/#__#')
-        if in_replica $MIR_PROJECT psql -h 127.0.0.1 -U postgres -d supabase -X -q -1 -v ON_ERROR_STOP=1 \
+        if replica_psql $MIR_PROJECT postgres -q -1 -v ON_ERROR_STOP=1 \
             < "$f" > "$OUT/errors/$name.log" 2>&1; then
             rm -f "$OUT/errors/$name.log"
         else
@@ -67,12 +67,12 @@ echo "    $((total - failed))/$total applied in $pass passes"
 # stay in -- "service_role only" is what a mirror most needs to get right.
 schema_facts() {
     local project="$1" schema="$2" fns
-    in_replica "$project" pg_dump -U supabase_admin -d supabase --schema-only -n "$schema" 2>/dev/null \
+    in_replica "$project" pg_dump -h 127.0.0.1 -p "$(inner_port "$project")" -U supabase_admin -d supabase --schema-only -n "$schema" 2>/dev/null \
         | grep -vE '^(--|SET |SELECT pg_catalog\.set_config|\\(un)?restrict )' | sed '/^$/d' || true
     fns=$(grep -ohE 'public\.[a-z_][a-z0-9_]*[[:space:]]*\(' ../schema/"$schema"/*.sql 2>/dev/null \
         | sed -E 's/^public\.//; s/[[:space:]]*\($//' | sort -u | paste -sd, - || true)
     [ -n "$fns" ] || return 0
-    in_replica "$project" psql -U supabase_admin -d supabase -XAt -c "
+    replica_psql "$project" supabase_admin -At -c "
         SELECT pg_get_functiondef(p.oid) || E'\n-- owner ' || pg_get_userbyid(p.proowner)
                || E'\n-- acl ' || coalesce(array_to_string(p.proacl, ','), 'default')
           FROM pg_proc p
@@ -113,7 +113,7 @@ else
 fi
 
 # Not the mirrors' replica: it still has pg_graphql, which a migration drops.
-found=$(in_replica $MIG_PROJECT psql -U supabase_admin -d supabase -XAtq -v ON_ERROR_STOP=1 < ../advisor/kbve.sql)
+found=$(replica_psql $MIG_PROJECT supabase_admin -Atq -v ON_ERROR_STOP=1 < ../advisor/kbve.sql)
 if [ -z "$found" ]; then
     echo "LINT OK: no superuser function is open to PUBLIC beyond the list in advisor/kbve.sql"
 else
