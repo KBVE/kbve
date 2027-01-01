@@ -104,7 +104,7 @@ jobs:
               if: matrix.python
             - name: Restore the cargo registry
               if: matrix.rust
-              uses: actions/cache@v6
+              uses: actions/cache/restore@v6
               with:
                   path: |
                       ~/.cargo/registry/index
@@ -120,6 +120,8 @@ jobs:
             - uses: ./.github/actions/setup-rust
             - uses: ./.github/actions/setup-moon
             - run: moon setup
+            - uses: ./.github/actions/setup-sccache
+              if: matrix.rust
             - name: Lint and test
               run: xargs moon run <<< "$TARGETS"
               env:

@@ -146,6 +146,24 @@ tasks:
             cache: false
             runInCI: false
 
+    # Standing, running, stopping, turning and being hit: moon run opsz:flow -- <file> 2
+    flow:
+        command: 'cargo run -p opsz-figure --example flow --'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # One pose from sixteen sides, the bones themselves above what is painted: moon run opsz:angles -- <file> 6.6
+    angles:
+        command: 'cargo run -p opsz-figure --example angles --'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
     # The game with no window: two players, a duel, and the horde.
     smoke:
         command: 'sh smoke.sh'

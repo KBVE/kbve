@@ -9,13 +9,19 @@ const FURTHEST := 18.0
 const SCROLL := 0.03
 const AGAIN := 3.0
 const STRIKE_EVERY := 0.45
-const STRIKE_REACH := 1.9
+const STRIKE_REACH := 1.7
+## A blow asked for while another is under way is struck if it is not longer ago than this.
+const REMEMBERED := 0.35
 const TALK_REACH := 2.9
 const CLICK_REACH := 1.2
 
 var server := "ws://127.0.0.1:7985/ws"
 var called := "Operator %d" % (randi() % 1000)
 var rested := 0.0
+## Whom to strike and where, and how long that is still asked for.
+var asked := -1
+var asked_at := Vector3.INF
+var asking := 0.0
 
 @onready var link: TownLink = $Link
 @onready var town: Node3D = $Town
@@ -65,8 +71,10 @@ func _process(dt: float) -> void:
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
 	)
-	link.steer(keys.rotated(-TURN), Input.is_physical_key_pressed(KEY_SHIFT))
+	# Nobody runs through a blow, or they would be past whom they strike before it lands.
+	link.steer(keys.rotated(-TURN), Input.is_physical_key_pressed(KEY_SHIFT) and not crowd.striking())
 	var foot := link.foot()
+	_strike_when_rested(dt)
 	crowd.show_all(link.others(), foot, dt)
 	town.open_around(foot)
 	eye.position = foot + eye.basis.z * BACK
@@ -91,7 +99,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_SPACE:
-				strike(crowd.nearest("zombie", link.foot(), STRIKE_REACH))
+				strike(crowd.foe(STRIKE_REACH), Vector3.INF)
 			KEY_B:
 				crowd.change_me()
 			KEY_E:
@@ -108,15 +116,29 @@ func _click(at: Vector2) -> void:
 	)
 	if ground == null:
 		return
-	strike(crowd.nearest("zombie", ground, CLICK_REACH))
-	challenge(crowd.nearest("wild-bot", ground, CLICK_REACH))
+	var bot: int = crowd.nearest("wild-bot", ground, CLICK_REACH)
+	if bot >= 0:
+		challenge(bot)
+	else:
+		strike(crowd.nearest("zombie", ground, CLICK_REACH), ground)
 
 
-func strike(id: int) -> void:
-	if id >= 0 and rested >= STRIKE_EVERY:
-		rested = 0.0
-		crowd.swing(id)
-		link.strike(id)
+## Strikes at someone, or if at nobody then the way of `at`, as soon as the last blow is over.
+func strike(id: int, at: Vector3) -> void:
+	asked = id
+	asked_at = at
+	asking = REMEMBERED
+
+
+func _strike_when_rested(dt: float) -> void:
+	asking -= dt
+	if asking <= 0.0 or rested < STRIKE_EVERY:
+		return
+	asking = 0.0
+	rested = 0.0
+	crowd.swing(asked, asked_at)
+	if crowd.in_reach(asked, STRIKE_REACH):
+		link.strike(asked)
 
 
 func challenge(id: int) -> void:

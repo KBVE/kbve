@@ -16,7 +16,7 @@ export const MAINTAINERS = new Map([
 ]);
 
 // The workflows that run on a push to dev.
-export const ON_DEV = ['caches.yml', 'images.yml', 'dev-to-main.yml'];
+export const ON_DEV = ['caches.yml', 'compile-cache.yml', 'images.yml', 'dev-to-main.yml'];
 
 const PASSED = new Set(['success', 'skipped', 'neutral']);
 

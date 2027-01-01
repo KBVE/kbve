@@ -48,6 +48,17 @@ func _run() -> void:
 		waited += await _frame()
 	if waited < 0.1 or waited > 0.35:
 		return _end("a blow was seen to land %.2f s after it began" % waited)
+	var me: Figure = main.crowd.me
+	var tip: Vector3 = me.cast.tip(me.layer)
+	var to := hit.position - me.position
+	var off := absf(Vector2(tip.x, tip.z).angle_to(Vector2(to.x, to.z)))
+	if off > 1.0:
+		return _end("a blow landed with the blade %.1f off whom it struck" % off)
+	main.rested = main.STRIKE_EVERY - 0.2
+	main.strike(-1, me.position + Vector3.RIGHT)
+	await create_timer(0.3).timeout
+	if main.rested > 0.2:
+		return _end("a blow asked for early was forgotten")
 	main.set_process(false)
 	var ahead := 1.0
 	while not bitten:

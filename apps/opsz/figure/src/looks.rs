@@ -258,6 +258,8 @@ impl View {
     }
 }
 
+/// How long a blade is, in metres.
+pub const BLADE: f32 = 0.75;
 /// How far from straight on a view is as it was painted.
 const FLAT: f32 = 0.52;
 
@@ -470,7 +472,28 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
         ));
         if let Some(blade) = blade {
             let grip = wrist.root.lerp(HAND[far].place(&wrist, HAND[far].tip), 0.6);
-            pieces.push((fold + 0.005, SWORD, lay(grip, blade, true)));
+            // It goes before the body or behind it by where it passes the spine, and not by its hilt.
+            let way = (p[Blade] - p[HandR]).normalize_or(Vec3::Z) * BLADE;
+            let passes = (0..=8)
+                .map(|i| p[HandR] + way * i as f32 / 8.0)
+                .min_by(|a, b| {
+                    let off = |at: &Vec3| {
+                        let (foot, top) = (camera.see(middle), camera.see(p[Neck]));
+                        let up = ((camera.see(*at) - foot).dot(top - foot)
+                            / (top - foot).length_squared().max(1.0))
+                        .clamp(0.0, 1.0);
+                        camera.see(*at).distance(foot.lerp(top, up))
+                    };
+                    off(a).total_cmp(&off(b))
+                })
+                .unwrap_or(p[HandR]);
+            let trunk = (middle + p[Neck]) / 2.0;
+            let order = if camera.depth(passes) > camera.depth(trunk) {
+                (fold + 0.005).max(mid + 0.1)
+            } else {
+                (fold + 0.005).min(mid - 0.25)
+            };
+            pieces.push((order, SWORD, lay(grip, blade, true)));
         }
     }
 
