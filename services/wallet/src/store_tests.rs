@@ -12,7 +12,7 @@ use serde_json::Value;
 use tower::ServiceExt;
 
 use super::*;
-use crate::http::tests::{authed, request, token_for};
+use crate::http::tests::{authed, database_url, request, token_for};
 
 struct Shop {
     app: Router,
@@ -38,10 +38,7 @@ fn key() -> String {
 
 impl Shop {
     async fn open() -> Option<Self> {
-        let Ok(url) = std::env::var("WALLET_TEST_DATABASE_URL") else {
-            eprintln!("SKIP: WALLET_TEST_DATABASE_URL unset");
-            return None;
-        };
+        let url = database_url()?;
         let manager = AsyncDieselConnectionManager::<AsyncPgConnection>::new(&url);
         let pool = Pool::builder().max_size(2).build(manager).await.unwrap();
         let wallet = WalletClient::new(pool, None);

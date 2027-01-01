@@ -21,6 +21,7 @@ if ! docker image inspect "$image" >/dev/null 2>&1 && ! docker pull -q "$image";
 fi
 
 python3 test_test_changed.py
+python3 test_replica.py
 # The pull request that brings the migrations here has no older ones to compare with.
 if git cat-file -e "$1:schemas/sql/dbmate/migrations" 2>/dev/null; then
     names=$(./test-changed.sh --list --base "$1")
