@@ -67,6 +67,10 @@ const IDLES = [3, 9];
 const SLIDES = [0, 0.5, -0.5, 1, -1, 1.5, -1.5];
 /** How often a way round is looked for again while it is on one, in seconds. */
 export const REROUTES = 0.6;
+/** How long it stands at most, as a hunt begins, until it knows the way round what bars it, in seconds. */
+const WAITS = 0.6;
+/** How often it looks for a wall between it and whom it is near enough to bite, in seconds. */
+const LOOKS = 0.25;
 /** How long it is shaken by a blow, in seconds. */
 const SHAKEN = 0.45;
 /** How far off whom it hunts is still seen, in metres. */
@@ -104,6 +108,8 @@ export interface Land {
 	round?: Round;
 	/** How far a place is from what cannot be walked through, in metres. */
 	clearance?(at: Spot): number;
+	/** Whether a wall is between two within reach of each other. */
+	walls?(a: Vector3, b: Vector3): boolean;
 }
 
 /** Whom it may go for: the player, as null, or an ally by their number. */
@@ -157,6 +163,11 @@ export class Wolf implements Target {
 	private rest = 0;
 	private bit = false;
 	private stuck = 0;
+	/** How long it has stood for its first way in this hunt, in seconds. */
+	private stood = 0;
+	/** Until it looks for a wall again, in seconds, and whether there was one. */
+	private peers = 0;
+	private walled = false;
 	/** Whom it is after. */
 	private quarry: number | null = null;
 	/** How long that one has been out of its reach over it, in seconds. */
@@ -346,6 +357,10 @@ export class Wolf implements Target {
 		this.at.z += Math.cos(best * 0.785) * far;
 	}
 
+	private barred(them: Vector3): boolean {
+		return !!this.land.walls?.(this.at, them);
+	}
+
 	/** Where to head for `goal` from here: straight at it, or along a way round what stands between. */
 	private steer(goal: Spot, dt: number): Spot {
 		const { round } = this.land;
@@ -356,6 +371,7 @@ export class Wolf implements Target {
 		round?.look(this.at, goal, dt);
 		const way = round?.way;
 		if (!way?.length) return goal;
+		while (way.length > 1 && Math.hypot(way[0].x - this.at.x, way[0].z - this.at.z) < 0.4) way.shift();
 		for (let i = way.length - 1; i > 0; i--) if (this.land.clear(this.at, way[i])) return way[i];
 		return way[0];
 	}
@@ -481,6 +497,7 @@ export class Wolf implements Target {
 		const level = !on || low(on);
 		this.under = level || !this.hunting ? 0 : this.under + dt;
 		const off = Math.hypot(this.at.x - this.den.x, this.at.z - this.den.z);
+		if (!this.hunting) this.stood = 0;
 		// One driven home does not begin a hunt anew wherever it is struck.
 		if (!this.hunting && (this.treks || this.does !== 'home')) this.from = { x: this.at.x, z: this.at.z };
 		const astray = Math.min(off, Math.hypot(this.at.x - this.from.x, this.at.z - this.from.z)) > behavior.leash_distance;
@@ -518,7 +535,11 @@ export class Wolf implements Target {
 				if (this.playing === this.clips.get('RestToGoBackUp') && this.over) this.begin('idle');
 				break;
 			case 'howl':
-				if (them) this.face(them, TURNS.walk, dt);
+				if (them) {
+					this.face(them, TURNS.walk, dt);
+					// By the end of its howl it knows the way.
+					this.steer(them, dt);
+				}
 				if (this.over) this.begin('hunt');
 				break;
 			case 'hunt': {
@@ -531,13 +552,21 @@ export class Wolf implements Target {
 				// While it waits its turn it keeps its own place about them, and closes in for the bite.
 				const a = Math.atan2(this.at.x - them.x, this.at.z - them.z);
 				const ring = waits ? { x: them.x + Math.sin(a + 0.4 * Math.sign(round(this.place - a) || 1)) * RING, z: them.z + Math.cos(a + 0.4 * Math.sign(round(this.place - a) || 1)) * RING } : them;
-				const off = this.face(this.steer(ring, dt), TURNS.run, dt);
+				const goes = this.steer(ring, dt);
+				const close = !waits && far < BITES;
+				this.peers = close ? this.peers - dt : 0;
+				if (close && this.peers <= 0) [this.peers, this.walled] = [LOOKS, this.barred(them)];
+				const reaches = close && !this.walled;
+				// Its way may lead aside of whom it already reaches.
+				const off = this.face(reaches ? them : goes, TURNS.run, dt);
+				const stands = this.stood < WAITS && !!this.land.round?.seeks && !this.land.round.way;
+				this.stood = stands ? this.stood + dt : WAITS;
 				const toward = Math.abs(round(Math.atan2(them.x - this.at.x, them.z - this.at.z) - this.yaw));
-				if (!waits && far < BITES && toward < 0.6) this.begin('bite');
-				else if (!waits && far > LEAPS[0] && far < LEAPS[1] && toward < 0.25 && this.random() < dt * 1.5) this.begin('leap');
+				if (reaches && toward < 0.6) this.begin('bite');
+				else if (!waits && !stands && far > LEAPS[0] && far < LEAPS[1] && toward < 0.25 && this.random() < dt * 1.5 && !this.barred(them)) this.begin('leap');
 				else {
 					const near = Math.hypot(ring.x - this.at.x, ring.z - this.at.z);
-					const speed = waits ? Math.min(RUNS * 0.6, near * 2) : far < BITES ? 0 : RUNS * Math.max(0.3, 1 - Math.abs(off) / 2);
+					const speed = stands ? 0 : waits ? Math.min(RUNS * 0.6, near * 2) : reaches ? 0 : RUNS * Math.max(0.3, 1 - Math.abs(off) / 2);
 					this.go(speed, dt);
 					this.runs(speed);
 				}
@@ -555,7 +584,8 @@ export class Wolf implements Target {
 					const toward = way.clone().normalize().dot(this.ahead);
 					if (Math.abs(them.y - this.at.y) < HIGH && way.length() < BITES + 0.35 && toward > 0.5) {
 						this.bit = true;
-						bite = { harm: stats.attack * (leap ? 1.8 : 1.3), way: this.ahead, leap, who: on!.who };
+						this.settle();
+						if (!this.barred(them)) bite = { harm: stats.attack * (leap ? 1.8 : 1.3), way: this.ahead, leap, who: on!.who };
 					}
 				}
 				if (this.over) {

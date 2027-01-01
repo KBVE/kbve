@@ -4,7 +4,7 @@ import { Arm, GRIPPING } from './arms';
 import { Foe, type Blade } from './foe';
 import { DEN, HAUNT } from './den';
 import { Fray, type Fighter } from './fray';
-import { clear, clearance, path, seekPath } from './horse';
+import { clear, clearance, path, seekPath, seekReach } from './horse';
 import { swept } from './limbs';
 import { rig } from './rig.fixture';
 import { Round, Turns } from './search';
@@ -115,4 +115,63 @@ it('a wolf behind a house whose quarry changes sides leaves the old way at once 
 		expect(longest, 'frames it stood').toBeLessThan(4);
 	}
 	expect(tried).toBeGreaterThan(2);
+});
+
+it('a pack set on someone behind a house knows the way round before it runs', async () => {
+	const wolves = await rig('wolf');
+	let tried = 0;
+	for (const { block: { x, z } } of HAMLET) {
+		const across = [[0, 9], [3, 9], [6, 9], [9, 0], [9, 3], [9, 6]].flatMap(([a, b]) => [-1, 1].map((k) => [{ x: x - a * k, z: z - b * k }, { x: x + a * k, z: z + b * k }]));
+		const [from, to] = across.find(([from, to]) => clearance(from) > 2 && clearance(to) > 1 && !clear(from, to) && path(from, to)) ?? [];
+		if (!from || !to) continue;
+		tried++;
+		const all = new Turns();
+		const pack = [-1, 0, 1].map((k) => {
+			const round = new Round(seekPath, REROUTES, all);
+			const wolf = new Wolf(wolves.body(), wolves.clips, from, 0, { ground: () => 0, clear, clearance, round });
+			wolf.at.set(from.x + k, 0, from.z);
+			return { wolf, round, blind: 0, began: 0 };
+		});
+		// The first has seen them and howls, the others have only heard it.
+		(pack[0].wolf as unknown as { begin(does: string): void }).begin('howl');
+		for (const { wolf } of pack.slice(1)) wolf.rouse(0);
+		for (let t = 0; t < 5; t += TICK) {
+			all.frame();
+			for (const p of pack) {
+				const was = p.wolf.at.clone();
+				p.wolf.update(TICK, [{ at: new Vector3(to.x, 0, to.z), who: 0 }]);
+				if (!p.round.way && !clear(p.wolf.at, to) && t < 1) p.blind += p.wolf.at.distanceTo(was);
+				if (!p.began && p.wolf.at.distanceTo(was) > 1e-3) p.began = t;
+			}
+		}
+		for (const { blind, began } of pack) {
+			expect(blind, `metres run at the house at ${x}, ${z}`).toBeLessThan(0.05);
+			expect(began).toBeGreaterThan(0);
+		}
+		expect(Math.max(...pack.slice(1).map((p) => p.began)), 'when the last of those that heard it ran').toBeLessThan(0.7);
+	}
+	expect(tried).toBeGreaterThan(2);
+});
+
+it.each([
+	['their place is shut in', 2, 1.7, [0, -1], 3],
+	['their place is shut in', 7, 1.7, [-1, -1], 3],
+	['its own place is shut in', 5, 1.7, [-1, -1], 4],
+	['its own place is shut in', 7, 1.7, [1, 0], 7],
+] as const)('a wolf reaches and bites someone who stands by a house though %s (house %i)', async (_, n, off, [u, v], k) => {
+	const wolves = await rig('wolf');
+	const { block: b } = HAMLET[n];
+	const [p, q] = [u * (b.w / 2 + off), v * (b.d / 2 + off)];
+	const at = { x: b.x + p * Math.cos(b.yaw) + q * Math.sin(b.yaw), z: b.z - p * Math.sin(b.yaw) + q * Math.cos(b.yaw) };
+	const start = Array.from({ length: 12 }, (_, i) => 11 + i / 2).map((far) => ({ x: at.x + Math.sin((k * Math.PI) / 4) * far, z: at.z + Math.cos((k * Math.PI) / 4) * far })).find((s) => clearance(s) > 0.8)!;
+	const all = new Turns();
+	const wolf = new Wolf(wolves.body(), wolves.clips, { ...start }, 0, { ground: () => 0, clear, clearance, round: new Round(seekReach, REROUTES, all) });
+	wolf.at.set(start.x, 0, start.z);
+	wolf.rouse(null);
+	let bites = 0;
+	for (let t = 0; t < 25 && !bites; t += 1 / 30) {
+		all.frame();
+		bites += +!!wolf.update(1 / 30, [{ at: new Vector3(at.x, 0, at.z), who: null }]);
+	}
+	expect(bites).toBe(1);
 });

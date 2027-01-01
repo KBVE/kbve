@@ -1277,9 +1277,14 @@ const squared = (() => {
 	};
 })();
 
+/** Between which heights of feet one stands in the way. */
+const stops = (b: Block): [low: number, high: number] => [ground(b) + b.low - 2, b.front ? base(b.front) + b.high - STEP : ground(b) + 40];
 /** What is built but the village's houses, as `built` has it: each stops feet from `low` up to `high`. */
 export const solids = (): { x: number; z: number; yaw: number; w: number; d: number; low: number; high: number }[] =>
-	BLOCKS.filter((b) => b.low <= 0 && b.stead === undefined).map(({ x, z, yaw, w, d, low, high, front }) => ({ x, z, yaw, w, d, low: ground({ x, z }) + low - 2, high: front ? base(front) + high - STEP : ground({ x, z }) + 40 }));
+	BLOCKS.filter((b) => b.low <= 0 && b.stead === undefined).map((b) => {
+		const [low, high] = stops(b);
+		return { x: b.x, z: b.z, yaw: b.yaw, w: b.w, d: b.d, low, high };
+	});
 
 /** Pushes `at` `r` clear of a box. */
 function aside(b: Block, at: { x: number; z: number }, r: number): void {
@@ -1291,6 +1296,34 @@ function aside(b: Block, at: { x: number; z: number }, r: number): void {
 	if (px < pz) dx += Math.sign(dx || 1) * px;
 	else dz += Math.sign(dz || 1) * pz;
 	[at.x, at.z] = [b.x + dx * c + dz * n, b.z - dx * n + dz * c];
+}
+
+/** Whether a line from `p` to `q` goes through a box about its middle, given by half its sides. */
+function pierces(p: readonly number[], q: readonly number[], half: readonly number[]): boolean {
+	let [enter, leave] = [0, 1];
+	for (let i = 0; i < 3; i++) {
+		const way = q[i] - p[i] || 1e-9;
+		enter = Math.max(enter, (-Math.sign(way) * half[i] - p[i]) / way);
+		leave = Math.min(leave, (Math.sign(way) * half[i] - p[i]) / way);
+	}
+	return enter <= leave;
+}
+/** Whether a wall is between two within reach of each other, by the heights of feet it stops. What is round is no wall, nor is what one stands on. */
+export function walls(a: { x: number; y?: number; z: number }, b: { x: number; y?: number; z: number }): boolean {
+	const [ya, yb] = [a.y ?? ground(a), b.y ?? ground(b)];
+	const bars = (x: number, z: number, yaw: number, w: number, d: number, low: number, high: number) => {
+		const [c, n] = [Math.cos(yaw), Math.sin(yaw)];
+		const own = (p: { x: number; z: number }, y: number) => [(p.x - x) * c - (p.z - z) * n, y - (low + high) / 2, (p.x - x) * n + (p.z - z) * c];
+		return pierces(own(a, ya), own(b, yb), [w / 2, (high - low) / 2, d / 2]);
+	};
+	for (const all of [squared(a.x, a.z), squared(b.x, b.z), doors()])
+		for (const s of all) if (s.low <= 0 && !(s.stead !== undefined && (stands.has(s.stead) || waited.has(s.stead))) && bars(s.x, s.z, s.yaw, s.w, s.d, ...stops(s))) return true;
+	for (const i of plots(a.x, a.z)) {
+		const { x, z, yaw } = HAMLET[i];
+		const [c, n, foot] = [Math.cos(yaw), Math.sin(yaw), floor(i)];
+		for (const [u, v, w, d, low, high] of stands.get(i)?.plan.walls ?? []) if (bars(x + u * c + v * n, z - u * n + v * c, yaw, w, d, foot + low, foot + high)) return true;
+	}
+	return false;
 }
 
 /** Pushes `at` `r` clear of the gates that are shut. */
