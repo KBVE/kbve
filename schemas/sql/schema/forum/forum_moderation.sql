@@ -580,7 +580,12 @@ ALTER TABLE forum.attachments FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY attachments_public_read ON forum.attachments
     FOR SELECT TO anon, authenticated
-    USING (TRUE);
+    USING (
+        (parent_kind = 'thread' AND EXISTS (SELECT 1 FROM forum.threads t WHERE t.id = parent_id))
+        OR (parent_kind = 'comment' AND EXISTS (SELECT 1 FROM forum.comments c WHERE c.id = parent_id))
+        OR (parent_kind = 'space' AND EXISTS (SELECT 1 FROM forum.spaces s WHERE s.id::TEXT = parent_id))
+        OR parent_kind = 'user'
+    );
 
 -- Writes through forum.service_attach_media / service_delete_attachment
 -- (service_role). Table-level REVOKE makes the RPC the single mutation

@@ -203,7 +203,10 @@ ALTER TABLE forum.reactions FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY reactions_public_read ON forum.reactions
     FOR SELECT TO anon, authenticated
-    USING (TRUE);
+    USING (
+        (parent_kind = 'thread' AND EXISTS (SELECT 1 FROM forum.threads t WHERE t.id = parent_id))
+        OR (parent_kind = 'comment' AND EXISTS (SELECT 1 FROM forum.comments c WHERE c.id = parent_id))
+    );
 
 -- Writes through forum.service_toggle_reaction (service_role).
 -- No author INSERT/DELETE policy: REVOKE on the table makes the RPC
@@ -353,7 +356,7 @@ ALTER TABLE forum.auction_bids FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY auction_bids_public_read ON forum.auction_bids
     FOR SELECT TO anon, authenticated
-    USING (TRUE);
+    USING (EXISTS (SELECT 1 FROM forum.threads t WHERE t.id = thread_id));
 
 -- Writes through service_place_bid RPC.
 
