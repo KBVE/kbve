@@ -1,0 +1,10 @@
+# Apart from arc-runners: whoever can start a pod beside this runner can take its
+# account, and that account may change the database.
+apiVersion: v1
+kind: Namespace
+metadata:
+    name: arc-dbmate
+    labels:
+        pod-security.kubernetes.io/enforce: restricted
+        pod-security.kubernetes.io/audit: restricted
+        pod-security.kubernetes.io/warn: restricted

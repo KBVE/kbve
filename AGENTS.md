@@ -14,7 +14,7 @@ KBVE is moving here from a private GitLab repo, one piece at a time
 | What | Until it moves |
 | --- | --- |
 | Most images the cluster runs | Manifests that name `registry.gitlab.com` still pull from it. Moving one to ghcr.io is its own PR: see [live-move](docs/plans/live-move/README.md), step 4 |
-| Database migrations | Merging one here does not apply it. A maintainer copies it to GitLab and applies it there |
+| Database migrations | Merging one here does not apply it. For now a maintainer copies it to GitLab and applies it there; [`migrations-prod.yml`](kube/github/dbmate-runner/README.md) replaces that once it is turned on |
 | Windmill scripts, the SQL drift check | They run from GitLab's copy |
 
 To see which folders have moved:

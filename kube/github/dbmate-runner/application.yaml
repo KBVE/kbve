@@ -1,0 +1,47 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: arc-dbmate
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/github/dbmate-runner/manifests
+        argocd.argoproj.io/sync-wave: '1'
+        kbve.com/source-path: kube/github/dbmate-runner
+        kbve.com/manifest-path: kube/github/dbmate-runner
+        kbve.com/application-file: kube/github/dbmate-runner/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: ci-cd
+        kbve.com/stack: github-actions
+spec:
+    project: platform
+    sources:
+        - repoURL: ghcr.io/actions/actions-runner-controller-charts
+          targetRevision: 0.15.1
+          chart: gha-runner-scale-set
+          helm:
+              releaseName: arc-dbmate
+              valueFiles:
+                  - $values/kube/github/dbmate-runner/manifests/values.yaml
+        - repoURL: https://github.com/KBVE/kbve.git
+          targetRevision: main
+          ref: values
+        - repoURL: https://github.com/KBVE/kbve.git
+          targetRevision: main
+          path: kube/github/dbmate-runner/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: arc-dbmate
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            - CreateNamespace=true
+            - ServerSideApply=true
+        retry:
+            limit: 3
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

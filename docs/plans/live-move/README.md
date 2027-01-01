@@ -120,7 +120,8 @@ Pull request code must never reach these. Each needs a runner or an operator
 inside the cluster that only ever runs reviewed code from `main`.
 
 - [ ] Database migrations: show the status, then wait for a person to approve
-      the run, as GitLab does now. Until this works, keep applying them from
+      the run, as GitLab does now. `migrations-prod.yml` does this on a runner of
+      its own; `kube/github/dbmate-runner/README.md` has the steps to turn it on. Until this works, keep applying them from
       GitLab, and copy each new migration there first.
 - [ ] Windmill: the same way, plan first and then ship.
 - [ ] The SQL drift check: clone from here, which needs no token, and open its

@@ -18,7 +18,7 @@ metadata:
         policies.kyverno.io/severity: high
         policies.kyverno.io/description: >-
             Restricts Jobs created in the kilobase namespace by the
-            gitlab-ci-dbmate ServiceAccount (the dbmate CI jobs) to ones that match the
+            gitlab-ci-dbmate and github-dbmate ServiceAccounts (the dbmate CI jobs) to ones that match the
             dbmate-runner contract: must use the dbmate-runner
             ServiceAccount, must drop ALL capabilities, must run as
             non-root with a read-only rootfs, and must mount only the
@@ -51,10 +51,11 @@ spec:
     # namespace and silently killed the backup-watchdog /
     # backup-restore-test CronJobs (#16009).
     matchConditions:
-        - name: gitlab-ci-dbmate
+        - name: dbmate-ci-account
           expression: >-
-              request.userInfo.username ==
-              'system:serviceaccount:gitlab-ci:gitlab-ci-dbmate'
+              request.userInfo.username in
+              ['system:serviceaccount:gitlab-ci:gitlab-ci-dbmate',
+              'system:serviceaccount:arc-dbmate:github-dbmate']
         # Skip CNPG operator-managed Jobs (backups, restores) so we don't
         # break the database itself. They live in cnpg-system but
         # operator-spawned Jobs land in kilobase under the CNPG owner
