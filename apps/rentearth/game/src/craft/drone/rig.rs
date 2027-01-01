@@ -39,7 +39,7 @@ pub(super) fn model_fetched() -> bool {
 pub(super) fn load(mut commands: Commands, assets: Res<AssetServer>) {
     if !model_fetched() {
         warn!(
-            "{MODEL} is missing or an LFS pointer; `git lfs pull -I 'apps/rentearth/game/assets/drones/**'` \
+            "{MODEL} is missing or an LFS pointer; `git lfs pull -I 'apps/rentearth/game/assets/drones/**' -X ''` \
              fetches it, `bake/export_drone.sh` makes it. No drone until then."
         );
         return;

@@ -8,7 +8,7 @@
     uv run --script apps/rareicon/game/tools/pack_adventurer.py [<characters.aseprite>]
 
 Reads `sheets/adventurer/characters.aseprite` (LFS: `git lfs pull -I
-'apps/rareicon/game/sheets/adventurer/**'`) unless given another. Needs
+'apps/rareicon/game/sheets/adventurer/**' -X ''`) unless given another. Needs
 `aseprite` on PATH. Writes `assets/adventurer/body.png`: a row a facing,
 clockwise from south, for idle, then walk, then run, then pickup. Prints the
 ground row the npcdb row must carry, and refuses art that has grown past the

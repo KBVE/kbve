@@ -308,8 +308,9 @@ class PrePush(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if k != "KBVE_AGENT_ROLE"}
         if role:
             env["KBVE_AGENT_ROLE"] = role
-        # Only git, cat and sh are on the PATH, so an allowed push ends at the git-lfs check (exit 2)
-        # after every refusal has run, whether or not the host has git-lfs: a CI runner image does.
+        # Only git, cat and sh are on the PATH, so an allowed push ends at the git-lfs check after
+        # every refusal has run, whether or not the host has git-lfs: a CI runner image does. That
+        # check ends at 2 here, as self.repo has no tools/hooks/no-lfs-changes.sh to clear the push.
         bin_ = Path(self.tmp, "bin")
         if not bin_.exists():
             bin_.mkdir()
@@ -373,6 +374,49 @@ class PrePush(unittest.TestCase):
         # A checkout without tools/hooks still gets husky's own steps.
         (self.repo / "tools/hooks/pre-push").unlink()
         self.assertEqual(self.push("worker", "refs/heads/dev", self.new, self.old, hook=hook), 2)
+
+    def commit(self, **files):
+        for name, text in files.items():
+            (self.repo / name.replace("_", ".")).write_text(text)
+        git("add", "-A", cwd=self.repo)
+        git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "d", cwd=self.repo)
+        return git("rev-parse", "HEAD", cwd=self.repo)
+
+    def test_without_git_lfs_only_a_push_of_lfs_files_is_refused(self):
+        hooks = self.repo / "tools/hooks"
+        hooks.mkdir(parents=True)
+        for name in ("pre-push", "no-lfs-changes.sh"):
+            shutil.copy(HERE / name, hooks / name)
+        husky = HERE.parents[1] / ".husky/pre-push"
+        ways = [None] + ([["sh", "-e", str(husky)]] if husky.exists() else [])
+        (self.repo / ".gitattributes").write_text("*.glb filter=lfs diff=lfs merge=lfs -text\n")
+        # No filter runs: what matters is the attribute, not what the blob holds.
+        for key in ("clean", "smudge", "process"):
+            git("config", f"filter.lfs.{key}", "", cwd=self.repo)
+        git("config", "filter.lfs.required", "false", cwd=self.repo)
+
+        def ends(sha, want, why):
+            for hook in ways:
+                self.assertEqual(self.push(None, "refs/heads/x", sha, "0" * 40, hook=hook), want, (why, hook))
+
+        old = self.commit(old_glb="pointer")
+        ends(old, 2, "adds an LFS file")
+        git("update-ref", "refs/remotes/origin/dev", old, cwd=self.repo)
+        source = self.commit(a_txt="source")
+        ends(source, 0, "source only, over LFS files a remote has")
+        ends("0" * 40, 0, "deletes a branch")
+        ends("1" * 40, 2, "a commit git cannot read")
+        (self.repo / "old.glb").unlink()
+        ends(self.commit(), 0, "deletes an LFS file")
+        self.commit(new_glb="pointer")
+        (self.repo / "new.glb").unlink()
+        ends(self.commit(), 2, "an LFS file in an earlier commit of the push")
+        git("checkout", "-q", "-b", "side", source, cwd=self.repo)
+        side = self.commit(b_txt="side")
+        git("checkout", "-q", "-b", "merged", source, cwd=self.repo)
+        self.commit(c_txt="other")
+        git("-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", "--no-edit", side, cwd=self.repo)
+        ends(git("rev-parse", "HEAD", cwd=self.repo), 0, "a merge of source")
 
 
 @unittest.skipUnless(shutil.which("git") and shutil.which("sh"), "needs git and sh")

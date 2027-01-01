@@ -415,7 +415,7 @@ pub fn read_at(file: &str) -> Option<SceneData> {
         Err(error) => {
             warn!(
                 "scene: {} not read ({error}); `bake/export_city.sh` makes it, \
-                 `git lfs pull -I 'apps/rentearth/game/assets/{folder}/**'` fetches it",
+                 `git lfs pull -I 'apps/rentearth/game/assets/{folder}/**' -X ''` fetches it",
                 dir.display()
             );
             return None;
@@ -429,7 +429,7 @@ pub fn read_at(file: &str) -> Option<SceneData> {
     {
         warn!(
             "scene: {folder}'s pieces are LFS pointers; \
-             `git lfs pull -I 'apps/rentearth/game/assets/{folder}/**'` fetches them \
+             `git lfs pull -I 'apps/rentearth/game/assets/{folder}/**' -X ''` fetches them \
              (`git lfs checkout` after a pull). Not drawn until then."
         );
         return None;

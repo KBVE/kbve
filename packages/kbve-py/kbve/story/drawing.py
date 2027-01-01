@@ -46,7 +46,7 @@ def dna(who):
         sys.exit(f"{who}: no DNA in any of {[p for p in places if p]}")
     # A pointer is a few hundred bytes of text, and reads as a broken DNA.
     if os.path.getsize(found) < 4096:
-        sys.exit(f"{who}: {found} is a git-lfs pointer; git lfs pull -I it")
+        sys.exit(f"{who}: {found} is a git-lfs pointer; git lfs pull -I '<its path in the repo>' -X ''")
     return found
 
 
