@@ -2644,8 +2644,8 @@ dependencies = [
  "futures-util",
  "js-sys",
  "kbve-proto",
- "prost 0.14.4",
- "prost-types 0.14.4",
+ "prost 0.14.6",
+ "prost-types 0.14.6",
  "serde",
  "serde_json",
  "tokio",
@@ -2835,7 +2835,7 @@ dependencies = [
  "bevy_quests",
  "bevy_skills",
  "kbve-registry",
- "prost 0.14.4",
+ "prost 0.14.6",
  "rand 0.10.2",
  "rand_chacha 0.10.0",
  "serde",
@@ -3283,8 +3283,8 @@ dependencies = [
  "bevy",
  "bevy_inventory",
  "kbve-proto",
- "prost 0.14.4",
- "prost-types 0.14.4",
+ "prost 0.14.6",
+ "prost-types 0.14.6",
  "serde",
  "serde_json",
 ]
@@ -3295,7 +3295,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "kbve-proto",
- "prost 0.14.4",
+ "prost 0.14.6",
  "serde",
  "serde_json",
  "ulid",
@@ -3393,7 +3393,7 @@ version = "0.1.1"
 dependencies = [
  "bevy",
  "kbve-proto",
- "prost 0.14.4",
+ "prost 0.14.6",
  "serde",
  "serde_json",
 ]
@@ -3491,7 +3491,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "kbve-proto",
- "prost 0.14.4",
+ "prost 0.14.6",
  "serde",
  "serde_json",
  "ulid",
@@ -3653,7 +3653,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "kbve-proto",
- "prost 0.14.4",
+ "prost 0.14.6",
  "serde",
  "serde_json",
  "ulid",
@@ -3958,7 +3958,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "kbve-proto",
- "prost 0.14.4",
+ "prost 0.14.6",
  "serde",
  "serde_json",
 ]
@@ -6651,7 +6651,7 @@ dependencies = [
  "kbve-proto",
  "lru 0.18.1",
  "poise",
- "prost 0.14.4",
+ "prost 0.14.6",
  "rand 0.10.2",
  "rand_chacha 0.10.0",
  "reqwest 0.13.4",
@@ -8580,9 +8580,9 @@ dependencies = [
 
 [[package]]
 name = "glamx"
-version = "0.3.0"
+version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9847f980afb0628849bcd6a406cdffd29eb9d53fca83e1646005901a9acd4c5c"
+checksum = "28d74079318e3a077bd3d15faa90fde24fa37bb9f157f92f853e6019a15fd413"
 dependencies = [
  "approx",
  "glam 0.33.12",
@@ -10250,8 +10250,8 @@ dependencies = [
  "lru 0.18.1",
  "metrics",
  "papaya",
- "prost 0.14.4",
- "prost-types 0.14.4",
+ "prost 0.14.6",
+ "prost-types 0.14.6",
  "regex",
  "reqwest 0.13.4",
  "rustc-hash 2.1.3",
@@ -10442,8 +10442,8 @@ dependencies = [
  "jsonwebtoken",
  "lru 0.18.1",
  "mime_guess",
- "prost 0.14.4",
- "prost-types 0.14.4",
+ "prost 0.14.6",
+ "prost-types 0.14.6",
  "reqwest 0.13.4",
  "rust-embed",
  "rustls 0.23.42",
@@ -10872,9 +10872,9 @@ name = "kbve-proto"
 version = "0.1.0"
 dependencies = [
  "bytes",
- "prost 0.14.4",
+ "prost 0.14.6",
  "prost-reflect",
- "prost-types 0.14.4",
+ "prost-types 0.14.6",
  "schemars 1.2.1",
  "serde",
  "serde_json",
@@ -10888,8 +10888,8 @@ name = "kbve-protoc-gen-prost"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "prost 0.14.4",
- "prost-types 0.14.4",
+ "prost 0.14.6",
+ "prost-types 0.14.6",
  "protoc-gen-prost",
 ]
 
@@ -10900,9 +10900,9 @@ dependencies = [
  "kbve-i18n",
  "kbve-proto",
  "kinetree",
- "prost 0.14.4",
+ "prost 0.14.6",
  "prost-reflect",
- "prost-types 0.14.4",
+ "prost-types 0.14.6",
  "serde",
  "serde_json",
  "ulid",
@@ -15742,12 +15742,12 @@ dependencies = [
 
 [[package]]
 name = "prost"
-version = "0.14.4"
+version = "0.14.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "528ac67416ff8646872a3c02cad9cc4ee5dc9f9540c9b10771855c95cb2e5ae1"
+checksum = "3ef0b569d1d907ab3a28596aee62cf1f61dacb0529a4bedcd8e7460e2d5228b4"
 dependencies = [
  "bytes",
- "prost-derive 0.14.4",
+ "prost-derive 0.14.6",
 ]
 
 [[package]]
@@ -15772,17 +15772,17 @@ dependencies = [
 
 [[package]]
 name = "prost-build"
-version = "0.14.4"
+version = "0.14.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "03da047801ff44bb6a4d407d4860c05fd70bb81714e6b2f3812603d5b145b042"
+checksum = "b6e4d69d0fa3e7f6f9cf6b53a0e83e4fc99ba3586f65ce166cff30bd13bb4ad2"
 dependencies = [
  "heck 0.5.0",
  "itertools 0.14.0",
  "log",
  "multimap",
  "petgraph 0.8.3",
- "prost 0.14.4",
- "prost-types 0.14.4",
+ "prost 0.14.6",
+ "prost-types 0.14.6",
  "regex",
  "tempfile",
 ]
@@ -15802,9 +15802,9 @@ dependencies = [
 
 [[package]]
 name = "prost-derive"
-version = "0.14.4"
+version = "0.14.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b570b25f7617e43d59005d0990ccb79e950a423952cea19671b7a876da390adf"
+checksum = "1ad9c5423459fa2f729b8d9235fab810aa29628b171467744fc86d21460ad70d"
 dependencies = [
  "anyhow",
  "itertools 0.14.0",
@@ -15820,8 +15820,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "01b80ea363c31af2de2b92e3c07ed1156628f7838c4afb4df75ee78a37fedbd1"
 dependencies = [
  "base64 0.22.1",
- "prost 0.14.4",
- "prost-types 0.14.4",
+ "prost 0.14.6",
+ "prost-types 0.14.6",
  "serde",
  "serde-value",
 ]
@@ -15837,11 +15837,11 @@ dependencies = [
 
 [[package]]
 name = "prost-types"
-version = "0.14.4"
+version = "0.14.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f94967dc7688f3054c7fac87473ffae4cc4c3904800e2d9f5b857246d8963b0a"
+checksum = "f29a7c4c7a84cef41a53d338a2d10d4f1b043ea5c3dde26db22ee2c9c1b1c75b"
 dependencies = [
- "prost 0.14.4",
+ "prost 0.14.6",
 ]
 
 [[package]]
@@ -15913,9 +15913,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4018e7b5e3a213d241d79a0ef43a442a17dc23dcdd5b81b0c42b2549197897fd"
 dependencies = [
  "once_cell",
- "prost 0.14.4",
- "prost-build 0.14.4",
- "prost-types 0.14.4",
+ "prost 0.14.6",
+ "prost-build 0.14.6",
+ "prost-types 0.14.6",
  "regex",
 ]
 
@@ -15924,7 +15924,7 @@ name = "psx-client"
 version = "0.1.0"
 dependencies = [
  "kbve-proto",
- "prost 0.14.4",
+ "prost 0.14.6",
  "psx-sim",
  "wasm-bindgen",
 ]
@@ -15949,7 +15949,7 @@ dependencies = [
  "futures-util",
  "jedi",
  "kbve-proto",
- "prost 0.14.4",
+ "prost 0.14.6",
  "psx-client",
  "psx-sim",
  "reqwest 0.13.4",
@@ -16417,7 +16417,7 @@ dependencies = [
  "once_cell",
  "parking_lot_core",
  "postcard",
- "prost 0.14.4",
+ "prost 0.14.6",
  "rareicon-server",
  "rareicon_world",
  "raw-window-handle",
@@ -16500,8 +16500,8 @@ dependencies = [
  "kbve-registry",
  "log",
  "once_cell",
- "prost 0.14.4",
- "prost-types 0.14.4",
+ "prost 0.14.6",
+ "prost-types 0.14.6",
  "serde",
 ]
 
@@ -16800,7 +16800,7 @@ dependencies = [
  "kbve-registry",
  "naga",
  "polyanya",
- "prost 0.14.4",
+ "prost 0.14.6",
  "ruzstd",
  "serde",
  "serde_json",
@@ -17175,8 +17175,8 @@ dependencies = [
  "kube",
  "lapin",
  "metrics",
- "prost 0.14.4",
- "prost-types 0.14.4",
+ "prost 0.14.6",
+ "prost-types 0.14.6",
  "rustls 0.23.42",
  "serde",
  "serde_json",
@@ -18416,7 +18416,7 @@ dependencies = [
  "http 1.4.2",
  "jiff 1.1.1",
  "kbve-proto",
- "prost 0.14.4",
+ "prost 0.14.6",
  "regex",
  "serde",
  "serde_json",
@@ -18553,7 +18553,7 @@ dependencies = [
  "kbve-proto",
  "kbve-registry",
  "postcard",
- "prost 0.14.4",
+ "prost 0.14.6",
  "serde",
  "serde_json",
  "sha2 0.11.0",
@@ -20636,7 +20636,7 @@ version = "0.14.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fcfab99db777fba2802f0dfa861d1628d1ae916fb199d29819941f139ae85082"
 dependencies = [
- "prost 0.14.4",
+ "prost 0.14.6",
  "tokio",
  "tokio-stream",
  "tonic 0.14.6",
@@ -20650,7 +20650,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "50849f68853be452acf590cde0b146665b8d507b3b8af17261df47e02c209ea0"
 dependencies = [
  "bytes",
- "prost 0.14.4",
+ "prost 0.14.6",
  "tonic 0.14.6",
 ]
 
@@ -20660,8 +20660,8 @@ version = "0.14.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "acccd136a4bf19810a1fde9c74edc6129b42a66b44d0c1c8aaa67aeb49a146a7"
 dependencies = [
- "prost 0.14.4",
- "prost-types 0.14.4",
+ "prost 0.14.6",
+ "prost-types 0.14.6",
  "tokio",
  "tokio-stream",
  "tonic 0.14.6",
@@ -21180,7 +21180,7 @@ dependencies = [
  "genawaiter",
  "http 1.4.2",
  "libc",
- "prost 0.14.4",
+ "prost 0.14.6",
  "roaring",
  "serde",
  "serde_json",
@@ -21508,7 +21508,7 @@ dependencies = [
  "criterion",
  "kbve-proto",
  "proptest",
- "prost 0.14.4",
+ "prost 0.14.6",
  "rusqlite",
  "serde",
  "tempfile",
