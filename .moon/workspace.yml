@@ -148,8 +148,6 @@ projects:
         # The building kit: town and building pieces rendered in Blender and
         # pixelled into the atlas the rareicon game reads.
         kit: 'tools/kit'
-        # Props the games share, built from short scripts.
-        marmor: 'tools/marmor'
         # The pictures of items, exported from their Aseprite sources.
         item-art: 'tools/item-art'
 

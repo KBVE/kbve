@@ -28,7 +28,6 @@ packages:
     - 'packages/proto-zod'
     - 'packages/tauri'
     - 'packages/ui'
-    - 'tools/marmor'
 
 # Versions the members share: a member writes `"zod": "catalog:"`. Add an entry
 # when a member needs it, at the version GitLab has. react and vite are also in
@@ -92,7 +91,6 @@ catalog:
     zod: ^4.5.4
     '@astrojs/markdown-remark': ^7.4.0
     '@playwright/test': ^1.64.1
-    marmor-3d: 0.8.0
 
 minimumReleaseAge: 2880
 nodeLinker: hoisted
