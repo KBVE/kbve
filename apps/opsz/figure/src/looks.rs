@@ -5,6 +5,7 @@ use std::f32::consts::{FRAC_PI_2, FRAC_PI_3, PI};
 use glam::{Vec2, Vec3};
 
 use crate::draw::*;
+use crate::head::{HAIR_LIT, Head};
 use crate::rig::{ARMS, Bone, LEGS, Pose};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -138,14 +139,38 @@ pub const SCHEMES: [Scheme; 6] = [
     ],
 ];
 
+/// A colour, a part of the way to white.
+fn lighter(rgb: u32, part: u32) -> u32 {
+    [16, 8, 0].iter().fold(0, |all, at| {
+        let light = (rgb >> at) & 255;
+        all | (light + (255 - light) / part) << at
+    })
+}
+
 /// Every scheme, a row each, as RGBA: the colours of each part in turn.
 pub fn palette() -> Vec<u8> {
     let mut out = Vec::new();
     for scheme in SCHEMES {
-        for part in scheme {
+        for (i, part) in scheme.into_iter().enumerate() {
             for color in 0..COLORS {
                 let own = part.iter().find(|(c, _)| *c == color).map(|(_, rgb)| *rgb);
-                let rgb = own.or(ART.get(color).copied()).unwrap_or(0);
+                let mut rgb = own.or(ART.get(color).copied()).unwrap_or(0);
+                // The air a blade went through is paler than the blade.
+                if i == Part::Gear as usize && (AIR..AIR + 3).contains(&(color as u8)) {
+                    let blade = part
+                        .iter()
+                        .find(|(c, _)| *c == 11)
+                        .map_or(ART[11], |(_, rgb)| *rgb);
+                    rgb = [blade, lighter(blade, 2), lighter(blade, 1)][color - AIR as usize];
+                }
+                // Hair in the light is that of its own colour.
+                if i == Part::Head as usize && color == HAIR_LIT as usize {
+                    let hair = part
+                        .iter()
+                        .find(|(c, _)| *c == 3)
+                        .map_or(ART[3], |(_, rgb)| *rgb);
+                    rgb = lighter(hair, 5);
+                }
                 out.extend_from_slice(&rgb.to_be_bytes()[1..]);
                 out.push(255);
             }
@@ -208,7 +233,7 @@ impl View {
             .unwrap_or(Self::of(facing))
     }
 
-    fn trunk(self) -> &'static Trunk {
+    pub(crate) fn trunk(self) -> &'static Trunk {
         match self.side {
             Side::Front => &FRONT,
             Side::Flank => &SIDE,
@@ -275,6 +300,29 @@ impl Wear {
     };
 }
 
+/// The shape of a body, against the one the art was painted for. Face and legs are everyone's.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Build {
+    /// How broad the chest is, and how thick the arms.
+    pub chest: f32,
+    pub arms: f32,
+    /// With a man's trunk and short hair.
+    pub male: bool,
+}
+
+impl Build {
+    pub const FEMALE: Build = Build {
+        chest: 1.0,
+        arms: 1.0,
+        male: false,
+    };
+    pub const MALE: Build = Build {
+        chest: 1.13,
+        arms: 1.12,
+        male: true,
+    };
+}
+
 /// Everything there is to know of someone to draw them.
 pub struct Stance {
     pub look: Look,
@@ -282,9 +330,12 @@ pub struct Stance {
     pub yaw: f32,
     /// Which way the head has turned.
     pub gaze: f32,
+    /// What the eyes and the hair are about.
+    pub face: Head,
     /// Whether their eyes glow.
     pub lit: bool,
     pub wear: Wear,
+    pub build: Build,
     pub view: View,
 }
 
@@ -295,11 +346,13 @@ impl Stance {
             pose,
             yaw,
             gaze: yaw,
+            face: Head::default(),
             lit: false,
             wear: Wear {
                 blade: false,
                 ..Wear::ALL
             },
+            build: Build::FEMALE,
             view: View::after(None, yaw),
         }
     }
@@ -325,8 +378,10 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
         pose: p,
         yaw,
         gaze,
+        face,
         lit,
         wear,
+        build,
         view,
     } = stance;
     let camera = Camera::new(*yaw);
@@ -336,8 +391,10 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
     let wide = view.wide(turned);
     let lay = |root: Vec2, (along, long): (Vec2, f32), worn: bool| Lay {
         bare: !worn,
+        male: build.male,
         ..Lay::new(root, along, long, over)
     };
+    let broad = |lay: Lay, wide: f32| Lay { wide, ..lay };
     let mut pieces: Vec<(f32, Piece, Lay)> = Vec::with_capacity(18);
 
     let middle = (p[ThighL] + p[ThighR]) / 2.0;
@@ -349,18 +406,12 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
         wear.trousers,
     );
     let coat = lay(trunk.hips.place(&hips, trunk.hips.tip), spine, wear.coat);
-    let broad = |lay: Lay, wide: f32| Lay { wide, ..lay };
     pieces.push((mid + 0.04, trunk.hips, broad(hips, wide.1)));
-    pieces.push((mid + 0.09, trunk.coat, broad(coat, wide.0)));
+    pieces.push((mid + 0.09, trunk.coat, broad(coat, wide.0 * build.chest)));
 
     // The living keep their heads up and their eyes ahead.
     let level = if *look == Look::Zombie { 0.0 } else { 1.5 };
     let nod = aim(&camera, p[Head], p[Crown], 1.0).0;
-    let face = if *lit || *look == Look::Zombie {
-        HEAD_LIT
-    } else {
-        HEAD
-    };
     let mut head = lay(
         coat.put(joint(turned, |t| t.coat.off(t.coat.tip))),
         (
@@ -369,13 +420,17 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
         ),
         true,
     );
-    // Their own hair hangs to the same side of them whichever way they look.
-    let look_at = Camera::new(*gaze).facing;
-    head.over = look_at.cos() < 0.0;
-    head.face = Some(look_at);
+    head.over = false;
+    head.head = Some(crate::head::Head {
+        facing: Camera::new(*gaze).facing,
+        lit: *lit || *look == Look::Zombie,
+        short: build.male,
+        dead: *look == Look::Zombie,
+        ..*face
+    });
     // Hung forward and seen from behind, a head is beyond the shoulders.
     let hung = behind && camera.depth(p[Head]) < camera.depth(p[Spine1]) - 0.12;
-    pieces.push((mid + if hung { 0.05 } else { 0.2 }, face, head));
+    pieces.push((mid + if hung { 0.05 } else { 0.2 }, HEAD, head));
 
     // Facing left, the left side is the near one. The hips may twist the other way, but the art does not.
     let left_near = !over;
@@ -383,12 +438,17 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
         let far = usize::from((i == 0) != left_near);
         let depth = |at: Vec3| camera.depth(at) + if far == 1 { -0.03 } else { 0.03 };
         let sleeve = lay(
-            coat.put(joint(turned, |t| t.coat.off(t.shoulders[far]))),
+            // Arms hang further out from a broader chest.
+            coat.put(joint(turned, |t| t.coat.off(t.shoulders[far])) * Vec2::new(1.0, build.chest)),
             aim(&camera, p[upper], p[lower], 0.2),
             wear.coat,
         );
+        let sleeve = broad(sleeve, build.arms);
         let elbow = UPPERARM[far].place(&sleeve, UPPERARM[far].tip);
-        let fore = lay(elbow, aim(&camera, p[lower], p[hand], 0.2), true);
+        let fore = broad(
+            lay(elbow, aim(&camera, p[lower], p[hand], 0.2), true),
+            build.arms,
+        );
         let blade = (hand == HandR && wear.blade).then(|| aim(&camera, p[HandR], p[Blade], 0.25));
         // A fist goes round a hilt, as far as a wrist lets it, and not along it.
         let along = blade.map_or(fore.along, |(way, _)| {
@@ -399,6 +459,7 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
             (along, 1.0),
             true,
         );
+        let wrist = broad(wrist, build.arms);
         let fold = depth((p[lower] + p[hand]) / 2.0);
         pieces.push((fold, FOREARM[far], fore));
         pieces.push((fold + 0.01, HAND[far], wrist));
@@ -509,12 +570,13 @@ mod tests {
     #[test]
     fn a_face_is_seen_from_before_and_not_from_behind() {
         let pose = Clip::Idle.at(0.0);
+        // Lit skin, lips and eyes. A nape is in the shade of the hair.
         let skin = |yaw: f32| {
             let cell = dress(&Stance::new(Look::Operative, pose, yaw));
-            cell.0.iter().filter(|c| matches!(**c, 7 | 8)).count()
+            cell.0.iter().filter(|c| matches!(**c, 5 | 8 | 9)).count()
         };
         assert!(skin(TURN) > 60);
-        assert!(skin(TURN + PI / 2.0) > 60);
+        assert!(skin(TURN + PI / 2.0) > 60, "{}", skin(TURN + PI / 2.0));
         assert_eq!(skin(TURN + PI), 0);
     }
 
@@ -542,6 +604,24 @@ mod tests {
                 assert!(left * camera.right.x > 0.0, "facing {}", camera.facing);
             }
         }
+    }
+
+    #[test]
+    fn a_man_differs_from_a_woman_above_the_waist_only() {
+        let pixels = |build: Build, part: Part| {
+            let mut stance = Stance::new(Look::Operative, Clip::Idle.at(0.0), TURN - 0.5);
+            stance.build = build;
+            let of = |c: u8| c as usize / COLORS == part as usize;
+            let cell = dress(&stance);
+            cell.0
+                .iter()
+                .map(|c| if of(*c) { *c } else { 0 })
+                .collect::<Vec<_>>()
+        };
+        let differ = |part| pixels(Build::FEMALE, part) != pixels(Build::MALE, part);
+        assert!(differ(Part::Head) && differ(Part::Coat));
+        let low = |build| pixels(build, Part::Legs).split_off(WIDTH * 179);
+        assert!(low(Build::FEMALE) == low(Build::MALE));
     }
 
     #[test]

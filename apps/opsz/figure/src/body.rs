@@ -40,6 +40,32 @@ const TORSO_BACK: Outline = &[
     [250.0, 884.0, 954.0],
     [306.0, 873.0, 963.0],
 ];
+/// The same of a man, who is straighter from his arms down.
+const MALE_FRONT: Outline = &[
+    [229.0, 183.0, 209.0],
+    [250.0, 181.0, 211.0],
+    [264.0, 146.0, 252.0],
+    [300.0, 149.0, 249.0],
+    [340.0, 157.0, 242.0],
+    [396.0, 162.0, 238.0],
+    [414.0, 160.0, 240.0],
+];
+const MALE_SIDE: Outline = &[
+    [117.0, 650.0, 676.0],
+    [146.0, 648.0, 678.0],
+    [162.0, 642.0, 702.0],
+    [205.0, 640.0, 708.0],
+    [260.0, 646.0, 704.0],
+    [309.0, 646.0, 703.0],
+];
+const MALE_BACK: Outline = &[
+    [126.0, 901.0, 929.0],
+    [146.0, 899.0, 931.0],
+    [162.0, 864.0, 972.0],
+    [200.0, 868.0, 968.0],
+    [250.0, 878.0, 960.0],
+    [306.0, 880.0, 956.0],
+];
 const HIPS_FRONT_SHAPE: Outline = &[
     [421.0, 166.0, 248.0],
     [436.0, 156.0, 257.0],
@@ -165,11 +191,20 @@ fn lit(off: f32, far: bool, shade: u8, plain: u8) -> u8 {
 
 /// What is under the clothes at a point of the art.
 pub fn bare(at: Vec2) -> u8 {
+    under(at, [TORSO_FRONT, TORSO_SIDE, TORSO_BACK])
+}
+
+/// What is under a man's.
+pub fn bare_male(at: Vec2) -> u8 {
+    under(at, [MALE_FRONT, MALE_SIDE, MALE_BACK])
+}
+
+fn under(at: Vec2, [front, side, back]: [Outline; 3]) -> u8 {
     let skin = |off: f32, far: bool| paint(Part::Arm, lit(off, far, SHADE, SKIN));
     let cloth = |off: f32, far: bool| paint(Part::Arm, lit(off, far, CLOTH_SHADE, CLOTH));
     for (torso, middle, neck, arms, low) in [
-        (TORSO_FRONT, 198.0, 262.0, 300.0, 22.0),
-        (TORSO_BACK, 917.0, 160.0, 196.0, 10.0),
+        (front, 198.0, 262.0, 300.0, 22.0),
+        (back, 917.0, 160.0, 196.0, 10.0),
     ] {
         if let Some(part) = across(torso, at) {
             let off = part * 2.0 - 1.0;
@@ -180,7 +215,7 @@ pub fn bare(at: Vec2) -> u8 {
             };
         }
     }
-    if let Some(part) = across(TORSO_SIDE, at) {
+    if let Some(part) = across(side, at) {
         let off = part * 2.0 - 1.0;
         let strap = (at.x - 672.0).abs() < 11.0;
         return if at.y > 200.0 || (at.y > 160.0 && strap) {
