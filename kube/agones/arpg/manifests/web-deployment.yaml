@@ -21,11 +21,9 @@ spec:
                 app.kubernetes.io/part-of: arpg
         spec:
             automountServiceAccountToken: false
-            imagePullSecrets:
-                - name: gitlab-registry
             containers:
                 - name: arpg-web
-                  image: registry.gitlab.com/kbve/workspace/arpg-web:0.1.32
+                  image: ghcr.io/kbve/kbve/arpg-web:0.1.33
                   imagePullPolicy: IfNotPresent
                   ports:
                       - name: http

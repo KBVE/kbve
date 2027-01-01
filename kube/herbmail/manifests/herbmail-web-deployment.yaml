@@ -30,11 +30,6 @@ spec:
                 app: herbmail-web
                 version: '0.1.2'
         spec:
-            # Rendered into this namespace by gitlab-registry-externalsecret.yaml;
-            # without it the pull fails as an anonymous 401, which reads like a
-            # missing image rather than a missing credential.
-            imagePullSecrets:
-                - name: gitlab-registry
             automountServiceAccountToken: false
             terminationGracePeriodSeconds: 30
             securityContext:
@@ -46,7 +41,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: herbmail-web
-                  image: registry.gitlab.com/kbve/workspace/herbmail-web:0.1.36
+                  image: ghcr.io/kbve/kbve/herbmail-web:0.1.37
                   imagePullPolicy: Always
                   ports:
                       - containerPort: 8080
