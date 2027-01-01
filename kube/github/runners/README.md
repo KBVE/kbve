@@ -2,7 +2,7 @@
 
 Argo CD reads this configuration from GitHub `main`. The `arc-controller`
 application installs ARC 0.15.1 in `arc-systems`;
-the `arc-runners` application registers one repository-scoped scale set named
+the `arc-runners` application registers one organization-scoped scale set named
 `arc-runner-set` in the `kbve-main-cluster` runner group. The group allows only
 `KBVE/kbve` and selected workflows on `refs/heads/main`. Its job pods use
 `ghcr.io/kbve/kbve/runner:0.1.0`, have no
@@ -39,7 +39,7 @@ kubectl -n arc-runners get autoscalingrunnerset,autoscalinglistener,ephemeralrun
 kubectl -n arc-runners get pods -l actions.github.com/scale-set-name=arc-runner-set
 ```
 
-The scale set should appear in KBVE repository Settings → Actions → Runners. With
+The scale set should appear in the KBVE organization Settings → Actions → Runner groups. With
 `minRunners: 0`, no job pod is expected until a trusted `main` job requests
 `runs-on: arc-runner-set`. Dispatch a main-only smoke job to check registration,
 the published runner image, and `buildctl`. The scale set stays at one runner

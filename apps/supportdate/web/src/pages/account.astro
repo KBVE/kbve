@@ -12,6 +12,28 @@ import Layout from '../layouts/Layout.astro';
 			<p class="lead" role="status" data-status>Loading your account.</p>
 			<noscript><p>Turn on JavaScript to see your account.</p></noscript>
 		</div>
+		<div class="account__loading" data-loading aria-hidden="true">
+			<dl class="rows">
+				<div>
+					<dt>Username</dt><dd><span class="account__bar"></span></dd>
+				</div>
+				<div>
+					<dt>Email</dt><dd><span class="account__bar"></span></dd>
+				</div>
+				<div>
+					<dt>Dating profile</dt><dd>
+						<span class="account__bar"></span>
+						<span class="account__bar account__bar--short"></span>
+						<span class="account__bar account__bar--medium"></span>
+					</dd>
+				</div>
+			</dl>
+			<div class="account__actions">
+				<span class="account__button"></span>
+				<span class="account__button account__button--wide"></span>
+				<span class="account__button"></span>
+			</div>
+		</div>
 		<div data-in hidden>
 			<dl class="rows">
 				<div><dt>Username</dt><dd data-username></dd></div>
@@ -64,9 +86,11 @@ import Layout from '../layouts/Layout.astro';
 			return location.replace('/login/');
 		}
 		if (reading.state === 'unknown') {
-			if (find('[data-in]').hidden)
+			if (find('[data-in]').hidden) {
+				find('[data-loading]').hidden = true;
 				status.textContent =
 					'Could not load your account. Reload the page to try again.';
+			}
 			return;
 		}
 		const { access_token, user } = reading.session;
@@ -76,6 +100,7 @@ import Layout from '../layouts/Layout.astro';
 			user.email ?? 'None',
 		);
 		status.textContent = 'You are signed in with KBVE.';
+		find('[data-loading]').hidden = true;
 		find('[data-in]').hidden = false;
 	}
 	find<HTMLButtonElement>('[data-sign-out]').addEventListener(
