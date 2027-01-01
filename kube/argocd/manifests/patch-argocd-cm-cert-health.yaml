@@ -7,7 +7,7 @@ metadata:
         kbve.com/stack: core
         kbve.com/managed-by: argocd
 data:
-    accounts.admin: apiKey, login
+    accounts.admin: login
     accounts.kbve-dashboard: apiKey
     resource.customizations.health.cert-manager.io_Certificate:
         "hs = {}\nif obj.status\
