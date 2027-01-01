@@ -14,9 +14,11 @@ on:
 
 permissions: {}
 
-# Runs wait for each other, so two never publish one version.
+# Runs wait for each other, so two never publish one version. A queued release
+# publishes nothing and waits for no one: a newer run would cancel it, and main
+# would wait for a check that never comes.
 concurrency:
-    group: images
+    group: ${{ github.event_name == 'merge_group' && github.ref || 'images' }}
 
 jobs:
     find:
