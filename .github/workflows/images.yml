@@ -101,8 +101,20 @@ jobs:
         timeout-minutes: 10
         permissions:
             contents: read
+            statuses: write
         steps:
             - uses: actions/checkout@v7
               with:
                   persist-credentials: false
             - run: node tools/ci/images.mjs --ready
+            # GitHub counts a check on a pull request only if a push started it. The
+            # merge bot starts this by hand, so the result is also a commit status.
+            - name: Report on the commit
+              if: always() && github.ref == 'refs/heads/dev'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  STATE: ${{ job.status == 'success' && 'success' || 'failure' }}
+              run: |
+                  gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+                      -f context='Release images' -f state="$STATE" \
+                      -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
