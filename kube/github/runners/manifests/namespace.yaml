@@ -1,5 +1,4 @@
-# Namespace for ARC runners with Pod Security set to privileged
-# Required for Docker-in-Docker sidecar containers
+# Shared runner and game namespace; existing game pods require privileged mode.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -7,7 +6,6 @@ metadata:
     argocd.argoproj.io/sync-options: 'Prune=false,Delete=false'
   name: arc-runners
   labels:
-    # Allow privileged pods for DinD
     pod-security.kubernetes.io/enforce: privileged
     pod-security.kubernetes.io/audit: privileged
     pod-security.kubernetes.io/warn: privileged

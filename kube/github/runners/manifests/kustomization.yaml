@@ -4,10 +4,12 @@ kind: Kustomization
 metadata:
     name: arc-runners-manifests
     annotations:
-        description: 'Shared infrastructure in arc-runners: storage, ows build volume'
+        description: 'ARC runner scale set and shared build storage'
 
 resources:
     - namespace.yaml
+    - github-arc-externalsecret.yaml
     - longhorn-sdb-storageclass.yaml
     - ows-server-build-pvc.yaml
     - ows-build-reporter-configmap.yaml
+    - runner-networkpolicy.yaml
