@@ -13,3 +13,4 @@ resources:
     - cloudflare-only.yaml
     - certificate.yaml
     - reference-grant.yaml
+    - network-policy.yaml
