@@ -40,9 +40,11 @@ import Layout from '../layouts/Layout.astro';
 <script>
 	import { onReturn } from '@kbve/astro/auth/onReturn';
 	import { signOutSite } from '@kbve/astro/auth/signOutSite';
+	import { announceSessionEnded, sessionId } from '@kbve/droid/session-ended';
 	import { auth } from '../lib/auth';
 	import { usernameOf } from '../lib/account';
 	import { readSession } from '../lib/session';
+	import { followSession, startWorker } from '../lib/worker';
 
 	const root = document.querySelector<HTMLElement>('[data-account]')!;
 	const find = <T extends HTMLElement>(selector: string) =>
@@ -50,6 +52,9 @@ import Layout from '../layouts/Layout.astro';
 	const status = find('[data-status]');
 
 	let leaving = false;
+	let starting = false;
+	let following = false;
+	let shown: string | null = null;
 	const fill = (username: string, email: string) => {
 		find('[data-username]').textContent = username;
 		find('[data-email]').textContent = email;
@@ -70,6 +75,7 @@ import Layout from '../layouts/Layout.astro';
 			return;
 		}
 		const { access_token, user } = reading.session;
+		shown = sessionId(access_token);
 		fill(
 			usernameOf(access_token) ??
 				'None yet. You can choose one on your KBVE profile.',
@@ -77,6 +83,17 @@ import Layout from '../layouts/Layout.astro';
 		);
 		status.textContent = 'You are signed in with KBVE.';
 		find('[data-in]').hidden = false;
+		if (!starting) void follow();
+	}
+	// The worker renews the session too, so it starts only after this page has read it.
+	async function follow() {
+		starting = true;
+		try {
+			await followSession((signedIn) => !signedIn && void show());
+			following = true;
+		} catch {
+			starting = false;
+		}
 	}
 	find<HTMLButtonElement>('[data-sign-out]').addEventListener(
 		'click',
@@ -84,7 +101,12 @@ import Layout from '../layouts/Layout.astro';
 			(event.currentTarget as HTMLButtonElement).disabled = true;
 			leaving = true;
 			fill('', '');
-			await signOutSite(auth);
+			await signOutSite(
+				auth,
+				following ? await startWorker().catch(() => null) : null,
+			);
+			// A worker in any tab may be renewing this session, and would store it again.
+			announceSessionEnded(shown);
 			location.replace('/');
 		},
 	);
