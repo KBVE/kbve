@@ -22,8 +22,6 @@ spec:
                 app: rentearth-web
         spec:
             serviceAccountName: rentearth-sa
-            imagePullSecrets:
-                - name: gitlab-registry
             automountServiceAccountToken: false
             terminationGracePeriodSeconds: 30
             securityContext:
@@ -35,7 +33,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: rentearth-web
-                  image: registry.gitlab.com/kbve/workspace/rentearth-web:0.1.14
+                  image: ghcr.io/kbve/kbve/rentearth-web:0.1.15
                   imagePullPolicy: IfNotPresent
                   ports:
                       - name: http
