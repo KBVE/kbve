@@ -192,8 +192,8 @@ atomic_function() {
 
     # Create worktree. Skip LFS smudge: a single bad/oversized pointer (e.g. a
     # chuckrpg .umap) 404s and aborts the whole `worktree add`, and most worktrees
-    # never touch the large binaries anyway — pull them on demand with `git lfs pull
-    # -I "<path>/**"`. Also keeps LFS bandwidth down.
+    # never touch the large binaries anyway — hydrate a game on demand with
+    # `./kbve.sh -lfs <game> hydrate`. Also keeps LFS bandwidth down.
     echo "Creating atomic worktree at: $worktree_dir"
     echo "Branch: $branch_name (based on dev)"
     GIT_LFS_SKIP_SMUDGE=1 git worktree add "$worktree_dir" -b "$branch_name" "origin/dev"
@@ -283,8 +283,8 @@ create_worktree() {
 
     # Create worktree. Skip LFS smudge: a single bad/oversized pointer (e.g. a
     # chuckrpg .umap) 404s and aborts the whole `worktree add`, and most worktrees
-    # never touch the large binaries anyway — pull them on demand with `git lfs pull
-    # -I "<path>/**"`. Also keeps LFS bandwidth down.
+    # never touch the large binaries anyway — hydrate a game on demand with
+    # `./kbve.sh -lfs <game> hydrate`. Also keeps LFS bandwidth down.
     echo "Creating worktree at: $worktree_dir"
     echo "Branch: $branch_name (based on $base_branch)"
     GIT_LFS_SKIP_SMUDGE=1 git worktree add "$worktree_dir" -b "$branch_name" "origin/$base_branch"
@@ -990,9 +990,6 @@ run_moon() {
 # Usage:
 #   ./kbve.sh -lfs <game> <lfs-subcommand> [args...]
 #
-# Games:
-#   rareicon   → KBVE/rareicon  (apps/rareicon/**) — matches root .lfsconfig
-#
 # Examples:
 #   ./kbve.sh -lfs rareicon hydrate
 #   ./kbve.sh -lfs rareicon push origin dev
@@ -1016,18 +1013,17 @@ Custom subcommands:
                 assets start as pointer stubs and have to be pulled on demand.
 
                 Scoped to the game's path prefix and its own endpoint. A bare
-                `git lfs pull` is not the same thing — it pulls every game in
-                the monorepo through the rareicon endpoint the root .lfsconfig
-                names, which is both slow and wrong. Fails if any pointer under
-                the prefix is still a stub afterwards.
+                `git lfs pull` fetches nothing because the root config
+                excludes all objects by default. Hydrate clears that exclusion
+                for this game's path and checks for leftover pointer stubs.
 
   register [remote] [range]
                 Register every LFS OID under the game's path prefix with the
                 game's Forgejo repo. No bytes are uploaded if the blob already
                 lives in the shared content-addressed storage (Forgejo dedups
                 across the KBVE org), so this is the cheap way to claim
-                ownership for pointers whose blobs were pushed via the root
-                .lfsconfig endpoint (e.g. by the husky pre-push hook).
+                ownership for pointers whose blobs were pushed via another
+                endpoint (e.g. by the husky pre-push hook).
 
                 Without a range this walks every pointer in the game (thousands
                 for chuck). Pass a commit range — "$base..$head" — to register
@@ -1083,12 +1079,11 @@ EOF
     if [ "$1" = "hydrate" ]; then
         # Worktrees are created with GIT_LFS_SKIP_SMUDGE=1, so every pointer
         # under the game arrives as a ~130-byte stub. This materializes just
-        # that game's prefix against just that game's endpoint. A bare
-        # `git lfs pull` does neither: it drags every game in the monorepo
-        # through the rareicon endpoint named by the root .lfsconfig.
+        # that game's prefix against just that game's endpoint. The root
+        # config excludes LFS objects from unscoped pulls.
         shift
         echo "→ hydrating $path_prefix/ from $url"
-        git -c "lfs.url=$url" lfs pull --include="$path_prefix/**" "$@" || return $?
+        git -c "lfs.url=$url" -c lfs.fetchexclude= lfs pull --include="$path_prefix/**" "$@" || return $?
         local stubs
         stubs=$(git lfs ls-files -n |
             /usr/bin/grep "^$path_prefix" |
@@ -1232,6 +1227,19 @@ EOF
             echo "✗ LFS push failed"
             return 1
         fi
+    fi
+
+    local fetch_all=false arg
+    if [ "$1" = "fetch" ]; then
+        for arg in "$@"; do
+            [ "$arg" = "--all" ] && fetch_all=true
+        done
+    fi
+    if [ "$1" = "pull" ] || { [ "$1" = "fetch" ] && [ "$fetch_all" = false ]; }; then
+        local command="$1"
+        shift
+        git -c "lfs.url=$url" -c lfs.fetchexclude= lfs "$command" --include="$path_prefix/**" "$@"
+        return $?
     fi
 
     echo "→ git -c lfs.url=$url lfs $*"

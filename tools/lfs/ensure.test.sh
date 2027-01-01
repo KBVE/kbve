@@ -42,16 +42,15 @@ out=$(cd "$d" && LFS_DRY_RUN=1 LFS_REQUIRED=1 LFS_INCLUDE=apps/nothing bash "$sc
 check "untracked prefix with LFS_REQUIRED fails" "tracks no LFS files" "$out"
 rm -rf "$d"
 
-# With files tracked and no .lfsconfig, objects come from the checkout's own
-# remote and need no extra credentials.
+# A tracked pointer without a git.kbve.com endpoint must fail closed.
 d="$(repo)"
 mkdir -p "$d/apps/game"
 printf '*.bin filter=lfs diff=lfs merge=lfs -text\n' > "$d/.gitattributes"
 printf 'version https://git-lfs.github.com/spec/v1\noid sha256:%064d\nsize 1\n' 0 > "$d/apps/game/a.bin"
-git -C "$d" add -A
+git -C "$d" add .gitattributes apps/game/a.bin
 git -C "$d" -c commit.gpgsign=false commit -qm t
-out=$(cd "$d" && LFS_DRY_RUN=1 LFS_INCLUDE=apps/game bash "$script" 2>&1)
-check "no lfsconfig uses origin" "from origin (github-native)" "$out"
+out=$(cd "$d" && LFS_DRY_RUN=1 LFS_INCLUDE=apps/game bash "$script" 2>&1 || true)
+check "no LFS endpoint refuses Git remote" "Refusing to pull from the Git remote" "$out"
 
 # A kbve host means Forgejo, which the checkout never authenticated.
 out=$(cd "$d" && LFS_DRY_RUN=1 LFS_INCLUDE=apps/game LFS_ENDPOINT=https://git.kbve.com/KBVE/friendslop.git/info/lfs bash "$script" 2>&1 || true)
@@ -70,14 +69,13 @@ for url in \
 	check "normalizes $url" "git.kbve.com/KBVE/friendslop.git/info/lfs (forgejo)" "$out"
 done
 
-# LFS_ENDPOINT has to win over the root .lfsconfig, because the root file names
-# KBVE/rareicon for the whole monorepo and most games' blobs are not there.
-printf '[lfs]\n\turl = https://git.kbve.com/KBVE/rareicon.git/info/lfs\n' > "$d/.lfsconfig"
+# An explicit game endpoint overrides the workspace default.
+printf '[lfs]\n\turl = https://git.kbve.com/KBVE/workspace.git/info/lfs\n\tfetchexclude = *\n' > "$d/.lfsconfig"
 out=$(cd "$d" && LFS_DRY_RUN=1 LFS_INCLUDE=apps/game FORGEJO_USER=u FORGEJO_TOKEN=t bash "$script" 2>&1)
-check "root lfsconfig is the default" "KBVE/rareicon.git/info/lfs" "$out"
+check "root lfsconfig is the default" "KBVE/workspace.git/info/lfs" "$out"
 out=$(cd "$d" && LFS_DRY_RUN=1 LFS_INCLUDE=apps/game FORGEJO_USER=u FORGEJO_TOKEN=t \
-	LFS_ENDPOINT=https://git.kbve.com/KBVE/chuck.git/info/lfs bash "$script" 2>&1)
-check "LFS_ENDPOINT overrides root lfsconfig" "KBVE/chuck.git/info/lfs" "$out"
+	LFS_ENDPOINT=https://git.kbve.com/KBVE/arcade.git/info/lfs bash "$script" 2>&1)
+check "LFS_ENDPOINT overrides root lfsconfig" "KBVE/arcade.git/info/lfs" "$out"
 
 # The external-clone path pulls a repo that has no subdirectory of interest,
 # and asks for it as '.' or '**'. Both mean the whole checkout; treating either
@@ -101,6 +99,14 @@ out=$(cd "$d" && LFS_DRY_RUN=1 LFS_REMOTE=arcade LFS_INCLUDE=apps/game FORGEJO_U
 check "LFS_REMOTE resolves the endpoint" "KBVE/arcade.git/info/lfs" "$out"
 check "LFS_INCLUDE narrows an LFS_REMOTE" "would pull apps/game from" "$out"
 
+mkdir -p "$d/apps/rentearth/game/assets"
+printf 'version https://git-lfs.github.com/spec/v1\noid sha256:%064d\nsize 1\n' 1 > "$d/apps/rentearth/game/assets/model.bin"
+git -C "$d" add apps/rentearth/game/assets/model.bin
+git -C "$d" -c commit.gpgsign=false commit -qm game
+out=$(cd "$d" && LFS_DRY_RUN=1 LFS_REMOTE=rentearth FORGEJO_USER=u FORGEJO_TOKEN=t bash "$script" 2>&1)
+check "RentEarth uses its game prefix" "apps/rentearth/game" "$out"
+check "RentEarth uses workspace LFS" "KBVE/workspace.git/info/lfs" "$out"
+
 # An unknown game is a typo, and has to say so rather than silently pulling
 # from the root endpoint, which would 404 every object.
 out=$(cd "$d" && LFS_DRY_RUN=1 LFS_REMOTE=nosuchgame bash "$script" 2>&1 || true)
@@ -111,6 +117,21 @@ check "unknown LFS_REMOTE is named" "Unknown game 'nosuchgame'" "$out"
 out=$(cd "$d" && LFS_DRY_RUN=1 LFS_INCLUDE=apps/game/ FORGEJO_USER=u FORGEJO_TOKEN=t bash "$script" 2>&1)
 check "trailing slash is trimmed" "would pull apps/game from" "$out"
 rm -rf "$d"
+
+root=$(git -C "$(dirname "$script")/../.." rev-parse --show-toplevel)
+default_url=$(git config -f "$root/.lfsconfig" lfs.url)
+for game in rareicon arpg arpg-source geoatlas rentearth rentearth-source chuckrpg kbve-desktop; do
+	game_url=$(bash "$root/tools/lfs/remotes.sh" url "$game")
+	[ "$game_url" = "$default_url" ] || { echo "FAIL $game does not use the workspace LFS endpoint"; fail=$((fail + 1)); }
+done
+while read -r game; do
+	game_url=$(bash "$root/tools/lfs/remotes.sh" url "$game")
+	case "$game_url" in
+		https://git.kbve.com/*) ;;
+		*) echo "FAIL $game routes outside git.kbve.com"; fail=$((fail + 1)) ;;
+	esac
+done < <(bash "$root/tools/lfs/remotes.sh" list)
+[ "$(git config -f "$root/.lfsconfig" lfs.fetchexclude)" = '*' ] || { echo "FAIL root LFS exclusion is missing"; fail=$((fail + 1)); }
 
 printf '%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

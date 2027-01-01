@@ -1,3 +1,75 @@
+# Binary asset formats use LFS wherever a project keeps them.
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.blend1 filter=lfs diff=lfs merge=lfs -text
+*.fbx filter=lfs diff=lfs merge=lfs -text
+*.glb filter=lfs diff=lfs merge=lfs -text
+*.gltf filter=lfs diff=lfs merge=lfs -text
+*.obj filter=lfs diff=lfs merge=lfs -text
+*.dae filter=lfs diff=lfs merge=lfs -text
+*.abc filter=lfs diff=lfs merge=lfs -text
+*.usd filter=lfs diff=lfs merge=lfs -text
+*.usda filter=lfs diff=lfs merge=lfs -text
+*.usdc filter=lfs diff=lfs merge=lfs -text
+*.usdz filter=lfs diff=lfs merge=lfs -text
+*.dna filter=lfs diff=lfs merge=lfs -text
+*.land filter=lfs diff=lfs merge=lfs -text
+*.meshlet_mesh filter=lfs diff=lfs merge=lfs -text
+*.vrm filter=lfs diff=lfs merge=lfs -text
+*.vrma filter=lfs diff=lfs merge=lfs -text
+*.exr filter=lfs diff=lfs merge=lfs -text
+*.hdr filter=lfs diff=lfs merge=lfs -text
+*.tga filter=lfs diff=lfs merge=lfs -text
+*.tif filter=lfs diff=lfs merge=lfs -text
+*.tiff filter=lfs diff=lfs merge=lfs -text
+*.dds filter=lfs diff=lfs merge=lfs -text
+*.ktx filter=lfs diff=lfs merge=lfs -text
+*.ktx2 filter=lfs diff=lfs merge=lfs -text
+*.basis filter=lfs diff=lfs merge=lfs -text
+*.psd filter=lfs diff=lfs merge=lfs -text
+*.psb filter=lfs diff=lfs merge=lfs -text
+*.xcf filter=lfs diff=lfs merge=lfs -text
+*.aseprite filter=lfs diff=lfs merge=lfs -text
+*.ase filter=lfs diff=lfs merge=lfs -text
+*.wav filter=lfs diff=lfs merge=lfs -text
+*.aiff filter=lfs diff=lfs merge=lfs -text
+*.flac filter=lfs diff=lfs merge=lfs -text
+*.ogg filter=lfs diff=lfs merge=lfs -text
+*.opus filter=lfs diff=lfs merge=lfs -text
+*.m4a filter=lfs diff=lfs merge=lfs -text
+*.mp3 filter=lfs diff=lfs merge=lfs -text
+*.mp4 filter=lfs diff=lfs merge=lfs -text
+*.mov filter=lfs diff=lfs merge=lfs -text
+*.webm filter=lfs diff=lfs merge=lfs -text
+*.avi filter=lfs diff=lfs merge=lfs -text
+*.mkv filter=lfs diff=lfs merge=lfs -text
+*.zip filter=lfs diff=lfs merge=lfs -text
+*.7z filter=lfs diff=lfs merge=lfs -text
+*.tar filter=lfs diff=lfs merge=lfs -text
+*.gz filter=lfs diff=lfs merge=lfs -text
+*.tgz filter=lfs diff=lfs merge=lfs -text
+*.bz2 filter=lfs diff=lfs merge=lfs -text
+*.xz filter=lfs diff=lfs merge=lfs -text
+*.zst filter=lfs diff=lfs merge=lfs -text
+*.so filter=lfs diff=lfs merge=lfs -text
+*.dylib filter=lfs diff=lfs merge=lfs -text
+*.dll filter=lfs diff=lfs merge=lfs -text
+*.a filter=lfs diff=lfs merge=lfs -text
+*.lib filter=lfs diff=lfs merge=lfs -text
+*.wasm filter=lfs diff=lfs merge=lfs -text
+*.exe filter=lfs diff=lfs merge=lfs -text
+*.msi filter=lfs diff=lfs merge=lfs -text
+*.dmg filter=lfs diff=lfs merge=lfs -text
+*.apk filter=lfs diff=lfs merge=lfs -text
+*.aab filter=lfs diff=lfs merge=lfs -text
+*.ipa filter=lfs diff=lfs merge=lfs -text
+*.onnx filter=lfs diff=lfs merge=lfs -text
+*.safetensors filter=lfs diff=lfs merge=lfs -text
+*.gguf filter=lfs diff=lfs merge=lfs -text
+*.pt filter=lfs diff=lfs merge=lfs -text
+*.pth filter=lfs diff=lfs merge=lfs -text
+*.npy filter=lfs diff=lfs merge=lfs -text
+*.npz filter=lfs diff=lfs merge=lfs -text
+
 # Godot GDExtension prebuilt binaries (gdext rust crates under apps/godot/<game>/addons/<name>/bin/)
 # Same storage strategy: pointer files here, blobs on Forgejo.
 apps/godot/**/addons/**/bin/**/*.dylib filter=lfs diff=lfs merge=lfs -text
@@ -79,3 +151,31 @@ apps/chuckrpg/game/**/*.aseprite filter=lfs diff=lfs merge=lfs -text
 apps/chuckrpg/game/public/models/**/*.png filter=lfs diff=lfs merge=lfs -text
 apps/chuckrpg/game/public/textures/flowers.png filter=lfs diff=lfs merge=lfs -text
 apps/chuckrpg/game/public/textures/reeds.png filter=lfs diff=lfs merge=lfs -text
+
+# Image and buffer formats need a game path; web images and data files stay in Git.
+apps/arcade/**/assets/**/*.png filter=lfs diff=lfs merge=lfs -text
+apps/arcade/**/assets/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+apps/arcade/**/assets/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
+apps/arcade/**/assets/**/*.webp filter=lfs diff=lfs merge=lfs -text
+apps/arcade/**/assets/**/*.gif filter=lfs diff=lfs merge=lfs -text
+apps/arcade/**/assets/**/*.bin filter=lfs diff=lfs merge=lfs -text
+apps/rareicon/game/sheets/**/*.png filter=lfs diff=lfs merge=lfs -text
+apps/rentearth/game/assets/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
+apps/chuckrpg/game/public/models/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+apps/chuckrpg/game/public/models/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
+apps/chuckrpg/game/public/models/**/*.webp filter=lfs diff=lfs merge=lfs -text
+apps/chuckrpg/game/public/models/**/*.bin filter=lfs diff=lfs merge=lfs -text
+apps/rentearth/source/metahuman/** filter=lfs diff=lfs merge=lfs -text
+apps/rentearth/source/outfits/** filter=lfs diff=lfs merge=lfs -text
+apps/rentearth/source/animations/** filter=lfs diff=lfs merge=lfs -text
+apps/rentearth/source/props/** filter=lfs diff=lfs merge=lfs -text
+
+# Small source and required prebuilt Unreal libraries remain ordinary Git blobs.
+docs/itemdb/art/**/*.aseprite !filter !diff !merge binary
+apps/rentearth/source/props/**/*.md !filter !diff !merge text
+unreal/**/*.so !filter !diff !merge binary
+unreal/**/*.dylib !filter !diff !merge binary
+unreal/**/*.dll !filter !diff !merge binary
+unreal/**/*.a !filter !diff !merge binary
+unreal/**/*.lib !filter !diff !merge binary
+unreal/**/*.wasm !filter !diff !merge binary
