@@ -1,0 +1,38 @@
+name: 'KBVE - Setup sccache'
+description: 'Lets rustc reuse what compile-cache.yml compiled on dev'
+
+outputs:
+    current:
+        description: 'true when the restored cache was made from these same sources'
+        value: ${{ steps.restore.outputs.cache-hit }}
+    key:
+        description: 'The key this commit would save its cache under'
+        value: ${{ steps.restore.outputs.cache-primary-key }}
+
+runs:
+    using: 'composite'
+    steps:
+        - name: Install sccache
+          shell: bash
+          env:
+              VERSION: 0.23.0
+              SHA256: 14a7dbbc66390341a5107c442d01e2c79b384d9730eaa5e480c7fbb75133fecb
+          run: |
+              set -euo pipefail
+              tgz="$RUNNER_TEMP/sccache.tgz"
+              curl -fsSL --retry 5 -o "$tgz" "https://github.com/mozilla/sccache/releases/download/v$VERSION/sccache-v$VERSION-x86_64-unknown-linux-musl.tar.gz"
+              echo "$SHA256  $tgz" | sha256sum -c -
+              sudo tar -xzf "$tgz" -C /usr/local/bin --strip-components=1 --wildcards '*/sccache'
+              # sccache cannot cache incremental builds.
+              {
+                  echo "RUSTC_WRAPPER=sccache"
+                  echo "CARGO_INCREMENTAL=0"
+                  echo "SCCACHE_DIR=$HOME/.cache/sccache"
+                  echo "SCCACHE_CACHE_SIZE=3G"
+              } >> "$GITHUB_ENV"
+        - id: restore
+          uses: actions/cache/restore@v6
+          with:
+              path: ~/.cache/sccache
+              key: sccache-${{ runner.os }}-${{ hashFiles('**/*.rs', '**/Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml') }}
+              restore-keys: sccache-${{ runner.os }}-
