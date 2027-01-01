@@ -973,14 +973,14 @@ A task is addressed as `project:task`, for example `moon run kbve-web:dev`.
 <BentoProse id="auto-merge-bot-prs" eyebrow="Gated automation" heading="Deploy Merge Requests">
 
 Publishing an image does not change what the cluster runs; the tag written in the manifest does.
-Several apps close that gap with a merge request that CI opens and merges, as in `apps/memesh/ci.yml`:
+This repository closes that gap by building first and deploying second:
 
 <Steps>
 
-1. **Publish** — the image job pushes the new version to the registry.
-2. **Open** — the deploy job repoints the manifests named on the app's project page, using `tools/version-sync`, and pushes the result as a `deploy/` branch named for the app and version.
-3. **Check** — the request's pipeline runs the same command and fails if the manifests are not exactly what the page asks for, or if `main` already has a newer release.
-4. **Merge** — the request merges itself once that pipeline passes, and ArgoCD syncs `main`.
+1. **Bump** — `sync.sh bump <app> <version>` in `tools/version-sync` writes the version on the app's page, in its `version.toml` and in its manifests, as one pull request to `dev`.
+2. **Publish** — merging it to `dev` pushes the image to `ghcr.io`.
+3. **Check** — `Release images` fails while any image the repository names is missing, and `main` accepts no release until it passes.
+4. **Release** — a maintainer merges `dev` into `main`, and ArgoCD syncs `main`.
 
 </Steps>
 

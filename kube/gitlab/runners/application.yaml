@@ -40,14 +40,14 @@ spec:
         # `ref` with no `path` makes this repo available to the chart source
         # above as $values without also rendering it as manifests. Same pattern
         # kube/github/runners/application.yaml uses.
-        - repoURL: https://gitlab.com/kbve/workspace.git
+        - repoURL: https://github.com/KBVE/kbve.git
           targetRevision: main
           ref: values
         # The ExternalSecret that delivers the runner token into arc-runners.
         # Separate source from the $values ref above because that one carries no
         # `path` on purpose -- adding one would render this repo's manifests
         # twice, once per source.
-        - repoURL: https://gitlab.com/kbve/workspace.git
+        - repoURL: https://github.com/KBVE/kbve.git
           targetRevision: main
           path: kube/gitlab/runners/manifests
     destination:

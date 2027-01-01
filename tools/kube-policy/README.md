@@ -53,7 +53,7 @@ live check daily from the default branch. Without a kube tree, it checks only th
 
 - `KUBE_POLICY_DIR`: the kube tree, relative to the repository root. Default `kube`.
 - `KUBE_POLICY_OPEN_HOSTS`: a file of hostnames exempt from the Cloudflare limit, one per line, `#` starts a comment. Every other name on the gateway must be limited. The tasks and the daily workflow name `open-hosts.txt`. Without it two made-up names stand in.
-- `KUBE_POLICY_REPO`: what an Application's `repoURL` must end with, ignoring case, a trailing `/` and `.git`, for its source to be this repository. Default `github.com/kbve/kbve`; a tree whose Applications still name another home sets it to that, as `moon.yml` does until Argo reads this repository.
+- `KUBE_POLICY_REPO`: what an Application's `repoURL` must end with, ignoring case, a trailing `/` and `.git`, for its source to be this repository. Default `github.com/kbve/kbve`; a tree whose Applications still name another home sets it to that.
 - `KUBE_POLICY_TOOLS`: the directory `install-tools.sh` puts helm, kustomize and kyverno in. Default a new temporary one.
 
 ## Cloudflare's ranges

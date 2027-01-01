@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { blocker, candidates } from './auto-merge.mjs';
+import { blocker, candidates, ON_DEV } from './auto-merge.mjs';
 
 const REPO = 'KBVE/kbve';
 const pr = (over = {}) => ({
@@ -70,4 +71,13 @@ test('the newest run of a workflow counts', () => {
     const fresh = run({ run_number: 2 });
     assert.equal(blocker(pr(), [fresh, old], REPO), null);
     assert.match(blocker(pr(), [run(), run({ run_number: 2, conclusion: 'failure' })], REPO), /failure/);
+});
+
+test('a merge starts every workflow that a push to dev would', () => {
+    const dir = new URL('../../.github/workflows/', import.meta.url);
+    const onDev = readdirSync(dir).filter((f) => {
+        const push = readFileSync(new URL(f, dir), 'utf8').match(/^    push:\n((?: {8}.*\n)*)/m)?.[1] ?? '';
+        return /branches: *\[[^\]]*\bdev\b|^ +- *['"]?dev\b/m.test(push);
+    });
+    assert.deepEqual(onDev.sort(), [...ON_DEV].sort());
 });

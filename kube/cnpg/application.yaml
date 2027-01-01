@@ -22,7 +22,7 @@ spec:
               releaseName: cnpg-operator
               valueFiles:
                   - $values/kube/cnpg/manifests/values.yaml
-        - repoURL: https://gitlab.com/kbve/workspace.git
+        - repoURL: https://github.com/KBVE/kbve.git
           targetRevision: main
           ref: values
     destination:

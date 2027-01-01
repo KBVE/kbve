@@ -1,11 +1,13 @@
 name: Images
 
-# Publishes each container image whose version is not on ghcr.io yet. main only
-# gets what passed on dev, where a pull request built and tried the image.
+# Publishes each container image whose version is not on ghcr.io yet, after a pull
+# request built and tried it. Merging dev into main is the deploy, so the images
+# are there first: `Release images` reports on the commit a release would merge.
 # docker/base has its own workflow, as it makes two images for two CPU types.
 on:
     push:
-        branches: [main]
+        branches: [dev]
+    workflow_dispatch:
 
 permissions: {}
 
@@ -80,3 +82,19 @@ jobs:
                       sleep "$wait"
                   done
                   exit 1
+
+    # Branch protection on main names this job. It runs without a login, as the
+    # cluster pulls, so an image left private fails here too.
+    ready:
+        name: Release images
+        needs: [find, publish]
+        if: "!cancelled()"
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - run: node tools/ci/images.mjs --ready

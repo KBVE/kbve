@@ -4,6 +4,7 @@ resources:
     # A tag, not stable: following stable upgraded the controllers unseen
     # while the server stayed behind. An upgrade is a reviewed commit.
     - https://raw.githubusercontent.com/argoproj/argo-cd/v3.5.13/manifests/install.yaml
+    - repo-github-kbve.yaml
     - argocd-server-cert.yaml
     - httproute.yaml
     - cloudflare-only.yaml

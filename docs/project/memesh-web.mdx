@@ -114,14 +114,10 @@ A release is one edit:
 moon run version-sync:sync -- bump memesh-web 0.2.1
 ```
 
-That writes `version:` here, `apps/memesh/version.toml` and the `version` in
-`apps/memesh/server/Cargo.toml` -- the site footer reads the first, the binary
-reports the second on `/api/health`, and nothing else moves. Pushing it to `main` fires
-`memesh-web` in `apps/memesh/ci.yml`, which stamps the same
-number back over those files in its own working tree, refuses the build if the
-tag already exists, and publishes `memesh-web:0.2.1`. `memesh-web-deploy` then
-opens a merge request repointing the manifests, which merges itself once
-`memesh-deploy-check` agrees the diff is only that.
+That writes `version:` here, `apps/memesh/version.toml` and the deployment. The
+image build writes the number into `apps/memesh/server/Cargo.toml`, which
+`/api/health` reports. Merging the bump to `dev` publishes the image, and it goes
+live when `dev` is released to `main`.
 
 The site reads `version.toml` at build time — `web/src/lib/version.ts`, inlined
 by vite, nothing read at runtime — and prints it in the footer, so what a

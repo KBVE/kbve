@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { changedImages, findImages, isPublished, parseImage } from './images.mjs';
+import { changedImages, findImages, isPublished, parseImage, namedImages } from './images.mjs';
 
 const toml = (image, more = '') => `version = "1.2.3"\nimage = "${image}"\n${more}`;
 const find = (files) => findImages(Object.keys(files), (f) => files[f], () => true);
@@ -54,4 +54,16 @@ test('a generated Cargo stub builds no image', () => {
     const images = [{ name: 'a', folder: 'apps/a' }];
     assert.deepEqual(changedImages(images, ['apps/a/Cargo.workspace.toml', 'Cargo.lock']), []);
     assert.deepEqual(changedImages(images, ['apps/a/Dockerfile']), images);
+});
+
+test('only the images of this registry that manifests run are looked for', () => {
+    const ours = 'ghcr.io/kbve/kbve';
+    assert.deepEqual(
+        namedImages([
+            `      - image: ${ours}/b:1.0.0\n        image: '${ours}/a:0.1.0'\n`,
+            `    imageName: ${ours}/db:17.12.0.001-2\n# image: ${ours}/off:1.0.0\n`,
+            `image: nginx:1\nimage: ghcr.io/other/kbve/x:1.0.0\nimage: ${ours}/b:1.0.0\n`,
+        ]),
+        [`${ours}/a:0.1.0`, `${ours}/b:1.0.0`, `${ours}/db:17.12.0.001-2`],
+    );
 });

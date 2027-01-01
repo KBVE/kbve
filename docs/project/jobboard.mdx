@@ -340,7 +340,9 @@ Deployed under `kube/jobboard/` into the **`kbve` namespace** (own ArgoCD app):
 - `application.yaml` registered in `kube/kustomization.yaml` (kube-root app-of-apps); ArgoCD syncs `main`.
 
 ### Doc-driven releases
-A bump to `version:` in this doc's frontmatter on `main` is the release: the `jobboard` CI job stamps `version.toml` and `server/Cargo.toml` (`tools/version-sync`), builds and pushes the tag, and `jobboard-deploy` opens a merge request moving the image tag in `jobboard-deployment.yaml`.
+`sh tools/version-sync/sync.sh bump jobboard <version>` writes the version here, in
+`version.toml` and in the manifest this doc names. Merging that to `dev`
+publishes the image, and it goes live when `dev` is released to `main`.
 
 ### Database schema
 **Source of truth**: `schemas/sql/schema/jobboard/jobboard.sql` — the canonical desired-state DDL (same convention as `schema/meme`, `schema/ows`, etc.). The **dbmate** migration `schemas/sql/dbmate/migrations/20260615120000_jobboard_tables.sql` is the applied delta that brings prod to that state, generated from / kept identical to the schema file. The proto (`schemas/proto/kbve/jobboard/v1/jobboard.proto`) is the third leg and tracks the same shape. 23 tables, hardened with constraints, junction tables, RLS lockdown, and `updated_at` triggers. The game-dev taxonomy seed is its own follow-up migration.

@@ -123,7 +123,7 @@ spec:
                                 limits:
                                     memory: 1Gi
                                     cpu: 500m
-        - repoURL: https://gitlab.com/kbve/workspace.git
+        - repoURL: https://github.com/KBVE/kbve.git
           targetRevision: main
           path: kube/windmill/manifests
     destination:

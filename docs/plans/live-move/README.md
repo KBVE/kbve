@@ -53,18 +53,21 @@ Argo does not read this repository yet, so nothing live changes.
 
 Nothing live changes.
 
-- [ ] After `images.yml` publishes, write each new version into its manifest.
-      `tools/version-sync/deploy-push.sh` does this, but no workflow calls it.
-- [ ] Decide how that reaches `main` (see "To decide").
-- [ ] Try it on one small service and check that only its version line changes.
+- [x] A bump writes the version into the app's page, `version.toml` and manifests
+      in one pull request to `dev`.
+- [x] `images.yml` publishes from `dev`, so images exist before a release.
+- [ ] `Release images` is a required check on `main`.
+- [ ] Try it on one small service and check that only its version lines change.
+      A first bump also moves that service's image to ghcr.io, so read the
+      settings it needs before that, as in step 4.
 
 ### 3. Argo CD reads from here
 
-- [ ] **Live:** on GitLab, add `https://github.com/KBVE/kbve.git` to
+- [x] **Live:** on GitLab, add `https://github.com/KBVE/kbve.git` to
       `sourceRepos` in `kube/argocd/projects/{root,platform,workloads}.yaml` and
       let it sync. Without this Argo refuses the new source. It only allows an
       address; nothing moves yet.
-- [ ] In the same change, add a repository entry for that address with a fetch
+- [x] In the same change, add a repository entry for that address with a fetch
       depth of 1. This repository is about 2.7 GB with its history, against
       199 MB on GitLab, so a full fetch could time out. At depth 1 it is about
       130 MB. No login is needed. Not tried in the cluster yet.
@@ -132,10 +135,8 @@ After two weeks without needing it:
 
 ## To decide
 
-1. **How a new version reaches `main`.** Suggested: the release job opens a pull
-   request that changes only the version line, and a maintainer merges it. That
-   keeps `main` protected. A direct push is faster, but needs a token that can
-   deploy anything.
+1. **How a new version reaches `main`.** Decided on 2026-12-31: images are built
+   from `dev`, and merging `dev` into `main` is the deploy.
 2. **Where step 5 runs.** Suggested: a runner inside the cluster, tied to a
    protected environment that needs a maintainer's approval.
 3. **When to freeze GitLab.** Step 3 needs a quiet hour with no releases.

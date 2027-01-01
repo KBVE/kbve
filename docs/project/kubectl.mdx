@@ -43,11 +43,11 @@ deployment_yamls:
     # repointed fifteen of twenty manifests and left these on ghcr with nothing
     # to show for it. tools/version-sync now fails rather than half-migrating.
     - kube/agones/palworld/parked/gameserver-reaper.yaml
-    - kube/agones/rows-tenants/chuckrpg-beta/manifests/fleet.yaml
     - kube/agones/rows-tenants/chuckrpg-prod/manifests/fleet.yaml
     - kube/virt-api-cert-watchdog/manifests/virt-api-cert-watchdog.yaml
     - kube/kubevirt/runner/scaled-job.yaml
     - kube/forgejo/manifests/dashboard-read-token.yaml
+    - kube/kilobase/manifests/sql-drift-replica.yaml
 has_test: true
 e2e_name: kubectl-e2e
 test_framework: typescript

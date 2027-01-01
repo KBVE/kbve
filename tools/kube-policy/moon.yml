@@ -9,10 +9,6 @@ layer: 'tool'
 language: 'python'
 stack: 'infrastructure'
 
-# The Applications name GitLab until Argo reads this repository.
-env:
-    KUBE_POLICY_REPO: 'gitlab.com/kbve/workspace'
-
 tasks:
     # The unit tests. Those of the staff sync and the symbol-archive password script read
     # those scripts from the kube tree, and skip without it.
