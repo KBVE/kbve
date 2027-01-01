@@ -42,11 +42,6 @@ spec:
         spec:
             serviceAccountName: discordsh-sa
             automountServiceAccountToken: false
-            # registry.gitlab.com is private. Delivered into this namespace by
-            # gitlab-registry-externalsecret.yaml -- the kubelet reads a pull
-            # credential only from the pod's own namespace.
-            imagePullSecrets:
-                - name: gitlab-registry
             terminationGracePeriodSeconds: 30
             securityContext:
                 runAsNonRoot: true
@@ -57,7 +52,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: discordsh-bot
-                  image: registry.gitlab.com/kbve/workspace/discordsh-bot:0.1.50
+                  image: ghcr.io/kbve/kbve/discordsh-bot:0.1.50
                   imagePullPolicy: Always
                   envFrom:
                       - configMapRef:
@@ -145,6 +140,8 @@ spec:
                                 name: mc-control-token
                                 key: token
                                 optional: true
+                      - name: DASHBOARD_PROXY_URL
+                        value: http://dashboard-proxy-service.kbve.svc.cluster.local:8080
                       # /ci: a KBVE key with ops:run, made by an account holding
                       # DASHBOARD_MANAGE and sealed as discordsh-ops-run-key.
                       - name: KBVE_OPS_RUN_KEY

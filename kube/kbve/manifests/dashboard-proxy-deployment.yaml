@@ -33,8 +33,6 @@ spec:
             # The vm route is the only reader of the token; it gets a 10-minute
             # one (kube-api below) instead of the year-long default mount.
             automountServiceAccountToken: false
-            imagePullSecrets:
-                - name: gitlab-registry
             terminationGracePeriodSeconds: 15
             securityContext:
                 runAsNonRoot: true
@@ -44,7 +42,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: dashboard-proxy
-                  image: registry.gitlab.com/kbve/workspace/dashboard-proxy:0.1.23
+                  image: ghcr.io/kbve/kbve/dashboard-proxy:0.1.23
                   imagePullPolicy: IfNotPresent
                   env:
                       - name: SUPABASE_URL
@@ -110,6 +108,8 @@ spec:
                                 key: password
                       - name: CLICKHOUSE_DATABASE
                         value: observability
+                      - name: PROMETHEUS_URL
+                        value: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
                       - name: CHUCKRPG_TENANTS
                         value: '[{"id":"chuckrpg-beta","upstream":"http://rows.rows-chuckrpg-beta.svc.cluster.local:4322","docs":"http://rows.rows-chuckrpg-beta.svc.cluster.local:4323","guid_env":"CHUCKRPG_GUID_BETA"}]'
                       - name: CHUCKRPG_GUID_BETA
@@ -117,6 +117,8 @@ spec:
                             secretKeyRef:
                                 name: dashboard-proxy-chuckrpg
                                 key: customer-guid
+                      - name: VIBESHINE_MACHINE
+                        value: win-2-gmktec
                       - name: VIBESHINE_UPSTREAM_URL
                         value: https://10.10.0.5:47990
                       # Says the host's codecs without a token.
@@ -151,6 +153,10 @@ spec:
                                 key: api-token
                                 optional: true
                       # /dashboard/ci/schedules/*; off until seal.sh schedules has run.
+                      - name: GITLAB_PROJECT_ID
+                        value: '86517033'
+                      - name: GITLAB_PROJECT_URL
+                        value: https://gitlab.com/kbve/workspace
                       - name: GITLAB_SCHEDULES_TOKEN
                         valueFrom:
                             secretKeyRef:

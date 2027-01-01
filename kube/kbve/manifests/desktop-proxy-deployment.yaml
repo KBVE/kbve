@@ -28,8 +28,6 @@ spec:
         spec:
             serviceAccountName: desktop-proxy
             automountServiceAccountToken: false
-            imagePullSecrets:
-                - name: gitlab-registry
             terminationGracePeriodSeconds: 15
             securityContext:
                 runAsNonRoot: true
@@ -39,7 +37,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: desktop-proxy
-                  image: registry.gitlab.com/kbve/workspace/desktop-proxy:0.1.3
+                  image: ghcr.io/kbve/kbve/desktop-proxy:0.1.3
                   imagePullPolicy: IfNotPresent
                   env:
                       - name: SUPABASE_URL

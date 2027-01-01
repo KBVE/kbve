@@ -1064,7 +1064,7 @@ CREATE POLICY settings_public_read ON forum.settings
 
 CREATE POLICY thread_listings_public_read ON forum.thread_listings
     FOR SELECT TO anon, authenticated
-    USING (status = 'active');
+    USING (status = 'active' AND EXISTS (SELECT 1 FROM forum.threads t WHERE t.id = thread_id));
 
 GRANT SELECT ON forum.settings        TO anon, authenticated;
 GRANT SELECT ON forum.thread_listings TO anon, authenticated;
