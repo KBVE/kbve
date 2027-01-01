@@ -7,12 +7,13 @@ those Jobs look like. It never holds the database password: the Job reads it.
 
 ## Turn it on
 
-1. In the organization's Settings, Actions, Runner groups, add `kbve-main-dbmate`.
-   Allow the public repository `KBVE/kbve` alone, and only the workflow
-   `KBVE/kbve/.github/workflows/migrations-prod.yml@refs/heads/main`. Do this before
-   the scale set is deployed, as it cannot register without its group.
+1. The organization's runner group `kbve-main-dbmate` admits the repository
+   `KBVE/kbve` alone and, so far, no workflow. It has to exist before the scale set
+   is deployed, as that cannot register without its group.
 2. Merge to `main`, and check that the scale set is registered:
-   `kubectl -n arc-dbmate get autoscalingrunnerset`.
+   `kubectl -n arc-dbmate get autoscalingrunnerset`. Then allow the group this one
+   workflow, which GitHub accepts only once the file is on `main`:
+   `KBVE/kbve/.github/workflows/migrations-prod.yml@refs/heads/main`.
 3. Set the repository variable `DBMATE_ENABLED` to `true` and start the workflow by
    hand. It shows the status and changes nothing.
 4. Compare the pending migrations with what you expect.
