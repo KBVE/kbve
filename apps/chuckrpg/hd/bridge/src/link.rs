@@ -2,11 +2,14 @@ use godot::classes::web_socket_peer::State;
 use godot::classes::{INode, Node, WebSocketPeer};
 use godot::global::Error;
 use godot::prelude::*;
-use kbve_proto::kbve::chuckrpg::v1::{ZoneCreatureKind, ZoneLook, ZoneRefusalKind};
+use kbve_proto::kbve::chuckrpg::v1::{
+    ZoneAct, ZoneCreatureDoes, ZoneCreatureKind, ZoneLook, ZonePose, ZoneRefusalKind,
+};
 use kbve_proto::kbve::common::v1::Vec3F;
 use psx_client::{Hands, Heard, Predictor};
 use psx_sim::Input;
-use psx_sim::zone::DOOR;
+use psx_sim::brawl::{BLOW, COMES, LANDS, QUICK};
+use psx_sim::zone::{DOOR, TICK_HZ};
 
 use crate::pace::Pace;
 
@@ -26,6 +29,8 @@ pub struct ZoneLink {
     wish: Input,
     /// Where the player was a tick ago.
     was: Option<Vector3>,
+    /// The tick of the last snapshot.
+    heard: u64,
 }
 
 #[godot_api]
@@ -94,37 +99,72 @@ impl ZoneLink {
         self.was.unwrap_or(now).lerp(now, self.pace.part())
     }
 
+    /// When in the zone's own time what it last told was so, in seconds.
+    #[func]
+    fn heard(&self) -> f64 {
+        self.heard as f64 / f64::from(TICK_HZ)
+    }
+
     /// How often the zone has set the player right.
     #[func]
     fn corrections(&self) -> i64 {
         self.mind.corrections().into()
     }
 
-    /// Everyone and everything else about: `key`, `kind`, `name`, `foot`, `yaw`, `dead`.
+    /// How long a blow takes, in seconds, and how far through it the arm comes
+    /// down and is straight ahead, 0 to 1; and how many times as fast one that
+    /// follows another gets to where it comes down.
+    #[func]
+    fn blow() -> Vector4 {
+        Vector4::new(BLOW as f32, COMES as f32, LANDS as f32, QUICK as f32)
+    }
+
+    /// Everyone and everything else about: `key`, `kind`, `name`, `foot`, `yaw`,
+    /// `dead`, `shape`, which is whose model it has, and what it does. Of a
+    /// person that is `rides`, `aloft`, `wards`, `armed`, the `act` they last
+    /// did, and how many `blows`, `acts` and `hurts` there have been, with the
+    /// `step` of the last blow and whether it is a `quick` one, as only a foe's
+    /// are; of a creature `does`, and how many it has `begun`.
     #[func]
     fn others(&self) -> Array<VarDictionary> {
         let below = self.mind.me().is_some_and(|m| m.below);
         let mut all = Array::new();
         for p in self.mind.others().iter().filter(|p| p.below == below) {
             let member = self.mind.members().find(|m| m.player_id == p.player_id);
-            all.push(&vdict! {
-                "key" => format!("player {}", p.player_id),
-                "kind" => "player",
-                "name" => member.map_or("", |m| &m.name),
-                "foot" => at(p.foot),
-                "yaw" => p.yaw,
-                "dead" => p.pose.as_ref().is_some_and(|p| p.dead),
-            });
+            let look = member.and_then(|m| m.look.as_ref());
+            let pose = p.pose.unwrap_or_default();
+            let mut one = person(&pose, look.is_some_and(|l| !l.held.is_empty()));
+            one.set("key", format!("player {}", p.player_id));
+            one.set("kind", "player");
+            one.set("name", member.map_or("", |m| &m.name));
+            one.set("foot", at(p.foot));
+            one.set("yaw", p.yaw);
+            one.set("rides", p.riding);
+            one.set("aloft", p.rise.is_some());
+            all.push(&one);
+            for a in &p.allies {
+                let look = look.and_then(|l| l.allies.iter().find(|l| l.number == a.number));
+                let kind = look.map_or("", |l| &l.kind);
+                let pose = a.pose.unwrap_or_default();
+                let mut one = person(&pose, look.is_some_and(|l| !l.held.is_empty()));
+                one.set("key", format!("ally {} {}", p.player_id, a.number));
+                one.set("kind", "ally");
+                one.set("shape", shape(kind));
+                one.set("foot", at(a.foot));
+                one.set("yaw", a.yaw);
+                one.set("rides", a.riding);
+                all.push(&one);
+            }
         }
         for f in self.mind.foes().iter().filter(|f| f.below == below) {
-            all.push(&vdict! {
-                "key" => format!("foe {}", f.id),
-                "kind" => f.kind.as_str(),
-                "name" => "",
-                "foot" => at(f.foot),
-                "yaw" => f.yaw,
-                "dead" => f.pose.as_ref().is_some_and(|p| p.dead),
-            });
+            let mut one = person(&f.pose.unwrap_or_default(), raids(&f.id));
+            one.set("key", format!("foe {}", f.id));
+            one.set("kind", f.kind.as_str());
+            one.set("quick", f.pose.is_some_and(|p| p.step > 0));
+            one.set("shape", shape(&f.kind));
+            one.set("foot", at(f.foot));
+            one.set("yaw", f.yaw);
+            all.push(&one);
         }
         for c in self.mind.creatures().iter().filter(|_| !below) {
             let kind = match c.kind() {
@@ -132,14 +172,16 @@ impl ZoneLink {
                 ZoneCreatureKind::Villager => "villager",
                 ZoneCreatureKind::Unspecified => continue,
             };
-            all.push(&vdict! {
-                "key" => format!("creature {}", c.creature_id),
-                "kind" => kind,
-                "name" => "",
-                "foot" => at(c.foot),
-                "yaw" => c.yaw,
-                "dead" => c.left <= 0.0,
-            });
+            let mut one = person(&ZonePose::default(), false);
+            one.set("key", format!("creature {}", c.creature_id));
+            one.set("kind", kind);
+            one.set("shape", shape(kind));
+            one.set("foot", at(c.foot));
+            one.set("yaw", c.yaw);
+            one.set("dead", c.left <= 0.0);
+            one.set("does", does(c.does()));
+            one.set("begun", c.begun);
+            all.push(&one);
         }
         all
     }
@@ -181,6 +223,7 @@ impl INode for ZoneLink {
         }
         while socket.get_available_packet_count() > 0 {
             match self.mind.hear(socket.get_packet().as_slice()) {
+                Heard::Snapshot { tick, .. } => self.heard = tick,
                 Heard::Welcome(id) => self.signals().joined().emit(i64::from(id)),
                 Heard::Refused(kind) => {
                     let (why, again) = refusal(kind);
@@ -216,6 +259,75 @@ impl INode for ZoneLink {
 
 fn at(v: Option<Vec3F>) -> Vector3 {
     v.map_or(Vector3::ZERO, |v| Vector3::new(v.x, v.y, v.z))
+}
+
+/// One of whom only what their hands do is known yet.
+fn person(pose: &ZonePose, armed: bool) -> VarDictionary {
+    vdict! {
+        "name" => "",
+        "shape" => "person",
+        "rides" => false,
+        "aloft" => false,
+        "dead" => pose.dead,
+        "wards" => pose.guarding,
+        "armed" => armed && !pose.sheathed,
+        "blows" => pose.blows,
+        "step" => pose.step,
+        "quick" => false,
+        "act" => act(pose.act()),
+        "acts" => pose.acts,
+        "hurts" => pose.hurts,
+        "does" => "",
+        "begun" => 0,
+    }
+}
+
+/// Whether a foe is a raider, by its id: of all foes only they hold a sword.
+fn raids(id: &str) -> bool {
+    id.starts_with("raid ")
+}
+
+/// Whose model one has, by their row in npcdb, with `risen-` before it and a
+/// face after it if they were raised.
+fn shape(kind: &str) -> &'static str {
+    let kind = kind.strip_prefix("risen-").unwrap_or(kind);
+    match kind.split('-').next() {
+        Some("skeleton") => "skeleton",
+        Some("wolf") => "wolf",
+        _ => "person",
+    }
+}
+
+fn act(act: ZoneAct) -> &'static str {
+    match act {
+        ZoneAct::Unspecified => "",
+        ZoneAct::Kick => "kick",
+        ZoneAct::Cast => "cast",
+        ZoneAct::Mine => "mine",
+        ZoneAct::Reach => "reach",
+        ZoneAct::Roll => "roll",
+    }
+}
+
+fn does(does: ZoneCreatureDoes) -> &'static str {
+    match does {
+        ZoneCreatureDoes::Unspecified | ZoneCreatureDoes::Idle => "idle",
+        ZoneCreatureDoes::Walk => "walk",
+        ZoneCreatureDoes::Rest => "rest",
+        ZoneCreatureDoes::Howl => "howl",
+        ZoneCreatureDoes::Hunt => "hunt",
+        ZoneCreatureDoes::Bite => "bite",
+        ZoneCreatureDoes::Leap => "leap",
+        ZoneCreatureDoes::Shaken => "shaken",
+        ZoneCreatureDoes::Home => "home",
+        ZoneCreatureDoes::Dead => "dead",
+        ZoneCreatureDoes::Run => "run",
+        ZoneCreatureDoes::Hide => "hide",
+        ZoneCreatureDoes::Guard => "guard",
+        ZoneCreatureDoes::Blow => "blow",
+        ZoneCreatureDoes::Down => "down",
+        ZoneCreatureDoes::Abed => "abed",
+    }
 }
 
 /// As `refusal`, once the line is closed. Godot drops a refusal that comes with
@@ -260,6 +372,20 @@ mod tests {
         assert!(!again(ZoneRefusalKind::SignIn));
         assert!(!again(ZoneRefusalKind::Ground));
         assert!(!again(ZoneRefusalKind::Elsewhere));
+    }
+
+    #[test]
+    fn only_raiders_of_all_foes_are_armed() {
+        assert!(raids("raid 3 1"));
+        assert!(!raids("skeleton 3") && !raids("braid 1"));
+    }
+
+    #[test]
+    fn the_raised_have_the_bodies_they_had() {
+        assert_eq!(shape("risen-skeleton"), "skeleton");
+        assert_eq!(shape("risen-bandit-3"), "person");
+        assert_eq!(shape("risen-wolf"), "wolf");
+        assert_eq!(shape("hireling"), "person");
     }
 
     #[test]

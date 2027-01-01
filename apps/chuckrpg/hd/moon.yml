@@ -45,7 +45,7 @@ tasks:
             runFromWorkspaceRoot: true
             mergeArgs: 'replace'
 
-    # Two players in a zone, in Godot with no window. Needs Godot 4.8; CI runs it as chuckrpg-hd-smoke.
+    # Two players in a zone, in Godot with no window. Needs Godot 4.8, and the game's LFS models for the figures.
     smoke:
         command: 'sh apps/chuckrpg/hd/smoke.sh'
         toolchains: ['rust']
