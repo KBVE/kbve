@@ -5,6 +5,7 @@ import type { OAuthProvider } from '@kbve/astro/auth/AuthBridge';
 import { UNCONFIRMED, isUnconfirmed } from '@kbve/astro/auth/confirmLink';
 import { authBridge, getSupa, initSupa } from '../../lib/supa';
 import { holdNext, safeNext } from '../../lib/next';
+import { takeNotice } from '../../lib/signedOut';
 import { Bind, useActions, usePick, useScope, useScopeState } from '@kbve/astro/scope';
 
 const HCAPTCHA_SITE_KEY = 'e19cf4a6-2168-49a2-88fe-716e97569e88';
@@ -66,6 +67,7 @@ export default function ReactLogin() {
 	const [unconfirmed, setUnconfirmed] = useState(false);
 	const [sentTo, setSentTo] = useState('');
 	const [token, setToken] = useState<string | null>(null);
+	const [notice] = useState(takeNotice);
 	const widget = useRef<string | null>(null);
 
 	useEffect(() => {
@@ -174,7 +176,7 @@ export default function ReactLogin() {
 	});
 
 	usePick(root, 'mode', mode);
-	useScopeState(root, { state, mode, link: unconfirmed ? 'offer' : 'none' });
+	useScopeState(root, { state, mode, link: unconfirmed ? 'offer' : 'none', notice: notice ? 'yes' : 'no' });
 
 	useEffect(() => {
 		const pw = root?.querySelector<HTMLInputElement>('input[name="password"]');
@@ -196,6 +198,7 @@ export default function ReactLogin() {
 	return (
 		<>
 			{anchor}
+			<Bind root={root} name="notice">{notice}</Bind>
 			<Bind root={root} name="error">{error}</Bind>
 			<Bind root={root} name="sent-to">{sentTo}</Bind>
 			<Bind root={root} name="submit">{label}</Bind>

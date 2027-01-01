@@ -29,8 +29,11 @@ import '../../styles/auth.css';
 
 		<script>
 			import { authBridge } from '../../lib/supa';
+			import { forgetMail } from '../../lib/signedOut';
 
 			(async () => {
+				// The sign-in page says so when an unsent reply went too.
+				const next = forgetMail() ? '/login/' : '/?_=' + Date.now();
 				try {
 					try {
 						await authBridge.signOut();
@@ -64,7 +67,7 @@ import '../../styles/auth.css';
 						subMessageEl.textContent = 'Taking you home…';
 
 					setTimeout(() => {
-						window.location.href = '/?_=' + Date.now();
+						window.location.href = next;
 					}, 500);
 				} catch (error) {
 					console.error('[Logout] Sign-out error:', error);
@@ -76,7 +79,7 @@ import '../../styles/auth.css';
 						subMessageEl.textContent = 'Taking you home…';
 
 					setTimeout(() => {
-						window.location.href = '/?_=' + Date.now();
+						window.location.href = next;
 					}, 1000);
 				}
 			})();

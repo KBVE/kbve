@@ -48,6 +48,15 @@ export class IDBStorage {
 		await this.initPromise;
 	}
 
+	/** As `getItem`, but rejects when the store cannot be read, so null means nothing is there. */
+	async read(key: string): Promise<string | null> {
+		await this.ready();
+		const kept = this.memFallback?.get(key);
+		if (kept !== undefined) return kept;
+		if (!this.db) throw new Error('the session store cannot be read');
+		return (await this.db.kv.get(key))?.value ?? null;
+	}
+
 	async getItem(key: string): Promise<string | null> {
 		await this.ready();
 		if (this.memFallback) return this.memFallback.get(key) ?? null;

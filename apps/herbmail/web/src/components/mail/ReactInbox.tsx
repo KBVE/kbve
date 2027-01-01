@@ -1,5 +1,6 @@
 import InboxIsland from '@kbve/astro/mail/ui/InboxIsland';
 import { authBridge, initSupa } from '../../lib/supa';
+import { useLeaveOnSignOut } from '../../lib/signedOut';
 
 const getToken = async () => {
 	try {
@@ -11,5 +12,5 @@ const getToken = async () => {
 
 /// herbmail's sign-in, handed to the inbox every KBVE site shares.
 export default function ReactInbox() {
-	return <InboxIsland initAuth={initSupa} getToken={getToken} />;
+	return useLeaveOnSignOut() ? null : <InboxIsland initAuth={initSupa} getToken={getToken} />;
 }

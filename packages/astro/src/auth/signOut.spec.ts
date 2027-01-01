@@ -104,6 +104,25 @@ describe('AuthBridge.signOut', () => {
 		expect(await store.getItem(KEY)).toBeNull();
 	});
 
+	it('gives up on a store that never opens', async () => {
+		const bridge = new AuthBridge('https://x.test', 'anon');
+		bridge['storage']['ready'] = () => new Promise(() => {});
+		const failed = bridge.signOut().catch((e: Error) => e.message);
+		await vi.advanceTimersByTimeAsync(2 * SIGN_OUT_DEADLINE_MS);
+		expect(await failed).toBe(`no answer in ${SIGN_OUT_DEADLINE_MS}ms`);
+		expect(document.cookie).not.toContain('kbve_auth_token=old');
+		const gone = settled(bridge.destroy());
+		await vi.advanceTimersByTimeAsync(SIGN_OUT_DEADLINE_MS);
+		expect(await gone).toBe('ok');
+	});
+
+	it('throws the first error when the store cannot be cleared', async () => {
+		reject();
+		const { bridge, store } = await signedIn();
+		vi.spyOn(store, 'clearAll').mockRejectedValue(new Error('blocked'));
+		await expect(bridge.signOut()).rejects.toThrow('Failed to fetch');
+	});
+
 	it('resolves when the server answers', async () => {
 		fetched.mockResolvedValue(new Response(null, { status: 204 }));
 		const { bridge, store } = await signedIn();
