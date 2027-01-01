@@ -250,7 +250,7 @@ class Fetch(unittest.TestCase):
         self.assertIsNone(needs.fetch(self.wt, self.MODEL, OID))
         self.assertEqual((self.wt / self.MODEL).read_text(), POINTER)
         self.assertEqual(self.parts(), [])
-        self.assertIn(f"git lfs pull -I '{self.MODEL}'", needs.command(self.MODEL))
+        self.assertIn(f"git lfs pull -I '{self.MODEL}' -X ''", needs.command(self.MODEL))
 
     def test_a_link_to_nowhere_is_replaced_by_a_file(self):
         (self.main / needs.PAK).write_bytes(PACK)

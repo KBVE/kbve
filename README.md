@@ -42,6 +42,17 @@ moon run astro-kbve:dev        # kbve.com dev server
 moon run herbmail:dev    # herbmail.com dev server
 ```
 
+Game assets are stored in Git LFS on a private server. A clone leaves them as small pointer files, and
+you can work on the code without them. Builds that need the real assets will not work without access.
+
+```bash
+# With access: download one game's assets
+./kbve.sh -lfs chuckrpg hydrate
+
+# Without access: push to a fork you added as a second remote, when you changed no LFS files
+GIT_LFS_SKIP_PUSH=1 git push <fork> <branch>
+```
+
 Useful workspace tasks:
 
 ```bash

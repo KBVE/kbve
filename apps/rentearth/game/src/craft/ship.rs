@@ -517,7 +517,7 @@ fn spawn(
             Transform::from_xyz(0.0, 0.8, 0.0),
         ));
         warn!(
-            "{MODEL} is an LFS pointer; `git lfs pull -I 'apps/rentearth/game/assets/ships/**'` \
+            "{MODEL} is an LFS pointer; `git lfs pull -I 'apps/rentearth/game/assets/ships/**' -X ''` \
              fetches it. Flying a stand-in until then."
         );
         ship.with_child((
