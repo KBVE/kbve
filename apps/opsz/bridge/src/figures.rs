@@ -136,6 +136,18 @@ impl Figures {
         }
     }
 
+    /// The ground under someone's left foot in their picture, and then under the right, from `foot`.
+    #[func]
+    fn soles(&self, layer: i32) -> Vector4 {
+        match self.cast.get(layer as usize) {
+            Some(Some(member)) => {
+                let [left, right] = member.actor.soles();
+                Vector4::new(left.x, left.y, right.x, right.y)
+            }
+            _ => Vector4::ZERO,
+        }
+    }
+
     /// Seconds until the blow someone is in lands.
     #[func]
     fn lands(&self, layer: i32) -> f32 {

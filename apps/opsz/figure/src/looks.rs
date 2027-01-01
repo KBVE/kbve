@@ -5,7 +5,7 @@ use std::f32::consts::{FRAC_PI_2, FRAC_PI_3, PI};
 use glam::{Vec2, Vec3};
 
 use crate::draw::*;
-use crate::head::{HAIR_LIT, Head};
+use crate::head::{HAIR_LIT, Head, MIDDLE};
 use crate::rig::{ARMS, Bone, LEGS, Pose};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -181,6 +181,14 @@ pub fn palette() -> Vec<u8> {
 
 /// How far down a foot slopes from its ankle to its ball when it stands flat.
 const SOLE: f32 = 0.54;
+/// How much to its side a foot is seen for it to be as painted, as a sine, and how far its toes are
+/// from its heel.
+const ASLANT: f32 = 0.8;
+const TOES_LONG: f32 = 7.5;
+/// How far an ankle is above the ball of a foot that is flat on the ground.
+const ANKLE: f32 = 0.085;
+/// How near to upright a head is to be shown as quite so, as a cosine.
+const UPRIGHT: f32 = 0.96;
 
 /// What the skeleton says of a bone: the way it points on screen, and how much of its length
 /// is seen, against one that hangs straight down.
@@ -325,6 +333,42 @@ impl Build {
     };
 }
 
+/// How the legs go: the way they face, which in a blow is not the way the body does, and which of
+/// them is painted as the near one.
+#[derive(Clone, Copy, Debug)]
+pub struct Tread {
+    pub yaw: f32,
+    pub left_near: bool,
+    /// Whether the toes point to the right.
+    pub over: bool,
+}
+
+/// How far round legs go past where the other is the nearer before they are painted so, as a sine.
+/// Any less, and they would change places with each turn of a fight.
+const SWAPS: f32 = 0.55;
+/// The same, for the toes to point the other way.
+const TOES: f32 = 0.15;
+
+impl Tread {
+    /// The tread of legs that turned to `yaw`, and were painted so before.
+    pub fn after(was: Option<Self>, yaw: f32) -> Self {
+        let facing = Camera::new(yaw).facing;
+        let left_near = match was {
+            Some(was) if facing.sin().abs() < SWAPS => was.left_near,
+            _ => facing <= 0.0,
+        };
+        let over = match was {
+            Some(was) if facing.sin().abs() < TOES => was.over,
+            _ => facing > 0.0,
+        };
+        Self {
+            yaw,
+            left_near,
+            over,
+        }
+    }
+}
+
 /// Everything there is to know of someone to draw them.
 pub struct Stance {
     pub look: Look,
@@ -339,6 +383,7 @@ pub struct Stance {
     pub wear: Wear,
     pub build: Build,
     pub view: View,
+    pub tread: Tread,
 }
 
 impl Stance {
@@ -356,6 +401,7 @@ impl Stance {
             },
             build: Build::FEMALE,
             view: View::after(None, yaw),
+            tread: Tread::after(None, yaw),
         }
     }
 }
@@ -385,6 +431,7 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
         wear,
         build,
         view,
+        tread,
     } = stance;
     let camera = Camera::new(*yaw);
     let turned = camera.facing.abs();
@@ -497,41 +544,57 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
         }
     }
 
+    let sideways = Camera::new(tread.yaw).facing.sin().abs();
     let (mut slip, mut weight) = (Vec2::ZERO, 0.0);
+    let mut legs = Vec::with_capacity(2);
     for (i, [thigh, calf, foot, ball]) in LEGS.into_iter().enumerate() {
         let far = usize::from((i == 0) != left_near);
+        // The painted legs are not alike, so each keeps to its own.
+        let own = usize::from((i == 0) != tread.left_near);
         // Legs pass one before the other by which is the near one, and not by which foot is ahead.
-        let depth = mid - 0.1 - 0.1 * far as f32;
+        let depth = mid - 0.1 - 0.1 * own as f32;
         let upper = lay(
             hips.put(joint(turned, |t| t.hips.off(t.thighs[far]))),
             aim(&camera, p[thigh], p[calf], 0.25),
             wear.trousers,
         );
         let lower = lay(
-            THIGH[far].place(&upper, THIGH[far].tip),
+            THIGH[own].place(&upper, THIGH[own].tip),
             aim(&camera, p[calf], p[foot], 0.25),
             wear.trousers,
         );
         // The boot is painted from its side, flat on the ground, and tips as the heel comes up.
         let sole = p[foot] - p[ball];
-        let tip = sole.y.atan2(-sole.z) - SOLE;
+        let tip = sole.y.atan2(sole.with_y(0.0).length()) - SOLE;
         // A foot left behind trails from its shin, more than it does in life, or it looks like a hook.
         let shin = p[calf] - p[foot];
         let behind = smooth((p[thigh].z - p[foot].z) / 0.3);
         let trail = (shin.z.atan2(shin.y) - 0.35).max(0.0) * 1.2 * behind;
         let tip = tip.max(trail);
-        let flat = BOOT[far].painted(over);
         let tip =
-            Vec2::from_angle(if over { tip } else { -tip } * (turned.sin() * 1.2 + 0.2).min(1.0));
+            Vec2::from_angle(if tread.over { tip } else { -tip } * (sideways * 1.2 + 0.2).min(1.0));
+        let ahead = (-sole).with_y(0.0).normalize_or(Vec3::Z);
+        let (across, near) = (ahead.dot(camera.right), ahead.dot(camera.back));
+        // It is painted from its side only, and from before and behind it is by rule.
+        let toes = (wear.boots && across.abs() < ASLANT).then(|| {
+            let up = (sole.y - ANKLE).clamp(-0.04, 0.1) * SCALE;
+            Vec2::new(across, near * 0.5) * TOES_LONG + Vec2::Y * up
+        });
         let boot = lay(
-            CALF[far].place(&lower, CALF[far].tip),
-            // Toes that point to the camera or from it are short, and can then change sides.
-            (tip.rotate(flat), 0.5 + 0.5 * smooth(turned.sin() / 0.42)),
+            CALF[own].place(&lower, CALF[own].tip),
+            (
+                tip.rotate(BOOT[own].painted(tread.over)),
+                across.abs().max(0.75),
+            ),
             wear.boots,
         );
-        pieces.push((depth, THIGH[far], upper));
-        pieces.push((depth + 0.01, CALF[far], lower));
-        pieces.push((depth + 0.005, BOOT[far], boot));
+        let [upper, lower, boot] = [upper, lower, boot].map(|part| Lay {
+            over: tread.over,
+            right_leg: i == 1,
+            ..part
+        });
+        let boot = Lay { toes, ..boot };
+        legs.push((depth, own, [upper, lower, boot], camera.see(p[foot])));
 
         // Whichever foot is down keeps its place on the ground, and the rest is hung from it.
         let firm = (-30.0 * p[ball].y.max(0.0)).exp() + 1e-4;
@@ -540,10 +603,35 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
         weight += firm;
     }
     let slip = slip / weight;
+    for (depth, own, [mut upper, mut lower, mut boot], ankle) in legs {
+        // The painted legs are not as long as the bones, so they are turned and drawn out from the
+        // hip until the boot is where its foot is. Or else it would slide as the body moves.
+        let (now, to) = (boot.root - upper.root, ankle - slip - upper.root);
+        let round = Vec2::from_angle(now.angle_to(to));
+        let long = (to.length() / now.length().max(1.0)).clamp(0.5, 1.4);
+        for part in [&mut upper, &mut lower] {
+            part.along = round.rotate(part.along);
+            part.long *= long;
+        }
+        lower.root = THIGH[own].place(&upper, THIGH[own].tip);
+        boot.root = CALF[own].place(&lower, CALF[own].tip);
+        pieces.push((depth, THIGH[own], upper));
+        pieces.push((depth + 0.01, CALF[own], lower));
+        pieces.push((depth + 0.005, BOOT[own], boot));
+    }
 
     pieces.sort_by(|a, b| a.0.total_cmp(&b.0));
     for (_, _, lay) in &mut pieces {
         lay.root += slip;
+        // A face is too few pixels to turn a little or to lie across two, so it does neither.
+        if lay.head.is_some() && lay.along.dot(Vec2::NEG_Y) > UPRIGHT {
+            lay.along = Vec2::NEG_Y;
+            let middle = lay.put(HEAD.off([
+                f32::from(HEAD.from[0]) + MIDDLE.x,
+                f32::from(HEAD.from[1]) + MIDDLE.y,
+            ]));
+            lay.root += middle.round() - middle;
+        }
     }
     pieces
 }
@@ -674,7 +762,8 @@ mod tests {
         let count = |cell: &Cell, part: Part| {
             cell.0
                 .iter()
-                .filter(|c| **c > 0 && **c as usize / COLORS == part as usize)
+                .map(|c| c & !RIGHT_LEG)
+                .filter(|c| *c > 0 && *c as usize / COLORS == part as usize)
                 .count() as f32
         };
         // From the side, one leg hides as much of the other as the stance has it.

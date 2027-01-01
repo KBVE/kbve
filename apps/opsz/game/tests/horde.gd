@@ -26,10 +26,17 @@ func _run() -> void:
 	var scroll := InputEventPanGesture.new()
 	scroll.delta = Vector2(0, 4)
 	var eye: Camera3D = main.get_node("Eye")
+	root.size = Vector2i(2560, 1440)
+	await _frame()
+	await _frame()
 	var size := eye.size
 	root.push_input(pinch)
+	await _frame()
+	await _frame()
 	var near := eye.size
 	root.push_input(scroll)
+	await _frame()
+	await _frame()
 	if near >= size or eye.size <= near:
 		return _end("a trackpad does not zoom: %s, %s, %s" % [size, near, eye.size])
 	var drawn := 0

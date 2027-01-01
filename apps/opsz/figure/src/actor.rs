@@ -6,9 +6,9 @@ use std::ops::{Add, Mul, Sub};
 use glam::{Quat, Vec2, Vec3};
 
 use crate::clips::Clip;
-use crate::draw::{Camera, Cell, Piece, SCALE, SWORD, Trunk};
+use crate::draw::{Camera, Cell, FOOT, Piece, SCALE, SWORD, Trunk};
 use crate::head::Head;
-use crate::looks::{BLADE, Build, Look, Stance, View, Wear, arrange};
+use crate::looks::{BLADE, Build, Look, Stance, Tread, View, Wear, arrange};
 use crate::rig::{Bone, LEGS, Pose};
 
 /// Further than this in a moment is being put somewhere, and not a step.
@@ -33,6 +33,25 @@ const BLOW_OUT: f32 = 0.34;
 const HELD: f32 = 0.2;
 /// How much of a blow's lunge the legs make. All of it is too deep to read from before or behind.
 const LUNGE: f32 = 0.45;
+
+/// How far a foot is left from where it would stand, in metres and in radians, before it steps there.
+const STRAY: f32 = 0.13;
+const AWRY: f32 = 0.6;
+/// Seconds a step takes, and how high it goes.
+const STEPS: f32 = 0.15;
+const LIFT: f32 = 0.07;
+/// How much of them goes along for their feet to go by their gait, and how little for them to stand.
+const AFOOT: [f32; 2] = [0.12, 0.2];
+/// How quickly feet that go along lose what they were off by as they set out.
+const FALL_IN: f32 = 11.0;
+/// How far apart they stand, against the clips, which are of someone braced for a blow all day.
+const APART: f32 = 0.4;
+/// How near to straight their legs are as they stand.
+const UPRIGHT: f32 = 0.997;
+/// How far the one foot is ahead and the other behind in a cut, further than as they stand, and how
+/// far the hips go forward with it and down.
+const BRACED: [f32; 2] = [0.14, -0.1];
+const DRIVE: [f32; 2] = [0.09, 0.05];
 
 /// Something on its way to where it is to be, that neither starts nor stops at once.
 #[derive(Clone, Copy, Default)]
@@ -134,6 +153,15 @@ pub struct Trace {
     pub age: f32,
 }
 
+/// A foot on the ground, or on its way to another place on it. All are as the world has them.
+#[derive(Clone, Copy, Debug, Default)]
+struct Foot {
+    ankle: Vec3,
+    yaw: f32,
+    /// Where it was when it was lifted, and how much of its step it has made.
+    step: Option<(Vec3, f32, f32)>,
+}
+
 pub struct Actor {
     pub look: Look,
     pub wear: Wear,
@@ -150,6 +178,7 @@ pub struct Actor {
     /// How far loose hair has swung, in the art's pixels across the picture.
     sway: Spring<f32>,
     view: Option<View>,
+    legs: Option<Tread>,
     /// The sword hand from its shoulder, in lengths of the arm, and then the way the blade points.
     hand: Spring<Vec3>,
     blade: Option<Spring<Vec3>>,
@@ -180,6 +209,11 @@ pub struct Actor {
     /// How far down their knees have let them.
     sunk: Spring<f32>,
     bites: f32,
+    feet: Option<[Foot; 2]>,
+    /// Whether their feet go by their gait, and not each where it was put.
+    afoot: bool,
+    /// How much they stand as one does who cuts.
+    braced: Spring<f32>,
 }
 
 fn smooth(t: f32) -> f32 {
@@ -199,6 +233,10 @@ fn upper(bone: Bone) -> bool {
         bone,
         Pelvis | ThighL | CalfL | FootL | BallL | ThighR | CalfR | FootR | BallR
     )
+}
+
+fn on_ground(bone: Bone) -> bool {
+    LEGS.iter().any(|leg| leg[2..].contains(&bone))
 }
 
 impl Actor {
@@ -221,6 +259,7 @@ impl Actor {
             gaze: Spring::default(),
             sway: Spring::default(),
             view: None,
+            legs: None,
             blade: None,
             phase: 0.0,
             idle: (seed % 97) as f32 * 0.37,
@@ -240,6 +279,9 @@ impl Actor {
             knock: Spring::default(),
             sunk: Spring::default(),
             bites: 0.0,
+            feet: None,
+            afoot: false,
+            braced: Spring::default(),
         }
     }
 
@@ -481,6 +523,7 @@ impl Actor {
         }
         let went = at - self.was.replace(at).unwrap_or(at);
         let went = if went.length() > PUT {
+            self.feet = None;
             Vec2::ZERO
         } else {
             went
@@ -540,7 +583,128 @@ impl Actor {
         if self.cuts() {
             self.bear(dt, went);
         }
+        let brace = self.ready > 0.0 || self.cutting().is_some_and(|t| t < DRAWN + CUT + EASING);
+        self.braced.go(f32::from(u8::from(brace)), GOING, dt);
+        self.legs = Some(Tread::after(self.legs, self.turn.at + self.astride.at));
+        self.tread(dt);
         self.leave_trail(dt, went);
+    }
+
+    /// Where a foot is to be: as the pose has it, and turned the way the legs go.
+    fn footing(&self) -> [Foot; 2] {
+        let pose = self.unplanted();
+        let (at, round) = self.stands();
+        LEGS.map(|[_, _, foot, _]| Foot {
+            ankle: at + round * pose[foot],
+            yaw: self.turn.at + self.astride.at,
+            step: None,
+        })
+    }
+
+    /// Where the body is in the world, and how it is turned.
+    fn stands(&self) -> (Vec3, Quat) {
+        let at = self.was.unwrap_or_default();
+        (
+            Vec3::new(at.x, 0.0, at.y),
+            Quat::from_rotation_y(self.yaw.unwrap_or(0.0)),
+        )
+    }
+
+    /// Keeps each foot where it was put down until the body has gone too far from it, and then
+    /// takes a step with it. While they go along, their gait has the feet.
+    fn tread(&mut self, dt: f32) {
+        let to = self.footing();
+        let feet = self.feet.get_or_insert(to);
+        let set_out = self.going.at > AFOOT[usize::from(!self.afoot)];
+        if set_out != self.afoot {
+            self.afoot = set_out;
+            for (foot, to) in feet.iter_mut().zip(&to) {
+                // What is in the air comes down.
+                let up = !set_out && foot.ankle.y > to.ankle.y + 0.02;
+                foot.step = (set_out || up).then_some((
+                    if set_out {
+                        foot.ankle - to.ankle
+                    } else {
+                        foot.ankle
+                    },
+                    if set_out {
+                        round(foot.yaw - to.yaw)
+                    } else {
+                        foot.yaw
+                    },
+                    if set_out { 1.0 } else { 0.3 },
+                ));
+            }
+        }
+        if self.afoot {
+            for (foot, to) in feet.iter_mut().zip(&to) {
+                let (off, awry, much) = foot.step.unwrap_or_default();
+                let much = much * (-FALL_IN * dt).exp();
+                *foot = Foot {
+                    ankle: to.ankle + off * much,
+                    yaw: to.yaw + awry * much,
+                    step: Some((off, awry, much)),
+                };
+            }
+            return;
+        }
+        let strays = [0, 1].map(|i| {
+            let off = (to[i].ankle - feet[i].ankle).with_y(0.0).length();
+            (off / STRAY).max(round(to[i].yaw - feet[i].yaw).abs() / AWRY)
+        });
+        let first = usize::from(strays[1] > strays[0]);
+        for i in [first, 1 - first] {
+            let other = feet[1 - i].step.is_some();
+            let foot = &mut feet[i];
+            // One at a time, unless they would fall over.
+            if foot.step.is_none() && strays[i] > if other { 3.0 } else { 1.0 } {
+                foot.step = Some((foot.ankle, foot.yaw, 0.0));
+            }
+            let Some((from, yaw, much)) = foot.step else {
+                continue;
+            };
+            let much = much + dt / STEPS;
+            let along = smooth(much);
+            foot.ankle = from.lerp(to[i].ankle, along) + Vec3::Y * LIFT * (along * PI).sin();
+            foot.yaw = yaw + round(to[i].yaw - yaw) * along;
+            foot.step = (much < 1.0).then_some((from, yaw, much));
+        }
+    }
+
+    /// Bends the legs so that the feet are where they were put.
+    fn plant(&self, pose: &mut Pose) {
+        let Some(feet) = &self.feet else {
+            return;
+        };
+        let (at, round) = self.stands();
+        let yaw = self.yaw.unwrap_or(0.0);
+        let bones = self.stills().0.at(0.0);
+        for ([thigh, calf, foot, ball], put) in LEGS.into_iter().zip(feet) {
+            let (hip, knee, ankle) = (pose[thigh], pose[calf], pose[foot]);
+            // As the bones are, and not as what moved the hips left them. A gait is of two clips at
+            // once, whose legs come out shorter, and keeps to that.
+            let long = |a: Bone, b: Bone| {
+                let (bone, here) = (bones[a].distance(bones[b]), pose[a].distance(pose[b]));
+                bone + (here - bone) * self.going.at.clamp(0.0, 1.0)
+            };
+            let (upper, lower) = (long(thigh, calf), long(calf, foot));
+            let mut way = round.inverse() * (put.ankle - at) - hip;
+            way = way.clamp_length_max((upper + lower) * 0.999);
+            let long = way.length().max(0.01);
+            let along = way / long;
+            let ahead = Quat::from_rotation_y(put.yaw - yaw);
+            // The knee keeps to the side it was on, and that is never behind.
+            let old = (knee - hip).reject_from((ankle - hip).normalize_or(Vec3::NEG_Y));
+            let out = (old + ahead * Vec3::Z * 0.03)
+                .reject_from(along)
+                .normalize_or(Vec3::Z);
+            let near = ((upper * upper - lower * lower + long * long) / (2.0 * long)).min(upper);
+            pose[calf] = hip + along * near + out * (upper * upper - near * near).max(0.0).sqrt();
+            let legs = Quat::from_rotation_y(self.turn.at + self.astride.at - yaw);
+            let sole = legs.inverse() * (pose[ball] - ankle);
+            pose[foot] = hip + way;
+            pose[ball] = pose[foot] + ahead * sole;
+        }
     }
 
     /// Lets the legs go on the way they were going while the rest of them faces whom they strike.
@@ -672,11 +836,28 @@ impl Actor {
         Quat::from_rotation_y(self.yaw.unwrap_or(0.0)) * (pose[Bone::HandR] + way * BLADE)
     }
 
+    /// Where the ground under each foot is in the picture, from the pixel they stand on.
+    pub fn soles(&self) -> [Vec2; 2] {
+        let pose = self.pose();
+        let camera = self.camera();
+        LEGS.map(|[_, _, foot, _]| camera.see(pose[foot].with_y(0.0)) - FOOT)
+    }
+
     pub fn camera(&self) -> Camera {
         Camera::new(self.yaw.unwrap_or(0.0))
     }
 
     pub fn pose(&self) -> Pose {
+        let mut pose = self.unplanted();
+        self.plant(&mut pose);
+        if let Some(t) = self.fell {
+            pose = pose.mix(&Clip::Fall.at(t / Clip::Fall.seconds()), smooth(t / 0.2));
+        }
+        pose
+    }
+
+    /// As their clips and all that moves them have them, but for what keeps their feet in place.
+    fn unplanted(&self) -> Pose {
         let still = self.stills().0;
         let going = self.going.at;
         let mut pose = still
@@ -694,13 +875,11 @@ impl Actor {
             };
             let mut blow = clip.at(along / clip.seconds());
             if self.cutting().is_some() {
-                let down = blow[Bone::Pelvis] - pose[Bone::Pelvis];
-                for bone in Bone::ALL.into_iter().filter(|b| upper(*b)) {
-                    blow[bone] = pose[bone] + down;
-                }
+                blow = pose;
                 self.cut(&mut blow, t);
             }
-            // A lunge is for the legs to show. Where they are is for the game to say.
+            // A lunge is for the legs to show, and in a cut they do so by where the feet are put.
+            // Where they are is for the game to say.
             let off = pose[Bone::Pelvis] - blow[Bone::Pelvis];
             let carry = off.with_y(off.y * (1.0 - LUNGE * (1.0 - going)));
             for bone in Bone::ALL {
@@ -713,11 +892,40 @@ impl Actor {
             }
         }
 
-        if self.astride.at.abs() > 0.01 {
-            let hips = pose[Bone::Pelvis];
-            let round = Quat::from_rotation_y(self.astride.at - self.twist);
-            for bone in LEGS.into_iter().flatten() {
-                pose[bone] = hips + round * (pose[bone] - hips);
+        // A cut turns the body on its legs, and not the legs.
+        let hips = pose[Bone::Pelvis];
+        let round = Quat::from_rotation_y(self.astride.at - self.twist);
+        for bone in LEGS.into_iter().flatten() {
+            pose[bone] = hips + round * (pose[bone] - hips);
+        }
+        let still = 1.0 - going;
+        let mut rise = f32::INFINITY;
+        for [thigh, calf, foot, ball] in LEGS {
+            let long = pose[thigh].distance(pose[calf]) + pose[calf].distance(pose[foot]);
+            let off = (pose[foot] - hips).with_y(0.0) * (APART - 1.0) * still;
+            pose[foot] += off;
+            pose[ball] += off;
+            // Feet closer together are under hips that are higher, or else the knees would stay bent.
+            let leg = pose[thigh] - pose[foot];
+            let wide = leg.with_y(0.0).length();
+            rise = rise.min(((long * UPRIGHT).powi(2) - wide * wide).max(0.0).sqrt() - leg.y);
+        }
+        for bone in Bone::ALL.into_iter().filter(|b| !on_ground(*b)) {
+            pose[bone].y += rise.max(0.0) * still;
+        }
+        let braced = self.braced.at * still;
+        if braced > 0.001 {
+            let ahead = Quat::from_rotation_y(-self.twist) * Vec3::Z;
+            let first = usize::from((pose[Bone::FootR] - pose[Bone::FootL]).dot(ahead) > 0.0);
+            for (i, [_, _, foot, ball]) in LEGS.into_iter().enumerate() {
+                let by = ahead * BRACED[usize::from(i != first)] * braced;
+                pose[foot] += by;
+                pose[ball] += by;
+            }
+            let low = self.cutting().map_or(0.5, |t| self.leans(t)[0]);
+            let by = ahead * DRIVE[0] * (low * 2.0 - 1.0) - Vec3::Y * DRIVE[1] * (0.5 + low);
+            for bone in Bone::ALL.into_iter().filter(|b| !on_ground(*b)) {
+                pose[bone] += by * braced;
             }
         }
         if self.cuts() {
@@ -732,10 +940,6 @@ impl Actor {
             *at += lean * at.y;
         }
         self.give(&mut pose, mine(self.knock.at));
-
-        if let Some(t) = self.fell {
-            pose = pose.mix(&Clip::Fall.at(t / Clip::Fall.seconds()), smooth(t / 0.2));
-        }
         pose
     }
 
@@ -798,6 +1002,7 @@ impl Actor {
             },
             build: self.build,
             view: self.view.unwrap_or(View::after(None, yaw)),
+            tread: self.legs.unwrap_or(Tread::after(None, yaw)),
             ..Stance::new(self.look, self.pose(), yaw)
         }
     }
@@ -1177,11 +1382,22 @@ mod tests {
                 let pairs = [UPPERARM, FOREARM, HAND, THIGH, CALF, BOOT];
                 let found = pairs.iter().enumerate().find_map(|(limb, pair)| {
                     let side = pair.iter().position(|p| p.from == piece.from)?;
-                    Some((limb, (side == 0) != lay.over))
+                    let leg = limb > 2;
+                    let near = if leg {
+                        a.stance().tread.left_near
+                    } else {
+                        !lay.over
+                    };
+                    Some((limb, (side == 0) == near))
                 });
                 let Some(limb) = found else { continue };
                 let past = ends.entry(limb).or_default();
-                past.push(piece.place(&lay, piece.tip));
+                // Toes change sides as they pass the camera, so a boot is followed by its ankle.
+                past.push(if limb.0 == 5 {
+                    lay.root
+                } else {
+                    piece.place(&lay, piece.tip)
+                });
                 if let [.., a, b, c] = past[..] {
                     let off = (c - b).distance(b - a);
                     if i > 30 && off > worst.0 {
@@ -1204,7 +1420,7 @@ mod tests {
             ("starting and stopping", 6.0, |t| {
                 (if (1.0..2.0).contains(&t) { 3.4 } else { 0.0 }, 1.5, false)
             }),
-            ("turning", 12.0, |t| {
+            ("turning", 13.0, |t| {
                 (3.4, if t < 1.5 { 0.0 } else { 2.6 }, false)
             }),
             // The clip itself goes this fast.
@@ -1271,6 +1487,58 @@ mod tests {
             assert!(
                 slide < 0.3,
                 "{look:?} at {speed}: planted feet go at {slide} of its speed"
+            );
+        }
+    }
+
+    /// Where the boots are drawn against the ground, in pixels, the left and then the right.
+    fn boots(a: &Actor, at: Vec2) -> [Vec2; 2] {
+        let laid = arrange(&a.stance());
+        let eye = Camera::new(0.0);
+        let ground = eye.see(Vec3::new(at.x, 0.0, at.y)) - crate::draw::FOOT;
+        let left = a.stance().tread.left_near;
+        std::array::from_fn(|i| {
+            let far = usize::from((i == 0) != left);
+            laid.iter()
+                .find(|(_, p, _)| p.from == BOOT[far].from)
+                .unwrap()
+                .2
+                .root
+                + ground
+        })
+    }
+
+    #[test]
+    fn who_stands_to_cut_has_a_foot_on_the_ground_and_each_leg_stays_itself() {
+        for side in 0..16 {
+            let yaw = side as f32 * TAU / 16.0;
+            let mut a = Actor::new(Look::Operative, 3);
+            let (mut slid, mut stepped) = (0.0_f32, 0.0_f32);
+            a.step(DT, Vec2::ZERO, yaw);
+            let left = a.stance().tread.left_near;
+            let mut old = boots(&a, Vec2::ZERO);
+            for i in 0..200 {
+                if i % 28 == 20 && i < 120 {
+                    a.strike();
+                }
+                // To one and then to another, and back.
+                let foe = if (48..104).contains(&i) { 0.5 } else { 0.0 };
+                a.step(DT, Vec2::ZERO, yaw + foe);
+                let now = boots(&a, Vec2::ZERO);
+                let went = [0, 1].map(|foot| now[foot].distance(old[foot]));
+                slid = slid.max(went[0].min(went[1]));
+                stepped = stepped.max(went[0].max(went[1]));
+                old = now;
+                let round = Camera::new(a.turn.at).facing.sin().abs();
+                assert!(
+                    a.stance().tread.left_near == left || round > 0.5,
+                    "side {side}: the legs changed places at {i}"
+                );
+            }
+            assert!(slid < 0.05, "side {side}: both feet slid {slid} pixels");
+            assert!(
+                stepped < 11.0,
+                "side {side}: a foot went {stepped} pixels at once"
             );
         }
     }

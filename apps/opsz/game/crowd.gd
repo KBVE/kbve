@@ -74,7 +74,8 @@ func show_all(others: Array, foot: Vector3, dt: float) -> void:
 			coming.append(one)
 		else:
 			_land(one)
-	cast.paint(PAINT)
+	# Once everyone has made their step, or their pictures would be a moment behind where they are.
+	cast.paint.call_deferred(PAINT)
 
 
 func clear() -> void:
