@@ -1,6 +1,6 @@
 ---
-audited: 2026-12-31
-status: proposed
+audited: 2027-01-01
+status: in-progress
 issues: []
 ---
 
@@ -9,15 +9,15 @@ issues: []
 Tracked in [#17795](https://github.com/KBVE/kbve/issues/17795), part of
 [#17559](https://github.com/KBVE/kbve/issues/17559).
 
-A plan only. Nothing here has been started, and every step marked **live** waits
-for the owner's go-ahead on the day.
+Argo CD has read this repository since 2027-01-01, so steps 1 to 3 are behind us
+and a merge to `main` is a deploy. Step 4 has begun: `supportdate-web` and
+`cityvote-web` run from ghcr.io. Every step marked **live** still waits for the
+owner's go-ahead on the day.
 
 ## What still depends on GitLab
 
 | What | Where it is set | Moves in |
 | --- | --- | --- |
-| Argo CD reads the manifests | 96 `repoURL` lines under `kube/`, three AppProjects | step 3 |
-| Releases write the new version into a manifest | GitLab's deploy jobs, `tools/version-sync` | step 2 |
 | Pods pull our images | `registry.gitlab.com/kbve/workspace/*` | step 4 |
 | Database migrations | GitLab's `dbmate-status` and `dbmate-up` jobs | step 5 |
 | Windmill scripts | GitLab's `windmill-plan` and `windmill-ship` jobs | step 5 |
@@ -32,22 +32,23 @@ for the owner's go-ahead on the day.
 - **`kube-root` manages itself.** Its own file is in the tree it syncs, with
   self-heal on. Pointing the live object here lasts only if `main` here already
   says so in that file. If it still names GitLab, Argo points itself back.
-- **After the switch, a GitLab release deploys nothing.** It would still build
-  an image and still edit GitLab's manifest, but Argo no longer reads that. So
-  releases must work from here before the switch, or stop until they do.
+- **Since the switch, a GitLab release deploys nothing.** It would still build
+  an image and still edit GitLab's manifest, but Argo no longer reads that.
+  Releases are made from here.
 
 ## Steps
 
 ### 1. Get `main` ready
 
-Argo does not read this repository yet, so nothing live changes.
+Done before Argo read this repository, so nothing live changed.
 
-- [ ] Merge `dev` into `main`. `kube/` differs in 22 files between them. This
+- [x] Merge `dev` into `main`. `kube/` differs in 22 files between them. This
       merge also publishes any image version that is not on ghcr.io yet.
-- [ ] Protect `main`: require `All passed` and a review, for everyone. Once Argo
-      follows it, a push to `main` is a deploy.
-- [ ] Compare `kube/` with GitLab's file by file. The one expected difference is
-      the WireGuard peers patch, which stays out of this repository.
+- [x] Protect `main`: it requires `Release images` and a review, for everyone. A
+      push to `main` is a deploy.
+- [x] Compare `kube/` with GitLab's file by file. The one file missing here is
+      the WireGuard peers patch, which stays out of this repository. Compared
+      again after the switch: no change on GitLab was left behind.
 
 ### 2. Releases write versions here
 
@@ -56,7 +57,7 @@ Nothing live changes.
 - [x] A bump writes the version into the app's page, `version.toml` and manifests
       in one pull request to `dev`.
 - [x] `images.yml` publishes from `dev`, so images exist before a release.
-- [ ] `Release images` is a required check on `main`.
+- [x] `Release images` is a required check on `main`.
 - [ ] Try it on one small service and check that only its version lines change.
       A first bump also moves that service's image to ghcr.io, so read the
       settings it needs before that, as in step 4.
@@ -70,20 +71,22 @@ Nothing live changes.
 - [x] In the same change, add a repository entry for that address with a fetch
       depth of 1. This repository is about 2.7 GB with its history, against
       199 MB on GitLab, so a full fetch could time out. At depth 1 it is about
-      130 MB. No login is needed. Not tried in the cluster yet.
-- [ ] Here, make the same addition, keep GitLab's address beside it, and change
+      130 MB. No login is needed.
+- [x] Here, make the same addition, keep GitLab's address beside it, and change
       all 96 `repoURL` lines to that exact spelling. Merge to `main`.
 - [ ] Freeze `kube/` and all releases on GitLab, then compare `kube/` again.
 - [ ] Run `argocd app diff` on a few apps against this repository. Only the
       source may differ.
-- [ ] **Live:** patch the source of the `kube-root` object. Never delete and
+- [x] **Live:** patch the source of the `kube-root` object. Never delete and
       recreate it, because it owns every other Application.
-- [ ] Check that every Application is Synced and Healthy, and that no pod
-      restarted. The manifests still name the same images, so none should.
+- [x] Check that every Application is Synced and Healthy, and that no pod
+      restarted. Fourteen with several sources went Unknown, because Argo asked
+      GitHub for the last GitLab commit it had synced. A hard refresh of each
+      fixed it.
 
-**To go back:** patch the same field to GitLab's address. GitLab's `kube/` was
-frozen, so it still describes what was running. This stops being a clean way
-back once step 4 begins, because GitLab's files will name the old images.
+**Going back** to GitLab's address is no longer clean: step 4 has begun, and
+GitLab's files name the old images and lack what merged here since. Revert the
+pull request here instead.
 
 ### 4. Images come from ghcr.io
 
@@ -95,7 +98,7 @@ from `ghcr.io/kbve/kbve` without a login. The two registries hold separate build
 of each version, so read a service's required settings before moving it: some
 built-in addresses were removed when the code became public.
 
-1. A small site first: `supportdate-web`, then `cityvote-web`.
+1. Done: `supportdate-web`, then `cityvote-web`.
 2. The other sites and small services.
 3. The game servers, when no one is playing.
 4. `edge`, `kbve-gate` and `mail`: sign-in and mail depend on them.
