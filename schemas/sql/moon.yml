@@ -75,6 +75,11 @@ tasks:
         toolchains: ['system']
         options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
 
+    test-replica:
+        command: 'python3 schemas/sql/dbmate/test_replica.py'
+        toolchains: ['system']
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
+
     # The same, left running on localhost:54322.
     smoke-keep:
         command: 'bash schemas/sql/dbmate/smoke.sh --keep'
