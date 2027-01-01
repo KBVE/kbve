@@ -33,6 +33,7 @@ Only a press, a hover lift and the dealt question. All stop under reduced motion
 - The whole site is 18 and over: `src/components/AgeGate.astro` asks before any page shows, and the answer stays in the browser (cookie `sd_adult`, localStorage as the spare). It is a question, not a check of age.
 - One ad, LewdChat (`src/components/ChatAd.astro`), marked as an ad and shown only behind that question. Never beside the lines about illness, grief or recovery.
 - Sign-in is the shared KBVE account (`/login/`, `/account/`). The arcade never asks for it.
+- The site can be installed and opens offline: the front page, the arcade and its games if seen before, else `/offline/`. No other page is kept until it is on the list in `src/lib/sw.ts`.
 - Dating is 18 and over, by a date of birth the member types in. Say that; never say ages are checked, verified or confirmed. The public KBVE profile never shows that someone dates here; block and report ship before matching.
 - No member counts, testimonials or success rates.
 - No betting game: blackjack stays on kbve.com.

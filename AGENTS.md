@@ -4,10 +4,20 @@ For every agent and person working in `KBVE/kbve`. This repository is **public**
 
 ## Where things stand
 
+**This repository is live.** Argo CD deploys the cluster from `kube/` on `main`,
+so merging `dev` into `main` changes production. It no longer reads GitLab: a
+manifest fixed or a version released there deploys nothing.
+
 KBVE is moving here from a private GitLab repo, one piece at a time
-([#17559](https://github.com/KBVE/kbve/issues/17559)). Until a piece has moved,
-its copy here is old, and GitLab still builds and deploys everything that is
-live. Nothing in this repo deploys to production yet.
+([#17559](https://github.com/KBVE/kbve/issues/17559)). Still on GitLab:
+
+| What | Until it moves |
+| --- | --- |
+| Most images the cluster runs | Manifests that name `registry.gitlab.com` still pull from it. Moving one to ghcr.io is its own PR: see [live-move](docs/plans/live-move/README.md), step 4 |
+| Database migrations | Merging one here does not apply it. A maintainer copies it to GitLab and applies it there |
+| Windmill scripts, the SQL drift check | They run from GitLab's copy |
+
+To see which folders have moved:
 
 ```bash
 node tools/ci/current.mjs           # every folder that has moved: work in these
@@ -149,8 +159,10 @@ privately right away; do not open an issue about it.
 - To release an app: `moon run version-sync:sync -- bump <app> <version>`, as a
   pull request to `dev`. It raises the version in the app's page, `version.toml`
   and manifests. `dev` then publishes `ghcr.io/kbve/kbve/<name>:<version>`, once
-  per version, and merging `dev` into `main` deploys it once Argo reads this
-  repository. Refer to an image by version, never `latest`.
+  per version, and merging `dev` into `main` deploys it. Refer to an image by
+  version, never `latest`.
+- An app's first release here also moves its image from GitLab's registry to
+  ghcr.io. The two are separate builds, so check the settings it needs first.
 - Nothing publishes crates or npm packages right now, and pushing a git tag
   releases nothing.
 
