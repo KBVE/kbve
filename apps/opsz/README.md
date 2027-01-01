@@ -11,6 +11,12 @@ in it. Godot 4.8 draws it; `crates/simgrid` runs it.
 | `bridge/` | `TownLink`, the wire and the player's prediction, `TownMap` and `Figures` |
 | `game/` | The Godot project |
 
+The isometric landscape follows `town/`'s shared tiles and walls. `game/town.gd`
+instances the ground and opens houses near the player; `game/ground.gdshader`
+draws grass, road markings, paving, floorboards and roof slate without art files.
+House windows are fixtures on the walls that hide when a house opens. Movement
+and line of sight still use the shared map.
+
 ## Running it
 
 Once per clone, write the path of Godot 4.8 to `godot/.path` (see

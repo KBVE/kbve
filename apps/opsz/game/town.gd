@@ -1,17 +1,12 @@
 extends Node3D
-## The town in plain boxes, with a house opened up while the player is in it or behind it.
+## The map gives every tile and wall; these materials and fixtures give them their shape.
 
 const WALL := 2.6
 const SILL := 0.35
-const COLORS: Array[Color] = [
-	Color(0.23, 0.32, 0.2),
-	Color(0.2, 0.2, 0.22),
-	Color(0.42, 0.42, 0.42),
-	Color(0.45, 0.33, 0.23),
-]
 const PAINT: Array[Color] = [
 	Color(0.62, 0.55, 0.45), Color(0.45, 0.53, 0.58), Color(0.6, 0.42, 0.38)
 ]
+const GROUND: Shader = preload("res://ground.gdshader")
 ## How many tiles behind a house its walls hide.
 const SHADE := 4
 
@@ -26,7 +21,14 @@ func _ready() -> void:
 			var cell: int = TownMap.cell(Vector2i(x, y))
 			ground[mini(cell, 3)].append(Vector3(x, -0.05, y))
 	for kind in ground.size():
-		_boxes(ground[kind], Vector3(1, 0.1, 1), COLORS[kind], self)
+		var material := ShaderMaterial.new()
+		material.shader = GROUND
+		material.set_shader_parameter("kind", kind)
+		_boxes(ground[kind], Vector3(1, 0.1, 1), Color.WHITE, self, material)
+	_boxes(
+		[Vector3((size.x - 1) / 2.0, 0.035, 13.5), Vector3((size.x - 1) / 2.0, 0.035, 17.5)],
+		Vector3(size.x, 0.14, 0.1), Color(0.57, 0.54, 0.48), self
+	)
 	for lot: Rect2i in TownMap.houses():
 		_house(lot, PAINT[houses.size() % PAINT.size()])
 
@@ -42,30 +44,88 @@ func _house(lot: Rect2i, paint: Color) -> void:
 	var home := Node3D.new()
 	add_child(home)
 	_boxes(_raised(far, WALL), Vector3(1, WALL, 1), paint, home)
-	var front := _boxes(_raised(near, WALL), Vector3(1, WALL, 1), paint, home)
+	var front := Node3D.new()
+	home.add_child(front)
+	_boxes(_raised(near, WALL), Vector3(1, WALL, 1), paint, front)
+	_windows(lot, near, front)
 	var sill := _boxes(_raised(near, SILL), Vector3(1, SILL, 1), paint.darkened(0.2), home)
-	var middle := Vector3(lot.position.x + last.x, 0, lot.position.y + last.y) / 2.0
-	var roof := _boxes(
-		[middle + Vector3.UP * (WALL + 0.1)],
-		Vector3(lot.size.x + 0.6, 0.2, lot.size.y + 0.6),
-		paint.darkened(0.55),
-		home
-	)
+	var slate := ShaderMaterial.new()
+	slate.shader = GROUND
+	slate.set_shader_parameter("kind", 4)
+	var roof := _roof(lot, home, slate, paint)
 	sill.visible = false
 	houses.append({lot = lot, front = front, sill = sill, roof = roof})
+
+
+func _roof(lot: Rect2i, home: Node3D, slate: Material, paint: Color) -> Node3D:
+	var roof := Node3D.new()
+	home.add_child(roof)
+	var middle := Vector3(lot.position.x + (lot.size.x - 1) / 2.0, WALL + 0.1, lot.position.y + (lot.size.y - 1) / 2.0)
+	var half_span := (lot.size.y + 0.6) / 2.0
+	var rise := 0.75
+	var pitch := atan2(rise, half_span)
+	var depth := sqrt(half_span * half_span + rise * rise) + 0.16
+	for side: float in [-1.0, 1.0]:
+		var slab := _boxes(
+			[middle + Vector3(0, rise / 2.0, side * half_span / 2.0)],
+			Vector3(lot.size.x + 0.6, 0.12, depth), Color.WHITE, roof, slate
+		)
+		slab.multimesh.set_instance_transform(0, Transform3D(
+			Basis(Vector3.RIGHT, side * pitch), slab.multimesh.get_instance_transform(0).origin
+		))
+	_boxes([middle + Vector3.UP * rise], Vector3(lot.size.x + 0.7, 0.16, 0.18), Color(0.17, 0.19, 0.2), roof)
+	var gables := SurfaceTool.new()
+	gables.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for x: float in [lot.position.x - 0.5, lot.end.x - 0.5]:
+		for point: Vector3 in [
+			Vector3(x, WALL, lot.position.y - 0.5),
+			Vector3(x, WALL + rise + 0.1, middle.z),
+			Vector3(x, WALL, lot.end.y - 0.5)
+		]:
+			gables.add_vertex(point)
+	gables.generate_normals()
+	var fill := MeshInstance3D.new()
+	fill.mesh = gables.commit()
+	var wall_paint := StandardMaterial3D.new()
+	wall_paint.albedo_color = paint.darkened(0.12)
+	wall_paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	fill.mesh.surface_set_material(0, wall_paint)
+	roof.add_child(fill)
+	return roof
+
+
+func _windows(lot: Rect2i, walls: Array, under: Node3D) -> void:
+	var last := lot.end - Vector2i.ONE
+	var frames_z: Array = []
+	var glass_z: Array = []
+	var frames_x: Array = []
+	var glass_x: Array = []
+	for tile: Vector3 in walls:
+		if int(tile.x) == last.x and int(tile.z) == last.y:
+			continue
+		if int(tile.z) == last.y and (int(tile.x) - lot.position.x) % 3 == 1:
+			frames_z.append(tile + Vector3(0, 1.55, 0.512))
+			glass_z.append(tile + Vector3(0, 1.55, 0.53))
+		if int(tile.x) == last.x and (int(tile.z) - lot.position.y) % 3 == 1:
+			frames_x.append(tile + Vector3(0.512, 1.55, 0))
+			glass_x.append(tile + Vector3(0.53, 1.55, 0))
+	_boxes(frames_z, Vector3(0.67, 0.8, 0.04), Color(0.22, 0.18, 0.14), under)
+	_boxes(glass_z, Vector3(0.54, 0.66, 0.025), Color(0.18, 0.31, 0.37), under)
+	_boxes(frames_x, Vector3(0.04, 0.8, 0.67), Color(0.22, 0.18, 0.14), under)
+	_boxes(glass_x, Vector3(0.025, 0.66, 0.54), Color(0.18, 0.31, 0.37), under)
 
 
 func _raised(feet: Array, height: float) -> Array:
 	return feet.map(func(at: Vector3) -> Vector3: return at + Vector3.UP * height / 2.0)
 
 
-func _boxes(at: Array, size: Vector3, color: Color, under: Node3D) -> MultiMeshInstance3D:
+func _boxes(at: Array, size: Vector3, color: Color, under: Node3D, material: Material = null) -> MultiMeshInstance3D:
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = color
 	paint.roughness = 0.95
 	var box := BoxMesh.new()
 	box.size = size
-	box.material = paint
+	box.material = material if material != null else paint
 	var many := MultiMesh.new()
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.mesh = box
