@@ -108,6 +108,34 @@ impl Figures {
         }
     }
 
+    /// Someone takes a blow that pushes them `way`.
+    #[func]
+    fn hit(&mut self, layer: i32, way: Vector3) {
+        if let Some(Some(member)) = self.cast.get_mut(layer as usize) {
+            member.actor.hit([way.x, way.z].into());
+        }
+    }
+
+    /// The blow someone is in has met something.
+    #[func]
+    fn bite(&mut self, layer: i32) {
+        if let Some(Some(member)) = self.cast.get_mut(layer as usize) {
+            member.actor.bite();
+        }
+    }
+
+    /// The tip of someone's blade from where they stand.
+    #[func]
+    fn tip(&self, layer: i32) -> Vector3 {
+        match self.cast.get(layer as usize) {
+            Some(Some(member)) => {
+                let tip = member.actor.tip();
+                Vector3::new(tip.x, tip.y, tip.z)
+            }
+            _ => Vector3::ZERO,
+        }
+    }
+
     /// Seconds until the blow someone is in lands.
     #[func]
     fn lands(&self, layer: i32) -> f32 {
