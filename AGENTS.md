@@ -99,6 +99,8 @@ moon run <project>:lint <project>:test
 | `docker/<image>` | `docker build` it, then its `smoke.sh` |
 | a new or renamed project | `moon run commit:sync`, and commit the scope list |
 
+- Protos are public, and `schemas/proto` is the only source: edit them there like
+  any other file. There is no mirror to update and no extra sign-off.
 - CI checks the current folders, what directly uses one you changed, and any old
   project whose own folder you changed. The Plan job lists the affected projects
   it leaves out, so run those yourself if your change could break them.
