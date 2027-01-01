@@ -119,7 +119,7 @@ tasks:
             cache: false
             runInCI: false
 
-    # Her head going round, and leading a turn: moon run opsz:head -- <file> 2
+    # Heads close by, going round, beside the art's own: moon run opsz:head -- <file> 6
     head:
         command: 'cargo run -p opsz-figure --example head --'
         toolchains: ['rust']
@@ -131,6 +131,15 @@ tasks:
     # The operative with more and more on: moon run opsz:wardrobe -- <file> 2
     wardrobe:
         command: 'cargo run -p opsz-figure --example wardrobe --'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # A cut, and the one back, moment by moment from eight sides: moon run opsz:cut -- <file> 2
+    cut:
+        command: 'cargo run -p opsz-figure --example cut --'
         toolchains: ['rust']
         options:
             runFromWorkspaceRoot: true

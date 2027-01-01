@@ -2,7 +2,7 @@ use godot::classes::image::Format;
 use godot::classes::{Image, Texture2DArray};
 use godot::prelude::*;
 use opsz_figure::actor::Actor;
-use opsz_figure::looks::{Look, SCHEMES, palette};
+use opsz_figure::looks::{Build, Look, SCHEMES, palette};
 use opsz_figure::{clips::Clip, draw};
 
 /// Seconds between pictures of someone who moves, and of someone who only breathes.
@@ -75,6 +75,15 @@ impl Figures {
         at as i32
     }
 
+    /// Whether someone is a man, who is broader and has short hair.
+    #[func]
+    fn set_male(&mut self, layer: i32, male: bool) {
+        if let Some(Some(member)) = self.cast.get_mut(layer as usize) {
+            member.actor.build = if male { Build::MALE } else { Build::FEMALE };
+            member.stale = f32::INFINITY;
+        }
+    }
+
     #[func]
     fn leave(&mut self, layer: i32) {
         if let Some(member) = self.cast.get_mut(layer as usize) {
@@ -96,6 +105,15 @@ impl Figures {
     fn strike(&mut self, layer: i32) {
         if let Some(Some(member)) = self.cast.get_mut(layer as usize) {
             member.actor.strike();
+        }
+    }
+
+    /// Seconds until the blow someone is in lands.
+    #[func]
+    fn lands(&self, layer: i32) -> f32 {
+        match self.cast.get(layer as usize) {
+            Some(Some(member)) => member.actor.lands(),
+            _ => 0.0,
         }
     }
 

@@ -21,11 +21,33 @@ func _run() -> void:
 	var sun: Vector3 = -main.get_node("Sun").global_basis.z
 	if sun.distance_to(Figure.SUN) > 0.001:
 		return _end("the sun shines along %s, and figures' shadows lie by another" % sun)
+	var pinch := InputEventMagnifyGesture.new()
+	pinch.factor = 1.25
+	var scroll := InputEventPanGesture.new()
+	scroll.delta = Vector2(0, 4)
+	var eye: Camera3D = main.get_node("Eye")
+	var size := eye.size
+	root.push_input(pinch)
+	var near := eye.size
+	root.push_input(scroll)
+	if near >= size or eye.size <= near:
+		return _end("a trackpad does not zoom: %s, %s, %s" % [size, near, eye.size])
 	var drawn := 0
 	for body: Node3D in main.crowd.bodies.values():
 		drawn += int(body.get_meta("kind") == "zombie")
 	if drawn < 30:
 		return _end("only %d zombies are drawn" % drawn)
+	var id: int = main.crowd.bodies.keys().filter(
+		func(at: int) -> bool: return main.crowd.bodies[at].get_meta("kind") == "zombie"
+	)[0]
+	var hit: Figure = main.crowd.bodies[id]
+	main.crowd.swing(id)
+	main.crowd.struck({attacker = 0, target = id, dmg = 1, died = true, me = false, mine = true})
+	var waited := 0.0
+	while not hit.fallen and waited < 1.0:
+		waited += await _frame()
+	if waited < 0.1 or waited > 0.35:
+		return _end("a blow was seen to land %.2f s after it began" % waited)
 	main.set_process(false)
 	var ahead := 1.0
 	while not bitten:
@@ -34,6 +56,11 @@ func _run() -> void:
 		ahead = -ahead
 	print("%d zombies drawn, and one bit" % drawn)
 	_end("")
+
+
+func _frame() -> float:
+	await process_frame
+	return root.get_process_delta_time()
 
 
 func _end(why: String) -> void:

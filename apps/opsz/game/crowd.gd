@@ -21,6 +21,8 @@ const PAINT := 48
 var bodies: Dictionary[int, Node3D] = {}
 var me: Node3D
 var was := Vector3.ZERO
+## Blows the server has told of, which are not seen to land yet.
+var coming: Array[Dictionary] = []
 var cast := Figures.new()
 var paint := Figure.paint_for(cast)
 var dark := Figure.shadow_for(cast)
@@ -60,9 +62,17 @@ func show_all(others: Array, foot: Vector3, dt: float) -> void:
 			_turn(body, one.yaw, minf(dt * TURNING, 1.0))
 	for id: int in bodies.keys():
 		if id not in here:
-			if not (bodies[id] is Figure and bodies[id].fallen):
+			if not (bodies[id] is Figure and (bodies[id].fallen or bodies[id].doomed)):
 				bodies[id].queue_free()
 			bodies.erase(id)
+	var due := coming
+	coming = []
+	for one: Dictionary in due:
+		one.wait -= dt
+		if one.wait > 0.0:
+			coming.append(one)
+		else:
+			_land(one)
 	cast.paint(PAINT)
 
 
@@ -70,9 +80,18 @@ func clear() -> void:
 	for body: Node3D in bodies.values():
 		body.queue_free()
 	bodies.clear()
+	for one: Dictionary in coming:
+		if is_instance_valid(one.body):
+			one.body.queue_free()
+	coming.clear()
 	if me:
 		me.queue_free()
 		me = null
+
+
+func change_me() -> void:
+	if me:
+		me.male = not me.male
 
 
 func nearest(kind: String, to: Vector3, reach: float) -> int:
@@ -87,12 +106,31 @@ func nearest(kind: String, to: Vector3, reach: float) -> int:
 
 
 func struck(blow: Dictionary) -> void:
-	var from: Node3D = bodies.get(blow.attacker)
-	if from is Figure:
+	var from: Node3D = me if blow.mine else bodies.get(blow.attacker)
+	if from is Figure and not blow.mine:
 		from.strike()
 	var body: Node3D = me if blow.me else bodies.get(blow.target)
 	if not body:
 		return
+	if body is Figure and blow.died and not blow.me:
+		body.doomed = true
+	blow.body = body
+	blow.wait = from.lands() if from is Figure else 0.0
+	coming.append(blow)
+
+
+## What blows that are not seen to land yet have taken from the player.
+func owed() -> int:
+	var sum := 0
+	for one: Dictionary in coming:
+		sum += one.dmg if one.me else 0
+	return sum
+
+
+func _land(blow: Dictionary) -> void:
+	if not is_instance_valid(blow.body):
+		return
+	var body: Node3D = blow.body
 	if body is Figure:
 		body.flash()
 		if blow.died and not blow.me:
@@ -138,6 +176,8 @@ func _body(kind: String, called: String, id: int) -> Node3D:
 		var schemes: Array = PEOPLE[kind]
 		var which := Figures.OPERATIVE if kind == "player" else Figures.ZOMBIE
 		body = Figure.make(cast, paint, dark, which, schemes[0] + posmod(id, schemes[1]))
+		# The server does not know this of anyone yet, so others are as their number has it.
+		body.male = floori(id / 3.0) % 2 == 1
 	else:
 		tall = BOTS[kind].tall
 		body = _bot(BOTS[kind])

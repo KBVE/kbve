@@ -6,5 +6,6 @@ pub mod actor;
 mod body;
 pub mod clips;
 pub mod draw;
+pub mod head;
 pub mod looks;
 pub mod rig;

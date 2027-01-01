@@ -19,6 +19,12 @@ static var _shade: ArrayMesh
 var yaw := 0.0
 var layer := -1
 var fallen := false
+## Dead by a blow that is yet to land.
+var doomed := false
+var male := false:
+	set(value):
+		male = value
+		cast.set_male(layer, male)
 var cast: Figures
 var skin := MeshInstance3D.new()
 var shade := MeshInstance3D.new()
@@ -66,6 +72,10 @@ static func shadow_for(among: Figures) -> ShaderMaterial:
 
 func strike() -> void:
 	cast.strike(layer)
+
+
+func lands() -> float:
+	return cast.lands(layer)
 
 
 func flash() -> void:
