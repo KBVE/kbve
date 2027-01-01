@@ -1,0 +1,84 @@
+name: Compile cache
+
+# Compiles every Rust check on dev and saves the result, so a pull request only
+# compiles what it changed. On three heavy crates that took the lints and tests
+# from 16 minutes to 2 (run 53125891453). Checks nothing: ci.yml does.
+on:
+    push:
+        branches: [dev]
+    workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+    group: compile-cache-${{ github.ref }}
+
+jobs:
+    save:
+        name: Compile and save
+        if: github.ref == 'refs/heads/dev'
+        runs-on: ubuntu-latest
+        timeout-minutes: 350
+        permissions:
+            contents: read
+            actions: write
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+                  filter: blob:none
+                  persist-credentials: false
+            - id: sccache
+              uses: ./.github/actions/setup-sccache
+            - name: Free disk space
+              if: steps.sccache.outputs.current != 'true'
+              run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+            - name: Install system libraries
+              if: steps.sccache.outputs.current != 'true'
+              run: |
+                  sudo apt-get -o Acquire::Retries=3 update -qq
+                  sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+                      pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+                      libpq-dev protobuf-compiler libprotobuf-dev \
+                      libasound2-dev libudev-dev libxml2-dev libxslt1-dev
+            - uses: ./.github/actions/setup-js
+              if: steps.sccache.outputs.current != 'true'
+            - uses: ./.github/actions/setup-rust
+              if: steps.sccache.outputs.current != 'true'
+            - uses: ./.github/actions/setup-moon
+              if: steps.sccache.outputs.current != 'true'
+            - name: Compile
+              if: steps.sccache.outputs.current != 'true'
+              # As in ci.yml: another value compiles everything anew.
+              env:
+                  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+              run: |
+                  moon setup
+                  node tools/ci/compile-targets.mjs > "$RUNNER_TEMP/targets"
+                  # Past this the rest waits for the next run, which starts from this cache.
+                  until=$(( $(date +%s) + 290 * 60 ))
+                  while read -r targets; do
+                      if [ "$(date +%s)" -gt "$until" ]; then echo "::warning::out of time at $targets"; break; fi
+                      if [ "$(df --output=avail -BG . | tail -1 | tr -dc 0-9)" -lt 25 ]; then rm -rf dist/target; fi
+                      echo "::group::$targets"
+                      # shellcheck disable=SC2086
+                      moon run $targets < /dev/null || echo "::warning::failed: $targets"
+                      echo "::endgroup::"
+                  done < "$RUNNER_TEMP/targets"
+                  sccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY"
+                  sccache --stop-server
+            - uses: actions/cache/save@v6
+              if: steps.sccache.outputs.current != 'true'
+              with:
+                  path: ~/.cache/sccache
+                  key: ${{ steps.sccache.outputs.key }}
+            # All of the repository's caches share 10 GB, and only the newest is read.
+            - name: Delete the older ones
+              if: steps.sccache.outputs.current != 'true'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  KEY: ${{ steps.sccache.outputs.key }}
+              run: |
+                  gh api "repos/$GITHUB_REPOSITORY/actions/caches?key=sccache-&ref=$GITHUB_REF&per_page=100" \
+                      --jq '.actions_caches[] | select(.key != env.KEY) | .id' |
+                      xargs -r -I{} gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/{}"
