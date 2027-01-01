@@ -10,8 +10,11 @@
 # A shallow clone's boundary commits are left out: with no parent, each one
 # lists every file in the tree as changed on its date, and a wrong date is a
 # worse recrawl signal than none. Deepen the clone first for real dates.
+#
+# A file that is still as it was copied here takes its date from moved-dates.txt.
 set -eu
 
+moved=$(cd "$(dirname "$0")" && pwd)/moved-dates.txt
 out=$1
 shift
 
@@ -26,15 +29,28 @@ if [ -s "$shallow" ]; then
 	done
 fi
 
-# shellcheck disable=SC2086 # the shas are hex and meant to split
-git log --format=%cI --name-only --no-merges HEAD $exclude -- "$@" | awk '
+{
+	sed 's/^/moved /' "$moved"
+	git ls-tree -r --abbrev=12 HEAD -- "$@" | sed 's/^/tree /'
+	# shellcheck disable=SC2086 # the shas are hex and meant to split
+	git log --format=%cI --name-only --no-merges HEAD $exclude -- "$@" | sed 's/^/log /'
+} | awk '
 	BEGIN { printf "{" }
-	/^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T/ { date = $0; next }
-	NF && !($0 in seen) {
-		seen[$0] = 1
-		gsub(/\\/, "\\\\"); gsub(/"/, "\\\"")
-		printf "%s\"%s\":\"%s\"", (n++ ? "," : ""), $0, date
+	function put(path, date) {
+		if (path in seen) return
+		seen[path] = 1
+		gsub(/\\/, "\\\\", path); gsub(/"/, "\\\"", path)
+		printf "%s\"%s\":\"%s\"", (n++ ? "," : ""), path, date
 	}
+	$1 == "moved" { for (i = 3; i <= NF; i++) then_[$i] = $2; next }
+	$1 == "tree" {
+		blob = substr($4, 1, 12)
+		if (blob in then_) put(substr($0, index($0, "\t") + 1), then_[blob])
+		next
+	}
+	{ sub(/^log /, "") }
+	/^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T/ { date = $0; next }
+	NF { put($0, date) }
 	END { print "}" }
 ' > "$out"
 
