@@ -11,6 +11,7 @@ const BOTS := {
 ## The server tells of whole tiles at a walk, so a body is brought along at about that pace.
 const PACE := 3.2
 const JUMP := 3.0
+const HALF := Vector3(0.5, 0, 0.5)
 const FLASH := 0.12
 const TURNING := 14.0
 ## How closely a person keeps to where they are said to be. Less rounds their corners off more.
@@ -94,27 +95,54 @@ func change_me() -> void:
 		me.male = not me.male
 
 
+## Whether the server would say so too, which goes by whole tiles.
+func in_reach(id: int, reach: float) -> bool:
+	if not me or id not in bodies:
+		return false
+	var off := bodies[id].position - me.position
+	var tiles := (bodies[id].position + HALF).floor() - (me.position + HALF).floor()
+	return Vector2(off.x, off.z).length() < reach and maxf(absf(tiles.x), absf(tiles.z)) <= 1.0
+
+
 func nearest(kind: String, to: Vector3, reach: float) -> int:
 	var found := -1
 	for id: int in bodies:
 		var body := bodies[id]
 		var off := Vector2(body.position.x - to.x, body.position.z - to.z).length()
+		if body is Figure and body.doomed:
+			continue
 		if body.get_meta("kind") == kind and off < reach:
 			reach = off
 			found = id
 	return found
 
 
+## Whom a blow would go to: the nearest who can be struck, or else the nearest about.
+func foe(reach: float) -> int:
+	if not me:
+		return -1
+	var found := -1
+	var near := reach
+	for id: int in bodies:
+		var body := bodies[id]
+		if body.get_meta("kind") != "zombie" or body.doomed or not in_reach(id, near):
+			continue
+		near = Vector2(body.position.x - me.position.x, body.position.z - me.position.z).length()
+		found = id
+	return found if found >= 0 else nearest("zombie", me.position, reach)
+
+
 func struck(blow: Dictionary) -> void:
 	var from: Node3D = me if blow.mine else bodies.get(blow.attacker)
-	if from is Figure and not blow.mine:
-		from.strike()
 	var body: Node3D = me if blow.me else bodies.get(blow.target)
+	if from is Figure and not blow.mine:
+		from.strike(body)
 	if not body:
 		return
 	if body is Figure and blow.died and not blow.me:
 		body.doomed = true
 	blow.body = body
+	blow.from = from
 	blow.wait = from.lands() if from is Figure else 0.0
 	coming.append(blow)
 
@@ -131,8 +159,13 @@ func _land(blow: Dictionary) -> void:
 	if not is_instance_valid(blow.body):
 		return
 	var body: Node3D = blow.body
+	if is_instance_valid(blow.from) and blow.from is Figure:
+		blow.from.bite()
 	if body is Figure:
-		body.flash()
+		var way := Vector3.ZERO
+		if is_instance_valid(blow.from):
+			way = body.position - blow.from.position
+		body.hit(way)
 		if blow.died and not blow.me:
 			body.fall()
 	else:
@@ -154,12 +187,18 @@ func _land(blow: Dictionary) -> void:
 	rise.tween_callback(word.queue_free)
 
 
-func swing(at: int) -> void:
-	if me:
-		var body: Node3D = bodies.get(at)
-		if body:
-			_turn(me, atan2(body.position.x - me.position.x, body.position.z - me.position.z), 1.0)
-		me.strike()
+## Whether the player is in a blow.
+func striking() -> bool:
+	return me != null and me.faces > 0.0
+
+
+## Strikes at someone, or at nobody and the way of `to`.
+func swing(at: int, to := Vector3.INF) -> void:
+	if not me:
+		return
+	if at < 0 and to.is_finite():
+		me.yaw = atan2(to.x - me.position.x, to.z - me.position.z)
+	me.strike(bodies.get(at))
 
 
 func _turn(body: Node3D, yaw: float, much: float) -> void:

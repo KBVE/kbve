@@ -85,8 +85,16 @@ The art decides what someone looks like, and the skeleton only how they move.
   `moon run opsz:head -- <file> 6` draws it close by, with the art's own first.
 - In a cut the blade leads and the arm serves it: `actor.rs` has the blade's path
   round a plane, tilted to show best from the camera, and how the body turns and
-  balances with it. The clip only gives the legs. A blow that follows at once goes back the other way.
+  balances with it. The clip only gives the legs. Once it is through, hand and
+  blade go on by their own weight to a guard, and a blow that follows from there
+  comes down from the other shoulder. They lower it if none does.
   `moon run opsz:cut -- <file> 2` draws it moment by moment.
+- What a body does of itself is springs in `actor.rs`, and not clips: its knees
+  give as it stops, a blow rocks it the way it goes, and a blade is held
+  steady as it runs. `moon run opsz:flow -- <file> 2` draws each, moment by moment.
+- When a pose looks wrong, see whether the bones or the paint are at fault:
+  `moon run opsz:angles -- <file> 6.6` draws both, from sixteen sides, at that speed.
+  A third number, a side from 0 to 15, draws a cut and the one back from there.
 - The server settles a blow at once, and `crowd.gd` shows it when the blade gets
   there: `Actor::lands` says when that is.
 - A shadow is the same picture again, laid on the ground along the light of

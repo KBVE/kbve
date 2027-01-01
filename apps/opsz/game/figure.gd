@@ -12,6 +12,8 @@ const FADE := 0.16
 const SUN := Vector3(0.3164, -0.7513, -0.5792)
 const LIE := 5.0
 const SINK := 1.5
+## How long they face whom they strike.
+const FACES := 0.42
 
 static var _shape: ArrayMesh
 static var _shade: ArrayMesh
@@ -21,6 +23,10 @@ var layer := -1
 var fallen := false
 ## Dead by a blow that is yet to land.
 var doomed := false
+## Whom they strike, or else the way they do, and for how long they face there.
+var foe: Node3D
+var toward := 0.0
+var faces := 0.0
 var male := false:
 	set(value):
 		male = value
@@ -70,7 +76,10 @@ static func shadow_for(among: Figures) -> ShaderMaterial:
 	return dark
 
 
-func strike() -> void:
+func strike(at: Node3D) -> void:
+	foe = at
+	toward = yaw
+	faces = FACES
 	cast.strike(layer)
 
 
@@ -78,7 +87,13 @@ func lands() -> float:
 	return cast.lands(layer)
 
 
-func flash() -> void:
+func bite() -> void:
+	cast.bite(layer)
+
+
+## Takes a blow that pushes them `way`.
+func hit(way: Vector3) -> void:
+	cast.hit(layer, way)
 	var fade := create_tween()
 	fade.tween_method(
 		func(much: float) -> void: skin.set_instance_shader_parameter("flash", much), 0.9, 0.0, FADE
@@ -105,7 +120,12 @@ func fall() -> void:
 func _process(dt: float) -> void:
 	var eye := get_viewport().get_camera_3d()
 	var seen := not eye or eye.is_position_in_frustum(position) or eye.is_position_in_frustum(position + Vector3.UP * 1.8)
-	cast.step(layer, dt, position, yaw, seen)
+	faces -= dt
+	if faces > 0.0 and is_instance_valid(foe):
+		var off := foe.position - position
+		if Vector2(off.x, off.z).length() > 0.05:
+			toward = atan2(off.x, off.z)
+	cast.step(layer, dt, position, toward if faces > 0.0 else yaw, seen)
 
 
 func _exit_tree() -> void:
