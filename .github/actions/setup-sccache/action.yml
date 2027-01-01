@@ -28,11 +28,11 @@ runs:
                   echo "RUSTC_WRAPPER=sccache"
                   echo "CARGO_INCREMENTAL=0"
                   echo "SCCACHE_DIR=$HOME/.cache/sccache"
-                  echo "SCCACHE_CACHE_SIZE=3G"
+                  echo "SCCACHE_CACHE_SIZE=5G"
               } >> "$GITHUB_ENV"
         - id: restore
           uses: actions/cache/restore@v6
           with:
               path: ~/.cache/sccache
-              key: sccache-${{ runner.os }}-${{ hashFiles('**/*.rs', '**/Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml') }}
+              key: sccache-${{ runner.os }}-${{ hashFiles('**/*.rs', '**/Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml', '.github/actions/setup-sccache/action.yml') }}
               restore-keys: sccache-${{ runner.os }}-
