@@ -1591,6 +1591,8 @@ class OpenPr(unittest.TestCase):
             mock.patch.object(harness, "busy", return_value=False),
             mock.patch.object(harness, "project", return_value="o/r"),
             mock.patch.object(harness, "patch_on_target", return_value=True),
+            # Where there is no /proc it runs ps, which fake_run would count.
+            mock.patch.object(harness.claims, "started", return_value=None),
             mock.patch.object(harness, "worker_identity", return_value=({"GH_TOKEN": "w"}, ["-c", "k=v"])),
             mock.patch.object(harness, "git", side_effect=lambda *a, **kw: gits.append((a, kw)) or "e" * 40),
             mock.patch.object(harness, "save_state", side_effect=lambda s: saved.append(dict(s))),
