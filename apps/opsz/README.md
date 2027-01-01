@@ -1,0 +1,102 @@
+# Operations of Zeta
+
+A town of zombies, seen from above and aslant, and the bots that help you live
+in it. Godot 4.8 draws it; `crates/simgrid` runs it.
+
+| Part | Holds |
+| --- | --- |
+| `town/` | The layout: one street, three houses. Server and client share it |
+| `figure/` | The people: painted pieces, and the skeleton that turns them |
+| `server/` | The horde, noise, companion bots, and duels with wild ones |
+| `bridge/` | `TownLink`, the wire and the player's prediction, `TownMap` and `Figures` |
+| `game/` | The Godot project |
+
+## Running it
+
+Once per clone, write the path of Godot 4.8 to `godot/.path` (see
+[godot/](../../godot/README.md)). Then, each in a terminal of its own:
+
+```bash
+moon run opsz:server                     # the town, on 127.0.0.1:7985
+moon run opsz:play                       # a player
+moon run opsz:play -- --name=bea         # and another
+moon run opsz:editor                     # the Godot editor
+```
+
+WASD moves and Shift runs. Space or a click strikes a zombie, E or a click
+challenges a wild bot, and the wheel zooms.
+
+```bash
+moon run opsz:test opsz:lint opsz:format
+moon run opsz:smoke                      # both clients, a duel and the horde, no window
+```
+
+`OPSZ_ADDR`, `OPSZ_SEED` and `OPSZ_ZOMBIES` set the server up. It lets anyone in
+by name, so it refuses an address others can reach unless `SUPABASE_JWT_SECRET`
+is set. The client cannot sign in yet.
+
+## Rules
+
+- A rule or a number goes into `server/`, never into GDScript.
+- Zombies go for who they see, and else for what they hear: running, blows, and
+  each turn of a duel, which is the loudest. Walls hide you, but noise goes
+  through them.
+- The town does not wait for a duel. Walking off or dying ends it, and a turn
+  not taken in ten seconds is taken for you.
+
+## People
+
+Everyone is a paper puppet: painted pieces, one to a bone, which a skeleton turns.
+The art decides what someone looks like, and the skeleton only how they move.
+
+- **The goal** is the art put together as painted. `moon run opsz:goal -- <file> 2`
+  draws it beside how people stand in the game, and the two have to match. Look
+  at it after any change here.
+- `bake/pieces.py` takes the pieces out of the eightfold atlas. Their boxes and
+  joints are in `draw.rs`, in the atlas's own pixels. New gear is a new box.
+- The atlas is its artist's, so `pieces.bin` is in the private LFS store and not
+  in this repository. With access: `git lfs pull -I 'apps/opsz/**' -X ''`.
+  Without it, and in CI, `body.rs` paints a head, plain clothes and a blade by
+  rule, and everything else is the same.
+- `body.rs` also paints what is under the clothes. `Wear` says what is on, piece
+  by piece: `moon run opsz:wardrobe -- <file> 2` shows it. New gear is one more
+  piece over the same joints, and moves and casts a shadow with no more work.
+- The art has eleven flat colours, so a teammate or a zombie is a row of other
+  ones in `looks.rs`, and no new art.
+- There are three views, front, side and back, turned over for the other way.
+- `bake/clips.py` takes the motion out of Quaternius's Universal Animation
+  Libraries (CC0). The 21 bones have the names and parents of Unreal's Manny, so
+  other clips made for those names can be baked too. Nothing of Epic's is in here.
+- Each person is drawn afresh as they move, into a layer of one texture. So they
+  turn smoothly, and `actor.rs` can blend a walk into a run or a blow.
+- A head goes first and the body after it. Its face slides round the hair as if
+  painted on a ball, so the one drawing does for every way it looks.
+- A shadow is the same picture again, laid on the ground along the light of
+  `main.tscn`'s Sun. `figure.gd` has that direction, and `opsz:smoke` checks it.
+
+`moon run opsz:strip -- <folder> 2` draws film strips of everyone on the move.
+
+## Not there yet
+
+- Loot, hunger, injuries, building, doors that shut, and a second floor.
+- Duels between players; experience, evolution and a choice of active bot.
+  `simgrid` has the parts, and `apps/arpg/server` shows their use.
+- The server does not limit how often a player strikes; the client does.
+- Anything kept between runs of the server, pictures for the bots, sound, and an export.
+
+## Next
+
+Each of these stands alone. Say on a draft pull request which one you take.
+
+1. **Pieces laid by the shader.** `looks::arrange` gives where each piece goes,
+   and `Cell::lay` paints them on the CPU. Hand the shader that list and the
+   pieces as a texture instead, so that more people, and patterns or wear on
+   cloth, cost no more art. `Cell::lay` stays, as what the tests compare with.
+2. **Gear in the game.** `Wear` is only in `figure/`. The server has to hold what
+   each player has on and send it, and `Figures` has to take it.
+3. **Bots and houses in the people's style.** They are plain boxes: `crowd.gd`
+   and `town.gd`.
+4. **Shorter duels, and loot from them.** `server/src/duel.rs`.
+
+The atlas is not for the public: no picture of it in an issue or a pull request.
+`moon run opsz:wardrobe` in a clone without it draws one that can be shown.

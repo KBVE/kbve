@@ -1,0 +1,14 @@
+[configuration]
+
+entry_symbol = "gdext_rust_init"
+compatibility_minimum = 4.8
+reloadable = true
+
+[libraries]
+
+macos.debug = "res://../../../dist/target/debug/libopsz.dylib"
+macos.release = "res://../../../dist/target/release/libopsz.dylib"
+linux.debug.x86_64 = "res://../../../dist/target/debug/libopsz.so"
+linux.release.x86_64 = "res://../../../dist/target/release/libopsz.so"
+windows.debug.x86_64 = "res://../../../dist/target/debug/opsz.dll"
+windows.release.x86_64 = "res://../../../dist/target/release/opsz.dll"

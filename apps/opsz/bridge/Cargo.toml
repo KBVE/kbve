@@ -1,0 +1,20 @@
+[package]
+name = "opsz-bridge"
+description = "Operations of Zeta's server and town as Godot nodes."
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "opsz"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+opsz-figure = { path = "../figure" }
+opsz-town = { path = "../town" }
+simgrid = { path = "../../../crates/simgrid", default-features = false }
+godot = { workspace = true }
+serde = { workspace = true }

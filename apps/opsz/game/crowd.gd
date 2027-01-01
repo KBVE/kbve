@@ -1,0 +1,174 @@
+extends Node3D
+## Everyone about: a Figure for each person, and a plain box for each bot.
+
+## The color schemes of each kind of person: the first, and how many.
+const PEOPLE := {"player": [0, 3], "zombie": [3, 3]}
+const TALL := 1.7
+const BOTS := {
+	"bot": {color = Color(0.95, 0.72, 0.2), tall = 0.7, wide = 0.28},
+	"wild-bot": {color = Color(0.8, 0.3, 0.75), tall = 0.7, wide = 0.28},
+}
+## The server tells of whole tiles at a walk, so a body is brought along at about that pace.
+const PACE := 3.2
+const JUMP := 3.0
+const FLASH := 0.12
+const TURNING := 14.0
+## How closely a person keeps to where they are said to be. Less rounds their corners off more.
+const FOLLOW := 7.0
+## The most pictures of people made in one frame.
+const PAINT := 48
+
+var bodies: Dictionary[int, Node3D] = {}
+var me: Node3D
+var was := Vector3.ZERO
+var cast := Figures.new()
+var paint := Figure.paint_for(cast)
+var dark := Figure.shadow_for(cast)
+
+
+func show_all(others: Array, foot: Vector3, dt: float) -> void:
+	if not me:
+		me = _body("player", "", 0)
+		me.position = foot
+		was = foot
+	if foot.distance_to(was) > 0.005:
+		_turn(me, atan2(foot.x - was.x, foot.z - was.z), 1.0)
+	me.position = foot
+	was = foot
+	var here: Dictionary[int, bool] = {}
+	for one: Dictionary in others:
+		if one.kind not in PEOPLE and one.kind not in BOTS:
+			continue
+		here[one.id] = true
+		var body: Node3D = bodies.get(one.id)
+		if body and body.get_meta("kind") != one.kind:
+			body.queue_free()
+			body = null
+		if not body:
+			body = _body(one.kind, one.name, one.id)
+			body.position = one.foot
+			bodies[one.id] = body
+		var off: float = body.position.distance_to(one.foot)
+		if off > JUMP:
+			body.position = one.foot
+		elif body is Figure:
+			var went: Vector3 = (one.foot - body.position) * (1.0 - exp(-FOLLOW * dt))
+			body.position += went
+			body.yaw = atan2(went.x, went.z) if off > 0.25 else one.yaw
+		else:
+			body.position = body.position.move_toward(one.foot, maxf(PACE, off * 6.0) * dt)
+			_turn(body, one.yaw, minf(dt * TURNING, 1.0))
+	for id: int in bodies.keys():
+		if id not in here:
+			if not (bodies[id] is Figure and bodies[id].fallen):
+				bodies[id].queue_free()
+			bodies.erase(id)
+	cast.paint(PAINT)
+
+
+func clear() -> void:
+	for body: Node3D in bodies.values():
+		body.queue_free()
+	bodies.clear()
+	if me:
+		me.queue_free()
+		me = null
+
+
+func nearest(kind: String, to: Vector3, reach: float) -> int:
+	var found := -1
+	for id: int in bodies:
+		var body := bodies[id]
+		var off := Vector2(body.position.x - to.x, body.position.z - to.z).length()
+		if body.get_meta("kind") == kind and off < reach:
+			reach = off
+			found = id
+	return found
+
+
+func struck(blow: Dictionary) -> void:
+	var from: Node3D = bodies.get(blow.attacker)
+	if from is Figure:
+		from.strike()
+	var body: Node3D = me if blow.me else bodies.get(blow.target)
+	if not body:
+		return
+	if body is Figure:
+		body.flash()
+		if blow.died and not blow.me:
+			body.fall()
+	else:
+		var skin: StandardMaterial3D = body.get_meta("skin")
+		skin.emission_enabled = true
+		skin.emission = Color(1, 0.2, 0.1)
+		var fade := body.create_tween()
+		fade.tween_property(skin, "emission_energy_multiplier", 0.0, FLASH).from(2.0)
+	var word := Label3D.new()
+	word.text = str(blow.dmg)
+	word.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	word.font_size = 64
+	word.outline_size = 16
+	word.no_depth_test = true
+	word.position = body.position + Vector3.UP * 2.0
+	add_child(word)
+	var rise := word.create_tween()
+	rise.tween_property(word, "position:y", word.position.y + 0.8, 0.5)
+	rise.tween_callback(word.queue_free)
+
+
+func swing(at: int) -> void:
+	if me:
+		var body: Node3D = bodies.get(at)
+		if body:
+			_turn(me, atan2(body.position.x - me.position.x, body.position.z - me.position.z), 1.0)
+		me.strike()
+
+
+func _turn(body: Node3D, yaw: float, much: float) -> void:
+	if body is Figure:
+		body.yaw = lerp_angle(body.yaw, yaw, much)
+	else:
+		body.rotation.y = lerp_angle(body.rotation.y, yaw, much)
+
+
+func _body(kind: String, called: String, id: int) -> Node3D:
+	var body: Node3D
+	var tall := TALL
+	if kind in PEOPLE:
+		var schemes: Array = PEOPLE[kind]
+		var which := Figures.OPERATIVE if kind == "player" else Figures.ZOMBIE
+		body = Figure.make(cast, paint, dark, which, schemes[0] + posmod(id, schemes[1]))
+	else:
+		tall = BOTS[kind].tall
+		body = _bot(BOTS[kind])
+	body.set_meta("kind", kind)
+	if called:
+		var label := Label3D.new()
+		label.text = called
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.font_size = 40
+		label.outline_size = 12
+		label.position.y = tall + 0.4
+		body.add_child(label)
+	add_child(body)
+	return body
+
+
+func _bot(look: Dictionary) -> Node3D:
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = look.color
+	skin.roughness = 0.8
+	var body := Node3D.new()
+	body.set_meta("skin", skin)
+	for part: Array in [
+		[Vector3(look.wide * 2.0, look.tall * 0.6, look.tall * 1.2), Vector3(0, look.tall / 2.0, 0)],
+		[Vector3(0.16, 0.14, 0.2), Vector3(0, look.tall * 0.82, look.wide + 0.08)],
+	]:
+		var box := BoxMesh.new()
+		box.size = part[0]
+		var shape := MeshInstance3D.new()
+		shape.mesh = box
+		shape.material_override = skin
+		shape.position = part[1]
+		body.add_child(shape)
+	return body

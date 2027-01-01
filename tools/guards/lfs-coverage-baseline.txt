@@ -2,6 +2,7 @@
 # inputs used before hydration stay plain. Arcade sprites and ARPG source art
 # need object transfer before they can be renormalized into LFS pointers. New
 # uncovered paths fail the guard, and stale entries must be removed.
+# OPSZ clips are CC0, small, and built into the game, so CI needs them.
 #
 # Regenerate after an intentional change: moon run guards:sync-lfs-baseline
 
@@ -74,6 +75,7 @@ apps/kbve/desktop/src-tauri/resources/tray_recording.png
 apps/kbve/desktop/src-tauri/resources/tray_recording_dark.png
 apps/kbve/desktop/src-tauri/resources/tray_transcribing.png
 apps/kbve/desktop/src-tauri/resources/tray_transcribing_dark.png
+apps/opsz/figure/src/clips.bin
 apps/rareicon/game/src/iso/rock_face.png
 apps/rareicon/game/src/iso/rocks.png
 apps/rareicon/game/src/ui/fonts/Lora.ttf
