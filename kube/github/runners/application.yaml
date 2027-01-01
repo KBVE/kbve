@@ -15,10 +15,17 @@ metadata:
         kbve.com/stack: github-actions
 spec:
     project: platform
-    # Only the arc-runners namespace and the pieces other workloads share now:
-    # the longhorn-sdb StorageClass, the ows build volume and its reporter
-    # (buildkitd moved to kube/buildkit, #19). The GitHub runner scale sets are gone.
     sources:
+        - repoURL: ghcr.io/actions/actions-runner-controller-charts
+          targetRevision: 0.15.1
+          chart: gha-runner-scale-set
+          helm:
+              releaseName: arc-runner-set
+              valueFiles:
+                  - $values/kube/github/runners/manifests/values.yaml
+        - repoURL: https://github.com/KBVE/kbve.git
+          targetRevision: main
+          ref: values
         - repoURL: https://github.com/KBVE/kbve.git
           targetRevision: main
           path: kube/github/runners/manifests

@@ -1,0 +1,39 @@
+runnerScaleSetName: arc-runner-set
+githubConfigUrl: https://github.com/KBVE/kbve
+githubConfigSecret: github-arc-token
+runnerGroup: kbve-main-cluster
+
+controllerServiceAccount:
+    name: arc-controller
+    namespace: arc-systems
+
+minRunners: 0
+maxRunners: 1
+
+template:
+    metadata:
+        labels:
+            actions.github.com/scale-set-name: arc-runner-set
+    spec:
+        automountServiceAccountToken: false
+        securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            seccompProfile:
+                type: RuntimeDefault
+        containers:
+            - name: runner
+              image: ghcr.io/kbve/kbve/runner:0.1.0
+              command: ['/home/runner/run.sh']
+              resources:
+                  requests:
+                      cpu: '1'
+                      memory: 2Gi
+                  limits:
+                      cpu: '8'
+                      memory: 16Gi
+              securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                      drop: [ALL]

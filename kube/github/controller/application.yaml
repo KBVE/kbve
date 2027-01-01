@@ -1,0 +1,46 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: arc-controller
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/sync-wave: '0'
+        kbve.com/source-path: kube/github/controller
+        kbve.com/manifest-path: kube/github/controller
+        kbve.com/application-file: kube/github/controller/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: ci-cd
+        kbve.com/stack: github-actions
+spec:
+    project: platform
+    sources:
+        - repoURL: ghcr.io/actions/actions-runner-controller-charts
+          targetRevision: 0.15.1
+          chart: gha-runner-scale-set-controller
+          helm:
+              releaseName: arc-controller
+              valueFiles:
+                  - $values/kube/github/controller/manifests/values.yaml
+        - repoURL: https://github.com/KBVE/kbve.git
+          targetRevision: main
+          ref: values
+        - repoURL: https://github.com/KBVE/kbve.git
+          targetRevision: main
+          path: kube/github/controller/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: arc-systems
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            - CreateNamespace=true
+            - ServerSideApply=true
+        retry:
+            limit: 3
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

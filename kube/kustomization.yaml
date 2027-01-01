@@ -118,7 +118,7 @@ resources:
     - rentearth/application.yaml
     # AngelScript UE dedicated server
     - angelscript/application.yaml
-    # The arc-runners namespace and what other workloads share in it.
+    - github/controller/application.yaml
     - github/runners/application.yaml
     - buildkit/application.yaml
 

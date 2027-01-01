@@ -212,9 +212,7 @@ spec:
     policyTypes:
         - Ingress
     ingress:
-        # buildkitd is privileged: only GitLab job pods, in gitlab-ci, get to it.
-        # One peer, so namespace AND pod must match: a pod in gitlab-ci that is
-        # not a job pod stays out.
+        # buildkitd is privileged; only CI job pods may reach it.
         - from:
               - namespaceSelector:
                     matchLabels:
@@ -225,6 +223,16 @@ spec:
                     matchExpressions:
                         - key: job.runner.gitlab.com/pod
                           operator: Exists
+          ports:
+              - port: grpc
+                protocol: TCP
+        - from:
+              - namespaceSelector:
+                    matchLabels:
+                        kubernetes.io/metadata.name: arc-runners
+                podSelector:
+                    matchLabels:
+                        actions.github.com/scale-set-name: arc-runner-set
           ports:
               - port: grpc
                 protocol: TCP
