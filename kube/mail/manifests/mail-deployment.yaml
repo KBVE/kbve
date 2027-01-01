@@ -32,11 +32,9 @@ spec:
                 fsGroup: 10001
                 seccompProfile:
                     type: RuntimeDefault
-            imagePullSecrets:
-                - name: gitlab-registry
             containers:
                 - name: mail
-                  image: registry.gitlab.com/kbve/workspace/mail:0.1.21
+                  image: ghcr.io/kbve/kbve/mail:0.1.21
                   imagePullPolicy: Always
                   ports:
                       - containerPort: 5600
@@ -49,6 +47,10 @@ spec:
                       # Unset would mean "allow any origin" — do not drop it.
                       - name: MAIL_ALLOWED_ORIGINS
                         value: 'https://herbmail.com,https://*.herbmail.com,https://kbve.com,https://*.kbve.com'
+                      - name: STALWART_RELAY_HOST
+                        value: stalwart.stalwart.svc.cluster.local
+                      - name: MAIL_HELO_HOST
+                        value: mail-service.mail.svc.cluster.local
                       # Per-sender burst limit on /mail/send, counted in the pod.
                       # Not the sending policy — mail.outbound_daily_cap is that.
                       # This only stops a loop making Postgres do the work of
