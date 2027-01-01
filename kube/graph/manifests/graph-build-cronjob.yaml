@@ -29,8 +29,6 @@ spec:
                 spec:
                     restartPolicy: Never
                     automountServiceAccountToken: false
-                    imagePullSecrets:
-                        - name: gitlab-registry
                     securityContext:
                         runAsNonRoot: true
                         runAsUser: 10001
@@ -40,7 +38,7 @@ spec:
                             type: RuntimeDefault
                     containers:
                         - name: build
-                          image: registry.gitlab.com/kbve/workspace/graph:0.1.14
+                          image: ghcr.io/kbve/kbve/graph:0.1.14
                           env:
                               # moon gives its offline probe 750ms and fails the build on
                               # one slow connect; false skips the probe, and a real
@@ -52,16 +50,6 @@ spec:
                               # out of its memory limit.
                               - name: GRAPHIFY_MAX_WORKERS
                                 value: '4'
-                              - name: GRAPH_USER
-                                valueFrom:
-                                    secretKeyRef:
-                                        name: graph-repo-token
-                                        key: username
-                              - name: GRAPH_TOKEN
-                                valueFrom:
-                                    secretKeyRef:
-                                        name: graph-repo-token
-                                        key: token
                           resources:
                               requests:
                                   cpu: 2000m

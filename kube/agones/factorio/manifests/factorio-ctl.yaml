@@ -90,11 +90,9 @@ spec:
                 fsGroup: 10001
                 seccompProfile:
                     type: RuntimeDefault
-            imagePullSecrets:
-                - name: gitlab-registry
             containers:
                 - name: factorio-ctl
-                  image: registry.gitlab.com/kbve/workspace/factorio-ctl:0.1.0
+                  image: ghcr.io/kbve/kbve/factorio-ctl:0.1.0
                   imagePullPolicy: IfNotPresent
                   ports:
                       - containerPort: 9002

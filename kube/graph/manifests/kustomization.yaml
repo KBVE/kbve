@@ -4,7 +4,6 @@ namespace: kbve
 
 resources:
     - graph-data-pvc.yaml
-    - graph-repo-token.yaml
     - graph-build-cronjob.yaml
     - graph-server.yaml
     - graph-network-policy.yaml

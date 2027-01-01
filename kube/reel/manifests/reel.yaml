@@ -30,8 +30,6 @@ spec:
                 secret.reloader.stakater.com/reload: vpn-wireguard,reel-gluetun
         spec:
             automountServiceAccountToken: false
-            imagePullSecrets:
-                - name: gitlab-registry
             # A native sidecar: reel starts once the firewall is up and the tunnel
             # answers, so nothing leaves before either.
             initContainers:
@@ -75,7 +73,7 @@ spec:
                       limits: { cpu: '2', memory: 1Gi }
             containers:
                 - name: reel
-                  image: registry.gitlab.com/kbve/workspace/reel:0.1.51
+                  image: ghcr.io/kbve/kbve/reel:0.1.51
                   imagePullPolicy: IfNotPresent
                   env:
                       - { name: REEL_API_ADDR, value: '0.0.0.0:8080' }
