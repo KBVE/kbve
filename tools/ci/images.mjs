@@ -58,12 +58,18 @@ export function changedImages(images, changed) {
     return images.slice(0, 1);
 }
 
-// An answer that is neither yes nor no stops the run rather than overwrite a version.
-export function isPublished(ref, inspect) {
-    const { status, output } = inspect(ref);
-    if (status === 0) return true;
-    if (/manifest unknown|name unknown|not found/i.test(output)) return false;
-    throw new Error(`cannot tell whether ${ref} exists: ${output}`);
+const sleep = (seconds) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, seconds * 1000);
+
+// An answer that is neither yes nor no, after a few tries, stops the run rather
+// than overwrite a version.
+export function isPublished(ref, inspect, wait = sleep) {
+    for (const seconds of [5, 20, 0]) {
+        const { status, output } = inspect(ref);
+        if (status === 0) return true;
+        if (/manifest unknown|name unknown|not found/i.test(output)) return false;
+        if (!seconds) throw new Error(`cannot tell whether ${ref} exists: ${output}`);
+        wait(seconds);
+    }
 }
 
 // The images of this registry that manifests run. A commented-out line runs nothing.
