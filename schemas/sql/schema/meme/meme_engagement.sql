@@ -225,10 +225,15 @@ CREATE POLICY "service_role_full_access" ON meme.meme_comments
     FOR ALL TO service_role USING (true) WITH CHECK (true);
 
 CREATE POLICY "anon_select_comments" ON meme.meme_comments
-    FOR SELECT TO anon USING (true);
+    FOR SELECT TO anon
+    USING (EXISTS (SELECT 1 FROM meme.memes m WHERE m.id = meme_id));
 
 CREATE POLICY "authenticated_select_comments" ON meme.meme_comments
-    FOR SELECT TO authenticated USING (true);
+    FOR SELECT TO authenticated
+    USING (
+        author_id = (select auth.uid())
+        OR EXISTS (SELECT 1 FROM meme.memes m WHERE m.id = meme_id)
+    );
 
 CREATE POLICY "authenticated_insert_own_comment" ON meme.meme_comments
     FOR INSERT TO authenticated

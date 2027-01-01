@@ -260,6 +260,13 @@ tasks:
         options:
             runFromWorkspaceRoot: true
 
+    format:
+        command: 'cargo fmt --check -p psx-sim -p psx-client -p psx-zone'
+        toolchains: ['rust']
+        inputs: ['zone/**/*.rs', 'client/**/*.rs', 'sim/**/*.rs', '/rustfmt.toml']
+        options:
+            runFromWorkspaceRoot: true
+
     zone-dev:
         command: 'cargo run -p psx-zone'
         toolchains: ['rust']

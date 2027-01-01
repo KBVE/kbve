@@ -1,0 +1,40 @@
+# The site answers the gateway, the kubelet's probes and the forum, which reads
+# /forum.json for its stories. It calls nothing: a break-in here reaches no
+# other pod.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: cityvote
+    namespace: cityvote
+    labels:
+        kbve.com/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app: cityvote
+    ingress:
+        - fromEntities:
+              - host
+          toPorts:
+              - ports:
+                    - port: '4321'
+                      protocol: TCP
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kbve
+                    gateway.envoyproxy.io/owning-gateway-name: kbve-gateway
+          toPorts:
+              - ports:
+                    - port: '4321'
+                      protocol: TCP
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kbve
+                    app: kbve-forum
+          toPorts:
+              - ports:
+                    - port: '4321'
+                      protocol: TCP
+    # An empty rule turns on default-deny and allows nothing.
+    egress:
+        - {}
