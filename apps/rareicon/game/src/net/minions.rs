@@ -11,8 +11,10 @@ use mmorpg_net::dim2::{Minion as Sent, Position, SummonRequest};
 use crate::GameSet;
 use crate::actor::minion::{Minion, Minions, outfit};
 use crate::actor::shadow::{ShadowArt, ShadowMaterial};
+use crate::actor::spell::MinionsFull;
 use crate::actor::summoning;
 use crate::net::bodies::Dressed;
+use crate::net::connect::Me;
 
 /// What a replicated minion hits for.
 ///
@@ -26,12 +28,26 @@ pub struct NetMinionPlugin;
 
 impl Plugin for NetMinionPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (ask, dress, follow).in_set(GameSet::Simulate))
+        app.init_resource::<MinionsFull>()
+            .add_systems(Update, count.before(GameSet::Simulate))
+            .add_systems(Update, (ask, dress, follow).in_set(GameSet::Simulate))
             .add_systems(
                 Update,
                 crate::actor::afoot::follow_strikes::<Minion>.in_set(GameSet::Movement),
             );
     }
+}
+
+/// One left out of sight is not counted here: the server refuses that summon,
+/// and `net::spells` hears it.
+fn count(me: Option<Res<Me>>, minions: Query<&Sent>, mut full: ResMut<MinionsFull>) {
+    let ours = me.map_or(0, |me| {
+        minions
+            .iter()
+            .filter(|minion| minion.owner.0 == me.0.player_id)
+            .count()
+    });
+    full.set_if_neq(MinionsFull(ours >= rareicon_world::spells::MINIONS_AT_ONCE));
 }
 
 fn follow(mut minions: Query<(&Sent, &mut Minion)>) {
@@ -115,5 +131,36 @@ mod tests {
 
         let summoning: Vec<_> = SPELLS.into_iter().filter(|spell| spell.summons()).collect();
         assert_eq!(summoning, vec![crate::actor::spell::Spell::SummonMinion]);
+    }
+
+    #[test]
+    fn only_a_minion_of_ours_fills_the_party() {
+        let mut app = App::new();
+        app.init_resource::<MinionsFull>()
+            .insert_resource(Me(mmorpg_net::JoinAccepted {
+                player_id: 7,
+                name: "guest".into(),
+                guest: true,
+            }))
+            .add_systems(Update, count);
+        let raise = |app: &mut App, owner| {
+            app.world_mut()
+                .spawn(Sent {
+                    ground: rareicon_world::terrain::Footing::Grass,
+                    owner: mmorpg_net::PlayerId(owner),
+                    risen: true,
+                })
+                .id()
+        };
+        let full = |app: &mut App| {
+            app.update();
+            app.world().resource::<MinionsFull>().0
+        };
+        raise(&mut app, 8);
+        assert!(!full(&mut app), "somebody else's was counted");
+        let ours = raise(&mut app, 7);
+        assert!(full(&mut app), "ours was not counted");
+        app.world_mut().despawn(ours);
+        assert!(!full(&mut app), "it still counts once it is gone");
     }
 }

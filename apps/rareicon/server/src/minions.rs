@@ -1,9 +1,10 @@
 //! What a client raises out of the ground, and who else gets to see it.
 //!
-//! Checked: where, and no more than [`AT_ONCE`] standing. The rune, the mana
+//! Checked: where, and no more than [`MINIONS_AT_ONCE`] standing. The rune, the mana
 //! and the cooldown were asked by `spells`, whose
 //! [`crate::spells::OwedSummon`] a request is held to.
 
+use bevy::ecs::system::SystemParam;
 use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
 use lightyear::prelude::*;
@@ -15,8 +16,8 @@ use mmorpg_net::dim2::{
 };
 use rareicon_world::spells::{
     MINION_CHOPPING_RANGE, MINION_CREEP, MINION_EAGERNESS, MINION_FORGET, MINION_LEASH,
-    MINION_NEAR_ENOUGH, MINION_NOTICE, MINION_REACH, MINION_RIPE, MINION_SEES_WOOD,
-    MINION_SHOVES_EVERY, MINION_SWINGS_EVERY, MINION_WALK, minion_hits,
+    MINION_NEAR_ENOUGH, MINION_NOTICE, MINION_REACH, MINION_SEES_WOOD, MINION_SHOVES_EVERY,
+    MINION_SWINGS_EVERY, MINION_WALK, MINIONS_AT_ONCE, MinionFate, minion_fate, minion_hits,
 };
 
 use crate::combat::Landed;
@@ -27,9 +28,7 @@ use rareicon_world::terrain::footing_at;
 
 use crate::companions::kin;
 use crate::sight::{Parish, Standing, cell_of};
-
-/// How many a client may have standing at once.
-const AT_ONCE: usize = 1;
+use crate::spells::{Gathering, OwedSummon};
 
 /// How far past [`HEEL`] it has to fall before it sets off again: without the
 /// gap it vibrates rather than stands.
@@ -41,8 +40,8 @@ const SETS_OFF: f32 = 12.0;
 #[require(crate::navigate::Navigating)]
 pub struct Summoner(pub Entity);
 
-/// How long its hour has left, and how much of it was spent near its owner:
-/// what decides whether it rises or crumbles when the hour is up.
+/// How long it has left, and the seconds of it spent near its owner: what
+/// decides when it rises, or that it crumbles.
 #[derive(Component)]
 struct Stands {
     left: Timer,
@@ -79,6 +78,54 @@ impl Shoving {
             quarry: Some(quarry),
             ..default()
         }
+    }
+}
+
+/// A body with a summoning under way: gathering it, or owed what it raised.
+type Summoning = (
+    Option<&'static Companion>,
+    Option<&'static PlayerId>,
+    Option<&'static Gathering>,
+    Has<OwedSummon>,
+);
+
+/// What a [`Summoning`] may be on.
+type UnderWay = Or<(With<Gathering>, With<OwedSummon>)>;
+
+/// Every minion there is and every one on its way, to hold a party to
+/// [`MINIONS_AT_ONCE`] before a summoning is paid for.
+#[derive(SystemParam)]
+pub(crate) struct Raised<'w, 's> {
+    standing: Query<'w, 's, &'static Minion>,
+    coming: Query<'w, 's, Summoning, UnderWay>,
+    names: Query<'w, 's, (Option<&'static Companion>, Option<&'static PlayerId>)>,
+}
+
+impl Raised<'_, '_> {
+    /// Whether the party `who` is in may raise no more.
+    pub(crate) fn full(&self, who: Entity) -> bool {
+        let Some((owner, _)) = self
+            .names
+            .get(who)
+            .ok()
+            .and_then(|(companion, id)| kin(companion, id))
+        else {
+            return false;
+        };
+        let standing = self
+            .standing
+            .iter()
+            .filter(|minion| minion.owner.0 == owner)
+            .count();
+        let coming = self
+            .coming
+            .iter()
+            .filter(|(_, _, gathering, owed)| *owed || gathering.is_some_and(Gathering::summons))
+            .filter(|(companion, id, ..)| {
+                kin(*companion, *id).is_some_and(|(theirs, _)| theirs == owner)
+            })
+            .count();
+        standing + coming >= MINIONS_AT_ONCE
     }
 }
 
@@ -177,7 +224,7 @@ fn hear_summons(
             // summons in one batch are two summons, and a limit that only
             // looked at last tick's minions would let both through.
             let mine = already.entry(who.0).or_default();
-            if *mine >= AT_ONCE {
+            if *mine >= MINIONS_AT_ONCE {
                 debug!("refused a summon from {who:?}: {mine} already standing");
                 continue;
             }
@@ -383,7 +430,7 @@ fn fight(
     }
 }
 
-/// A minion through its hour.
+/// A minion through its hours.
 type Ripening = (
     Entity,
     &'static mut Minion,
@@ -407,8 +454,8 @@ type Woodsman = (
     Option<&'static mut crate::lungs::Lungs>,
 );
 
-/// When the hour is up, raises the minions kept company for [`MINION_RIPE`] of
-/// it and lets the rest crumble.
+/// Raises a minion once it has had company enough, and has one whose hours are
+/// up first crumble: see [`minion_fate`].
 fn ripen(
     time: Res<Time<Fixed>>,
     mut commands: Commands,
@@ -430,15 +477,14 @@ fn ripen(
         if owner.0.distance(at.0) <= MINION_NEAR_ENOUGH {
             stands.company += time.delta_secs();
         }
-        if !stands.left.tick(time.delta()).is_finished() {
-            continue;
-        }
-        let hour = stands.left.duration().as_secs_f32().max(f32::EPSILON);
-        if stands.company / hour >= MINION_RIPE {
-            minion.risen = true;
-            commands.entity(who).remove::<Stands>();
-        } else {
-            commands.entity(who).despawn();
+        let up = stands.left.tick(time.delta()).is_finished();
+        match minion_fate(stands.company, up) {
+            MinionFate::Stays => {}
+            MinionFate::Rises => {
+                minion.risen = true;
+                commands.entity(who).remove::<Stands>();
+            }
+            MinionFate::Crumbles => commands.entity(who).despawn(),
         }
     }
 }
@@ -955,31 +1001,49 @@ mod tests {
         }
     }
 
+    /// As [`run`], a second a tick. The real clock is held, or a fixed tick of
+    /// its own would put its delta in place of the second.
+    fn wait(app: &mut App, seconds: usize) {
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+            std::time::Duration::ZERO,
+        ));
+        for _ in 0..seconds {
+            app.world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(std::time::Duration::from_secs(1));
+            app.update();
+        }
+    }
+
     #[test]
-    fn a_minion_kept_company_rises_and_one_left_alone_crumbles() {
+    fn a_minion_rises_after_45_seconds_of_company_and_crumbles_after_its_hours_without() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins).add_systems(Update, ripen);
-        let (_, kept) = raised(&mut app, Vec2::ZERO, Vec2::new(20.0, 0.0), 1.0);
-        let (_, left) = raised(&mut app, Vec2::ZERO, Vec2::new(900.0, 0.0), 1.0);
-        run(&mut app, 1.5);
-        assert!(
-            app.world()
-                .get::<Minion>(kept)
-                .is_some_and(|minion| minion.risen)
-        );
-        assert!(
-            app.world().get_entity(left).is_err(),
-            "it outlived its hour alone"
-        );
+        let stays = Spell::SummonMinion.seconds();
+        let (near, far) = (Vec2::new(20.0, 0.0), Vec2::new(900.0, 0.0));
+        let (_, kept) = raised(&mut app, Vec2::ZERO, near, stays);
+        let (_, left) = raised(&mut app, Vec2::ZERO, near, stays);
+        let risen = |app: &App, who| app.world().get::<Minion>(who).map(|minion| minion.risen);
+
+        wait(&mut app, 44);
+        app.world_mut().get_mut::<Position>(left).unwrap().0 = far;
+        assert_eq!(risen(&app, kept), Some(false), "it rose early");
+        wait(&mut app, 1);
+        assert_eq!(risen(&app, kept), Some(true), "it did not rise at 45 s");
+        wait(&mut app, 15 * 60 - 46);
+        assert_eq!(risen(&app, left), Some(false), "its hours were up early");
+        wait(&mut app, 2);
+        assert_eq!(risen(&app, left), None, "it outlived its hours");
+        assert_eq!(risen(&app, kept), Some(true), "a kept one went with them");
     }
 
     #[test]
     fn a_risen_minion_goes_with_its_owners_body() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins).add_systems(Update, ripen);
-        let (owner, minion) = raised(&mut app, Vec2::ZERO, Vec2::new(20.0, 0.0), 1.0);
-        let (_, kept) = raised(&mut app, Vec2::ZERO, Vec2::new(20.0, 0.0), 1.0);
-        run(&mut app, 1.5);
+        let (owner, minion) = raised(&mut app, Vec2::ZERO, Vec2::new(20.0, 0.0), 60.0);
+        let (_, kept) = raised(&mut app, Vec2::ZERO, Vec2::new(20.0, 0.0), 60.0);
+        wait(&mut app, 46);
         assert!(app.world().get::<Stands>(minion).is_none());
         app.world_mut().despawn(owner);
         run(&mut app, 0.2);

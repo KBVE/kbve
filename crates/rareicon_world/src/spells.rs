@@ -265,9 +265,38 @@ pub const MINION_CREEP: f32 = 2.5;
 /// to, so trailing behind still counts.
 pub const MINION_NEAR_ENOUGH: f32 = 140.0;
 
-/// Share of its hour a minion must spend near its owner to rise rather than
-/// crumble. Below one so a brief separation is forgiven.
-pub const MINION_RIPE: f32 = 0.75;
+/// Real seconds near its owner that make a minion full-grown, when it rises to
+/// stay for good, however long its row has it stay.
+pub const MINION_GROWS: f32 = 45.0;
+
+/// How many minions a party may have at once online, risen or not.
+pub const MINIONS_AT_ONCE: usize = 1;
+
+/// How grown a minion is after `near` real seconds near its owner, 0 to 1.
+pub fn minion_grown(near: f32) -> f32 {
+    (near / MINION_GROWS).clamp(0.0, 1.0)
+}
+
+/// What becomes of a minion that has yet to rise.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MinionFate {
+    /// Nothing yet.
+    Stays,
+    /// Kept for good.
+    Rises,
+    /// Its hours are up, and it was not kept company enough.
+    Crumbles,
+}
+
+/// The fate of a minion after `near` real seconds near its owner, its hours
+/// `up` or not.
+pub fn minion_fate(near: f32, up: bool) -> MinionFate {
+    match (minion_grown(near) >= 1.0, up) {
+        (true, _) => MinionFate::Rises,
+        (false, true) => MinionFate::Crumbles,
+        (false, false) => MinionFate::Stays,
+    }
+}
 
 /// How far a risen minion looks for a tree; nearer than for a fight so it does
 /// not wander off from its owner.
@@ -359,6 +388,19 @@ mod tests {
         assert!(Spell::HolyShield.lands_on_a_friend() && Spell::Heal.lands_on_a_friend());
         assert!(Spell::SummonMinion.summons());
         assert!(!Spell::Heal.flies() && !Spell::Heal.summons());
+    }
+
+    #[test]
+    fn a_minion_rises_at_45_seconds_of_company_or_crumbles_after_a_quarter_of_an_hour() {
+        assert_eq!(Spell::SummonMinion.seconds(), 15.0 * 60.0);
+        assert_eq!(minion_fate(44.0, false), MinionFate::Stays);
+        assert_eq!(minion_fate(44.0, true), MinionFate::Crumbles);
+        assert_eq!(minion_fate(45.0, false), MinionFate::Rises);
+        assert_eq!(minion_fate(45.0, true), MinionFate::Rises);
+        assert_eq!(
+            [0.0, 22.5, 45.0, 900.0].map(minion_grown),
+            [0.0, 0.5, 1.0, 1.0]
+        );
     }
 
     #[test]

@@ -14,6 +14,7 @@ use crate::actor::memao::Facing;
 use crate::actor::player::Velocity;
 use crate::actor::solid::Solids;
 use crate::actor::vitals::{Dead, Mana};
+use crate::i18n::keys::hotbar::why;
 use crate::input::Pointing;
 use crate::ui::inventory::Bag;
 use crate::world::chunk::TILE_SIZE;
@@ -183,9 +184,11 @@ impl Spell {
             ),
             Spell::SummonMinion => format!(
                 "Raises a minion out of whatever is underfoot. It hits for \
-                 {} and stays {:.0} minutes.",
+                 {} and stays {:.0} hours, or for good once it has been near you \
+                 for {:.0}s.",
                 self.power(),
-                self.minutes()
+                self.minutes() / 60.0,
+                rareicon_world::spells::MINION_GROWS
             ),
             Spell::Heal => format!(
                 "Mends {} health at once, on yourself or on a friend within \
@@ -228,6 +231,12 @@ impl Cooling {
     pub fn left(&self, spell: Spell) -> Option<(f32, f32)> {
         let timer = self.0.get(&spell).filter(|timer| !timer.is_finished())?;
         Some((timer.remaining_secs(), timer.fraction()))
+    }
+
+    /// For a cast the server refused, which never began.
+    #[cfg(feature = "net")]
+    pub fn clear(&mut self, spell: Spell) {
+        self.0.remove(&spell);
     }
 
     fn start(&mut self, spell: Spell) {
@@ -318,6 +327,8 @@ pub enum Fizzle {
     NoTarget,
     /// A wand's spell, with no wand in hand.
     NoWand,
+    /// Online, the party has all the minions it may.
+    Standing,
 }
 
 /// Tiles a summoning needs clear below the caster: room for the ritual and for
@@ -338,18 +349,29 @@ fn has_room(feet: Vec2, solids: &Solids) -> bool {
 }
 
 impl Fizzle {
-    pub fn told(self) -> &'static str {
+    /// What the player is told, by its key in the catalog.
+    pub fn key(self) -> &'static str {
         match self {
-            Fizzle::NoRune => "Out of runes",
-            Fizzle::NoMana => "Not enough mana",
-            Fizzle::TooSoon => "Not ready",
-            Fizzle::Busy => "Already casting",
-            Fizzle::NoRoom => "No room to summon",
-            Fizzle::NoTarget => "Nobody to cast it on",
-            Fizzle::NoWand => "No wand in hand",
+            Fizzle::NoRune => why::NO_RUNE,
+            Fizzle::NoMana => why::NO_MANA,
+            Fizzle::TooSoon => why::TOO_SOON,
+            Fizzle::Busy => why::BUSY,
+            Fizzle::NoRoom => why::NO_ROOM,
+            Fizzle::NoTarget => why::NO_TARGET,
+            Fizzle::NoWand => why::NO_WAND,
+            Fizzle::Standing => why::STANDING,
         }
     }
 }
+
+/// Whether the player's party has all the minions it may, as far as this screen
+/// sees: `net::minions` keeps it, and alone there is none and no limit.
+#[derive(Resource, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(
+    not(feature = "net"),
+    allow(dead_code, reason = "only a server limits")
+)]
+pub struct MinionsFull(pub bool);
 
 /// Raised when a cast was asked for and refused.
 #[derive(Event, Message, Debug, Clone, Copy)]
@@ -371,6 +393,20 @@ pub struct Gathering {
     /// Another body's, drawn off the server's word: what it does is laid
     /// there, and aimed at this client's cursor here it would be wrong.
     watched: bool,
+}
+
+/// A summoning whose answer from the server is still out. Apart from
+/// [`Gathering`], as a cast broken off is answered all the same.
+#[cfg(feature = "net")]
+#[derive(Component, Debug)]
+pub struct Unanswered {
+    pub spell: Spell,
+    /// Runes of it left in the bag once it was paid for.
+    pub kept: u16,
+    /// Seconds since it was asked for.
+    pub waited: f32,
+    /// Whether the server was seen to begin it.
+    pub begun: bool,
 }
 
 impl Gathering {
@@ -478,6 +514,7 @@ fn cast(
     )>,
     pointing: Res<Pointing>,
     solids: Res<Solids>,
+    full: Option<Res<MinionsFull>>,
     // `Ours` rather than `PartyMember`: a minion is on our side without being
     // in the line.
     friends: crate::actor::party::Standing,
@@ -503,6 +540,10 @@ fn cast(
         let gathers = ask.spell.gathering() > 0.0;
         if gathering.is_some() || (gathers && begun.contains(&ask.who)) {
             out.refuse(ask.who, ask.spell, Fizzle::Busy);
+            continue;
+        }
+        if ask.spell.summons() && full.as_ref().is_some_and(|full| full.0) {
+            out.refuse(ask.who, ask.spell, Fizzle::Standing);
             continue;
         }
         if cooling.as_ref().is_some_and(|c| !c.ready(ask.spell)) {
@@ -573,6 +614,15 @@ fn cast(
                 watched: false,
             });
             begun.push(ask.who);
+            #[cfg(feature = "net")]
+            if ask.spell.summons() {
+                commands.entity(ask.who).insert(Unanswered {
+                    spell: ask.spell,
+                    kept: bags.get(ask.who).map_or(0, |bag| bag.runes(ask.spell)),
+                    waited: 0.0,
+                    begun: false,
+                });
+            }
             continue;
         }
         let toward = match (ask.spell.flies(), at) {
@@ -1216,6 +1266,37 @@ mod tests {
             assert!(spell.mana() > 0, "{} casts for free", spell.name());
             assert!(spell.cooldown() > 0.0, "{} has no cooldown", spell.name());
             assert!(!spell.name().is_empty());
+        }
+    }
+
+    #[test]
+    fn a_summoning_says_how_many_hours_its_minion_stays() {
+        let told = Spell::SummonMinion.told();
+        assert!(
+            told.contains("stays 15 hours, or for good once it has been near you for 45s."),
+            "{told}"
+        );
+    }
+
+    #[test]
+    fn a_summoning_with_a_minion_standing_costs_nothing_and_says_why() {
+        for (full, refused) in [(None, false), (Some(false), false), (Some(true), true)] {
+            let (mut app, who) = ready();
+            if let Some(full) = full {
+                app.insert_resource(MinionsFull(full));
+            }
+            let spell = Spell::SummonMinion;
+            let runes = held(&app, who, spell);
+            let mana = app.world().get::<Mana>(who).unwrap().now();
+            app.world_mut().write_message(Cast::on(who, spell));
+            app.update();
+
+            let body = app.world().entity(who);
+            assert_eq!(refusal(&app), refused.then_some(Fizzle::Standing));
+            assert_eq!(body.contains::<Gathering>(), !refused);
+            assert_eq!(body.contains::<Cooling>(), !refused);
+            assert_eq!(held(&app, who, spell) == runes, refused);
+            assert_eq!(body.get::<Mana>().unwrap().now() == mana, refused);
         }
     }
 

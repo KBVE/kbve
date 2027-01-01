@@ -370,7 +370,10 @@ fn complain(
         }
         text.0 = i18n.fmt(
             keys::hotbar::FIZZLED,
-            &[("spell", &fizzle.spell.name()), ("why", &fizzle.why.told())],
+            &[
+                ("spell", &fizzle.spell.name()),
+                ("why", &i18n.get(fizzle.why.key())),
+            ],
         );
         complaint.0.reset();
         *showing = Visibility::Inherited;

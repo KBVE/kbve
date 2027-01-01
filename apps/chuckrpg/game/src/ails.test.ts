@@ -18,7 +18,7 @@ it('a spell and the condition it lays run as long as each other', () => {
 });
 
 it('a ward and a golem stay for the hours of their rows', () => {
-	expect([HOLDS, STAYS]).toEqual([240, 60]);
+	expect([HOLDS, STAYS]).toEqual([240, 900]);
 });
 
 it('a whole fireball, and what its rows leave of the others, are as they were weighed', () => {

@@ -1,7 +1,7 @@
 ---
 title: 'Summon Minion'
 description: |
-    Raises a soulful golem out of whatever the caster is standing on, which fights beside them until the hour is up.
+    Raises a soulful golem out of whatever the caster is standing on, which fights beside them until its hours are up.
 ref: 'summon-minion'
 key: 7
 id: '01M31SZA7YG0BD2JA06BKMM9A0'
@@ -17,13 +17,13 @@ cast_time_ms: 12000
 range: 3
 radius: 0
 power: 2
-duration_ms: 3600000
+duration_ms: 54000000
 level_req: 1
 ---
 
 The first spell that leaves something behind that walks. It takes a second
 and a half to gather, opens a seam in the ground within three tiles of the
-caster, and a knee-high golem climbs out of it and stays for an hour.
+caster, and a knee-high golem climbs out of it and stays for fifteen hours.
 
 # It is made of what is underfoot
 
@@ -49,9 +49,15 @@ and something to everything else. The garden worm bites for the same.
 to put the thing between you and what is coming, close enough that it is
 still a decision where.
 
-`duration_ms` is one hour of world time. At the twenty-four-minute day
-of Rare Icon and ChuckRPG that is a minute at the table: long enough for a fight, short
-enough that it is not a pet.
+`duration_ms` is fifteen hours of world time. At the twenty-four-minute day
+of Rare Icon and ChuckRPG that is a quarter of an hour at the table: long
+enough to go somewhere with it and come back, short enough that it is still
+raised again rather than kept.
+
+Rare Icon keeps the ones that were kept company. A minion that has spent
+forty-five seconds at the table near whoever raised it rises there and then,
+and stays for good; one that never gets there crumbles when its hours are up.
+See `minion_fate` in `rareicon_world::spells`.
 
 `cast_time_ms` is twelve seconds, which is far and away the longest cast in
 these tables. It is length for its own sake rather than a cost: the whole
