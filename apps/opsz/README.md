@@ -69,7 +69,6 @@ The art decides what someone looks like, and the skeleton only how they move.
   other clips made for those names can be baked too. Nothing of Epic's is in here.
 - Each person is drawn afresh as they move, into a layer of one texture. So they
   turn smoothly, and `actor.rs` can blend a walk into a run or a blow.
-
 - A head goes first and the body after it. Its face slides round the hair as if
   painted on a ball, so the one drawing does for every way it looks.
 - A shadow is the same picture again, laid on the ground along the light of
@@ -84,3 +83,20 @@ The art decides what someone looks like, and the skeleton only how they move.
   `simgrid` has the parts, and `apps/arpg/server` shows their use.
 - The server does not limit how often a player strikes; the client does.
 - Anything kept between runs of the server, pictures for the bots, sound, and an export.
+
+## Next
+
+Each of these stands alone. Say on a draft pull request which one you take.
+
+1. **Pieces laid by the shader.** `looks::arrange` gives where each piece goes,
+   and `Cell::lay` paints them on the CPU. Hand the shader that list and the
+   pieces as a texture instead, so that more people, and patterns or wear on
+   cloth, cost no more art. `Cell::lay` stays, as what the tests compare with.
+2. **Gear in the game.** `Wear` is only in `figure/`. The server has to hold what
+   each player has on and send it, and `Figures` has to take it.
+3. **Bots and houses in the people's style.** They are plain boxes: `crowd.gd`
+   and `town.gd`.
+4. **Shorter duels, and loot from them.** `server/src/duel.rs`.
+
+The atlas is not for the public: no picture of it in an issue or a pull request.
+`moon run opsz:wardrobe` in a clone without it draws one that can be shown.
