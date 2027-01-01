@@ -4,9 +4,15 @@ name: Images
 # request built and tried it. Merging dev into main is the deploy, so the images
 # are there first: `Release images` reports on the commit a release would merge.
 # docker/base has its own workflow, as it makes two images for two CPU types.
+# Main PRs only check public images on the test merge commit; they never publish.
 on:
     push:
         branches: [dev]
+    pull_request:
+        branches: [main]
+        types: [opened, synchronize, reopened, ready_for_review, edited]
+    pull_request_review:
+        types: [submitted]
     merge_group:
         types: [checks_requested]
         branches: [main]
@@ -23,6 +29,7 @@ concurrency:
 jobs:
     find:
         name: Find new versions
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         runs-on: ubuntu-latest
         timeout-minutes: 10
         permissions:
@@ -47,7 +54,7 @@ jobs:
     publish:
         name: Publish ${{ matrix.name }} ${{ matrix.version }}
         needs: find
-        if: github.event_name != 'merge_group' && needs.find.outputs.images != '[]'
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.find.outputs.images != '[]'
         runs-on: ubuntu-latest
         timeout-minutes: 90
         permissions:
@@ -96,7 +103,10 @@ jobs:
     ready:
         name: Release images
         needs: [find, publish]
-        if: "!cancelled()"
+        if: >-
+            always() && !cancelled() &&
+            (github.event_name != 'pull_request_review' ||
+            (github.event.pull_request.base.ref == 'main' && github.event.review.state == 'approved'))
         runs-on: ubuntu-latest
         timeout-minutes: 10
         permissions:
