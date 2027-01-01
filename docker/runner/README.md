@@ -6,10 +6,10 @@ The image our self-hosted GitHub runners start from: the official runner plus
 
 `kbve-web-image.yml` uses this runner after a kbve.com version reaches protected
 `main`. Its short registry check runs on a GitHub-hosted runner and skips a tag
-that already exists. Set the repository's `BUILDKIT_HOST` secret and allow
-`KBVE/kbve/.github/workflows/kbve-web-image.yml@refs/heads/main` in the runner
-group before dispatching a build. A `build_only` dispatch tests the full build
-without pushing a tag.
+that already exists. The runner pod receives `BUILDKIT_HOST` from the
+`buildkit-endpoint` Secret, copied by External Secrets from the sealed value in
+`arc-systems`. Allow the workflow in the runner group before dispatching a
+build. A `build_only` dispatch tests the full build without pushing a tag.
 
 To release, raise `version.toml` and merge to `main`. GitHub stops sending jobs to
 runners that fall too far behind, so the base needs a bump with each new

@@ -32,8 +32,6 @@ spec:
             labels:
                 app: studio-gate
         spec:
-            imagePullSecrets:
-                - name: gitlab-registry
             serviceAccountName: studio-gate-sa
             automountServiceAccountToken: false
             securityContext:
@@ -44,7 +42,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: kbve-gate
-                  image: registry.gitlab.com/kbve/workspace/kbve-gate:0.1.16
+                  image: ghcr.io/kbve/kbve/kbve-gate:0.1.16
                   imagePullPolicy: IfNotPresent
                   ports:
                       - name: gateway

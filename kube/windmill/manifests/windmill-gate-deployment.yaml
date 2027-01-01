@@ -22,8 +22,6 @@ spec:
             labels:
                 app: windmill-gate
         spec:
-            imagePullSecrets:
-                - name: gitlab-registry
             automountServiceAccountToken: false
             securityContext:
                 runAsNonRoot: true
@@ -33,7 +31,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: kbve-gate
-                  image: registry.gitlab.com/kbve/workspace/kbve-gate:0.1.16
+                  image: ghcr.io/kbve/kbve/kbve-gate:0.1.16
                   imagePullPolicy: IfNotPresent
                   ports:
                       - name: gateway

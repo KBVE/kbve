@@ -8,6 +8,7 @@ if [ "${CI:-}" = true ]; then
         sh tools/version-sync/sync.sh stamp "$app"
     done
 fi
+sh tools/ci/sitemap-dates.sh "$1"
 docker build -f "$1/Dockerfile" -t "$3" "$2"
 if [ -f "$1/smoke.sh" ]; then
     sh "$1/smoke.sh" "$3"

@@ -221,3 +221,6 @@ crates/q/release/
 # the tiered layout is precomputed from it. Intermediate, tens of megabytes,
 # and rebuilt from scratch every run.
 graphify-out/
+
+# Written by tools/ci/sitemap-dates.sh before an image build.
+/.sitemap-lastmod.json

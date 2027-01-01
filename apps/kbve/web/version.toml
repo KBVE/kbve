@@ -1,5 +1,6 @@
-version = "1.0.475"
+version = "1.0.476"
 image = "kbve-web"
 context = "."
 publish_on = "main"
 publish = true
+sitemap = "apps/kbve/web/src docs"

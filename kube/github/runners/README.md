@@ -17,6 +17,11 @@ The organization runner group `kbve-main-cluster` must allow public repository
 scale set is deployed. Add other reviewed main workflows to the allowlist only
 when their cluster jobs are ready.
 
+The kbve.com build workflow is also allowed on protected `main`. Its runner pod
+reads the BuildKit endpoint from `arc-runners/buildkit-endpoint`. A SealedSecret
+restores the value in `arc-systems`, and External Secrets copies it into
+`arc-runners`; the value is not stored in GitHub Actions secrets.
+
 ## Credential
 
 The pre-migration ARC credential is already sealed in

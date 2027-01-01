@@ -20,14 +20,9 @@ spec:
             spec:
                 serviceAccountName: vm-scaler
                 restartPolicy: OnFailure
-                # registry.gitlab.com is private. Delivered into this namespace by the
-                # ClusterExternalSecret in kube/gitlab/system -- the kubelet reads a pull
-                # credential only from the pod's own namespace.
-                imagePullSecrets:
-                    - name: gitlab-registry
                 containers:
                     - name: idle-checker
-                      image: registry.gitlab.com/kbve/workspace/kubectl:0.1.15
+                      image: ghcr.io/kbve/kbve/kubectl:0.1.15
                       command: ['/bin/sh', '/scripts/idle-shutdown.sh']
                       env:
                           - name: VM_NAME
