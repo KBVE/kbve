@@ -56,6 +56,7 @@ func _house(lot: Rect2i, paint: Color) -> void:
 	home.add_child(front)
 	_boxes(_raised(near, WALL), Vector3(1, WALL, 1), Color.WHITE, front, siding)
 	_windows(lot, near, front)
+	_entry(lot, home, front)
 	var sill := _boxes(_raised(near, SILL), Vector3(1, SILL, 1), paint.darkened(0.2), home)
 	var slate := ShaderMaterial.new()
 	slate.shader = GROUND
@@ -133,6 +134,34 @@ func _windows(lot: Rect2i, walls: Array, under: Node3D) -> void:
 	_boxes(bars_x, Vector3(0.03, 0.66, 0.035), Color(0.24, 0.2, 0.16), under)
 	_boxes(ledges_z, Vector3(0.8, 0.09, 0.15), Color(0.48, 0.45, 0.39), under)
 	_boxes(ledges_x, Vector3(0.15, 0.09, 0.8), Color(0.48, 0.45, 0.39), under)
+
+
+func _entry(lot: Rect2i, home: Node3D, front: Node3D) -> void:
+	var last := lot.end - Vector2i.ONE
+	for y: int in range(lot.position.y, lot.end.y):
+		for x: int in range(lot.position.x, lot.end.x):
+			if TownMap.cell(Vector2i(x, y)) != 3:
+				continue
+			if y != lot.position.y and y != last.y:
+				continue
+			var side := -1.0 if y == lot.position.y else 1.0
+			var outside := y + side * 0.51
+			var facade := home if side < 0.0 else front
+			var trim := Color(0.65, 0.59, 0.48)
+			_boxes([
+				Vector3(x - 0.46, 1.08, outside),
+				Vector3(x + 0.46, 1.08, outside)
+			], Vector3(0.09, 2.16, 0.13), trim, facade)
+			_boxes([Vector3(x, 2.2, outside)], Vector3(1.02, 0.13, 0.15), trim, facade)
+			_boxes(
+				[Vector3(x, 2.39, outside + side * 0.24)],
+				Vector3(1.3, 0.11, 0.68), Color(0.26, 0.29, 0.29), facade
+			)
+			_boxes(
+				[Vector3(x, 0.045, outside + side * 0.11)],
+				Vector3(0.96, 0.09, 0.48), Color(0.47, 0.45, 0.39), home
+			)
+			return
 
 
 func _raised(feet: Array, height: float) -> Array:
