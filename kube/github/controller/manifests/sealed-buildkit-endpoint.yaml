@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: buildkit-endpoint
+  namespace: arc-systems
+spec:
+  encryptedData:
+    BUILDKIT_HOST: AgBC7yw3JZ/spHgLDGB5j4dPtXbMOVUP91Z7UZY4QSQTCkhFzYlwM/6nr4EGuUIBLsKB9rWyrXuk/2gqVxsX4tpHgYZ1APobRMzA//1bZpPBV62iUhxnC+er33ESR9lX3P6lFu61gfgXoN4jR0/RhFd6p76OQFkkNa84ls5sJm2CtdNDy6ueNGH2fBc5O9Jjoqk7LGMPg9j5v4AO6rVCacKIBA+tVO6BGgrK7syAtd//pk19mgZ8sChTD1srURvukFFInmqUjwchmkE2EPMcIBRbxfufl44VVHMbmoWGqaHDkbkBEJWMX98n4HrnqD7aVIMbXjmvOkU0tQDs46bDlr7cnkQhvPd80ZbACpjAbwUNY6eLs4THzYxI2RaInnXlBEOG2rzkJ0/iS3ATVOI0KLOtNw2bKqBjOHNBYgAONyxaNYKbT1hA+bNqTzqiJ2S5J8BbTU74gfo5lfza7gJitLp2KgX6niw2XCqOT4W7bYBzpWc4XdbWNyHitOgbDh7cT0e3dlsX9ytBnI+khM59sEJKB9mSj/YbT7wEdMmkNKdIwKPZiZsAM8v636hbHKXBFUoiQDQk8F9C7bI2uZLdP1YJpNnvg/RliQ7+Uxsx7UP9OhjkmX41hqUPrkieVkjml6ThNBUYgwKOtNen7jEymfXR8sw5f0eQ6ty85RegjSCcXt7/bNN1KIoWfL16Z6ZsX7P0iX0Y4IUeTpB+uQ8FdFXbS1epuJDT/HA7rRgDdB9auIz/BghCDJk0NWxiGK0ySw==
+  template:
+    metadata:
+      name: buildkit-endpoint
+      namespace: arc-systems

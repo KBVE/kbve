@@ -28,6 +28,12 @@ template:
             - name: runner
               image: ghcr.io/kbve/kbve/runner:0.1.0
               command: ['/home/runner/run.sh']
+              env:
+                  - name: BUILDKIT_HOST
+                    valueFrom:
+                        secretKeyRef:
+                            name: buildkit-endpoint
+                            key: BUILDKIT_HOST
               resources:
                   requests:
                       cpu: '1'
