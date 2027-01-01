@@ -54,6 +54,8 @@ jobs:
                   CARGO_PROFILE_DEV_DEBUG: line-tables-only
               run: |
                   moon setup
+                  # moon would replay an earlier run's results, and sccache would see nothing.
+                  rm -rf .moon/cache
                   node tools/ci/compile-targets.mjs > "$RUNNER_TEMP/targets"
                   # Past this the rest waits for the next run, which starts from this cache.
                   until=$(( $(date +%s) + 290 * 60 ))

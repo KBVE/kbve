@@ -34,5 +34,5 @@ runs:
           uses: actions/cache/restore@v6
           with:
               path: ~/.cache/sccache
-              key: sccache-${{ runner.os }}-${{ hashFiles('**/*.rs', '**/Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml', '.github/actions/setup-sccache/action.yml') }}
+              key: sccache-${{ runner.os }}-${{ hashFiles('**/*.rs', '**/Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml', '.github/actions/setup-sccache/action.yml', '.github/workflows/compile-cache.yml') }}
               restore-keys: sccache-${{ runner.os }}-
