@@ -120,6 +120,7 @@ resources:
     - angelscript/application.yaml
     - github/controller/application.yaml
     - github/runners/application.yaml
+    - github/dbmate-runner/application.yaml
     - buildkit/application.yaml
 
     # GitLab CI — runner + the namespace holding the credentials it needs.

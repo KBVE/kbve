@@ -29,9 +29,9 @@ tasks:
         options: { cache: false, runFromWorkspaceRoot: true }
 
     test:
-        command: 'python3 schemas/sql/dbmate/test_prod_parity.py'
+        script: 'python3 schemas/sql/dbmate/test_prod_parity.py && python3 schemas/sql/dbmate/test_wait_idle.py && python3 schemas/sql/dbmate/test_run_job.py'
         toolchains: ['system']
-        inputs: ['dbmate/prod-parity*', 'dbmate/test_prod_parity.py']
+        inputs: ['dbmate/prod-parity*', 'dbmate/test_prod_parity.py', 'dbmate/wait-idle.sh', 'dbmate/test_wait_idle.py', 'dbmate/run-job.sh', 'dbmate/test_run_job.py', '/kube/kilobase/templates/dbmate-runner-job.yaml']
         options: { cache: false, runFromWorkspaceRoot: true }
 
     # These three read the live database and change nothing. They need kubectl.

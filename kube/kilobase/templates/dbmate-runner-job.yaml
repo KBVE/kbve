@@ -1,6 +1,6 @@
 ---
-# dbmate-runner Job template. Rendered by schemas/sql/ci.yml
-# with envsubst — `${DBMATE_VERSION_TAG}` becomes a unique
+# dbmate-runner Job template. Rendered by schemas/sql/dbmate/run-job.sh,
+# and by GitLab's schemas/sql/ci.yml — `${DBMATE_VERSION_TAG}` becomes a unique
 # git-sha + timestamp suffix so every deploy is auditable as a
 # distinct Job and never collides with a prior run.
 #

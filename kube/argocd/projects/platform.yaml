@@ -37,6 +37,8 @@ spec:
         - server: https://kubernetes.default.svc
           namespace: agones-system
         - server: https://kubernetes.default.svc
+          namespace: arc-dbmate
+        - server: https://kubernetes.default.svc
           namespace: arc-runners
         - server: https://kubernetes.default.svc
           namespace: arc-systems

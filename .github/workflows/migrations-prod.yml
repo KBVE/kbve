@@ -1,0 +1,54 @@
+name: Migrations to production
+
+# Shows which migrations production has not applied, then applies them once a
+# maintainer approves. Both jobs use the runner in kube/github/dbmate-runner,
+# whose group admits this file on main alone. It takes one job at a time, so two
+# runs never replace each other's migrations.
+#
+# Repository variables switch it on: DBMATE_ENABLED for the status, and
+# DBMATE_UP_ENABLED as well for applying.
+on:
+    push:
+        branches: [main]
+        paths:
+            - 'schemas/sql/dbmate/migrations/**'
+    workflow_dispatch:
+
+permissions: {}
+
+jobs:
+    status:
+        name: Status
+        if: github.ref == 'refs/heads/main' && github.ref_protected && vars.DBMATE_ENABLED == 'true'
+        runs-on: arc-dbmate
+        timeout-minutes: 30
+        permissions:
+            contents: read
+        steps: &steps
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+                  sparse-checkout: |
+                      schemas/sql/dbmate
+                      kube/kilobase/templates
+            - run: sh schemas/sql/dbmate/ci-kubectl.sh
+            - name: Run dbmate
+              shell: bash
+              env:
+                  SUBCOMMAND: ${{ github.job }}
+                  RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+              # This log is public, and kubectl's errors name internal addresses.
+              run: |
+                  sh schemas/sql/dbmate/run-job.sh "$SUBCOMMAND" "${GITHUB_SHA:0:7}-$RUN" 2>&1 |
+                      sed -uE 's/([0-9]{1,3}\.){3}[0-9]{1,3}/(address)/g'
+
+    up:
+        name: Apply
+        needs: status
+        if: vars.DBMATE_UP_ENABLED == 'true'
+        runs-on: arc-dbmate
+        timeout-minutes: 30
+        environment: kilobase-prod
+        permissions:
+            contents: read
+        steps: *steps
