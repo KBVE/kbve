@@ -1,7 +1,7 @@
 #!/bin/sh
 # An app's version, written everywhere it belongs.
 #
-#   sync.sh bump <app> <version>   release: the doc, version.toml and every manifest
+#   sync.sh bump <app> <version>   release: the doc, version.toml and, for dev images, every manifest
 #   sync.sh version <app>          print the version the doc declares
 #   sync.sh stamp <app>            write that version into the files built from it
 #   sync.sh apps <version.toml>    print the apps released by that file
@@ -10,7 +10,8 @@
 # The doc's `version:` is the source of truth. A bump is one pull request to dev:
 # merging it publishes the image, and the release from dev to main, which Argo
 # follows, cannot merge before the image exists. So a manifest may name a tag
-# that is not built yet on dev, but never on main.
+# that is not built yet on dev, but never on main. Images published from main
+# keep their old manifest until the new tag exists, then deploy updates it.
 #
 # A bump leaves the version_target (Cargo.toml, deno.json) and its Cargo.lock
 # entry alone: touching them wakes the tests of every Rust project. The image
@@ -312,6 +313,10 @@ for manifest in $MANIFESTS; do
 done
 
 write_bump
+if [ "$MODE" = bump ] && grep -Eq '^publish_on *= *"main" *$' "$VERSION_TOML"; then
+    echo "  $IMAGE publishes from main; run sync.sh deploy $APP after $IMAGE:$VERSION is published"
+    exit 0
+fi
 for manifest in $MANIFESTS; do
     before=$(grep -cE "$EMATCH" "$manifest")
     edit "s|^\\( *image: \\)[^ ]*/$OWNER/\\([^ ]*/\\)\\{0,1\\}$BASE:.*\$|\\1$IMAGE:$VERSION|" "$manifest"
