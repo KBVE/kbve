@@ -1,4 +1,5 @@
 version = "1.0.475"
 image = "kbve-web"
 context = "."
+publish_on = "main"
 publish = true

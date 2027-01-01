@@ -23,8 +23,6 @@ spec:
             labels:
                 app: kbve-bbs
         spec:
-            imagePullSecrets:
-                - name: gitlab-registry
             automountServiceAccountToken: false
             terminationGracePeriodSeconds: 15
             securityContext:
@@ -36,7 +34,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: kbve-bbs
-                  image: registry.gitlab.com/kbve/workspace/kbve-bbs:0.1.23
+                  image: ghcr.io/kbve/kbve/kbve-bbs:0.1.23
                   imagePullPolicy: IfNotPresent
                   env:
                       - name: SUPABASE_URL
@@ -77,6 +75,10 @@ spec:
                         value: bbs.kbve.com
                       - name: BBS_CLAIM_URL
                         value: https://kbve.com/bbs/
+                      - name: BBS_FORUM_URL
+                        value: 'http://kbve-forum-service.kbve.svc.cluster.local:8080'
+                      - name: BBS_WALLET_URL
+                        value: 'http://kbve-wallet-service.kbve.svc.cluster.local:8080'
                       - name: BBS_CHAT_ENABLED
                         value: 'true'
                       - name: BBS_IRC_HOST

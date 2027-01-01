@@ -22,11 +22,9 @@ spec:
                 version: '0.1.32'
         spec:
             automountServiceAccountToken: false
-            imagePullSecrets:
-                - name: gitlab-registry
             containers:
                 - name: irc-gateway
-                  image: registry.gitlab.com/kbve/workspace/irc-gateway:0.1.47
+                  image: ghcr.io/kbve/kbve/irc-gateway:0.1.47
                   imagePullPolicy: IfNotPresent
                   ports:
                       - containerPort: 4321

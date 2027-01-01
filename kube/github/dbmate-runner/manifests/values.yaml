@@ -1,0 +1,39 @@
+runnerScaleSetName: arc-dbmate
+githubConfigUrl: https://github.com/KBVE
+githubConfigSecret: github-arc-token
+# Admits only KBVE/kbve, and there only migrations-prod.yml on main.
+runnerGroup: kbve-main-dbmate
+
+controllerServiceAccount:
+    name: arc-controller
+    namespace: arc-systems
+
+# One, so that two migration jobs never run side by side.
+minRunners: 0
+maxRunners: 1
+
+template:
+    spec:
+        serviceAccountName: github-dbmate
+        automountServiceAccountToken: true
+        securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            seccompProfile:
+                type: RuntimeDefault
+        containers:
+            - name: runner
+              image: ghcr.io/kbve/kbve/runner:0.1.0
+              command: ['/home/runner/run.sh']
+              resources:
+                  requests:
+                      cpu: 100m
+                      memory: 256Mi
+                  limits:
+                      cpu: '1'
+                      memory: 1Gi
+              securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                      drop: [ALL]

@@ -28,15 +28,13 @@ spec:
                 app.kubernetes.io/part-of: ows
         spec:
             serviceAccountName: ows-instancelauncher
-            imagePullSecrets:
-                - name: gitlab-registry
             securityContext:
                 runAsNonRoot: true
                 seccompProfile:
                     type: RuntimeDefault
             containers:
                 - name: rows
-                  image: registry.gitlab.com/kbve/workspace/rows:0.1.54
+                  image: ghcr.io/kbve/kbve/rows:0.1.54
                   imagePullPolicy: IfNotPresent
                   securityContext:
                       allowPrivilegeEscalation: false

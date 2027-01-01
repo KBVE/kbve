@@ -5,12 +5,14 @@ use std::sync::LazyLock;
 
 use glam::{Quat, Vec2, Vec3};
 
+use crate::actor::Trace;
 use crate::body;
+use crate::head::{self, Head};
 
-pub const WIDTH: usize = 256;
-pub const HEIGHT: usize = 256;
+pub const WIDTH: usize = 304;
+pub const HEIGHT: usize = 280;
 /// The pixel a body stands on.
-pub const FOOT: Vec2 = Vec2::new(128.0, 204.0);
+pub const FOOT: Vec2 = Vec2::new(152.0, 228.0);
 /// Pixels to a metre, at which the art is two pixels to each of its own. A tile is 144 across.
 pub const SCALE: f32 = 72.0 * SQRT_2;
 /// The camera's pitch below level. Two across to one up.
@@ -259,6 +261,7 @@ const PIECES: &[u8] = include_bytes!("pieces.bin");
 static ART: LazyLock<Art> =
     LazyLock::new(|| Art::read(PIECES).unwrap_or_else(|| Art::paint(body::plain)));
 static BARE: LazyLock<Art> = LazyLock::new(|| Art::paint(body::bare));
+static BARE_MALE: LazyLock<Art> = LazyLock::new(|| Art::paint(body::bare_male));
 
 impl Art {
     const ACROSS: usize = 586;
@@ -293,54 +296,6 @@ impl Art {
                 .map(|i| by(at(i) * GRAIN + CORNER))
                 .collect(),
         }
-    }
-}
-
-/// How far from the middle of a head its face goes as it turns, as it is painted, and half its width.
-const FACE_SWING: f32 = 24.0;
-const FACE_MIDDLE: f32 = 40.0;
-const FACE_HALF: f32 = 26.0;
-/// The face's top and bottom in a head's box.
-const FACE_ROWS: [f32; 2] = [0.0, 104.0];
-const HAIR: u8 = 3;
-
-impl Art {
-    fn is_face(color: u8) -> bool {
-        (7..=9).contains(&color)
-    }
-
-    /// What is seen at a pixel of a head once its face has gone round: a face painted on a ball.
-    fn face(&self, head: &Piece, (u, v): (usize, usize), facing: f32, over: bool) -> Option<u8> {
-        let left = (f32::from(head.from[0]) - CORNER.x) / GRAIN;
-        let top = (f32::from(head.from[1]) - CORNER.y) / GRAIN;
-        let (x, y) = ((u as f32 - left) * GRAIN, (v as f32 - top) * GRAIN);
-        if !(FACE_ROWS[0]..FACE_ROWS[1]).contains(&y) {
-            return None;
-        }
-        let was = self.colors[v * self.across + u];
-        let bare = if Self::is_face(was) { HAIR } else { was };
-        let turn = if over { -facing } else { facing };
-        if facing.cos() < -0.35 {
-            return Some(bare);
-        }
-        // Left on screen is where facing is below 0.
-        let narrow = 0.55 + 0.45 * facing.cos().max(0.0);
-        let middle =
-            FACE_MIDDLE + turn.sin() * FACE_SWING * if facing.cos() < 0.0 { 1.25 } else { 1.0 };
-        let from = (x - middle) / narrow;
-        if from.abs() > FACE_HALF {
-            return Some(bare);
-        }
-        let column = (left + (from + FACE_MIDDLE) / GRAIN) as usize;
-        let seen = self.colors[v * self.across + column.min(self.across - 1)];
-        // Eyes are as dark as hair, and count as face for having some on both sides of them.
-        let skin = |x: usize| Self::is_face(self.colors[v * self.across + x]);
-        let eye = (1..8).any(|d| skin(column - d)) && (1..8).any(|d| skin(column + d));
-        Some(if Self::is_face(seen) || eye {
-            seen
-        } else {
-            bare
-        })
     }
 }
 
@@ -392,12 +347,14 @@ pub struct Lay {
     pub long: f32,
     /// Turned over, to face right.
     pub over: bool,
-    /// Which way a head has turned from the camera, for its face to go round with it.
-    pub face: Option<f32>,
+    /// For a head, what there is to see of it, which is by rule and not from the art.
+    pub head: Option<Head>,
     /// Its breadth against the art, as what it is on turns from the camera.
     pub wide: f32,
     /// What is under it instead of it.
     pub bare: bool,
+    /// Of a man, for what is under it is his.
+    pub male: bool,
 }
 
 impl Lay {
@@ -407,9 +364,10 @@ impl Lay {
             along,
             long,
             over,
-            face: None,
+            head: None,
             wide: 1.0,
             bare: false,
+            male: false,
         }
     }
 
@@ -440,7 +398,44 @@ impl Piece {
     }
 }
 
+/// The colours of gear that the air behind a blade is painted in, which casts no shadow.
+pub const AIR: u8 = 13;
+
 impl Cell {
+    /// Paints where a blade went: whole at its edge, and broken up and narrower the longer ago it was.
+    pub fn smear(&mut self, trail: &[Trace], near: bool) {
+        for pair in trail.windows(2).filter(|pair| pair[1].near == near) {
+            let [a, b] = [pair[0], pair[1]];
+            let [from, to] = [a, b].map(|t| t.tip - t.hilt);
+            let turn = from.angle_to(to);
+            // Close enough together to leave no gaps at the tip.
+            let many = ((turn.abs() * to.length().max(from.length()) + (b.hilt - a.hilt).length())
+                * 1.5)
+                .ceil();
+            for i in 0..many as usize {
+                let t = i as f32 / many;
+                let age = a.age + (b.age - a.age) * t;
+                let hilt = a.hilt.lerp(b.hilt, t);
+                let way = Vec2::from_angle(turn * t).rotate(from.normalize_or(Vec2::X));
+                let long = from.length() + (to.length() - from.length()) * t;
+                let inner = 0.3 + 0.65 * age;
+                for j in (long * inner) as usize..=long as usize {
+                    let at = hilt + way * j as f32;
+                    if at.x < 0.0 || at.y < 0.0 || at.x >= WIDTH as f32 || at.y >= HEIGHT as f32 {
+                        continue;
+                    }
+                    let (x, y) = (at.x as usize, at.y as usize);
+                    let out = (j as f32 / long - inner) / (1.0 - inner);
+                    if out < 0.5 && (x + y) % 2 == 0 || out < 0.25 && y % 2 == 0 {
+                        continue;
+                    }
+                    let color = AIR + u8::from(out > 0.6) + u8::from(out > 0.88);
+                    self.0[y * WIDTH + x] = Part::Gear as u8 * COLORS as u8 + color;
+                }
+            }
+        }
+    }
+
     pub fn at(&self, x: usize, y: usize) -> u8 {
         self.0[y * WIDTH + x]
     }
@@ -457,7 +452,11 @@ impl Cell {
             }
         }
         let (low, high) = (low.floor().max(Vec2::ZERO), high.ceil().max(Vec2::ZERO));
-        let art = if lay.bare { &*BARE } else { &*ART };
+        let art = match (lay.bare, lay.male) {
+            (false, _) => &*ART,
+            (true, false) => &*BARE,
+            (true, true) => &*BARE_MALE,
+        };
         for y in low.y as usize..(high.y as usize).min(HEIGHT) {
             for x in low.x as usize..(high.x as usize).min(WIDTH) {
                 let off = Vec2::new(x as f32 + 0.5, y as f32 + 0.5) - lay.root;
@@ -468,6 +467,14 @@ impl Cell {
                     && at.x < f32::from(piece.to[0])
                     && at.y >= f32::from(piece.from[1])
                     && at.y < f32::from(piece.to[1]);
+                if let (Some(head), true) = (&lay.head, inside) {
+                    let corner = Vec2::new(piece.from[0].into(), piece.from[1].into());
+                    let color = head.at(at - corner - head::MIDDLE);
+                    if color > 0 {
+                        self.0[y * WIDTH + x] = color;
+                    }
+                    continue;
+                }
                 let at = (at - CORNER) / GRAIN;
                 if !inside || at.x < 0.0 || at.y < 0.0 {
                     continue;
@@ -476,12 +483,9 @@ impl Cell {
                 if u >= art.across || v >= art.down {
                     continue;
                 }
-                let mut color = art.colors[v * art.across + u];
+                let color = art.colors[v * art.across + u];
                 if color == 0 {
                     continue;
-                }
-                if let Some(facing) = lay.face {
-                    color = art.face(piece, (u, v), facing, lay.over).unwrap_or(color);
                 }
                 // What is bare has its part with it, for skin is the same wherever it is.
                 self.0[y * WIDTH + x] = if lay.bare {

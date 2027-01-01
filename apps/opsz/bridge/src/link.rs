@@ -43,7 +43,8 @@ impl TownLink {
     #[signal]
     fn parted(why: GString, again: bool);
 
-    /// Something was struck: `attacker`, `target`, `dmg`, `died` and whether it is `me`.
+    /// Something was struck: `attacker`, `target`, `dmg`, `died`, whether it is
+    /// `me`, and whether the blow is `mine`.
     #[signal]
     fn struck(blow: VarDictionary);
 
@@ -244,13 +245,14 @@ impl TownLink {
         match kind {
             proto::EPHEMERAL_COMBAT => {
                 if let Some(blow) = read::<proto::CombatEvent>(payload) {
-                    let me = self.me().is_some_and(|m| m.eid.0 == blow.target);
+                    let my = self.me().map(|m| m.eid.0);
                     self.signals().struck().emit(&vdict! {
                         "attacker" => i64::from(blow.attacker),
                         "target" => i64::from(blow.target),
                         "dmg" => blow.dmg,
                         "died" => blow.died,
-                        "me" => me,
+                        "me" => my == Some(blow.target),
+                        "mine" => my == Some(blow.attacker),
                     });
                 }
             }

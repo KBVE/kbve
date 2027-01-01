@@ -5,9 +5,10 @@
 //
 //   node tools/ci/images.mjs                   every image, as JSON
 //   node tools/ci/images.mjs --changed <base>  those whose folder changed since <base>
-//   node tools/ci/images.mjs --unpublished     those whose version is not on ghcr.io
-//   node tools/ci/images.mjs --ready           fails unless every image built here, and every
-//                                              one kube/ names, can be pulled from ghcr.io
+//   node tools/ci/images.mjs --unpublished      unpublished dev images
+//   node tools/ci/images.mjs --unpublished-main unpublished main images
+//   node tools/ci/images.mjs --ready            fails unless every dev image, and every
+//                                               one kube/ names, can be pulled from ghcr.io
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -31,7 +32,9 @@ export function parseImage(folder, text) {
     if (context !== folder && context !== '.') throw new Error(`${folder}: context can only be "."`);
     const lfs = read('lfs');
     if (lfs !== undefined && !/^[a-z0-9]+$/.test(lfs)) throw new Error(`${folder}: lfs must be a name from tools/lfs/remotes.tsv`);
-    return { name, version, folder, context, ...(lfs && { lfs }) };
+    const publishOn = read('publish_on');
+    if (publishOn !== undefined && !['dev', 'main'].includes(publishOn)) throw new Error(`${folder}: publish_on must be "dev" or "main"`);
+    return { name, version, folder, context, ...(lfs && { lfs }), ...(publishOn && { publishOn }) };
 }
 
 export function findImages(files, read, exists) {
@@ -69,6 +72,10 @@ export function namedImages(texts) {
     return [...new Set(texts.flatMap((text) => [...text.matchAll(line)].map((m) => m[1])))].sort();
 }
 
+export const imageRef = (image) => `${REGISTRY}/${image.name}:${image.version}`;
+export const imagesForPhase = (images, phase) => images.filter((image) => (image.publishOn ?? 'dev') === phase);
+export const readyRefs = (images, named) => [...new Set([...imagesForPhase(images, 'dev').map(imageRef), ...named])];
+
 function run() {
     const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
     const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\n').filter(Boolean);
@@ -84,16 +91,18 @@ function run() {
         const r = spawnSync('docker', ['manifest', 'inspect', ref], { encoding: 'utf8' });
         return { status: r.status, output: `${r.stdout}${r.stderr}` };
     };
-    const refOf = (i) => `${REGISTRY}/${i.name}:${i.version}`;
-    if (mode === '--unpublished') return images.filter((i) => !isPublished(refOf(i), inspect));
+    if (mode === '--unpublished' || mode === '--unpublished-main') {
+        const phase = mode === '--unpublished-main' ? 'main' : 'dev';
+        return imagesForPhase(images, phase).filter((image) => !isPublished(imageRef(image), inspect));
+    }
     if (mode === '--ready') {
         const named = namedImages(git('ls-files', '--', 'kube/**.yaml', 'kube/**.yml').map((f) => readFileSync(join(root, f), 'utf8')));
-        const refs = [...new Set([...images.map(refOf), ...named])];
+        const refs = readyRefs(images, named);
         const missing = refs.filter((ref) => !isPublished(ref, inspect));
         if (missing.length) throw new Error(`not on ghcr.io yet: ${missing.join(', ')}`);
         return { ready: refs.length, namedByKube: named.length };
     }
-    throw new Error('usage: images.mjs [--changed <base> | --unpublished | --ready]');
+    throw new Error('usage: images.mjs [--changed <base> | --unpublished | --unpublished-main | --ready]');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) console.log(JSON.stringify(run()));

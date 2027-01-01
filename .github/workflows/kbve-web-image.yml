@@ -1,0 +1,112 @@
+name: kbve.com image
+
+# The large site image builds only from protected main, after PR checks have run
+# on GitHub-hosted machines. A version bump starts one build; a manual dry run
+# can fill the BuildKit cache without replacing an existing tag.
+on:
+    push:
+        branches: [main]
+        paths: [apps/kbve/web/version.toml]
+    workflow_dispatch:
+        inputs:
+            build_only:
+                description: Build the current main version without publishing it
+                type: boolean
+                default: false
+
+permissions: {}
+
+concurrency:
+    group: kbve-web-image
+    cancel-in-progress: false
+
+jobs:
+    find:
+        name: Find kbve.com image
+        if: github.ref == 'refs/heads/main' && github.ref_protected
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+            packages: read
+        outputs:
+            images: ${{ steps.find.outputs.images }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Log in to ghcr.io
+              env:
+                  TOKEN: ${{ github.token }}
+              run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+            - id: find
+              env:
+                  BUILD_ONLY: ${{ inputs.build_only }}
+                  BUILDKIT_HOST: ${{ secrets.BUILDKIT_HOST }}
+              run: |
+                  if [ -z "$BUILDKIT_HOST" ]; then
+                      echo '::warning::BUILDKIT_HOST is not configured; skipping the main build'
+                      echo 'images=[]' >> "$GITHUB_OUTPUT"
+                      exit 0
+                  fi
+                  if [ "$BUILD_ONLY" = true ]; then
+                      images=$(node tools/ci/images.mjs)
+                  else
+                      images=$(node tools/ci/images.mjs --unpublished-main)
+                  fi
+                  selected=$(node -e 'const xs = JSON.parse(process.argv[1]); console.log(JSON.stringify(xs.filter((x) => x.name === "kbve-web")))' "$images")
+                  echo "$selected"
+                  echo "images=$selected" >> "$GITHUB_OUTPUT"
+
+    build:
+        name: Build kbve-web ${{ matrix.version }}
+        needs: find
+        if: needs.find.outputs.images != '[]'
+        runs-on: arc-runner-set
+        timeout-minutes: 120
+        permissions:
+            contents: read
+            packages: write
+        strategy:
+            matrix:
+                include: ${{ fromJSON(needs.find.outputs.images) }}
+        env:
+            BUILDKIT_HOST: ${{ secrets.BUILDKIT_HOST }}
+            IMAGE: ghcr.io/kbve/kbve/${{ matrix.name }}:${{ matrix.version }}
+            FOLDER: ${{ matrix.folder }}
+            BUILD_ONLY: ${{ inputs.build_only }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Check the builder
+              run: |
+                  test -n "$BUILDKIT_HOST"
+                  test ! -e /var/run/secrets/kubernetes.io/serviceaccount/token
+                  buildctl --addr "$BUILDKIT_HOST" debug workers >/dev/null
+            - name: Stamp and build
+              shell: bash
+              env:
+                  TOKEN: ${{ github.token }}
+                  DOCKER_CONFIG: ${{ runner.temp }}/docker-config
+              run: |
+                  set -euo pipefail
+                  for app in $(sh tools/version-sync/sync.sh apps "$FOLDER/version.toml"); do
+                      sh tools/version-sync/sync.sh stamp "$app"
+                  done
+                  mkdir -p "$DOCKER_CONFIG"
+                  auth=$(printf '%s:%s' "$GITHUB_ACTOR" "$TOKEN" | base64 -w0)
+                  printf '{"auths":{"ghcr.io":{"auth":"%s"}}}\n' "$auth" > "$DOCKER_CONFIG/config.json"
+                  chmod 600 "$DOCKER_CONFIG/config.json"
+                  trap 'rm -f "$DOCKER_CONFIG/config.json"' EXIT
+                  args=(
+                      --progress plain
+                      --frontend dockerfile.v0
+                      --local context=.
+                      --local dockerfile=.
+                      --opt "filename=$FOLDER/Dockerfile"
+                  )
+                  if [ "$BUILD_ONLY" != true ]; then
+                      args+=(--output "type=image,name=$IMAGE,push=true")
+                  fi
+                  buildctl --addr "$BUILDKIT_HOST" build "${args[@]}"

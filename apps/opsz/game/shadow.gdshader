@@ -14,7 +14,9 @@ float there(vec2 at) {
 	if (any(lessThan(at, vec2(0.0))) || any(greaterThanEqual(at, cell))) {
 		return 0.0;
 	}
-	return step(0.5 / 255.0, texelFetch(layers, ivec3(ivec2(at), layer), 0).r);
+	float what = texelFetch(layers, ivec3(ivec2(at), layer), 0).r * 255.0;
+	// The air behind a blade, which is the last three colors of gear, lets the light by.
+	return what < 0.5 || (what > 76.5 && what < 79.5) ? 0.0 : 1.0;
 }
 
 void fragment() {

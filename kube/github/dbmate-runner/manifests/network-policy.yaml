@@ -1,0 +1,37 @@
+# The runner reaches GitHub, the kube API and DNS, and nothing reaches it. A Cilium
+# rule, as a plain NetworkPolicy never matches the kube API here (see
+# kube/kilobase/manifests/cronjob-networkpolicy.yaml).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: arc-dbmate
+    namespace: arc-dbmate
+spec:
+    endpointSelector: {}
+    ingress:
+        - {}
+    egress:
+        - toEntities:
+              - kube-apiserver
+          toPorts:
+              - ports:
+                    - port: '443'
+                      protocol: TCP
+                    - port: '6443'
+                      protocol: TCP
+        - toEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kube-system
+                    k8s-app: kube-dns
+          toPorts:
+              - ports:
+                    - port: '53'
+                      protocol: UDP
+                    - port: '53'
+                      protocol: TCP
+        - toEntities:
+              - world
+          toPorts:
+              - ports:
+                    - port: '443'
+                      protocol: TCP

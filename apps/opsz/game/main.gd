@@ -6,6 +6,7 @@ const TILT := -PI / 6
 const BACK := 40.0
 const NEAREST := 3.5
 const FURTHEST := 18.0
+const SCROLL := 0.03
 const AGAIN := 3.0
 const STRIKE_EVERY := 0.45
 const STRIKE_REACH := 1.9
@@ -69,24 +70,36 @@ func _process(dt: float) -> void:
 	crowd.show_all(link.others(), foot, dt)
 	town.open_around(foot)
 	eye.position = foot + eye.basis.z * BACK
-	hud.health(link.health())
+	var left := link.health()
+	hud.health(Vector2i(mini(left.x + crowd.owed(), left.y), left.y))
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
-				eye.size = maxf(eye.size - 0.75, NEAREST)
+				_zoom(eye.size - 0.75)
 			MOUSE_BUTTON_WHEEL_DOWN:
-				eye.size = minf(eye.size + 0.75, FURTHEST)
+				_zoom(eye.size + 0.75)
 			MOUSE_BUTTON_LEFT:
 				_click(event.position)
+	# A trackpad's pinch, and two fingers up or down it.
+	elif event is InputEventMagnifyGesture:
+		_zoom(eye.size / event.factor)
+	elif event is InputEventPanGesture:
+		_zoom(eye.size * exp(event.delta.y * SCROLL))
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_SPACE:
 				strike(crowd.nearest("zombie", link.foot(), STRIKE_REACH))
+			KEY_B:
+				crowd.change_me()
 			KEY_E:
 				challenge(crowd.nearest("wild-bot", link.foot(), TALK_REACH))
+
+
+func _zoom(size: float) -> void:
+	eye.size = clampf(size, NEAREST, FURTHEST)
 
 
 func _click(at: Vector2) -> void:

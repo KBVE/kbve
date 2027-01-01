@@ -4,7 +4,7 @@ signal chose(slot: int)
 signal overrode
 signal ran
 
-const HELP := "WASD move   Shift run (loud)   Space or click: strike   E or click: duel a wild bot   Wheel zoom"
+const HELP := "WASD move   Shift run (loud)   Space or click: strike   E or click: duel a wild bot   B body   Wheel or pinch: zoom"
 const LINES := 5
 
 var word := Label.new()

@@ -8,7 +8,7 @@ use opsz_figure::looks::{Look, palette};
 
 const DT: f32 = 1.0 / 60.0;
 const WAYS: usize = 12;
-const TRIM: usize = 48;
+const TRIM: usize = 72;
 /// Metres a second, and how many ticks into a blow.
 const ROWS: [(f32, usize); 5] = [(0.0, 0), (1.0, 0), (5.0, 0), (0.0, 12), (0.0, 18)];
 
@@ -37,11 +37,11 @@ fn main() {
             cells.push(actor.draw());
         }
     }
-    let (w, h) = (WIDTH - 2 * TRIM, HEIGHT - TRIM);
+    let (w, h) = (WIDTH - 2 * TRIM, HEIGHT - 72);
     let size = ((WAYS * w) as u32 * times, (ROWS.len() * h) as u32 * times);
     let picture = image::RgbaImage::from_fn(size.0, size.1, |x, y| {
         let (x, y) = ((x / times) as usize, (y / times) as usize);
-        let pixel = cells[y / h * WAYS + x / w].at(x % w + TRIM, y % h + TRIM / 2) as usize;
+        let pixel = cells[y / h * WAYS + x / w].at(x % w + TRIM, y % h + 48) as usize;
         if pixel == 0 {
             return image::Rgba([0x6a, 0x76, 0x6c, 255]);
         }

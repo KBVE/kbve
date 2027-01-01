@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+metadata:
+    name: arc-dbmate-manifests
+    annotations:
+        description: 'ARC runner scale set that applies database migrations'
+
+resources:
+    - namespace.yaml
+    - serviceaccount.yaml
+    - github-arc-externalsecret.yaml
+    - network-policy.yaml

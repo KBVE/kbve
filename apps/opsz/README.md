@@ -24,7 +24,7 @@ moon run opsz:editor                     # the Godot editor
 ```
 
 WASD moves and Shift runs. Space or a click strikes a zombie, E or a click
-challenges a wild bot, and the wheel zooms.
+challenges a wild bot, the wheel or a trackpad zooms, and B changes between a woman and a man.
 
 ```bash
 moon run opsz:test opsz:lint opsz:format
@@ -61,6 +61,8 @@ The art decides what someone looks like, and the skeleton only how they move.
 - `body.rs` also paints what is under the clothes. `Wear` says what is on, piece
   by piece: `moon run opsz:wardrobe -- <file> 2` shows it. New gear is one more
   piece over the same joints, and moves and casts a shadow with no more work.
+- `Build` is the shape of a body. A man has the same face and legs, and differs
+  in his hair, chest and arms. Others do not see which one you chose yet.
 - The art has eleven flat colours, so a teammate or a zombie is a row of other
   ones in `looks.rs`, and no new art.
 - There are three views, front, side and back, turned over for the other way.
@@ -69,8 +71,16 @@ The art decides what someone looks like, and the skeleton only how they move.
   other clips made for those names can be baked too. Nothing of Epic's is in here.
 - Each person is drawn afresh as they move, into a layer of one texture. So they
   turn smoothly, and `actor.rs` can blend a walk into a run or a blow.
-- A head goes first and the body after it. Its face slides round the hair as if
-  painted on a ball, so the one drawing does for every way it looks.
+- A head goes first and the body after it. It is not a piece of the art but a rule,
+  in `head.rs`: for each point, what is seen there of a ball with a face and hair
+  on it. So it turns without a seam, blinks, looks about, and its hair swings.
+  `moon run opsz:head -- <file> 6` draws it close by, with the art's own first.
+- In a cut the blade leads and the arm serves it: `actor.rs` has the blade's path
+  round a plane, tilted to show best from the camera, and how the body turns and
+  balances with it. The clip only gives the legs. A blow that follows at once goes back the other way.
+  `moon run opsz:cut -- <file> 2` draws it moment by moment.
+- The server settles a blow at once, and `crowd.gd` shows it when the blade gets
+  there: `Actor::lands` says when that is.
 - A shadow is the same picture again, laid on the ground along the light of
   `main.tscn`'s Sun. `figure.gd` has that direction, and `opsz:smoke` checks it.
 
@@ -92,8 +102,9 @@ Each of these stands alone. Say on a draft pull request which one you take.
    and `Cell::lay` paints them on the CPU. Hand the shader that list and the
    pieces as a texture instead, so that more people, and patterns or wear on
    cloth, cost no more art. `Cell::lay` stays, as what the tests compare with.
-2. **Gear in the game.** `Wear` is only in `figure/`. The server has to hold what
-   each player has on and send it, and `Figures` has to take it.
+2. **Gear and body in the game.** `Wear` is only in `figure/`, and B changes your
+   `Build` for you alone. The server has to hold what each player has on and is,
+   and send it, and `Figures` has to take it.
 3. **Bots and houses in the people's style.** They are plain boxes: `crowd.gd`
    and `town.gd`.
 4. **Shorter duels, and loot from them.** `server/src/duel.rs`.
