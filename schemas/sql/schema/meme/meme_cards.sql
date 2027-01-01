@@ -66,10 +66,12 @@ CREATE POLICY "service_role_full_access" ON meme.meme_card_stats
     FOR ALL TO service_role USING (true) WITH CHECK (true);
 
 CREATE POLICY "anon_select_card_stats" ON meme.meme_card_stats
-    FOR SELECT TO anon USING (true);
+    FOR SELECT TO anon
+    USING (EXISTS (SELECT 1 FROM meme.memes m WHERE m.id = meme_id));
 
 CREATE POLICY "authenticated_select_card_stats" ON meme.meme_card_stats
-    FOR SELECT TO authenticated USING (true);
+    FOR SELECT TO authenticated
+    USING (EXISTS (SELECT 1 FROM meme.memes m WHERE m.id = meme_id));
 
 -- Card minting / stat updates are service_role only
 GRANT SELECT ON meme.meme_card_stats TO anon, authenticated;
