@@ -21,8 +21,11 @@ use crate::GameSet;
 use crate::actor::blessing::{Bless, Shielded};
 use crate::actor::memao::Facing;
 use crate::actor::player::Player;
-use crate::actor::spell::{Cast, Fizzle, Fizzled, Gathering, Spell, Woven};
+use crate::actor::spell::{
+    Cast, Cooling, Fizzle, Fizzled, Gathering, Interrupted, MinionsFull, Spell, Unanswered, Woven,
+};
 use crate::input::Pointing;
+use crate::ui::inventory::Bag;
 
 pub struct NetSpellPlugin;
 
@@ -32,7 +35,13 @@ impl Plugin for NetSpellPlugin {
         // shows on the frame it arrives rather than the one after.
         app.add_systems(
             Update,
-            (follow_casts, report_casts, plant_the_wand, bless_others)
+            (
+                follow_casts,
+                report_casts.pipe(send_casts),
+                plant_the_wand,
+                bless_others,
+                hear_no,
+            )
                 .after(GameSet::Simulate)
                 .before(GameSet::Present),
         );
@@ -102,23 +111,26 @@ fn plant_the_wand(
     }
 }
 
-/// Every cast rather than every gathering: an instant spell never gathers.
+/// Every cast rather than every gathering: an instant spell never gathers. Not
+/// a summoning `cast` refused, which the server might still take.
 fn report_casts(
     mut asked: MessageReader<Cast>,
     mut refused: MessageReader<Fizzled>,
     pointing: Res<Pointing>,
     ours: Query<(Entity, &Transform, Option<&Facing>), With<Player>>,
     named: Query<(Option<&PlayerId>, Option<&Companion>)>,
-    mut sender: Query<&mut MessageSender<CastRequest>, With<Connected>>,
-) {
+    full: Option<Res<MinionsFull>>,
+) -> Vec<CastRequest> {
     let Ok((me, at, facing)) = ours.single() else {
         asked.clear();
         refused.clear();
-        return;
+        return Vec::new();
     };
+    let full = full.is_some_and(|full| full.0);
     let from = at.translation.truncate();
-    let asks: Vec<CastRequest> = not_busy(me, asked.read(), refused.read())
+    not_busy(me, asked.read(), refused.read())
         .into_iter()
+        .filter(|ask| !(full && ask.spell.summons()))
         .map(|ask| CastRequest {
             spell: on_the_wire(ask.spell),
             toward: pointing
@@ -139,7 +151,13 @@ fn report_casts(
                     (None, None) => None,
                 }),
         })
-        .collect();
+        .collect()
+}
+
+fn send_casts(
+    In(asks): In<Vec<CastRequest>>,
+    mut sender: Query<&mut MessageSender<CastRequest>, With<Connected>>,
+) {
     let Ok(mut sender) = sender.single_mut() else {
         return;
     };
@@ -164,6 +182,52 @@ fn not_busy<'a>(
     asks
 }
 
+/// Seconds after a summoning is asked for by which a server's no has come back.
+const ANSWERED_BY: f32 = 2.0;
+
+/// Undoes a summoning the server would not begin, its rune back in the bag: a
+/// minion of ours stands where this screen does not see it. [`Casting`] is the
+/// yes, noted as it is seen, since it goes when the caster walks off.
+fn hear_no(
+    mut commands: Commands,
+    time: Res<Time>,
+    mut asked: Query<(
+        Entity,
+        &mut Unanswered,
+        &Bag,
+        Option<&Casting>,
+        Option<&Gathering>,
+        Option<&mut Cooling>,
+    )>,
+    mut broken: MessageWriter<Interrupted>,
+    mut fizzled: MessageWriter<Fizzled>,
+) {
+    for (who, mut asked, bag, casting, gathering, cooling) in &mut asked {
+        let spell = asked.spell;
+        asked.waited += time.delta_secs();
+        asked.begun |= casting.is_some_and(|casting| casting.spell == on_the_wire(spell));
+        if asked.waited < ANSWERED_BY {
+            continue;
+        }
+        commands.entity(who).remove::<Unanswered>();
+        if asked.begun || bag.runes(spell) <= asked.kept {
+            continue;
+        }
+        if let Some(mut cooling) = cooling {
+            cooling.clear(spell);
+        }
+        if gathering.is_some_and(|gathering| gathering.spell == spell) {
+            commands.entity(who).remove::<Gathering>();
+            broken.write(Interrupted { who, spell });
+        }
+        fizzled.write(Fizzled {
+            who,
+            spell,
+            why: Fizzle::Standing,
+        });
+    }
+}
+
 /// The caster's own screen blessed it already.
 fn bless_others(
     blessed: Query<Entity, (Added<Blessed>, Without<Shielded>)>,
@@ -177,7 +241,6 @@ fn bless_others(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::actor::spell::{Fizzled, Woven};
     use crate::actor::vitals::Mended;
 
     fn watching() -> App {
@@ -344,6 +407,114 @@ mod tests {
                 spell,
                 "{spell:?} came back as something else"
             );
+        }
+    }
+
+    /// A rune more in the bag is a refused one's, back from the server, unless
+    /// the server was seen to begin it; walked off from or not.
+    #[test]
+    fn a_summoning_the_server_refuses_costs_no_cooldown_and_says_why() {
+        use crate::actor::player::Velocity;
+        use crate::actor::vitals::Mana;
+        use crate::ui::inventory::Stack;
+
+        let spell = Spell::SummonMinion;
+        let rune = |count| Stack::Rune { spell, count };
+        for (more, begun, walks) in [
+            (false, false, false),
+            (true, false, false),
+            (true, true, false),
+            (true, false, true),
+            (true, true, true),
+        ] {
+            let refused = more && !begun;
+            let mut app = App::new();
+            app.init_resource::<Time>()
+                .init_resource::<crate::actor::solid::Solids>()
+                .insert_resource(Pointing(None))
+                .add_message::<Bless>()
+                .add_message::<Mended>()
+                .add_plugins(crate::actor::spell::SpellPlugin)
+                .add_systems(Update, hear_no.after(GameSet::Simulate));
+            let mut bag = Bag::default();
+            bag.take_in(rune(2));
+            let who = app
+                .world_mut()
+                .spawn((
+                    Player,
+                    bag,
+                    Mana::new(1000),
+                    Transform::default(),
+                    Velocity(Vec2::ZERO),
+                ))
+                .id();
+            app.world_mut().write_message(Cast::on(who, spell));
+            let mut cursor = app.world().resource::<Messages<Fizzled>>().get_cursor();
+            let mut said = Vec::new();
+            let mut cuts = app.world().resource::<Messages<Interrupted>>().get_cursor();
+            let mut cut = 0;
+            for frame in 0..12 {
+                if frame == 1 && begun {
+                    app.world_mut().entity_mut(who).insert(cast(spell, 0));
+                }
+                if frame == 3 && walks {
+                    let mut body = app.world_mut().entity_mut(who);
+                    body.insert(Velocity(Vec2::X)).remove::<Casting>();
+                }
+                if frame == 5 && more {
+                    app.world_mut()
+                        .get_mut::<Bag>(who)
+                        .unwrap()
+                        .take_in(rune(1));
+                }
+                app.world_mut()
+                    .resource_mut::<Time>()
+                    .advance_by(std::time::Duration::from_millis(250));
+                app.update();
+                let messages = app.world().resource::<Messages<Fizzled>>();
+                said.extend(cursor.read(messages).map(|fizzled| fizzled.why));
+                cut += cuts
+                    .read(app.world().resource::<Messages<Interrupted>>())
+                    .count();
+            }
+            let body = app.world().entity(who);
+            assert_eq!(body.contains::<Gathering>(), !refused && !walks);
+            assert_eq!(cut, usize::from(refused || walks));
+            assert_eq!(body.get::<Cooling>().unwrap().ready(spell), refused);
+            let why: &[Fizzle] = if refused { &[Fizzle::Standing] } else { &[] };
+            assert_eq!(said, why);
+        }
+    }
+
+    #[test]
+    fn a_summoning_past_the_limit_is_not_sent() {
+        #[derive(Resource, Default)]
+        struct Posted(Vec<Sent>);
+
+        for (full, spell, sent) in [
+            (false, Spell::SummonMinion, true),
+            (true, Spell::SummonMinion, false),
+            (true, Spell::IceShard, true),
+        ] {
+            let mut app = App::new();
+            app.init_resource::<Posted>()
+                .insert_resource(MinionsFull(full))
+                .insert_resource(Pointing(None))
+                .add_message::<Cast>()
+                .add_message::<Fizzled>()
+                .add_systems(
+                    Update,
+                    report_casts.pipe(
+                        |In(asks): In<Vec<CastRequest>>, mut posted: ResMut<Posted>| {
+                            posted.0.extend(asks.iter().map(|ask| ask.spell));
+                        },
+                    ),
+                );
+            let who = app.world_mut().spawn((Player, Transform::default())).id();
+            app.world_mut().write_message(Cast::on(who, spell));
+            app.update();
+            let expected: &[Sent] = if sent { &[on_the_wire(spell)] } else { &[] };
+            assert_eq!(app.world().resource::<Posted>().0, expected);
         }
     }
 }

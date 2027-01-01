@@ -16,6 +16,7 @@ use rareicon_world::heal::Heals;
 use rareicon_world::items::Item;
 use rareicon_world::spells::{SHIELD_HEALTH, WARDED_AGAINST, blessed, heal_mends, shield_armor};
 
+use crate::minions::Raised;
 use crate::session::Fallen;
 use crate::sight::{Parish, Standing, cell_of};
 
@@ -88,6 +89,10 @@ impl Gathering {
     /// stood still for.
     pub(crate) fn loosed(&self) -> bool {
         self.spell.wielded()
+    }
+
+    pub(crate) fn summons(&self) -> bool {
+        self.spell.summons()
     }
 
     /// A wand's `spell`, loosed `toward` at `on` as it is asked for.
@@ -203,6 +208,7 @@ fn cool_down(time: Res<Time<Fixed>>, mut cooling: Query<&mut Cooling>) {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn hear_casts(
     mut commands: Commands,
     time: Res<Time<Fixed>>,
@@ -212,16 +218,14 @@ fn hear_casts(
     // it up; as offline, it casts nothing.
     mut casters: Query<Caster, Able>,
     friends: Query<Friend, Without<Fallen>>,
+    raised: Raised,
+    mut waiting: Local<Vec<(Entity, CastRequest)>>,
 ) {
     // Most ticks nobody casts, and the names are every friendly body's.
-    let asked: Vec<(Entity, CastRequest)> = links
-        .iter_mut()
-        .flat_map(|(link, mut asks)| {
-            asks.receive()
-                .map(move |ask| (link, ask))
-                .collect::<Vec<_>>()
-        })
-        .collect();
+    let mut asked = std::mem::take(&mut *waiting);
+    for (link, mut asks) in &mut links {
+        asked.extend(asks.receive().map(|ask| (link, ask)));
+    }
     if asked.is_empty() {
         return;
     }
@@ -241,60 +245,92 @@ fn hear_casts(
         .collect();
 
     let tick = tick_of(timeline.as_deref(), &time);
-    for (link, ask) in asked {
-        answer(&mut commands, link, ask, &mut casters, &named, tick);
-    }
+    *waiting = answer_all(&mut commands, asked, &mut casters, &named, &raised, tick);
 }
 
-/// Pays for and begins the cast `link` asked for, or refuses it.
+/// Begins one cast a tick for a link, and so for the body it steers, and gives
+/// back what is left to the next: a second would not see the [`Gathering`] the
+/// first wrote through `commands`, and would write over it.
+fn answer_all(
+    commands: &mut Commands,
+    asked: Vec<(Entity, CastRequest)>,
+    casters: &mut Query<Caster, Able>,
+    named: &HashMap<TargetId, (Entity, Vec2)>,
+    raised: &Raised,
+    tick: u32,
+) -> Vec<(Entity, CastRequest)> {
+    let mut begun = Vec::new();
+    let mut left = Vec::new();
+    for (link, ask) in asked {
+        if begun.contains(&link) {
+            left.push((link, ask));
+        } else if answer(commands, link, ask, casters, named, raised, tick) {
+            begun.push(link);
+        }
+    }
+    left
+}
+
+/// Pays for and begins the cast `link` asked for, or refuses it. Whether it
+/// began.
 fn answer(
     commands: &mut Commands,
     link: Entity,
     ask: CastRequest,
     casters: &mut Query<Caster, Able>,
     named: &HashMap<TargetId, (Entity, Vec2)>,
+    raised: &Raised,
     tick: u32,
-) {
+) -> bool {
     let Some((who, _, bag, at, mana, cooling, gathering, casts, health, wearing, gnashed)) =
         casters
             .iter_mut()
             .find(|(_, owner, ..)| owner.owner == link)
     else {
-        return;
+        return false;
     };
     if health.is_dead() || gathering.is_some() {
-        return;
+        return false;
+    }
+    if ask.spell.summons() && raised.full(who) {
+        debug!("refused {:?}: one still stands", ask.spell);
+        // The caster's screen has spent the rune, and takes the bag it is sent
+        // for a no: see `net::spells::hear_no` in the game.
+        if let Some(mut bag) = bag {
+            bag.set_changed();
+        }
+        return false;
     }
     if cooling
         .as_ref()
         .is_some_and(|cooling| !cooling.ready(ask.spell))
     {
         debug!("refused {:?}: too soon", ask.spell);
-        return;
+        return false;
     }
     let Some(on) = laid_on(ask, who, at.0, named) else {
         debug!("refused {:?}: nobody to lay it on", ask.spell);
-        return;
+        return false;
     };
     let cost = ask.spell.draws().min(u32::from(u16::MAX)) as u16;
     let Some(mut mana) = mana else {
-        return;
+        return false;
     };
     if mana.current < cost {
         debug!("refused {:?}: out of mana", ask.spell);
-        return;
+        return false;
     }
     if ask.spell.wielded() {
         if crate::pack::hands(wearing).wand != Some(ask.spell) {
             debug!("refused {:?}: no wand in hand", ask.spell);
-            return;
+            return false;
         }
     } else {
         // A rune out of the caster's own bag, as offline.
         let rune = Item::rune(ask.spell);
         if !bag.is_some_and(|mut bag| bag.spend_one(|held| held.item == rune)) {
             debug!("refused {:?}: no rune", ask.spell);
-            return;
+            return false;
         }
     }
     mana.spend(cost);
@@ -317,7 +353,7 @@ fn answer(
     // plays as a slash, and never as a cast.
     if ask.spell.wielded() {
         crate::combat::swing(commands, who, gnashed, ask.toward, Planted::swing(tick));
-        return;
+        return true;
     }
     // Drawn on every other screen for as long as it gathers.
     let cast = counted(commands, who, casts, seconds);
@@ -327,6 +363,7 @@ fn answer(
         toward: ask.toward,
         cast,
     });
+    true
 }
 
 /// A body nobody steers that heals itself once it is down to half, paid in
@@ -992,26 +1029,150 @@ mod tests {
     }
 
     fn shard_asked(world: &mut World, link: Entity) {
-        use bevy::ecs::system::RunSystemOnce;
-        let ask = CastRequest {
-            spell: Spell::IceShard,
+        cast_asked(world, link, Spell::IceShard);
+    }
+
+    fn cast_asked(world: &mut World, link: Entity, spell: Spell) {
+        casts_asked(world, link, &[spell]);
+    }
+
+    /// All in one tick; gives back what is left to the next.
+    fn casts_asked(
+        world: &mut World,
+        link: Entity,
+        spells: &[Spell],
+    ) -> Vec<(Entity, CastRequest)> {
+        let ask = |&spell| CastRequest {
+            spell,
             toward: Vec2::X,
             on: None,
         };
+        let asked = spells.iter().map(|spell| (link, ask(spell))).collect();
+        answered(world, asked)
+    }
+
+    fn answered(
+        world: &mut World,
+        asked: Vec<(Entity, CastRequest)>,
+    ) -> Vec<(Entity, CastRequest)> {
+        use bevy::ecs::system::RunSystemOnce;
         world
             .run_system_once(
-                move |mut commands: Commands, mut casters: Query<Caster, Able>| {
-                    answer(
+                move |mut commands: Commands, mut casters: Query<Caster, Able>, raised: Raised| {
+                    answer_all(
                         &mut commands,
-                        link,
-                        ask,
+                        asked.clone(),
                         &mut casters,
                         &HashMap::default(),
+                        &raised,
                         0,
-                    );
+                    )
                 },
             )
-            .expect("the cast was heard");
+            .expect("the cast was heard")
+    }
+
+    /// A refused one is told by its bag, sent again though nothing left it.
+    #[test]
+    fn a_summon_past_the_limit_costs_nothing() {
+        use mmorpg_net::dim2::Minion;
+        use rareicon_world::items::{Pack, Stack};
+
+        let minion = |owner, risen| Minion {
+            ground: rareicon_world::terrain::Footing::Grass,
+            owner: PlayerId(owner),
+            risen,
+        };
+        let spell = Spell::SummonMinion;
+        for (has, may, standing, owed) in [
+            ("none", true, None, false),
+            ("somebody else's", true, Some(minion(8, false)), false),
+            ("one standing", false, Some(minion(7, false)), false),
+            ("one risen", false, Some(minion(7, true)), false),
+            ("one its companion is owed", false, None, true),
+        ] {
+            let mut world = World::new();
+            let (link, who) = wielder(&mut world, Vec2::ZERO, 1000, Vec::new());
+            let mut bag = Pack::of(4);
+            bag.take_in(Stack::new(Item::rune(spell), 2));
+            world.entity_mut(who).insert(crate::pack::Carrying(bag));
+            if let Some(minion) = standing {
+                world.spawn(minion);
+            }
+            if owed {
+                let companion = Companion {
+                    owner: PlayerId(7),
+                    slot: 1,
+                };
+                world.spawn((companion, OwedSummon(SUMMON_OWED_FOR)));
+            }
+            let told = |world: &World| {
+                let bag = world.entity(who).get_ref::<crate::pack::Carrying>();
+                bag.expect("it has a bag").last_changed()
+            };
+            let before = told(&world);
+            world.increment_change_tick();
+            cast_asked(&mut world, link, spell);
+
+            assert_ne!(told(&world), before, "{has}: the bag is not told again");
+            let body = world.entity(who);
+            let bag = body.get::<crate::pack::Carrying>().unwrap();
+            let runes = bag.count(|held| held.item == Item::rune(spell));
+            let mana = u32::from(body.get::<Mana>().unwrap().current);
+            let spent = if may { (1, spell.draws()) } else { (0, 0) };
+            assert_eq!((2 - runes, 1000 - mana), spent, "{has}: rune and mana");
+            assert_eq!(body.contains::<Cooling>(), may, "{has}: the cooldown");
+            assert_eq!(body.contains::<Gathering>(), may, "{has}: the cast");
+        }
+    }
+
+    fn give_runes(world: &mut World, who: Entity, spell: Spell, count: u16) {
+        use rareicon_world::items::{Pack, Stack};
+        let mut bag = Pack::of(4);
+        bag.take_in(Stack::new(Item::rune(spell), count));
+        world.entity_mut(who).insert(crate::pack::Carrying(bag));
+    }
+
+    /// Runes of `spell` in the bag, and mana.
+    fn purse(world: &World, who: Entity, spell: Spell) -> (u32, u32) {
+        let bag = world.get::<crate::pack::Carrying>(who).unwrap();
+        let runes = bag.count(|held| held.item == Item::rune(spell));
+        let mana = world.get::<Mana>(who).unwrap().current;
+        (runes.into(), mana.into())
+    }
+
+    #[test]
+    fn two_summons_in_one_tick_are_one_cast() {
+        let spell = Spell::SummonMinion;
+        assert!(2 * spell.draws() <= 1000, "no mana for a second");
+        let mut world = World::new();
+        let (link, who) = wielder(&mut world, Vec2::ZERO, 1000, Vec::new());
+        give_runes(&mut world, who, spell, 2);
+
+        let left = casts_asked(&mut world, link, &[spell, spell]);
+        assert!(world.get::<Gathering>(who).is_some());
+        assert_eq!(purse(&world, who, spell), (1, 1000 - spell.draws()));
+
+        assert!(answered(&mut world, left).is_empty());
+        assert_eq!(purse(&world, who, spell), (1, 1000 - spell.draws()));
+    }
+
+    #[test]
+    fn a_shot_and_a_summon_in_one_tick_are_both_cast() {
+        let (shot, summon) = (Spell::IceShard, Spell::SummonMinion);
+        let mut app = arena();
+        let (link, who) = wielder(app.world_mut(), open_line(), 1000, wand());
+        give_runes(app.world_mut(), who, summon, 2);
+
+        let left = casts_asked(app.world_mut(), link, &[shot, summon]);
+        tick(&mut app, 1.0 / 30.0);
+        assert_eq!(shards(app.world_mut()), 1, "no shard left the wand");
+
+        assert!(answered(app.world_mut(), left).is_empty());
+        let gathering = app.world().get::<Gathering>(who);
+        assert!(gathering.is_some_and(Gathering::summons), "no summon");
+        let spent = shot.draws() + summon.draws();
+        assert_eq!(purse(app.world(), who, summon), (1, 1000 - spent));
     }
 
     fn shards(world: &mut World) -> usize {

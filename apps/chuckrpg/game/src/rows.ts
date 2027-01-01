@@ -13463,14 +13463,14 @@ export const spelldb = {
 	"summon-minion": {
 		"key": 7,
 		"name": "Summon Minion",
-		"description": "Raises a soulful golem out of whatever the caster is standing on, which fights beside them until the hour is up.",
+		"description": "Raises a soulful golem out of whatever the caster is standing on, which fights beside them until its hours are up.",
 		"school": "earth",
 		"mana_cost": 15,
 		"cooldown_ms": 8000,
 		"cast_time_ms": 12000,
 		"range": 3,
 		"power": 2,
-		"duration_ms": 3600000
+		"duration_ms": 54000000
 	},
 	"ice-shard": {
 		"key": 8,
