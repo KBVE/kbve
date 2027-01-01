@@ -21,8 +21,6 @@ spec:
                 app: supportdate
         spec:
             serviceAccountName: supportdate-sa
-            imagePullSecrets:
-                - name: gitlab-registry
             automountServiceAccountToken: false
             terminationGracePeriodSeconds: 30
             securityContext:
@@ -34,7 +32,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: supportdate
-                  image: registry.gitlab.com/kbve/workspace/supportdate-web:0.1.2
+                  image: ghcr.io/kbve/kbve/supportdate-web:0.1.3
                   imagePullPolicy: IfNotPresent
                   ports:
                       - name: http
