@@ -1,6 +1,6 @@
 //! An account's characters over HTTP: `GET saves`, and `PUT` or `DELETE
 //! saves/{slot}?revision=&page=` with the revision last seen of it and the
-//! page's own number. `&adopts=1` asks that a guest's character comes along
+//! page's own number; a page that another has played after may not `PUT`. `&adopts=1` asks that a guest's character comes along
 //! with what it has.
 
 use std::collections::HashMap;
@@ -141,6 +141,11 @@ async fn done(
         tracing::error!("a character is erased without its last changes: {e:#}");
     }
     let (saves, (account, slot)) = (live.saves.clone(), key.clone());
+    let _putting = live.puts.read().await;
+    if save.is_some() && live.passed(&key, seen.page.unwrap_or(0)) {
+        let at = off(move || saves.revision(&account, slot)).await?;
+        return Ok(Put::Behind(at));
+    }
     let (put, said) = off(move || {
         let save = match &save {
             None => None,
@@ -200,6 +205,7 @@ pub async fn all(State(desk): State<Desk>, headers: HeaderMap) -> Result<Respons
     if let Err(e) = live.unbinds(&account).await {
         tracing::error!("a trade could not be written before it was asked for: {e:#}");
     }
+    drop(live.puts.write().await);
     let (saves, of) = (live.saves.clone(), account.clone());
     let mut all = off(move || saves.all(&of)).await?;
     live.over(&account, &mut all);

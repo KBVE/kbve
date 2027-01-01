@@ -8,15 +8,15 @@ import { Body, Carries, Enemy, In, Struck, here, type Game } from '../game';
 import { Haul, poseOf } from '../haul';
 import { Hound, rises } from '../hound';
 import { STRANGERS, lookOf } from '../looks';
-import { out } from '../loot';
-import { ARROW, BOW, own, type Pack, type Ref, type Some } from '../pack';
+import { off } from '../loot';
+import { own, type Pack, type Ref, type Some } from '../pack';
 import { learnsDead, practised } from '../practice';
 import { RISEN, holds, pall, stands } from '../risen';
 import { spelldb } from '../rows';
 import { lost } from '../sever';
 import { BLOOD, Motes, SHADOW } from '../sorcery';
 import { foe as laid } from '../sources';
-import { RAISED, arm, enlist, faced, home, moves, muster, remove, type Made } from '../systems/foes';
+import { RAISED, arm, enlist, faced, home, moves, muster, remove, shuts, type Made } from '../systems/foes';
 import { carried, proves } from '../systems/spoils';
 import type { Source } from '../tally';
 import { Wolf } from '../wolf';
@@ -76,7 +76,7 @@ function empties(pack: Pack, kept: readonly Ref[]): Some[] {
 	const { placed } = pack.grid;
 	const out = placed.filter(({ item }) => !kept.includes(item.item_ref as Ref));
 	for (const p of out) placed.splice(placed.indexOf(p), 1);
-	return out.map(({ item }) => ({ ref: item.item_ref as Ref, count: item.count, ...own(item), ...(pack.pile && { pile: pack.pile }) }));
+	return out.map(({ item }) => ({ ref: item.item_ref as Ref, count: item.count, ...own(item) }));
 }
 
 /** One the player holds: getting up until it has a number, then on its feet, then lying. */
@@ -110,18 +110,20 @@ export class Dead {
 		if (was instanceof Wolf) return this.rouses(was, power);
 		const e = Enemy.indexOf(was);
 
+		shuts(game, e);
 		proves(game, e);
 		const pack = carried(game, e);
 		const worn = outfit(pack);
 		const { kind, middle } = was;
 		game.host?.opens(e, pack);
 		const from = laid(game.warren.seed, home(e));
-		const loose = empties(pack, worn).filter(({ ref }) => ref !== BOW && ref !== ARROW);
+		const loose = empties(pack, worn);
 		// The clothes go with it, and are nobody else's to find where it lay.
 		const clothes = pack.grid.placed.splice(0);
 		game.host?.took();
 		pack.grid.placed.push(...clothes);
-		game.drops.spill(middle, middle.y + 0.3, out(from, loose));
+		const fell = game.drops.spill(middle, middle.y + 0.3, off(from, pack.pile, loose));
+		game.host?.spills(home(e), fell);
 
 		const face = kind === 'bandit' ? lookOf(home(e), STRANGERS) : null;
 		const look = face === null ? undefined : faced(game, home(e), 'foe');
@@ -139,6 +141,7 @@ export class Dead {
 		if (!lost(was.gone, 'hand_r')) arm(game, foe);
 		foe.cuts *= power * practised(game, 'necromancy');
 		this.all.push({ foe, made, pack, from, haul: new Haul(foe.figure, poseOf(was.figure)), place, e: null, left: STAYS, lies: 0 });
+		game.hauled.add(pack);
 		game.claims.push(e);
 		learnsDead(game, TEACHES);
 	}
@@ -147,7 +150,7 @@ export class Dead {
 	private rouses(was: Wolf, power: number): void {
 		const { game } = this;
 		const pack = Carries[Struck.indexOf(was)];
-		if (pack) game.drops.spill(was.middle, was.middle.y + 0.2, empties(pack, []));
+		if (pack) game.drops.spill(was.middle, was.middle.y + 0.2, off(null, pack.pile, empties(pack, [])));
 		this.wolves.push({ of: new RaisedWolf(game, was, power), left: STAYS, lies: 0 });
 		learnsDead(game, TEACHES);
 	}
@@ -163,13 +166,14 @@ export class Dead {
 		In[e] = h.place;
 		h.foe.level = game.lies[h.place].ground;
 		Carries[e] = h.pack;
+		game.hauled.delete(h.pack);
 		game.fray?.summon(e);
 	}
 
 	/** Has one be gone, and leave what it still had on. */
 	private ends(h: Held): void {
 		const { drops } = this.game;
-		if (h.place === here(this.game)) drops.spill(h.foe.middle, h.foe.middle.y + 0.2, out(h.from, empties(h.pack, [])));
+		if (h.place === here(this.game)) drops.spill(h.foe.middle, h.foe.middle.y + 0.2, off(h.from, h.pack.pile, empties(h.pack, [])));
 		if (h.e !== null && Enemy[h.e] === h.foe) remove(this.game, h.e);
 		this.forgets(h);
 	}

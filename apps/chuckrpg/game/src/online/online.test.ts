@@ -18,14 +18,15 @@ import { Marks } from './marks';
 import { Warren } from '../warren';
 import { member } from './online';
 import { Own } from './own';
-import { Clock, DAWN, FIELDS, Track, about, heeds, hour, nears, plays, told, type Seen } from './track';
+import { Clock, DAWN, FIELDS, Track, about, hears, heeds, hour, nears, plays, told, type Known, type Seen } from './track';
 import { KNOWS, HZ, safe, type Zone } from './zone';
-import { Teller, told as owned } from './teller';
+import { Teller, piled, told as owned } from './teller';
+import type { Ref } from '../pack';
 import { PAGE, Tally, tally, type Deed } from '../tally';
 import { Pack } from '../pack';
 import { Skills } from '../skill';
 
-const seen = (x: number, yaw = 0): Seen => ({ x, y: 0, z: 0, yaw, pitch: 0, air: false, riding: false, blows: 0, step: 0, guarding: false, sheathed: true, shots: 0, drawn: 0, act: 0, acts: 0, hurts: 0, dead: false, below: false, string: 0, tugs: false, spell: 0, minion: false });
+const seen = (x: number, yaw = 0): Seen => ({ x, y: 0, z: 0, yaw, pitch: 0, air: false, riding: false, blows: 0, step: 0, guarding: false, sheathed: true, shots: 0, drawn: 0, act: 0, acts: 0, hurts: 0, dead: false, below: false, string: 0, tugs: false, spell: 0, minion: false, whole: true });
 const how = { yaw: 0, pitch: 0, blows: 0, step: 0, guarding: false, sheathed: true, shots: 0, drawn: 0, act: 0, acts: 0, hurts: 0, dead: false, string: 0, tugs: false, spell: 0, minion: false };
 const HINT = 'run node bake/valley.mjs in apps/chuckrpg/game, then the zone and the wasm have to be built again';
 
@@ -301,7 +302,7 @@ describe('what is in the houses', () => {
 
 describe('others', () => {
 	it('are read from the flat list', () => {
-		const [[id, one], [other, ally]] = told([7, 0, 1, 2, 3, 0.5, 0.1, 1, 0, 4, 2, 0, 1, 5, 0.75, 2, 9, 3, 0, 1, 12.5, 1, 21, 1, 7, 13, 6, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]);
+		const [[id, one], [other, ally]] = told([7, 0, 1, 2, 3, 0.5, 0.1, 1, 0, 4, 2, 0, 1, 5, 0.75, 2, 9, 3, 0, 1, 12.5, 1, 21, 1, 1, 7, 13, 6, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1]);
 		expect([id, one.x, one.z, one.air, one.riding, one.blows, one.sheathed, one.shots, one.drawn]).toEqual(['7/0', 1, 3, true, false, 4, true, 5, 0.75]);
 		expect([one.string, one.tugs, one.spell, one.minion, ally.string, ally.tugs, ally.spell, ally.minion]).toEqual([12.5, true, 21, true, 0, false, 0, false]);
 		expect([one.act, one.acts, one.hurts, one.dead, one.below, ally.dead]).toEqual([2, 9, 3, false, true, true]);
@@ -328,6 +329,23 @@ describe('others', () => {
 		track.hear(4, { ...seen(0), spell: 1 });
 		track.hear(6, { ...seen(0), spell: 1, drawn: 1 });
 		expect([track.at(1).seen.drawn, track.at(5).seen.drawn]).toEqual([0, 0.5]);
+	});
+
+	it('do nothing at once as they are first told of in full, but only what they do from then on', () => {
+		const known = new Map<string, Known>();
+		const does = { blows: 37, shots: 4, acts: 9, hurts: 2, yaw: 1 };
+		const dot = { ...seen(2), whole: false };
+		for (const tick of [30, 60]) hears(known, tick, [['7/0', dot], ['8/0', dot]]);
+		expect(known.get('7/0')).toEqual({ seen: dot, track: null });
+		for (const tick of [62, 64, 66, 68]) hears(known, tick, [['7/0', { ...seen(0), ...does, blows: tick < 68 ? 37 : 38 }], ['8/0', dot]]);
+		const { track } = known.get('7/0')!;
+		// The moment that is shown is before the first of these at first.
+		for (let now = 58; now < 68; now += 0.5) expect(track!.at(now).seen).toMatchObject(does);
+		expect(track!.at(68).seen.blows).toBe(38);
+		hears(known, 70, [['7/0', dot]]);
+		expect([...known]).toEqual([['7/0', { seen: dot, track: null }]]);
+		hears(known, 72, [['7/0', { ...seen(0), ...does }]]);
+		expect(known.get('7/0')!.track!.at(69).seen).toMatchObject(does);
 	});
 
 	it('are as wide and in the order that the wasm has them', () => {
@@ -652,6 +670,55 @@ describe('the line', () => {
 		}
 	});
 
+	it('is opened again sooner for a player who stands still for it, and at once when there is a network', async () => {
+		vi.useFakeTimers();
+		try {
+			const { sockets, link } = make('token');
+			link.enter(from, { slot: 0, page: 9 });
+			await vi.advanceTimersByTimeAsync(0);
+			sockets[0].onclose();
+			await vi.advanceTimersByTimeAsync(250);
+			expect(sockets).toHaveLength(2);
+			for (let i = 0; i < 8; i++) {
+				sockets.at(-1)!.onclose();
+				await vi.advanceTimersByTimeAsync(3000);
+				expect(sockets).toHaveLength(3 + i);
+			}
+			sockets.at(-1)!.onclose();
+			link.wakes();
+			await vi.advanceTimersByTimeAsync(0);
+			expect(sockets).toHaveLength(11);
+			// One that hangs is let go of for a new one, and there is only ever one.
+			link.wakes();
+			await vi.advanceTimersByTimeAsync(0);
+			expect([sockets.length, sockets[10].onclose]).toEqual([12, null]);
+			await vi.advanceTimersByTimeAsync(60_000);
+			expect(sockets).toHaveLength(12);
+			link.leave();
+			link.wakes();
+			await vi.advanceTimersByTimeAsync(60_000);
+			expect(sockets).toHaveLength(12);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('that nothing comes by any more is taken for lost, for an account\'s character', async () => {
+		for (const plays of [{ slot: 0, page: 9 }, null]) {
+			const { news, link, say } = make('token');
+			link.enter(from, plays);
+			await soon();
+			for (let i = 0; i < 9; i++) link.waits(1);
+			say([2, 0, 8]);
+			for (let i = 0; i < 40; i++) {
+				link.waits(0.5);
+				if (i % 4 === 3 && i < 30) say([2, 0, 8]);
+			}
+			expect([link.on, news]).toEqual(plays ? [false, ['on', 'lost']] : [true, ['on']]);
+			link.leave();
+		}
+	});
+
 	it('does not ask again where it was told to sign in, and is not opened after it was left', async () => {
 		const { sockets, news, link, say } = make();
 		link.enter(from);
@@ -684,7 +751,7 @@ describe('an account\'s character', () => {
 	const make = (owes: Deed[] = []) => {
 		const [lines, sent]: [string[], unknown[][]] = [[], []];
 		const zone = {
-			deed: (...[page, seq, kind, , refs, changes, , , from, to, heap]: Parameters<Zone['deed']>) => (sent.push([page, seq, kind, refs.map((ref, i) => `${ref}:${changes[i]}`).join(), ...(from || to ? [from, to] : []), ...(heap ? [heap] : [])]), new Uint8Array(1)),
+			deed: (...[page, seq, kind, , refs, changes, , , from, to, heap, piles]: Parameters<Zone['deed']>) => (sent.push([page, seq, kind, refs.map((ref, i) => `${ref}:${changes[i]}`).join(), ...(from || to ? [from, to] : []), ...(heap ? [heap] : []), ...(piles ? [piles] : [])]), new Uint8Array(1)),
 			vitals: (...all: number[]) => (sent.push(['vitals', ...all]), new Uint8Array(1)),
 			owns: () => lines.splice(0),
 		};
@@ -699,6 +766,14 @@ describe('an account\'s character', () => {
 	};
 	const well = { health: 100, energy: 50, mana: 20 };
 	const old = (seq: number): Deed => ({ page: 7, seq, kind: 'used', by: '', changes: [['potion', -1]], learnt: [] });
+
+	it('names the piles that a deed lays, finds or has lost', () => {
+		const of = (seq: number, kind: Deed['kind'], by: number, parts: Pick<Deed, 'lain' | 'again' | 'gone'>): Deed => ({ page: 7, seq, kind, by: '', changes: by ? [['potion', by]] : [], learnt: [], ...parts });
+		const { deeds, teller } = make([of(1, 'laid', -3, { lain: [['7.1', 'potion', 3]] }), of(2, 'found', 1, { again: [['7.1', 'potion', 1]] }), of(3, 'used', 0, { gone: [['7.1', 'potion', 2]] })]);
+		teller.begins();
+		teller.tick(0.1, well);
+		expect(deeds()).toEqual([[7, 1, 6, 'potion:-3', '7.1>potion:3:0::'], [7, 2, 1, 'potion:1', '7.1>potion:1:0::'], [7, 3, 2, '', '7.1>potion:2:0::']]);
+	});
 
 	it('is told of in order: what is owed first, that of an earlier page as such, and all of it again on a new line', () => {
 		const { deeds, finds, sent, teller } = make([old(3), old(4)]);
@@ -820,8 +895,13 @@ describe('an account\'s character', () => {
 
 	it('is read from a line as the wasm writes it', () => {
 		expect(owned('5\t9\t7,8\t6\t1700000000000')).toEqual({ page: 5, ack: 9, refused: [7, 8], kept: 6, kept_ms: 1.7e12 });
-		expect(owned('5\t9\t\t6\t1\tcoin:12\t\t')).toEqual({ page: 5, ack: 9, refused: [], kept: 6, kept_ms: 1, sheet: { have: { coin: 12 }, skills: {}, vitals: null } });
-		expect(owned('5\t9\t\t6\t1\t\tmining:3\t1,2.5,3').sheet).toEqual({ have: {}, skills: { mining: 3 }, vitals: { health: 1, energy: 2.5, mana: 3 } });
+		expect(owned('5\t9\t\t6\t1\tcoin:12\t\t')).toEqual({ page: 5, ack: 9, refused: [], kept: 6, kept_ms: 1, sheet: { have: { coin: 12 }, skills: {}, vitals: null, piles: [] } });
+		expect(owned('5\t9\t\t6\t1\t\tmining:3\t1,2.5,3').sheet).toEqual({ have: {}, skills: { mining: 3 }, vitals: { health: 1, energy: 2.5, mana: 3 }, piles: [] });
+		expect(owned('5\t9\t\t6\t1\t\t\t\t\t\t\t7.2>coin:2:0::;iron-sword:1:4:3:sigil-of-the-edge|8.1>arrow:1:0::').sheet!.piles).toEqual([
+			{ page: 7, number: 2, items: [{ item: 'coin', count: 2, wear: 0 }, { item: 'iron-sword', count: 1, wear: 4, print: 3, sigil: 'sigil-of-the-edge' }] },
+			{ page: 8, number: 1, items: [{ item: 'arrow', count: 1, wear: 0 }] },
+		]);
+		expect(piled([['7.2', 'coin', 2], ['8.1', 'arrow', 1], ['7.2', 'iron-sword', 1, { wear: 4.2, print: 3, sigil: 'sigil-of-the-edge' as Ref }]])).toBe('7.2>coin:2:0::;iron-sword:1:4:3:sigil-of-the-edge|8.1>arrow:1:0::');
 	});
 
 	it('tells how it is when that changes, and at most twice a second', () => {

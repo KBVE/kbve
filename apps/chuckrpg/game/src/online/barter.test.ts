@@ -4,6 +4,7 @@ import type { Game } from '../game';
 import { Life } from '../health';
 import { CELL, act, click, drop, halve, lay, layout, lit, over, shows, toggle } from '../menu';
 import { ARROW, Pack, STARTS, SWORD, own, type Ref, type Some } from '../pack';
+import { looks } from '../piles';
 import { keep } from '../save';
 import { Skills } from '../skill';
 import { PAGE, Tally, totals, type Deed, type Sheet } from '../tally';
@@ -459,15 +460,86 @@ describe('a trade', () => {
 		const silent = agreed();
 		left(silent);
 		for (let i = 0; i < 6; i++) silent.frame(1);
-		expect([loose(silent), silent.pack.offered, silent.tally.dealt?.table, silent.pack.news], 'no longer than the zone may take').toEqual([had + 1, null, 2, [aside]]);
+		expect([loose(silent), silent.pack.offered?.grid.placed.length, silent.tally.dealt?.table, silent.pack.news], 'however long the zone may take').toEqual([had, 1, 2, [aside]]);
 		silent.hears('done', { table: 2, mine: pile(sword), theirs: 'apple:1:0::' });
 		silent.sheet({ ...rest, ...(n > 1 && { [STARTS]: n - 1 }), apple: 1 });
 		expect(piles(silent.pack)).toEqual(piles(struck.pack));
 
 		const lost = agreed();
 		left(lost);
+		lost.tally.tells = null;
 		lost.barter.parts();
-		expect([loose(lost), lost.pack.offered, lost.pack.news]).toEqual([had + 1, null, []]);
+		lost.frame(9);
+		expect([loose(lost), lost.pack.offered?.grid.placed.length, lost.pack.news]).toEqual([had, 1, [aside]]);
+		lost.tally.tells = () => {};
+		lost.sheet(has(lost.pack));
+		expect([loose(lost), lost.pack.offered, lost.tally.dealt]).toEqual([had + 1, null, null]);
+	});
+
+	const back: Record<string, (o: ReturnType<typeof make>) => void> = {
+		'the pack': (o) => act(o.game),
+		'the hand': (o) => void click(o.game),
+		'what is worn': (o) => (click(o.game), o.pack.clickWorn(SWORD)),
+	};
+	const goes: Record<string, (o: ReturnType<typeof make>) => void> = {
+		'the line goes': (o) => ((o.tally.tells = null), o.barter.parts()),
+		'they leave': (o) => (toggle(o.game), o.frame()),
+		'they leave and the line goes': (o) => (toggle(o.game), o.frame(), (o.tally.tells = null), o.barter.parts()),
+	};
+	it.each(Object.keys(back).flatMap((to) => Object.keys(goes).map((way) => [to, way])))('and taken back into %s after the yes is aside once %s, and the like of it free', (to, way) => {
+		for (const struck of [true, false]) {
+			const o = make();
+			const { pack } = o;
+			const plain = () => [...looks(pack).values()].filter(({ ref, sigil }) => ref === STARTS && !sigil).reduce((n, { count }) => n + count, 0);
+			const aside = () => (pack.offered?.grid.placed ?? []).map(({ item }) => pile({ ref: item.item_ref as Ref, count: item.count, ...own(item) }));
+			const free = () => {
+				const { offered } = pack;
+				pack.offered = null;
+				const all = [...looks(pack).values()].filter(({ ref }) => ref === STARTS).map(({ sigil }) => sigil);
+				pack.offered = offered;
+				return all;
+			};
+			const [had, all] = [plain(), has(pack)];
+			o.opens();
+			const laid = pack.grid.placed.find(({ item }) => pile({ ref: item.item_ref as Ref, count: 1, ...own(item) }) === pile(sword))!;
+			o.to(o.at().grid, laid.x, laid.y);
+			act(o.game);
+			o.frame();
+			o.hears('open', { table: 2, mine: pile(sword), theirs: 'apple:1:0::' });
+			o.frame(4);
+			o.table().agrees();
+			o.frame();
+			expect([o.said().at(-1)?.[0], aside()]).toEqual([DOES.agree, [pile(sword)]]);
+			o.offered(STARTS);
+			back[to](o);
+			expect(aside()).toEqual([]);
+			goes[way](o);
+			for (let i = 0; i < 3; i++) o.frame(1);
+			expect([aside(), free(), plain(), has(pack), pack.news]).toEqual([[pile(sword)], [undefined], had, all, ['What you agreed to give Bo stays aside until it is settled']]);
+			o.tally.tells = () => {};
+			const { [STARTS]: n } = all;
+			if (way === 'they leave') struck ? o.hears('done', { table: 2, mine: pile(sword), theirs: 'apple:1:0::' }) : o.hears('ended');
+			o.sheet(struck ? { ...all, [STARTS]: n - 1, apple: 1 } : all, struck ? [{ table: 2, gave: [{ item: STARTS, count: 1, wear: 9, sigil: 'sigil-of-the-edge' }], got: [{ item: 'apple', count: 1 }] }] : undefined);
+			expect([pack.offered, plain(), has(pack)[STARTS], pack.count('apple')]).toEqual([null, had, struck ? n - 1 : n, struck ? 1 : 0]);
+		}
+	});
+
+	it.each(['taken back', 'taken back and used up'])('leaves aside only what was agreed to, not what was laid there since: %s', (how) => {
+		const o = make();
+		o.opens();
+		o.offers(['potion'], 'apple:1:0::');
+		o.table().agrees();
+		o.frame();
+		o.offered('potion');
+		act(o.game);
+		o.mine('coin');
+		act(o.game);
+		expect([o.pack.offered!.count('potion'), o.pack.offered!.count('coin')]).toEqual([0, 40]);
+		if (how !== 'taken back') while (o.pack.take('potion'));
+		const all = has(o.pack);
+		o.tally.tells = null;
+		o.barter.parts();
+		expect([o.pack.grid.placed.filter(({ item }) => item.item_ref === 'coin').map(({ item }) => item.count), o.pack.offered?.count('coin') ?? 0, o.pack.offered?.count('potion') ?? 0, has(o.pack)]).toEqual([[40], 0, how === 'taken back' ? all.potion : 0, all]);
 	});
 
 	it('that one is too new for, or that waits for a save, stays open and says so', () => {
@@ -510,11 +582,12 @@ describe('a trade', () => {
 				if (agrees) o.table().agrees();
 				o.tally.tells = null;
 				o.barter.parts();
-				expect([o.game.menu, o.pack.offered, has(o.pack), o.pack.news.length]).toEqual([null, null, had, agrees ? 0 : 1]);
+				expect([o.game.menu, o.pack.offered?.count(STARTS), has(o.pack), o.pack.news.length]).toEqual([null, agrees ? 1 : undefined, had, 1]);
 				o.tally.tells = (d) => o.deeds.push(d);
 				const now = done ? { ...had, [STARTS]: had[STARTS] - 1, 'recurve-bow': 1 } : had;
 				const deals = done ? [{ table: 2, gave: [{ item: STARTS, count: 1, wear: 9, sigil: 'sigil-of-the-edge' }], got: [{ item: 'recurve-bow', count: 1, wear: 12 }] }] : undefined;
 				o.sheet(now, deals);
+				expect(o.pack.offered).toBeNull();
 				o.sheet(now, deals);
 				expect([has(o.pack), piles(o.pack).includes('recurve-bow:1:12::'), piles(o.pack).includes(pile(sword)), o.deeds]).toEqual([Object.fromEntries(Object.entries(now).sort()), done, !done, []]);
 			}

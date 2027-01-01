@@ -80,7 +80,7 @@ Deeds stay numbered, kept and sent again as they are, and the page still acts at
 | Place | What the zone knows | Who may take |
 | --- | --- | --- |
 | Bag of an ally, saddlebag, tack | A bag of its own on the sheet, gear together with what they carry | Their player |
-| Ground | A heap with an id from the zone, each thing in it by a number, in the file | Anyone, the first has it; gone after 30 minutes |
+| Ground | A heap with an id from the zone, each thing in it by a number, in the file | Anyone, the first has it; gone after 30 minutes, but for horse deeds and outlaws' rings |
 | Shelf in a house | What it is laid out with, and what was taken or put there, in the file | Anyone, the first has it; 30 minutes, as now |
 | Chest, barrel, the dead | What is in it, by the same function and id as the page | Anyone, the first has it; full again when that part of the dungeon is laid out anew |
 | Vein, tree, plant, nest | The most its action gives, and when it has grown back | Each player their own |
@@ -101,10 +101,10 @@ What the zone has to hold to:
   two zones at once. The welcome's tick tells the page, and needs no new field. Done, before anything is paid by day.
 - **Pay.** Only for what hung on the board that day, not from before the character was made, nor more than 1800 days (30 of ours) back. All of it
   draws on the allowance, as what is `FOUND` does, or a changed page could be paid for every one of those days at once. The zone has no blocks of the dungeon to work out a bounty's own coin, so it holds it to the most its place pays.
-- **Limits.** Only the names of allies, thrall and horses there are. 60 heaps of 200 entries together a character, the oldest going first, and
+- **Limits.** Only the names of allies, thrall and horses there are. 60 heaps of 200 entries together a character, the oldest going first but none with a horse deed or an outlaw's ring, and
   arrows counted apart, 96 and 100, so that they push out nothing else; at 20,000 heaps in all, the account with most loses its oldest.
   Part of an entry is taken by an update that has to find as many.
-- **Laying and taking.** A `LAID` with a heap lies there for all, one without stays its player's own and is `FOUND` again: what a fallen ally
+- **Laying and taking.** A `LAID` with a heap lies there for all, one without stays its player's own and is `FOUND` again by its pile's name: what a fallen ally
   has on them, a dungeon of one's own, an arrow still in flight. It is laid within 16 m of where the player or an ally was in the last minute,
   arrows within 80, and taken within 6 m of the player, into a bag within 25 m of any of them. 120 of either at once and 4 a second after that; more waits and is not refused.
 - **What it is like.** Wear, tier, print and sigil go with a thing on the ground. The rules say which items have a print, how many, and
@@ -113,6 +113,17 @@ What the zone has to hold to:
   first gear could be had again and again. Kept for a day, a character can still hand its first gear on, once.
 - **Guests.** They see what lies there and can neither lay nor take it.
 - **From before.** What lay on the ground in a save stays its player's own.
+- **Piles.** What lies for its player alone has a name in `ZoneSheet.piles`: the page that laid it, that page's number for it, and each thing as it is.
+  The sheet says which there are, not the save. A `LAID` makes a pile or adds to one, a `FOUND` with piles takes at most what is there, draws on no
+  allowance and is refused otherwise, and a `USED` with piles and no changes is of what is no more: arrows past the 48, a burnt-out torch, what was on
+  a body that went. An arrow may come off as a broken one, never the other way. A page has no more lie there than the sheet has, and lays what the
+  sheet has and its save does not at the player's feet.
+- **How many piles.** 384 entries in all and 128 a deed, past which the laying is refused and nothing forgotten. The page stays at 300: it gives up
+  the least worth first, arrows and torches before all else, and says so.
+- **What falls of no place the zone knows** (a chest far out, a nest, one who was raised) is `FOUND` as it falls and laid at once under a name. Refused, it
+  lies there without one.
+- **Sheets from before the names.** The first load names the drops of the save that have one, up to as many as `laid` has of them. The rest of `laid`
+  stays, for what has no name. A drop with a name that `laid` has nothing for goes.
 - **Houses.** `houses.json` is baked with what each is laid out with.
 - **In order.** A bag is filled once the page's owed deeds are weighed: just before the first deed that the save does not have in it, by the save's
   `told`, also one of the page before that made the save, or after 5 seconds without one. Until then `ZoneSheet` names no bags, and the page keeps its own. `ZoneSheet.taken` loses only what the kept save has in it.

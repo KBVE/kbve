@@ -1,7 +1,7 @@
 import type { Scene } from 'three';
 import type { Arrows } from '../arrows';
 import { holder, known, token } from '../account';
-import { held, joined, kept, lingers, overtaken, stores } from '../roster';
+import { halts, held, joined, kept, lingers, overtaken, stores } from '../roster';
 import { Body, here, type Game } from '../game';
 import { allied, called, equip } from '../systems/foes';
 import { owned, SHARED } from '../save';
@@ -35,10 +35,11 @@ import { Marks } from './marks';
 import { BUSH, PICK } from '../claims';
 import { Lodes } from './veins';
 import { Own, type Bearing } from './own';
+import { parted } from './parted';
 import { heard } from '../risen';
 import { Stray } from './stray';
 import { Teller } from './teller';
-import { Clock, Track, heeds, hour, key, nears, plays, told, type Seen } from './track';
+import { Clock, hears, heeds, hour, key, nears, plays, told, type Known, type Seen } from './track';
 import { DEV, HZ, SERVER, fetches, offers, zone as load, type Zone } from './zone';
 
 /** From how near others have a body, how much further off they lose it, and from how near they are moved each frame and are named, in metres. */
@@ -58,7 +59,7 @@ const LOOKS = 0.3;
 /** How long the line may be gone before the page has creatures of its own again, in seconds. */
 const ALONE = 5;
 /** How long until what could not be fetched is asked for again, for one who is always online, in milliseconds. */
-const AGAIN = 30_000;
+const AGAIN = 5000;
 
 /** How near the player's eyes a body is not drawn, in metres. */
 const WITHIN = 0.28;
@@ -106,13 +107,15 @@ export function online(game: Game, scene: Scene): { pass: (dt: number) => void; 
 	/** Whether the zone has told this page of the valley, which is its own no more. */
 	let ever = false;
 	let gone = 0;
+	/** For how long an account's character has been without the zone, whether for a doorway, whether it ever had it, and whether there was no place. */
+	const line = { away: 0, door: false, ever: false, full: false };
 	/** Where they last stood, which is not in the realm of souls. */
 	const foot = { x: feet.x, y: feet.y, z: feet.z };
 	const had = game.warren.marks();
 	const did = acts(game);
 	let real = 0;
 	let clock = new Clock();
-	const tracks = new Map<string, { track: Track; seen: Seen }>();
+	const tracks = new Map<string, Known>();
 	const fellows = new Map<string, { of: Fellow | Stray; is: Member; tag: HTMLCanvasElement | null; hides: boolean; owed: number }>();
 	let members = new Map<string, Member>();
 	/** The arrows others have loosed, which are only to be seen. */
@@ -239,12 +242,16 @@ export function online(game: Game, scene: Scene): { pass: (dt: number) => void; 
 		};
 		link.onnews = (news) => {
 			// Of two pages of one account the one that is seated saves.
-			if (news === 'elsewhere' || news === 'on') kept.ended = news === 'elsewhere';
+			if (news === 'elsewhere' || (news === 'on' && !kept.halted)) kept.ended = news === 'elsewhere';
 			const theirs = held(game);
+			// What it saved while it stood still is no newer than what the other did.
+			if (theirs && news === 'elsewhere' && !kept.halted) halts();
 			if (theirs && news === 'on') kept.line = true;
 			if (theirs && (news === 'old' || news === 'on')) kept.stale = news === 'old';
 			if (news === 'out' || (theirs && news === 'elsewhere')) kept.halted = news;
-			else if (!kept.stale && (news !== 'on' || !greeted)) pack.news.push(words(theirs && news === 'lost' ? 'online.kept' : NEWS[news]));
+			// Why an account's game stands still is on its screen.
+			else if (theirs ? news === 'on' && !greeted : news !== 'on' || !greeted) pack.news.push(words(NEWS[news]));
+			line.full = news === 'full';
 			greeted = news === 'on';
 			kept.changed();
 		};
@@ -253,15 +260,7 @@ export function online(game: Game, scene: Scene): { pass: (dt: number) => void; 
 			clock.hear(tick);
 			herd.hear(tick);
 			foes.hear(tick, link.me);
-			const all = told(zone.others()).filter(([, { below }]) => below === (entered === 'dungeon'));
-			for (const [id, seen] of all) {
-				const had = tracks.get(id) ?? { track: new Track(), seen };
-				had.seen = seen;
-				had.track.hear(tick, seen);
-				tracks.set(id, had);
-			}
-			const there = new Set(all.map(([id]) => id));
-			for (const id of tracks.keys()) if (!there.has(id)) tracks.delete(id);
+			hears(tracks, tick, told(zone.others()).filter(([, { below }]) => below === (entered === 'dungeon')));
 			if (zone.changes() === changes) return;
 			changes = zone.changes();
 			members = new Map(zone.members().map(member));
@@ -282,7 +281,9 @@ export function online(game: Game, scene: Scene): { pass: (dt: number) => void; 
 					entered = null;
 					link.leave();
 				}, HIDDEN);
+			else link.wakes();
 		});
+		globalThis.addEventListener?.('online', () => link.wakes());
 		for (const [at, into] of [['valley', scene], ['dungeon', stage.world]] as const) {
 			const { arrows, ground } = game.lies[at];
 			into.add((flown[at] = arrows.elsewhere(ground)).mesh);
@@ -340,7 +341,7 @@ export function online(game: Game, scene: Scene): { pass: (dt: number) => void; 
 		const turn = ([id, t]: [string, { seen: Seen }]) => far(t) + (plays(id) ? 0 : LAST);
 		for (const [id, f] of fellows) {
 			const [t, is] = [tracks.get(id), members.get(id)];
-			if (!t || !is || far(t) > SEEN + KEEPS || is.body !== f.is.body || f.of.risen) lose(id);
+			if (!t?.track || !is || far(t) > SEEN + KEEPS || is.body !== f.is.body || f.of.risen) lose(id);
 			else if (is !== f.is) {
 				if (is.look.held !== f.is.look.held) f.of.hold(is.look.held);
 				if (is.worn !== f.is.worn) f.of.dress(is.look);
@@ -348,7 +349,7 @@ export function online(game: Game, scene: Scene): { pass: (dt: number) => void; 
 			}
 		}
 		if (fellows.size >= BODIES) return;
-		const [next] = [...tracks].filter(([id, t]) => members.has(id) && !fellows.has(id) && far(t) < SEEN && (game.wolves || !howls(id))).sort((a, b) => turn(a) - turn(b));
+		const [next] = [...tracks].filter(([id, t]) => t.track && members.has(id) && !fellows.has(id) && far(t) < SEEN && (game.wolves || !howls(id))).sort((a, b) => turn(a) - turn(b));
 		if (!next) return;
 		const [id, { seen }] = next;
 		const is = members.get(id)!;
@@ -367,7 +368,7 @@ export function online(game: Game, scene: Scene): { pass: (dt: number) => void; 
 			f.owed += dt;
 			const { seen: last, track } = tracks.get(id)!;
 			const seen = near(last);
-			const moves = track.at(clock.now);
+			const moves = track!.at(clock.now);
 			const away = Math.hypot(seen.x - feet.x, seen.z - feet.z);
 			if (away > NEAR && (frame + n++) % 4) continue;
 			f.of.update(f.owed, { ...moves, seen: near(moves.seen) }, plays(id) ? [camera.position] : [camera.position, ...game.eyes]);
@@ -402,14 +403,16 @@ export function online(game: Game, scene: Scene): { pass: (dt: number) => void; 
 						console.warn('the game is not shared', e);
 						off = true;
 						if (held(game)) setTimeout(() => (off = false), AGAIN);
-						if (!failed) pack.news.push(words(held(game) ? 'online.kept' : NEWS.lost));
+						if (!failed && !held(game)) pack.news.push(words(NEWS.lost));
 						failed = true;
 					})
 					.finally(() => (loading = false));
 			}
 			if (!shared) return;
 			const { foes, gates, herd, link, marks, own, zone } = shared;
+			link.waits(dt);
 			if (wants !== entered) {
+				line.door = !!wants && !!entered;
 				entered = wants;
 				link.leave();
 				const from = () => {
@@ -420,7 +423,7 @@ export function online(game: Game, scene: Scene): { pass: (dt: number) => void; 
 			}
 			gone = link.on ? 0 : gone + dt;
 			if (link.on) game.flock = { of: herd, now: clock.now };
-			else if (!wants || gone > ALONE) game.flock = null;
+			else if (!wants || (gone > ALONE && !held(game))) game.flock = null;
 			game.host = link.on ? foes : null;
 			if (!link.on) return;
 			strike(dt);
@@ -479,7 +482,7 @@ export function online(game: Game, scene: Scene): { pass: (dt: number) => void; 
 			}
 		},
 	};
-	/** Whatever goes wrong here, the game goes on alone. */
+	/** Whatever goes wrong here, a guest's game goes on alone, and an account's stands still until it is tried anew. */
 	let broke = false;
 	const guarded = (what: () => void) => {
 		if (broke) return;
@@ -489,9 +492,26 @@ export function online(game: Game, scene: Scene): { pass: (dt: number) => void; 
 			broke = true;
 			game.apart = ever || held(game);
 			console.error('the valley is no longer shared', e);
-			feet.leads = null;
+			if (held(game))
+				setTimeout(() => {
+					entered = null;
+					broke = false;
+				}, AGAIN);
+			else feet.leads = null;
 			shared?.link.leave();
 		}
 	};
-	return { pass: (dt) => guarded(() => run.pass(dt)), burn: () => guarded(run.burn), tell: () => guarded(run.tell) };
+	/** Has the game of an account's character stand still for as long as the zone does not have it. */
+	const stands = (dt: number) => {
+		const needs = held(game) && place() !== null;
+		const on = !broke && !!shared?.link.on;
+		line.away = on || !needs ? 0 : line.away + dt;
+		line.ever ||= on;
+		if (on) line.door = false;
+		const now = needs ? parted({ ...line, on, old: kept.stale }) : null;
+		if (now === kept.parts) return;
+		kept.parts = now;
+		kept.changed();
+	};
+	return { pass: (dt) => (guarded(() => run.pass(dt)), stands(dt)), burn: () => guarded(run.burn), tell: () => guarded(run.tell) };
 }

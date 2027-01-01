@@ -15,6 +15,7 @@ use tokio::sync::{Notify, mpsc};
 use tokio::time::sleep;
 
 use crate::altar;
+use crate::guard::Guard;
 use crate::heaps::{Ground, Heaps, Key, Loose, Reach, Shift, Trail, Which};
 use crate::hub::{framed, is_ref};
 use crate::saves::{Kept, Said, Saves, Told, Write, Wrote, drawn, now_ms};
@@ -508,6 +509,8 @@ pub struct Live {
     door: tokio::sync::Mutex<()>,
     /// Held through a write, so that an older one never ends after a newer.
     pen: tokio::sync::Mutex<()>,
+    /// Shared by saves that are being put, so that who lists them has each that was let through.
+    pub puts: tokio::sync::RwLock<()>,
     /// As `Character.swaps`.
     swaps: Arc<Mutex<()>>,
     stopping: AtomicBool,
@@ -553,6 +556,7 @@ impl Live {
             loads: AtomicU64::default(),
             door: tokio::sync::Mutex::default(),
             pen: tokio::sync::Mutex::default(),
+            puts: tokio::sync::RwLock::default(),
             swaps: Arc::default(),
             stopping: AtomicBool::default(),
             all: Mutex::default(),
@@ -570,6 +574,12 @@ impl Live {
     /// Whether `page` is to give way, as another has played since: its world is of before that.
     pub fn outlived(held: &Held, page: u32) -> bool {
         locked(&held.0.state).sheet.outlived(page)
+    }
+
+    /// Whether a page that played a character has given way to another since.
+    pub fn passed(&self, key: &Key, page: u32) -> bool {
+        self.find(key)
+            .is_some_and(|c| locked(&c.state).sheet.outlived(page))
     }
 
     /// The character `page` is to play: as it is here, or else from the disk.
@@ -996,6 +1006,7 @@ pub struct Tally {
     pub refused: [u64; KINDS],
     /// Those of `MOVED` that were refused, by `PLACES` and `REASONS`.
     pub unmoved: [[u64; REASONS.len()]; PLACES],
+    pub guard: Guard,
     since: Instant,
     lines: u32,
     unsaid: u64,
@@ -1007,6 +1018,7 @@ impl Default for Tally {
             deeds: [0; KINDS],
             refused: [0; KINDS],
             unmoved: [[0; REASONS.len()]; PLACES],
+            guard: Guard::default(),
             since: Instant::now(),
             lines: 0,
             unsaid: 0,
@@ -1289,6 +1301,7 @@ impl Plays {
                 self.whole = true;
             }
             let leaves = new && altar::asked(&deed);
+            let finds = state.sheet.found(page, &deed);
             let weighed = match altar::denies(&deed, afoot).filter(|_| leaves) {
                 Some(why) => {
                     state.sheet.passes(page, deed.seq);
@@ -1317,6 +1330,10 @@ impl Plays {
                     self.named.extend(lifted(&deed, page));
                     tally.refuses(&deed, why);
                 }
+            }
+            if !matches!(weighed, Weighed::Refused(_)) {
+                let knows = |page| state.sheet.pages.iter().any(|p| p.0 == page);
+                (tally.guard).hears(&of.key, page, &deed, finds, knows, when.ms);
             }
             tally.deeds[deed.kind() as usize] += 1;
             state.touch();

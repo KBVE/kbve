@@ -20,6 +20,9 @@ use crate::woods::{Woods, apart};
 
 /// Server ticks per second; each tick is `SUBSTEPS` character steps.
 pub const TICK_HZ: u32 = 30;
+/// Ticks between the snapshots that name every player: from any other, one who
+/// is missing is only far off.
+pub const TELLS: u64 = TICK_HZ as u64;
 pub const SUBSTEPS: u32 = 4;
 const DT: f32 = 1.0 / (TICK_HZ * SUBSTEPS) as f32;
 
@@ -128,7 +131,7 @@ pub struct Company {
 const STRIKES: f32 = 70.0;
 const HARM: f32 = 40.0;
 /// How far off a creature is still told of, metres.
-const SHOWS: f32 = 110.0;
+pub const SHOWS: f32 = 110.0;
 
 #[derive(Component, Default)]
 struct Intent {

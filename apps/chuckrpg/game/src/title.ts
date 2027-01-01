@@ -29,7 +29,7 @@ export function ago(ms: number): string {
 /** Where the game that is played was last saved, and how long ago; `safe` is whether all that was done is on the zone's disk. */
 export function stands({ here, there, ended, line, stale }: Pick<typeof kept, 'here' | 'there' | 'ended' | 'line' | 'stale'> = kept, now = Date.now(), safe = !tally.owes().length): string | undefined {
 	if (ended) return words('screens.ended');
-	if (stale) return words('online.old');
+	if (stale) return words('screens.outdated');
 	if (line === false) return words('screens.kept_here');
 	if (here === null) return undefined;
 	return there !== null && there >= here && (line === null || safe) ? words('screens.saved_account', { ago: ago(now - there) }) : words('screens.saved_here', { ago: ago(now - here) });
@@ -117,6 +117,11 @@ export function likely(saves: (Save | null)[], asked: number | null = null): Goi
 	if (asked !== null && asked in saves) return { slot: asked, save: saves[asked] };
 	const slot = saves.reduce((best, s, i) => (s && (best < 0 || (s.when ?? 0) > (saves[best]!.when ?? 0)) ? i : best), -1);
 	return slot < 0 ? { slot: null, save: null } : { slot, save: saves[slot] };
+}
+
+/** A save by another name, or by none. It is still of when it was played. */
+export function renamed({ name: _, ...save }: Save, name: string | undefined, when: number): Save {
+	return { ...save, ...(name && { name }), when, played: madeAt(save) };
 }
 
 /** Whether a game that was made for `going` is the one for a slot with that in it. */
@@ -270,11 +275,13 @@ export class Title {
 	}
 
 	private rename(slot: number, name: string | undefined): void {
-		const { name: _, ...save } = read(slot)!;
-		const when = Date.now();
-		if (!write({ ...save, ...(name && { name }), when, played: madeAt(save) }, slot)) return;
+		const save = read(slot)!;
+		const { going } = this;
 		// What was made for it is still the game for it.
-		if (this.going.slot === slot && this.going.save?.when === save.when) this.going.save!.when = when;
+		const same = going.slot === slot && going.save?.when === save.when;
+		const now = renamed(save, name, Date.now());
+		if (!write(now, slot)) return;
+		if (same) Object.assign(going.save!, { when: now.when, played: now.played });
 		sends(slot);
 	}
 

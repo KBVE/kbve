@@ -4,8 +4,9 @@ import type { Arrow, Arrows } from './arrows';
 import { CELL, SPAN, type Spot } from './dungeon';
 import type { Game, In } from './game';
 import { aboard } from './lift';
+import { LIES, STAYS, expired } from './loot';
 import { ARROW, BROKEN, TORCH, isItem, own, type Some } from './pack';
-import type { Save } from './save';
+import { high, type Save } from './save';
 import { isSigil } from './sigil';
 import { levelOf } from './stairs';
 import { PAGE, lays, tally, type Lies } from './tally';
@@ -22,6 +23,9 @@ const REACH = { any: 14, arrow: 55 };
 const BEEN = 50;
 /** How near one who takes something has to be, in metres. */
 const BESIDE = 5;
+/** From how near another player may have taken what is gone, in metres, as `TAKES` in zone/src/heaps.rs, and for how much less than it lies the page may have known of it, in seconds. */
+const TAKERS = 6;
+const LATE = 5;
 /** How high over the floor something is told to lie at most, in metres: what sticks further up is seen at the foot of it by all others. */
 const HIGH = 2;
 /** How long something waits to be where the zone can be told of it, and for the rest of what it was thrown with to lie still, in seconds. */
@@ -50,6 +54,10 @@ export interface Heap {
 	things: Map<number, Thing>;
 	/** For how much longer it is waited for, once there is a new line. */
 	stale: number | null;
+	/** Since when the page knows of it. */
+	since: number;
+	/** Whether the zone said that it is there no more. */
+	over?: boolean;
 }
 
 /** One pile that lies on the ground, or is on its way there and still the player's. */
@@ -69,7 +77,8 @@ export interface Thing extends Some {
 	rests: number;
 	/** Where it was last seen. */
 	last: Seen | null;
-	/** Whether the player was refused it. */
+	/** Whether the player took the last of it, and whether they were refused it. */
+	took?: boolean;
 	refused?: boolean;
 }
 
@@ -101,7 +110,10 @@ export function told(line: string): Pick<Heap, 'id' | 'by' | 'page' | 'seq' | 'a
 export function strewn({ arrows, brands, drops }: Pick<Game, 'arrows' | 'brands' | 'drops'>, high = false): Save['drops'] {
 	const spot = ({ x, y, z }: Vector3) => ({ x, ...(high && { y }), z });
 	return [
-		...drops.items.filter(({ of }) => !of).map(({ ref, print, wear, sigil, from, count, pile, at }) => ({ ref, print, wear, sigil, from, ...(pile && { pile }), ...(count > 1 && { count }), at: spot(at) })),
+		...drops.items.filter((item) => !item.of && !item.barred && !expired(item, drops.lain(item))).map((item) => {
+			const { ref, print, wear, sigil, from, count, pile, at } = item;
+			return { ref, print, wear, sigil, from, ...(pile && { pile }), ...(count > 1 && { count }), lain: drops.lain(item), at: spot(at) };
+		}),
 		...brands.all.filter(({ of }) => !of).map(({ glow, pile }) => ({ ref: TORCH, ...(pile && { pile }), at: spot(glow.at) })),
 		...arrows.list.filter(({ of }) => !of).map(({ at, broken, pile }) => ({ ref: broken ? BROKEN : ARROW, ...(pile && { pile }), at: spot(at) })),
 	];
@@ -109,24 +121,37 @@ export function strewn({ arrows, brands, drops }: Pick<Game, 'arrows' | 'brands'
 
 /** Lays what a save has as `strewn` had it. A pile of arrows is one thing, as only single ones stick. */
 export function strews({ arrows, drops }: Pick<Game, 'arrows' | 'drops'>, ground: (at: Save['drops'][number]['at']) => number, all: Save['drops'] = []): void {
-	for (const { ref, print, wear, sigil, from, count, pile, at } of all) {
+	for (const { ref, print, wear, sigil, from, count, lain, pile, at } of all) {
 		if ((count ?? 1) === 1 && ((ref === ARROW && !from) || ref === BROKEN)) arrows.lay(at, ref === BROKEN, ground(at), undefined, pile);
-		else drops.lay(ref, at, print, wear, sigil, from, count, pile);
+		else drops.lay(ref, at, print, wear, sigil, from, count, pile, lain);
 	}
 }
 
-/** The same, but what lay at a height waits until the floors there are `known`. `run` lays what waits no more, and `left` is the rest. */
-export function relays(of: Pick<Game, 'arrows' | 'drops'>, ground: Parameters<typeof strews>[1], known: (at: Spot) => boolean, all: Save['drops'] = []): { run: () => void; left: () => Save['drops'] } {
+/** The same, but what lay at a height waits until the floors there are `known`. `run` lays what waits no more, `left` is the rest, and `adds` has more wait. */
+export function relays(of: Pick<Game, 'arrows' | 'drops'>, ground: Parameters<typeof strews>[1], known: (at: Spot) => boolean, all: Save['drops'] = []): { run: () => void; left: () => Save['drops']; waits: () => Save['drops']; adds: (more: Save['drops']) => void } {
 	let left = all;
+	const { clock } = of.drops;
+	const began = clock.now;
+	const aged = (some: Save['drops']) => (clock.now > began ? some.map((one) => ({ ...one, lain: (one.lain ?? 0) + clock.now - began })) : some);
 	const run = () => {
 		if (!left.length) return;
 		const ready = left.filter(({ at }) => at.y === undefined || known(at));
 		if (!ready.length) return;
 		left = left.filter((one) => !ready.includes(one));
-		strews(of, ground, ready);
+		strews(of, ground, aged(ready));
 	};
 	run();
-	return { run, left: () => left };
+	// In place, as a trade that is being settled may hold on to the list.
+	const waits = () => {
+		for (const one of [...left]) if (expired(one, (one.lain ?? 0) + clock.now - began)) left.splice(left.indexOf(one), 1);
+		return left;
+	};
+	// It has waited from now on, and not since the rest came to.
+	const adds = (more: Save['drops']) => {
+		left.push(...more.map((one) => ({ ...one, ...(clock.now > began && { lain: (one.lain ?? 0) + began - clock.now }) })));
+		run();
+	};
+	return { run, left: () => aged(waits()), waits, adds };
 }
 
 /** Has what others shot be seen once, now that the zone says where it lies: `flown` are theirs in the place the player is in. */
@@ -152,6 +177,12 @@ export class Lying {
 
 	constructor(private readonly game: Game) {
 		tally.heard = (page, ack, refused) => this.answered(page, ack, refused);
+		tally.relays = (all) => {
+			const { drops, due, feet, lies, outside } = this.game;
+			const { x, z } = due ?? feet;
+			if (outside && lies.valley.relays) return lies.valley.relays(all.map(({ pile, some }) => ({ ...some, pile, at: { x, y: high(this.game), z } })));
+			for (const { pile, some: { ref, count, print, wear, sigil } } of all) drops.lay(ref, feet, print, wear, sigil, undefined, count, pile);
+		};
 	}
 
 	/** Whether what is let go of here comes to lie where the zone holds it. */
@@ -207,7 +238,9 @@ export class Lying {
 		const from: Lies = { kind: 'lying', id: own ? '' : heap.id, page: own ? heap.page : 0, seq: own ? heap.seq : 0, number: thing.number };
 		const seq = tally.lifts(from, thing, () => (took = thing.count - adds(thing.count)), bag);
 		if (seq !== null) thing.takes.push({ page: PAGE, seq, count: took });
-		return (thing.count = left(thing));
+		thing.count = left(thing);
+		thing.took = took > 0 && !thing.count;
+		return thing.count;
 	}
 
 	/** Has one go to somebody else than the player, so that it is where the zone knows of no place. Returns whether it could. */
@@ -235,10 +268,13 @@ export class Lying {
 			const { items, ...of } = told(line);
 			let heap = [...this.heaps].find((h) => (of.id && h.id === of.id) || (of.page && h.page === of.page && h.seq === of.seq));
 			if (!items.size) {
-				if (heap) this.heaps.delete(heap);
+				if (heap) {
+					heap.over = true;
+					this.heaps.delete(heap);
+				}
 				continue;
 			}
-			if (!heap) this.heaps.add((heap = { ...of, things: new Map(), stale: null }));
+			if (!heap) this.heaps.add((heap = { ...of, things: new Map(), stale: null, since: Date.now() }));
 			else Object.assign(heap, { id: of.id, by: of.by, stale: null });
 			for (const thing of heap.things.values()) thing.told = 0;
 			for (const [number, some] of items) {
@@ -248,7 +284,10 @@ export class Lying {
 					const same = at.number === number && (id ? id === of.id : at.page === of.page && at.seq === of.seq);
 					return same ? [{ page, seq, count: changes[0][1] }] : [];
 				});
-				if (had) Object.assign(had, { told: some.count, takes });
+				if (had) {
+					Object.assign(had, { told: some.count, takes });
+					if (left(had)) had.took = false;
+				}
 				else heap.things.set(number, { ...some, heap, number, told: some.count, takes, group: 0, from: of.at, age: 0, waits: 0, rests: 0, last: null });
 			}
 		}
@@ -270,6 +309,7 @@ export class Lying {
 				thing.takes = thing.takes.filter((t) => t.page !== page || (t.seq > ack && !refused.includes(t.seq)));
 				if (!no) continue;
 				thing.refused = true;
+				if (left(thing)) thing.took = false;
 				still ||= left(thing) >= no.count;
 			}
 		}
@@ -284,7 +324,7 @@ export class Lying {
 		this.since = 0;
 		const seen = this.seen();
 		const { aloft } = this.game.pack;
-		for (const [thing, { gone }] of seen) if (thing.heap ? !this.heaps.has(thing.heap) : !aloft.includes(thing)) gone();
+		for (const [thing, is] of seen) if (thing.heap ? !this.heaps.has(thing.heap) : !aloft.includes(thing)) (thing.heap?.over ? this.ends(thing, is) : is.gone());
 		// What is agreed to may be another's already, and must not go from here to the zone's ground as the player's.
 		const waits = tally.dealt !== null;
 		const groups = new Map<number, Thing[]>();
@@ -360,7 +400,7 @@ export class Lying {
 			const floor = lies[place].ground.ground(at, 0, at.y + 0.05);
 			const y = Math.max(floor, Math.min(at.y, floor + HIGH));
 			const seq = tally.heaps(near, [at.x, y, at.z], place === 'dungeon');
-			const heap: Heap = { id: '', page: PAGE, seq, by: 0, at: { x: at.x, y, z: at.z }, place, things: new Map(), stale: null };
+			const heap: Heap = { id: '', page: PAGE, seq, by: 0, at: { x: at.x, y, z: at.z }, place, things: new Map(), stale: null, since: Date.now() };
 			this.heaps.add(heap);
 			near.forEach((thing, i) => {
 				Object.assign(thing, { heap, number: i + 1, told: thing.count });
@@ -380,12 +420,20 @@ export class Lying {
 		for (const thing of all) (seen.get(thing) as Figure | undefined)?.frees(pile);
 	}
 
-	private shows(thing: Thing, is: Seen | undefined, near: boolean): void {
+	/** Has one that the zone has no more be seen to sink, unless it was taken. The zone does not say which: what has lain there for its time was not, and of the rest what nobody was near. */
+	private ends(thing: Thing, is: Figure): void {
+		const old = Date.now() - thing.heap!.since > (LIES - LATE) * 1000;
+		if (thing.took || STAYS.has(thing.ref) || (!old && this.game.others.some((o) => far(o, is.at) < TAKERS))) is.gone();
+		else is.sinks();
+	}
+
+	private shows(thing: Thing, is: Figure | undefined, near: boolean): void {
 		const { game } = this;
 		const { at, place } = thing.heap!;
 		thing.count = left(thing);
 		const off = far(at, game.feet);
-		if (is && (!thing.count || !near || off > SEEN + KEEPS)) return is.gone();
+		if (is && !thing.count) return this.ends(thing, is);
+		if (is && (!near || off > SEEN + KEEPS)) return is.gone();
 		if (is || !thing.count || !near || off > SEEN || this.on !== place) return;
 		const { arrows, drops, ground } = game.lies[place];
 		if (shot(thing) && !this.mine(thing)) this.landed.push({ at, for: 0 });
@@ -404,10 +452,10 @@ export class Lying {
 				if (!item.of) continue;
 				item.count = item.of.count;
 				const { count } = item;
-				all.set(item.of, { place, at: item.at, still: item.lying, broken: false, gone: () => drops.take(item), frees: (pile) => Object.assign(item, { of: undefined, count, pile }) });
+				all.set(item.of, { place, at: item.at, still: item.lying, broken: false, gone: () => void drops.take(item), sinks: () => drops.sinks(item), frees: (pile) => Object.assign(item, { of: undefined, count, pile, since: drops.clock.now }) });
 			}
-			for (const a of arrows.list) if (a.of) all.set(a.of, { place, at: arrows.middle(a), still: a.held ? arrows.frees(a) : !!a.body?.still, broken: a.broken, gone: () => arrows.take(a), frees: (pile) => Object.assign(a, { of: undefined, pile }) });
-			for (const b of brands.all) if (b.of) all.set(b.of, { place, at: b.body?.points[0].at ?? b.glow.at, still: b.rests, broken: false, gone: () => brands.remove(b), frees: (pile) => Object.assign(b, { of: undefined, pile }) });
+			for (const a of arrows.list) if (a.of) all.set(a.of, { place, at: arrows.middle(a), still: a.held ? arrows.frees(a) : !!a.body?.still, broken: a.broken, gone: () => arrows.take(a), sinks: () => arrows.take(a), frees: (pile) => Object.assign(a, { of: undefined, pile }) });
+			for (const b of brands.all) if (b.of) all.set(b.of, { place, at: b.body?.points[0].at ?? b.glow.at, still: b.rests, broken: false, gone: () => brands.remove(b), sinks: () => brands.remove(b), frees: (pile) => Object.assign(b, { of: undefined, pile }) });
 		}
 		return all;
 	}
@@ -416,6 +464,8 @@ export class Lying {
 interface Figure extends Seen {
 	/** Has it be seen no more as the zone's, but as that pile. */
 	frees(pile: string): void;
+	/** Has it be seen to go. */
+	sinks(): void;
 }
 
 /** How many there are of it but for what the player took. */

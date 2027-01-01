@@ -43,6 +43,8 @@ interface Lying {
 	from?: Origin;
 	/** How many, if more than one. */
 	count?: number;
+	/** For how long it has lain there, in seconds. */
+	lain?: number;
 	/** What it is called, if the zone may not have it as laid yet. */
 	pile?: string;
 	/** How high too, out in the valley. */
@@ -280,6 +282,7 @@ export function keep(game: Game): Save {
 		if (left) over.push({ ref: item_ref as Ref, ...own(item), count: left });
 	}
 	if (pack.offered) over.push(...had.holds(pack.offered.grid.placed.map(({ item }) => item)));
+	tally.tidies();
 	const { dealt, drawn, settled, told } = tally;
 	const save: Save = {
 		version: VERSION,

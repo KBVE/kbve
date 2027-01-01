@@ -1,6 +1,7 @@
 import { kept } from '../roster';
 import { DEEDS, PAGE, SOURCES, type Deed, type Laying, type Own, type Sheet, type Tally, type Told, type Where } from '../tally';
 import type { Some } from '../pack';
+import type { Part } from '../piles';
 import type { Zone } from './zone';
 
 /** How many deeds may go at once, and how many a second after: the zone passes over what comes faster than all a page may send. */
@@ -29,6 +30,13 @@ export const pile = ({ ref, count, wear = 0, print = '', sigil = '' }: Omit<Some
 /** What a deed lays on the ground, as `heap` of client/src/web.rs reads it. */
 export const laid = (heap: Laying | undefined): string => (heap ? [Number(heap.below), ...heap.at, heap.items.map(pile).join(';')].join('\t') : '');
 
+/** What goes on piles or comes off them, as `piles` of client/src/web.rs reads it. */
+export function piled(parts: readonly Part[] = []): string {
+	const all = new Map<string, string[]>();
+	for (const [name, ref, count, look] of parts) all.set(name, [...(all.get(name) ?? []), pile({ ref: ref as Some['ref'], count, ...look })]);
+	return [...all].map(([name, items]) => `${name}>${items.join(';')}`).join('|');
+}
+
 /** `ref:count:wear:print:sigil` with commas between, or whatever else. */
 const loose = (all: string, by = ','): Told[] =>
 	all.split(by).filter(Boolean).map((one) => {
@@ -43,13 +51,21 @@ const deals = (all: string): Sheet['deals'] =>
 		return { table: Number(table), gave: loose(gave, ';'), got: loose(got, ';') };
 	});
 
+/** The same the other way. */
+const heaps = (all: string): Sheet['piles'] =>
+	all.split('|').filter(Boolean).map((one) => {
+		const [name, items] = one.split('>');
+		const [page, number] = name.split('.').map(Number);
+		return { page, number, items: loose(items, ';') };
+	});
+
 /** One line of `ZoneClient.owns`. */
 export function told(line: string): Own {
-	const [page, ack, refused, done, ms, have, skills, vitals, bags, taken, dealt] = line.split('\t');
+	const [page, ack, refused, done, ms, have, skills, vitals, bags, taken, dealt, lain] = line.split('\t');
 	const own = { page: Number(page), ack: Number(ack), refused: refused ? refused.split(',').map(Number) : [], kept: Number(done), kept_ms: Number(ms) };
 	if (have === undefined) return own;
 	const [health, energy, mana] = (vitals ?? '').split(',').map(Number);
-	return { ...own, sheet: { have: counts(have), skills: counts(skills ?? ''), vitals: vitals ? { health, energy, mana } : null, ...(bags && { bags: bagged(bags) }), ...(taken && { taken: loose(taken) }), ...(dealt && { deals: deals(dealt) }) } };
+	return { ...own, sheet: { have: counts(have), skills: counts(skills ?? ''), vitals: vitals ? { health, energy, mana } : null, ...(bags && { bags: bagged(bags) }), ...(taken && { taken: loose(taken) }), ...(dealt && { deals: deals(dealt) }), piles: heaps(lain ?? '') } };
 }
 
 export interface Feels {
@@ -108,8 +124,8 @@ export class Teller {
 	tick(dt: number, { health, energy, mana }: Feels): void {
 		this.free = Math.min(BURST, this.free + dt * PACE);
 		for (; this.queue.length && this.free >= 1; this.free--) {
-			const { page, seq, kind, by, changes, learnt, from, to, heap } = this.queue.shift()!;
-			this.send(this.zone.deed(page === PAGE ? 0 : page, seq, DEEDS[kind], by, changes.map(([ref]) => ref), Int32Array.from(changes, ([, n]) => n), learnt.map(([skill]) => skill), Uint32Array.from(learnt, ([, xp]) => xp), where(from), heap ? 'lying\t0\t0\t0\t0' : where(to, changes[0]?.[0]), laid(heap)));
+			const { page, seq, kind, by, changes, learnt, from, to, heap, lain, again, gone } = this.queue.shift()!;
+			this.send(this.zone.deed(page === PAGE ? 0 : page, seq, DEEDS[kind], by, changes.map(([ref]) => ref), Int32Array.from(changes, ([, n]) => n), learnt.map(([skill]) => skill), Uint32Array.from(learnt, ([, xp]) => xp), where(from), heap ? 'lying\t0\t0\t0\t0' : where(to, changes[0]?.[0]), laid(heap), piled(lain ?? again ?? gone)));
 		}
 		this.since += dt;
 		const feels = [health, energy, mana].map(Math.round).join();

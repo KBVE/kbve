@@ -814,7 +814,7 @@ describe('what is let go of to be had again', () => {
 		const real = holds(new Warren(SHARED).block(1, 0), 1, 0).find(({ kind, most }) => kind === 'prop' && most.potion)!;
 		g.drops.spill({ x: 0, z: 0 }, 0, [{ ref: 'potion', count: 1, from: { kind: 'prop', id: real.id } }, { ref: 'coin', count: 1 }]);
 		for (const item of [...g.drops.items]) gather(g, e, item);
-		expect(told()).toEqual([['moved', '', { potion: 1 }, {}, `prop ${real.id}`, undefined], ['moved', '', { potion: 1 }, {}, undefined, 'bag ally 1'], ['found', '', { coin: 1 }, {}], ['moved', '', { coin: 1 }, {}, undefined, 'bag ally 1']]);
+		expect(told()).toEqual([['found', '', { coin: 1 }, {}], ['laid', '', { coin: -1 }, {}], ['moved', '', { potion: 1 }, {}, `prop ${real.id}`, undefined], ['moved', '', { potion: 1 }, {}, undefined, 'bag ally 1'], ['found', '', { coin: 1 }, {}], ['moved', '', { coin: 1 }, {}, undefined, 'bag ally 1']]);
 		for (let t = 0; t < 4; t += DT) run(DT, t);
 		expect(foe.heal).toHaveBeenCalledTimes(1);
 		expect(told()).toEqual([['used', '', { potion: -1 }, {}, 'bag ally 1', undefined]]);

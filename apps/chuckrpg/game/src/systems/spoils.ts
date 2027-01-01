@@ -6,6 +6,7 @@ import { gloss, words } from '../words';
 import { quiver } from '../bow';
 import type { Foe } from '../foe';
 import { Body, Carries, Enemy, Struck, foes, seen, targets, type Game } from '../game';
+import { notes } from '../leavings';
 import { npcdb } from '../rows';
 import { toggle } from '../menu';
 import { ARROW, BOW, SWORD, slot, type Pack, type Ref } from '../pack';
@@ -80,17 +81,20 @@ export function carried(game: Game, e: number): Game['pack'] {
 	const { arrows, bow } = foe.spoils;
 	addComponent(game.ecs, e, Carries);
 	const theirs = (Carries[e] = belongings(foe.kind, home(e), { arrows, bow: !!bow, worn: Math.round(life(BOW) * USED * share(home(e))) }));
+	theirs.lacks = ([[BOW, bow ? 1 : 0], [ARROW, arrows]] as const).map(([ref, had]) => ({ ref, count: had - theirs.count(ref) })).filter(({ count }) => count > 0);
+	notes(theirs);
 	if (raids(home(e))) robs(game, home(e), theirs);
 	game.host?.strips(home(e), theirs, e);
 	return theirs;
 }
 
-/** Has one wear and hold only what it still has: the archer's bow and arrows, and its clothes. */
+/** Has one wear and hold only what it still has: the archer's bow and arrows, with what of them had no room in the bag, and its clothes. */
 export function bare(game: Game, e: number): void {
 	const [foe, theirs] = [Enemy[e], Carries[e]];
-	const arrows = theirs.count(ARROW);
+	const has = (ref: Ref) => theirs.count(ref) + theirs.lacks.reduce((n, s) => n + (s.ref === ref ? s.count : 0), 0);
+	const arrows = has(ARROW);
 	if (arrows !== foe.spoils.arrows) foe.plunder(arrows, (empty ??= quiver(false)));
-	if (foe.spoils.bow && !theirs.count(BOW)) foe.disarm();
+	if (foe.spoils.bow && !has(BOW)) foe.disarm();
 	if (Body[e]) clothe(game, Body[e], foe, theirs);
 }
 
@@ -119,8 +123,10 @@ export function search(game: Game, { e, foe }: Spoils): void {
 	const theirs = carried(game, e);
 	game.host?.opens(e, theirs);
 	const after = () => {
+		notes(theirs);
 		game.host?.took();
-		if (Enemy[e] === foe) bare(game, e);
+		// What shows on one who is getting up is still to fall.
+		if (Enemy[e] === foe && !game.claims.includes(e)) bare(game, e);
 	};
 	toggle(game, { pack: theirs, name: gloss(npcdb[foe.kind].name), e, dead: true, after, from: laid(game.warren.seed, home(e)) });
 }

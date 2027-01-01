@@ -31,6 +31,8 @@ export interface Seen {
 	spell: number;
 	/** Whether what they raised to fight beside them is on its feet. */
 	minion: boolean;
+	/** Whether what they do is known, or, as they are far off, only where they are. */
+	whole: boolean;
 }
 
 /** How many ticks behind the newest snapshot others are shown, so that there is one either side of the moment. */
@@ -41,7 +43,7 @@ const KEPT = 12;
 /** Further than this between two snapshots nobody went, in metres: they were put there. */
 const PUT = 4;
 /** How wide one entry of `ZoneClient.others` is. */
-export const FIELDS = 24;
+export const FIELDS = 25;
 
 /** What one is known by: a player's number, and which of those who go with them it is, or 0. */
 export const key = (id: number | string, ally: number | string) => `${id}/${ally}`;
@@ -56,8 +58,8 @@ export function heeds<T>(game: { fellows: T[]; trains: T[] }, drawn: ReadonlyMap
 /** Everyone in `ZoneClient.others`, by what they are known by. */
 export const told = (all: ArrayLike<number>): [of: string, seen: Seen][] =>
 	Array.from({ length: Math.floor(all.length / FIELDS) }, (_, i) => {
-		const [id, ally, x, y, z, yaw, pitch, air, riding, blows, step, guarding, sheathed, shots, drawn, act, acts, hurts, dead, below, string, tugs, spell, minion] = Array.from({ length: FIELDS }, (_, k) => all[i * FIELDS + k]);
-		return [key(id, ally), { x, y, z, yaw, pitch, air: !!air, riding: !!riding, blows, step, guarding: !!guarding, sheathed: !!sheathed, shots, drawn, act, acts, hurts, dead: !!dead, below: !!below, string, tugs: !!tugs, spell, minion: !!minion }];
+		const [id, ally, x, y, z, yaw, pitch, air, riding, blows, step, guarding, sheathed, shots, drawn, act, acts, hurts, dead, below, string, tugs, spell, minion, whole] = Array.from({ length: FIELDS }, (_, k) => all[i * FIELDS + k]);
+		return [key(id, ally), { x, y, z, yaw, pitch, air: !!air, riding: !!riding, blows, step, guarding: !!guarding, sheathed: !!sheathed, shots, drawn, act, acts, hurts, dead: !!dead, below: !!below, string, tugs: !!tugs, spell, minion: !!minion, whole: !!whole }];
 	});
 
 /** The hour in the valley at a tick of the zone, the same for all who share it, which goes on from zone to zone. */
@@ -117,4 +119,21 @@ export class Track {
 			vz: (b.seen.z - a.seen.z) / (b.tick - a.tick),
 		};
 	}
+}
+
+/** One as the last snapshot had them, and how they went while they were told of in full: null for who is only a dot on the map. */
+export interface Known {
+	seen: Seen;
+	track: Track | null;
+}
+
+/** Brings what is known of each up to the snapshot of `tick`. A dot does nothing, so none of it goes into a track: whoever was one would seem to do at once all they ever did. */
+export function hears(known: Map<string, Known>, tick: number, all: readonly (readonly [of: string, seen: Seen])[]): void {
+	for (const [id, seen] of all) {
+		const track = seen.whole ? (known.get(id)?.track ?? new Track()) : null;
+		track?.hear(tick, seen);
+		known.set(id, { seen, track });
+	}
+	const there = new Set(all.map(([id]) => id));
+	for (const id of known.keys()) if (!there.has(id)) known.delete(id);
 }

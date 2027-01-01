@@ -4,8 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { GEAR, arrayed, bag, strips, sworded } from './ally';
 import { Fray, type Fighter } from './fray';
 import { Body, Carries, Enemy, type Game } from './game';
-import { ARROW, Pack, type Ref } from './pack';
-import { enlist, falls, lamented, remove, type Made } from './systems/foes';
+import { ARROW, BOW, Pack, type Ref } from './pack';
+import { SHARED } from './save';
+import { Skills } from './skill';
+import { blocks } from './sources';
+import { enlist, falls, lamented, quivered, remove, type Made } from './systems/foes';
+import { lays, tally } from './tally';
+import { Warren } from './warren';
 
 const refs = (pack: Pack) => pack.grid.placed.map(({ item }) => item.item_ref).sort();
 
@@ -69,5 +74,43 @@ describe('the cold', () => {
 		const plain = blow();
 		expect(plain).toBeGreaterThan(20);
 		expect(blow(0.5) / plain).toBeCloseTo(2, 1);
+	});
+});
+
+describe('a dead archer', () => {
+	const archer = (id: string, seed = SHARED) => {
+		const game = { ecs: createWorld(), warren: { seed } } as unknown as Game;
+		const foe = { kind: 'bandit', at: new Vector3(), figure: { rotation: { y: 0 } }, spoils: { bow: {}, arrows: 5 }, fallen: {} };
+		return { game, e: enlist(game, { who: { id }, foe, body: {} } as unknown as Made, 'foe') };
+	};
+	const known = () => {
+		for (const [bx, bz, { foes }] of blocks(new Warren(SHARED))) if (foes.length) return `${bx},${bz},0`;
+		throw new Error('nobody is there');
+	};
+
+	it('has a bow and arrows that are from them, if the zone knows them', () => {
+		const id = known();
+		const from = { kind: 'foe', id };
+		const { game, e } = archer(id);
+		expect(quivered(game, e)).toEqual([{ ref: BOW, count: 1, from }, { ref: ARROW, count: 5, from }]);
+		for (const [far, seed] of [['9999,9999,0', SHARED], [id, 5]] as const) {
+			const { game, e } = archer(far, seed);
+			expect(quivered(game, e)).toEqual([{ ref: BOW, count: 1 }, { ref: ARROW, count: 5 }]);
+		}
+	});
+
+	it('has the arrows that the player put there still be of that pile', () => {
+		const id = known();
+		const { game, e } = archer(id);
+		const pack = new Pack({ grids: { pack: { width: 10, height: 6, placed: [] } }, worn: { by_slot: {} } });
+		pack.add(ARROW, 2);
+		tally.strays = () => [];
+		tally.opens({ pack, skills: new Skills() });
+		addComponent(game.ecs, e, Carries);
+		Carries[e] = Object.assign(new Pack(), { pile: tally.calls() });
+		for (const [ref, count] of [[BOW, 1], [ARROW, 3]] as const) Carries[e].add(ref, count);
+		lays(() => (pack.take(ARROW), pack.take(ARROW), Carries[e].add(ARROW, 2)), Carries[e].pile);
+		expect(quivered(game, e).slice(1)).toEqual([{ ref: ARROW, count: 2, pile: Carries[e].pile }, { ref: ARROW, count: 3, from: { kind: 'foe', id } }]);
+		delete Carries[e];
 	});
 });

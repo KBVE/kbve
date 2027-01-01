@@ -92,7 +92,7 @@ impl Stood {
     }
 
     /// Whether one at `foot` is told of it.
-    pub(crate) fn shows(&self, foot: [f32; 3], below: bool) -> bool {
+    pub fn shows(&self, foot: [f32; 3], below: bool) -> bool {
         self.far(foot, below) <= SHOWS[usize::from(!self.below)]
     }
 

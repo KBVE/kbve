@@ -3,6 +3,7 @@ import { Frustum, Matrix4, Sphere, TextureLoader, Vector3, type AnimationClip, t
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { belongings } from '../belongings';
+import { notes } from '../leavings';
 import { Coat } from '../blood';
 import { DENS, keeps } from '../den';
 import { part } from '../figures';
@@ -14,6 +15,7 @@ import { clear, clearance, seekReach } from '../horse';
 import { ABOUT } from '../day';
 import { CASTS } from '../shadow';
 import type { Pack } from '../pack';
+import { toggle } from '../menu';
 import { surface } from '../psx';
 import { npcdb } from '../rows';
 import { anatomy, known } from '../cuts';
@@ -24,10 +26,11 @@ import { maim } from '../online/foes';
 import type { Husk } from '../hound';
 import { REROUTES, SEAMS, Wolf, type Prey } from '../wolf';
 import { exposed } from './folk';
-import { company } from './foes';
+import { company, sheds } from './foes';
 import { ward } from './guard';
 import { sorted } from '../sorts';
 import { dents } from './wear';
+import { gloss } from '../words';
 
 /** How near their den the player comes before they are there, and how far off they are let go, in metres. */
 const COMES = 95;
@@ -64,7 +67,23 @@ interface Shown {
 
 /** What a dead wolf has to give, the first time it is skinned. */
 export function pelt(game: Game, e: number): Pack {
-	return (Carries[e] ??= (addComponent(game.ecs, e, Carries), belongings('timber-wolf', `${e} ${Math.floor(game.hours)}`)));
+	if (Carries[e]) return Carries[e];
+	addComponent(game.ecs, e, Carries);
+	notes((Carries[e] = belongings('timber-wolf', `${e} ${Math.floor(game.hours)}`)));
+	return Carries[e];
+}
+
+/** Opens what is left on one whose skin is off. */
+export function skins(game: Game, e: number): void {
+	const theirs = pelt(game, e);
+	toggle(game, { pack: theirs, name: gloss(npcdb['timber-wolf'].name), e, dead: true, after: () => notes(theirs) });
+}
+
+/** Has the skin be good for nothing. */
+export function ruins(game: Game, e: number): void {
+	const theirs = pelt(game, e);
+	theirs.take('wolf-pelt');
+	notes(theirs);
 }
 
 /** The wolves of the woods: a pack about each den, there while the player is near. */
@@ -146,6 +165,7 @@ export function wolves(game: Game, scene: Scene): System {
 		slain.set(i, clock);
 		shown = shown.filter((o) => o !== s);
 		left = left.filter((o) => o !== s);
+		sheds(game, e);
 		for (const { gore } of Object.values(game.lies)) gore.forget(wolf);
 		wolf.yields();
 		wolf.figure.visible = true;
@@ -190,6 +210,7 @@ export function wolves(game: Game, scene: Scene): System {
 	}
 
 	function remove({ wolf, e }: Shown): void {
+		sheds(game, e);
 		for (const { gore } of Object.values(game.lies)) gore.forget(wolf);
 		Body[e].dispose();
 		wolf.dispose();
