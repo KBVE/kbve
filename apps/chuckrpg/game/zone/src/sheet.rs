@@ -4,14 +4,14 @@ use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
 use kbve_proto::kbve::chuckrpg::v1::{
-    ZoneBag, ZoneDeal, ZoneDeed, ZoneDeedKind, ZoneHave, ZoneLying, ZonePlace, ZoneSheet,
+    ZoneBag, ZoneDeal, ZoneDeed, ZoneDeedKind, ZoneHave, ZoneLying, ZonePile, ZonePlace, ZoneSheet,
     ZoneShelf, ZoneSkill, ZoneSource, ZoneSourceKind, ZoneVitals, zone_ask,
     zone_place::Place as At, zone_shelf,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::heaps::{Heap, Lift, Loose};
+use crate::heaps::{ARROWS, Heap, Lift, Loose};
 use crate::sources::{
     self, Counts, FADES_MS, NO_BAG, NONE, OVER_WORTH, OVER_XP, Offer, SHARED, SPENT, Source,
     Springs, Take, lesson, number,
@@ -55,6 +55,9 @@ const TOLD: usize = 128;
 const DEALS: usize = 16;
 /// How many piles all of those have together, as they are written with every save of the sheet: one trade of the largest, and more.
 const DEALT: usize = 256;
+/// How many entries all the piles of one player have together, and those of one deed.
+const PILED: usize = 384;
+const PARTS: usize = 128;
 /// The most that is worn at once, whatever the slots are called.
 const WORN: usize = 16;
 const COIN: &str = "coin";
@@ -64,6 +67,7 @@ const DEED: &str = "horse-deed";
 const NOWHERE: &str = "the zone knows no such place";
 pub(crate) const OVER_MADE: &str = "more is made of it than could be by now";
 const NO_WORK: &str = "that takes no work";
+const UNPILED: &str = "there is not as much on that pile";
 /// More than any vitals come to; the page holds them to its own.
 const VIGOUR: f32 = 1000.0;
 /// How far out a place can be, in metres.
@@ -355,6 +359,104 @@ pub struct Deal {
     pub settled: bool,
 }
 
+/// What the player laid where the zone holds no ground, by the page that did and its number for it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Pile {
+    pub page: u32,
+    pub number: u32,
+    pub items: Vec<Loose>,
+}
+
+impl Pile {
+    /// Those a deed names.
+    fn read(deed: &ZoneDeed) -> Result<Vec<Self>, &'static str> {
+        if deed.piles.iter().map(|p| p.items.len()).sum::<usize>() > PARTS {
+            return Err("more piles than one deed may name");
+        }
+        let one = |p: &ZonePile| {
+            let items: Option<Vec<_>> = p.items.iter().map(Loose::read).collect();
+            let items = items.filter(|i| !i.is_empty() && p.page > 0 && p.number > 0)?;
+            let (page, number) = (p.page, p.number);
+            Some(Self {
+                page,
+                number,
+                items,
+            })
+        };
+        let all: Option<Vec<_>> = deed.piles.iter().map(one).collect();
+        all.ok_or("that is no pile")
+    }
+
+    /// The name a save has, as `calls` in src/tally.ts makes it.
+    fn named(name: &str) -> Option<(u32, u32)> {
+        let (page, number) = name.split_once('.')?;
+        let (page, number) = (page.parse().ok()?, number.parse().ok()?);
+        (page > 0 && number > 0).then_some((page, number))
+    }
+
+    fn is(&self, (page, number): (u32, u32)) -> bool {
+        (self.page, self.number) == (page, number)
+    }
+
+    fn puts(&mut self, loose: Loose) -> Result<(), &'static str> {
+        match self.items.iter_mut().find(|i| alike(i, &loose)) {
+            Some(has) => {
+                let count = has.count.checked_add(loose.count);
+                has.count = count.ok_or("more than can be counted")?;
+            }
+            None => self.items.push(loose),
+        }
+        Ok(())
+    }
+
+    /// Takes so many out, the most like it first, and returns how many it lacks. An arrow may have broken where it lies.
+    /// What is used up stays, with a count of 0.
+    fn gives(&mut self, loose: &Loose) -> u32 {
+        let mut left = loose.count;
+        let mut takes = |is: &dyn Fn(&Loose) -> bool| {
+            for has in &mut self.items {
+                if left == 0 {
+                    return;
+                }
+                if has.count > 0 && is(has) {
+                    let n = left.min(has.count);
+                    has.count -= n;
+                    left -= n;
+                }
+            }
+        };
+        takes(&|i| alike(i, loose));
+        takes(&|i| i.item == loose.item);
+        if loose.item == ARROWS[1] {
+            takes(&|i| i.item == ARROWS[0]);
+        }
+        left
+    }
+
+    fn wire(&self) -> ZonePile {
+        ZonePile {
+            page: self.page,
+            number: self.number,
+            items: self.items.iter().map(|i| i.wire(0)).collect(),
+        }
+    }
+}
+
+/// Whether two are the same but for how many.
+fn alike(a: &Loose, b: &Loose) -> bool {
+    let looks = |l: &Loose| (l.wear, l.tier, l.print);
+    looks(a) == looks(b) && a.item == b.item && a.of == b.of && a.sigil == b.sigil
+}
+
+/// What is in all of them.
+fn heaped(piles: &[Pile]) -> Goods<'_> {
+    let mut all = Goods::new();
+    for i in piles.iter().flat_map(|p| &p.items) {
+        *all.entry(i.item.as_str()).or_default() += u64::from(i.count);
+    }
+    all
+}
+
 impl Deal {
     fn wire(&self) -> ZoneDeal {
         let wired = |all: &[Loose]| (1..).zip(all).map(|(n, l)| l.wire(n)).collect();
@@ -366,7 +468,7 @@ impl Deal {
     }
 }
 
-/// Kept as JSON; the page reads the first five of it, `bags`, `taken` and `deals`.
+/// Kept as JSON; the page reads the first five of it, `bags`, `taken`, `deals` and `piles`.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Sheet {
@@ -379,7 +481,7 @@ pub struct Sheet {
     /// The last way out each of them paid an altar for and was refused, which is told anew whenever one joins.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub denied: Vec<(u32, u32)>,
-    /// What was put down, and may be found again for nothing.
+    /// What was put down without a name, and may be found again for nothing.
     pub(crate) laid: BTreeMap<String, u32>,
     pub(crate) paid: BTreeMap<String, Paid>,
     pub(crate) drawn: Drawn,
@@ -392,6 +494,9 @@ pub struct Sheet {
     /// The last trades, oldest first. What came by them is not in `taken`.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub deals: Vec<Deal>,
+    /// What lies for the player alone; None until those a save has are taken over from it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub piles: Option<Vec<Pile>>,
 }
 
 /// What a save says of one bag.
@@ -508,6 +613,33 @@ pub enum Untraded {
     Unsettled,
 }
 
+/// What lies about in a save under a name, wherever that is.
+fn named(save: &Value) -> impl Iterator<Item = ((u32, u32), Loose)> {
+    let all = [save, &save["outside"], &save["aside"]].map(|of| of["drops"].as_array());
+    all.into_iter().flatten().flatten().filter_map(|one| {
+        let name = Pile::named(one["pile"].as_str()?)?;
+        let number = |of: &str| one[of].as_f64().filter(|n| *n >= 0.0);
+        let loose = Loose {
+            item: one["ref"].as_str()?.to_owned(),
+            count: number("count").map_or(1, |n| n as u32),
+            wear: number("wear").map_or(0, |n| n.round() as u32),
+            print: number("print").map(|n| n as u32),
+            sigil: one["sigil"].as_str().map(str::to_owned),
+            ..Loose::default()
+        };
+        Some((name, Loose::read(&loose.wire(0))?))
+    })
+}
+
+/// What of one thing is found: so many that were laid down before, and so many weighed at what `each` is worth.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Find {
+    pub item: String,
+    pub given: u64,
+    pub plain: u64,
+    pub each: u64,
+}
+
 /// How many of each thing.
 type Goods<'a> = BTreeMap<&'a str, u64>;
 
@@ -597,6 +729,7 @@ impl Sheet {
                     .map(|(name, bag)| (name.clone(), bag.first.clone()))
                     .collect(),
             ),
+            piles: Some(Vec::new()),
             ..Self::default()
         }
     }
@@ -675,7 +808,84 @@ impl Sheet {
             });
         }
         sheet.fill(&Filling::of(save));
+        // Nothing was laid by it, so what lies there with a name is held to what may be found at once.
+        let mut worth = LOOSE.most;
+        for (_, loose) in named(save) {
+            let each = u64::from(RULES.items[&loose.item].worth) * u64::from(loose.count);
+            if let Some(left) = worth.checked_sub(each) {
+                worth = left;
+                _ = add(&mut sheet.laid, &loose.item, loose.count.into());
+            }
+        }
+        sheet.names(save);
         sheet
+    }
+
+    /// Gives what a save has lying the name it has there, once, as far as it was laid down.
+    pub fn names(&mut self, save: &Value) {
+        if self.piles.is_some() {
+            return;
+        }
+        let [whole, broken] = ARROWS;
+        for (name, mut loose) in named(save) {
+            let mut count = spare(&mut self.laid, &loose.item, loose.count.into());
+            if loose.item == broken {
+                count += spare(&mut self.laid, whole, u64::from(loose.count) - count);
+            }
+            loose.count = count as u32;
+            let item = loose.item.clone();
+            if count > 0 && self.heaps(name, loose).is_err() {
+                _ = add(&mut self.laid, &item, count);
+            }
+        }
+        self.piles.get_or_insert_default();
+    }
+
+    /// Puts something on a pile of theirs, or begins it.
+    fn heaps(&mut self, name: (u32, u32), loose: Loose) -> Result<(), &'static str> {
+        let piles = self.piles.get_or_insert_default();
+        let had: usize = piles.iter().map(|p| p.items.len()).sum();
+        let pile = piles.iter_mut().find(|p| p.is(name));
+        if had >= PILED
+            && !(pile.as_ref()).is_some_and(|p| p.items.iter().any(|i| alike(i, &loose)))
+        {
+            return Err("too much lies about of theirs");
+        }
+        if let Some(pile) = pile {
+            return pile.puts(loose);
+        }
+        let ((page, number), items) = (name, vec![loose]);
+        piles.push(Pile {
+            page,
+            number,
+            items,
+        });
+        Ok(())
+    }
+
+    /// Takes what is named off their piles, or for one who `finds` it what a page from before laid without a name.
+    fn unheaps(&mut self, all: &[Pile], finds: bool) -> Result<(), &'static str> {
+        let piles = self.piles.get_or_insert_default();
+        for from in all {
+            let pile = piles.iter_mut().find(|p| p.is((from.page, from.number)));
+            let mut none = Pile {
+                items: Vec::new(),
+                ..*from
+            };
+            let pile = pile.unwrap_or(&mut none);
+            for loose in &from.items {
+                let lacks = u64::from(pile.gives(loose));
+                // Piles from before they had names are only in `laid`, and nobody gets more out of it than they laid.
+                if lacks > 0 && !(finds && spare(&mut self.laid, &loose.item, lacks) == lacks) {
+                    return Err(UNPILED);
+                }
+            }
+        }
+        piles.retain_mut(|p| {
+            p.items.retain(|i| i.count > 0);
+            !p.items.is_empty()
+        });
+        Ok(())
     }
 
     /// Takes over what the save has in the bags, once and as far as they can hold it.
@@ -726,11 +936,48 @@ impl Sheet {
         self.bags = Some(bags);
     }
 
+    /// What a deed that is not weighed yet would find of no place, if it is let through, each thing once.
+    pub fn found(&self, page: u32, deed: &ZoneDeed) -> Vec<Find> {
+        let work = || {
+            RULES
+                .works
+                .get(&deed.by)
+                .is_some_and(|w| w.takes.is_empty())
+        };
+        let finds = match deed.kind() {
+            ZoneDeedKind::Found => true,
+            ZoneDeedKind::Made => work(),
+            _ => false,
+        };
+        if !finds || deed.seq <= self.ack(page) {
+            return Vec::new();
+        }
+        let Ok(change) = Change::of(deed) else {
+            return Vec::new();
+        };
+        let find = |(item, much): (&str, u64)| {
+            let laid = self.laid.get(item).copied().unwrap_or(0).into();
+            let given = match deed.piles.is_empty() {
+                true => much.min(laid),
+                false => much,
+            };
+            Find {
+                item: item.to_owned(),
+                given,
+                plain: much - given,
+                each: RULES.items[item].worth.into(),
+            }
+        };
+        change.gains.into_iter().map(find).collect()
+    }
+
     /// Weighs a deed of `page`, which may take from `springs`.
     pub fn deed(&mut self, page: u32, deed: &ZoneDeed, springs: &mut Springs) -> Weighed {
         if deed.seq <= self.ack(page) {
             return Weighed::Again;
         }
+        // No other deed touches them, and they are the most there is to copy.
+        let kept = deed.piles.is_empty().then(|| self.piles.take());
         let mut after = self.clone();
         let done = after.does(page, deed, springs);
         if matches!(done, Err(OVER_MADE)) {
@@ -749,6 +996,9 @@ impl Sheet {
                 springs.ground.lifts(lift);
             }
         });
+        if let Some(piles) = kept {
+            self.piles = piles;
+        }
         self.passes(page, deed.seq);
         done.map_or_else(Weighed::Refused, |()| Weighed::Done)
     }
@@ -948,6 +1198,7 @@ impl Sheet {
             }),
             taken: self.taken.iter().map(|t| t.loose.wire(0)).collect(),
             deals: self.deals.iter().map(Deal::wire).collect(),
+            piles: self.piles.iter().flatten().map(Pile::wire).collect(),
         }
     }
 
@@ -975,6 +1226,23 @@ impl Sheet {
             _ => return Err(NOWHERE),
         };
         self.fills(springs.when.ms);
+        let piles = Pile::read(deed)?;
+        let named = !piles.is_empty();
+        let fits = match deed.kind() {
+            ZoneDeedKind::Found => true,
+            ZoneDeedKind::Laid => deed.heap.is_none(),
+            // What is no more, though nobody took it.
+            ZoneDeedKind::Used => {
+                from.is_none()
+                    && deed.by.is_empty()
+                    && deed.changes.is_empty()
+                    && deed.learnt.is_empty()
+            }
+            _ => false,
+        };
+        if named && !fits {
+            return Err("that is done with no pile");
+        }
         let mut had = Had::default();
         let mut there = change.gone.clone();
         match bag {
@@ -991,8 +1259,15 @@ impl Sheet {
                 if !change.gone.is_empty() {
                     return Err("something found is gone");
                 }
-                self.finds(&change.gains)?;
+                if !named {
+                    self.finds(&change.gains)?;
+                } else if heaped(&piles) == change.gains {
+                    self.unheaps(&piles, true)?;
+                } else {
+                    return Err("what is found is not what is off the piles");
+                }
             }
+            ZoneDeedKind::Used if named => self.unheaps(&piles, false)?,
             ZoneDeedKind::Used => {
                 if !change.gains.is_empty() {
                     return Err("something used is had");
@@ -1015,8 +1290,18 @@ impl Sheet {
                     let heap = (springs.ground).lay(heap, by, &change.gone, now)?;
                     had.laid = Some(heap);
                 } else {
-                    for (item, &count) in &change.gone {
+                    let mut rest = change.gone.clone();
+                    for (item, count) in heaped(&piles) {
+                        let left = rest.get(item).and_then(|n| n.checked_sub(count));
+                        rest.insert(item, left.ok_or("more is on the piles than was laid")?);
+                    }
+                    for (item, &count) in &rest {
                         add(&mut self.laid, item, count)?;
+                    }
+                    for pile in &piles {
+                        for loose in &pile.items {
+                            self.heaps((pile.page, pile.number), loose.clone())?;
+                        }
                     }
                 }
             }
@@ -1800,6 +2085,31 @@ mod tests {
     }
 
     #[test]
+    fn a_find_is_told_of_once_for_each_thing_by_what_the_deed_comes_to() {
+        let mut sheet = Sheet::starter();
+        sheet.laid.insert("bread".into(), 2);
+        let lines = [
+            ("bread", 4),
+            ("coin", 1),
+            ("bread", 1),
+            ("log", 1),
+            ("bread", -2),
+            ("log", -1),
+        ];
+        let mut found = deed(Found, "", &lines, &[]);
+        found.seq = 1;
+        let all = sheet.found(7, &found);
+        let all: Vec<_> = all
+            .iter()
+            .map(|f| (f.item.as_str(), f.given, f.plain))
+            .collect();
+        assert_eq!(all, [("bread", 2, 1), ("coin", 0, 1)]);
+        found = deed(Found, "", &[("bread", i32::MAX), ("bread", -i32::MAX)], &[]);
+        found.seq = 1;
+        assert_eq!(sheet.found(7, &found), []);
+    }
+
+    #[test]
     fn what_is_taken_apart_draws_what_it_gains_from_the_allowance() {
         let apart = |by: &str| by.starts_with("melt-") || by.starts_with("unpick-");
         let mut gainful = 0;
@@ -2087,6 +2397,221 @@ mod tests {
         assert_eq!(sheet.drawn.worth.drawn, 0);
     }
 
+    /// A deed that names a pile, of `page`, for each thing it lays, finds or has lost.
+    fn names(kind: ZoneDeedKind, by: i32, all: &[(u32, &Loose)]) -> ZoneDeed {
+        let changes: Vec<_> = (all.iter())
+            .map(|(_, l)| (l.item.as_str(), by * l.count as i32))
+            .collect();
+        let changes = if by == 0 { &[][..] } else { &changes[..] };
+        let pile = |&(number, l): &(u32, &Loose)| ZonePile {
+            page: 7,
+            number,
+            items: vec![l.wire(0)],
+        };
+        ZoneDeed {
+            piles: all.iter().map(pile).collect(),
+            ..deed(kind, "", changes, &[])
+        }
+    }
+
+    fn many(item: &str, count: u32) -> Loose {
+        Loose {
+            item: item.into(),
+            count,
+            ..Loose::default()
+        }
+    }
+
+    impl Sheet {
+        fn piled(&mut self, kind: ZoneDeedKind, by: i32, all: &[(u32, &Loose)]) -> bool {
+            self.next(names(kind, by, all), NOW) == Weighed::Done
+        }
+    }
+
+    #[test]
+    fn what_is_on_a_pile_is_had_again_once_and_for_nothing() {
+        let mut sheet = Sheet::with(&[("diamond", 1000)]);
+        let (all, some) = (many("diamond", 1000), many("diamond", 400));
+        assert!(sheet.piled(Laid, -1, &[(1, &all)]));
+        assert!(!sheet.does_all(Found, "", &[("diamond", 1000)]), "by worth");
+        assert!(!sheet.piled(Found, 1, &[(2, &some)]), "there is no such");
+        assert!(sheet.piled(Found, 1, &[(1, &some)]));
+        assert!(!sheet.piled(Found, 1, &[(1, &all)]), "not as much");
+        assert_eq!(sheet.count("diamond"), 400);
+        assert!(sheet.piled(Found, 1, &[(1, &many("diamond", 600))]));
+        assert!(!sheet.piled(Found, 1, &[(1, &many("diamond", 1))]));
+        assert_eq!(
+            (sheet.count("diamond"), &sheet.piles),
+            (1000, &Some(vec![]))
+        );
+        assert_eq!((sheet.drawn.worth.drawn, sheet.laid.len()), (0, 0));
+    }
+
+    #[test]
+    fn a_plain_find_leaves_the_piles_alone_and_the_rest_that_is_laid_has_no_name() {
+        let mut sheet = Sheet::with(&[("diamond", 9)]);
+        let mut deed = names(Laid, -1, &[(1, &many("diamond", 5))]);
+        deed.changes[0].by = -9;
+        assert_eq!(sheet.next(deed, NOW), Weighed::Done);
+        assert_eq!(sheet.laid.get("diamond"), Some(&4));
+        assert!(sheet.does_all(Found, "", &[("diamond", 5)]));
+        assert_eq!(sheet.laid.get("diamond"), None);
+        assert!(sheet.piled(Found, 1, &[(1, &many("diamond", 5))]));
+        let mut deed = names(Laid, -1, &[(1, &many("diamond", 5))]);
+        deed.changes[0].by = -4;
+        assert!(matches!(sheet.next(deed, NOW), Weighed::Refused(_)));
+        assert_eq!(sheet.count("diamond"), 10);
+    }
+
+    #[test]
+    fn what_a_page_from_before_laid_is_found_by_the_name_that_page_had_for_it() {
+        let mut sheet = Sheet::with(&[("diamond", 3)]);
+        assert!(sheet.does_all(Laid, "", &[("diamond", -3)]));
+        assert!(!sheet.piled(Used, 0, &[(4, &many("diamond", 2))]));
+        assert!(sheet.piled(Found, 1, &[(4, &many("diamond", 2))]));
+        assert!(!sheet.piled(Found, 1, &[(4, &many("diamond", 2))]));
+        assert_eq!(
+            (sheet.count("diamond"), sheet.laid.get("diamond")),
+            (2, Some(&1))
+        );
+        assert_eq!(sheet.drawn.worth.drawn, 0);
+    }
+
+    #[test]
+    fn a_pile_gives_what_is_most_like_it_and_arrows_may_have_broken_there() {
+        let sword = |wear, sigil: Option<&str>| Loose {
+            wear,
+            sigil: sigil.map(Into::into),
+            ..many("iron-sword", 1)
+        };
+        let (plain, best) = (sword(3, None), sword(4, Some("sigil-of-the-edge")));
+        let mut sheet = Sheet::with(&[("iron-sword", 2), ("arrow", 3)]);
+        assert!(sheet.piled(Laid, -1, &[(1, &plain), (1, &best)]));
+        assert_eq!(sheet.wire().piles[0].items.len(), 2);
+        assert!(sheet.piled(Found, 1, &[(1, &best)]));
+        assert_eq!(sheet.piles.as_ref().unwrap()[0].items, [plain]);
+        assert!(sheet.piled(Laid, -1, &[(2, &many("arrow", 3))]));
+        assert!(sheet.piled(Found, 1, &[(2, &many("broken-arrow", 1))]));
+        assert!(sheet.piled(Found, 1, &[(2, &many("arrow", 2))]));
+        assert!(!sheet.piled(Found, 1, &[(2, &many("broken-arrow", 1))]));
+        assert!(sheet.piled(Laid, -1, &[(3, &many("broken-arrow", 1))]));
+        assert!(
+            !sheet.piled(Found, 1, &[(3, &many("arrow", 1))]),
+            "none is whole again"
+        );
+    }
+
+    #[test]
+    fn what_is_lost_off_a_pile_is_no_more_and_no_other_deed_names_one() {
+        let mut sheet = Sheet::with(&[("arrow", 9)]);
+        assert!(sheet.piled(Laid, -1, &[(1, &many("arrow", 9))]));
+        assert!(sheet.piled(Used, 0, &[(1, &many("arrow", 4))]));
+        assert!(!sheet.piled(Used, 0, &[(1, &many("arrow", 6))]));
+        assert!(!sheet.piled(Used, -1, &[(1, &many("arrow", 1))]));
+        assert!(!sheet.piled(ZoneDeedKind::Moved, 1, &[(1, &many("arrow", 1))]));
+        for (page, number, item) in [(0, 1, "arrow"), (7, 0, "arrow"), (7, 1, "no-such")] {
+            let mut deed = names(Found, 1, &[(1, &many("arrow", 1))]);
+            deed.piles[0].page = page;
+            deed.piles[0].number = number;
+            deed.piles[0].items[0].item.as_mut().unwrap().item_ref = item.into();
+            assert!(matches!(sheet.next(deed, NOW), Weighed::Refused(_)));
+        }
+        let mut deed = names(Found, 1, &[(1, &many("arrow", 1))]);
+        deed.changes[0].by = 2;
+        assert!(matches!(sheet.next(deed, NOW), Weighed::Refused(_)));
+        assert_eq!(sheet.count("arrow"), 0);
+        assert!(sheet.piled(Found, 1, &[(1, &many("arrow", 5))]));
+    }
+
+    #[test]
+    fn past_the_most_piles_nothing_is_laid_and_none_is_forgotten() {
+        let mut sheet = Sheet::with(&[("arrow", 1000)]);
+        for n in 1..=PILED as u32 {
+            assert!(sheet.piled(Laid, -1, &[(n, &many("arrow", 1))]));
+        }
+        let had = sheet.count("arrow");
+        assert!(!sheet.piled(Laid, -1, &[(9000, &many("arrow", 1))]));
+        assert!(
+            sheet.piled(Laid, -1, &[(1, &many("arrow", 1))]),
+            "added to one there"
+        );
+        assert_eq!(sheet.count("arrow"), had - 1);
+        assert!(sheet.piled(Found, 1, &[(1, &many("arrow", 2))]));
+        assert!(sheet.piled(Laid, -1, &[(9000, &many("arrow", 1))]));
+        let one = many("arrow", 1);
+        let many = vec![(2, &one); PARTS + 1];
+        assert!(!sheet.piled(Found, 1, &many));
+    }
+
+    #[test]
+    fn a_sheet_from_before_gives_the_piles_of_its_save_their_names_once() {
+        let save = json!({
+            "drops": [
+                { "ref": "bread", "count": 3, "pile": "7.1", "at": {} },
+                { "ref": "bread", "pile": "7.2", "at": {} },
+                { "ref": "coin", "count": 5, "at": {} },
+                { "ref": "diamond", "count": 2, "pile": "7.3", "at": {} },
+            ],
+            "outside": { "drops": [{ "ref": "iron-sword", "pile": "7.4", "wear": 4.4, "sigil": "sigil-of-the-edge", "at": {} }] },
+            "aside": { "drops": [{ "ref": "broken-arrow", "pile": "7.5", "at": {} }, { "ref": "arrow", "pile": "x", "at": {} }] },
+        });
+        let mut sheet = Sheet::default();
+        let laid = [
+            ("bread", 3),
+            ("coin", 9),
+            ("diamond", 1),
+            ("iron-sword", 1),
+            ("arrow", 2),
+        ];
+        sheet.laid = laid.map(|(i, n)| (i.to_owned(), n)).into();
+        sheet.names(&save);
+        let named = |p: &Pile| (p.number, p.items[0].item.clone(), p.items[0].count);
+        let piles: Vec<_> = sheet.piles.iter().flatten().map(named).collect();
+        let is = |n, item: &str, count| (n, item.to_owned(), count);
+        // Only as many are named as were laid.
+        let all = [
+            is(1, "bread", 3),
+            is(3, "diamond", 1),
+            is(4, "iron-sword", 1),
+            is(5, "broken-arrow", 1),
+        ];
+        assert_eq!(piles, all);
+        let sword = &sheet.piles.as_ref().unwrap()[2].items[0];
+        assert_eq!(
+            (sword.wear, sword.sigil.as_deref()),
+            (4, Some("sigil-of-the-edge"))
+        );
+        let left = [("arrow", 1), ("coin", 9)];
+        assert_eq!(sheet.laid, left.map(|(i, n)| (i.to_owned(), n)).into());
+        let before = sheet.clone();
+        sheet.names(&save);
+        assert_eq!(sheet, before);
+        assert_eq!(Sheet::starter().piles, Some(vec![]));
+        let read: Sheet = serde_json::from_str(&serde_json::to_string(&sheet).unwrap()).unwrap();
+        assert_eq!(read, sheet);
+    }
+
+    /// A save may name more than the sheet has as laid.
+    #[test]
+    fn a_second_one_that_a_save_has_lying_there_is_given_no_name() {
+        let mut sheet = Sheet::with(&[("bread", 3)]);
+        sheet.piles = None;
+        let one = json!({ "ref": "bread", "pile": "7.1", "at": {} });
+        sheet.names(&json!({ "outside": { "drops": [one, one, one] } }));
+        assert_eq!((sheet.count("bread"), &sheet.piles), (3, &Some(vec![])));
+        assert!(!sheet.piled(Found, 1, &[(1, &many("bread", 1))]));
+    }
+
+    #[test]
+    fn what_a_first_save_has_under_a_name_is_theirs_up_to_what_may_be_found_at_once() {
+        let of = |count: u32| {
+            let one = json!({ "ref": "diamond", "count": count, "pile": "7.1", "at": {} });
+            Sheet::of_save(&json!({ "drops": [one] })).piles.unwrap()
+        };
+        assert_eq!(of(3)[0].items, [many("diamond", 3)]);
+        assert_eq!(of(1_000_000), []);
+    }
+
     #[test]
     fn a_pack_full_of_gold_bars_or_quivers_can_be_opened_one_after_another() {
         for (packed, within) in [("gold-bar", COIN), ("quiver", "arrow")] {
@@ -2323,6 +2848,7 @@ mod tests {
             let bags = Sheet::starter().bags;
             let none = Sheet {
                 bags,
+                piles: Some(vec![]),
                 ..Sheet::default()
             };
             assert_eq!(Sheet::of_save(&odd), none);

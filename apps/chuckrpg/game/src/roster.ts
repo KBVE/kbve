@@ -17,6 +17,10 @@ interface Seen {
 	gone?: boolean;
 	/** Whether it is a guest's that the account is yet to be given. */
 	adopts?: boolean;
+	/** Whether the player was asked which of two is to stand, until the server has what they chose: no clock decides that. */
+	asked?: boolean;
+	/** When the save here was made, if that is one the server had, and only put right by the sheet since. */
+	mended?: number;
 }
 interface Kept {
 	slot: number;
@@ -29,8 +33,15 @@ interface Kept {
 	fresh?: boolean;
 }
 
-export type Does = 'nothing' | 'send' | 'take';
-/** What is to be done about a slot that has `here` in this browser and `there` on the server. Where both went on since, the later one stands. */
+type Made = Pick<Save, 'played' | 'told' | 'when'>;
+/** Whether two saves are known to be of different pages, which may have made them in the same millisecond. */
+const apart = (a: Made, b: Made): boolean => !!a.told && !!b.told && a.told[0] !== b.told[0];
+
+/** Whether nothing of a save here was played that the server has not had. */
+const unplayed = (here: Made, seen: Seen | undefined): boolean => !seen?.asked && here.played !== undefined && here.when === seen?.mended;
+
+export type Does = 'nothing' | 'send' | 'take' | 'ask';
+/** What is to be done about a slot that has `here` in this browser and `there` on the server. Where both went on since, the later one stands, but for one the player was asked of, which the page that is given the seat asks of again. */
 export function settle(here: Save | null, seen: Seen | undefined, there: Pick<Kept, 'revision' | 'save'>): Does {
 	const when = here ? (here.when ?? 0) : null;
 	const changed = here ? !seen || when !== seen.when : !!seen?.gone;
@@ -39,8 +50,9 @@ export function settle(here: Save | null, seen: Seen | undefined, there: Pick<Ke
 		if (here && seen?.when != null && when! < seen.when) return 'take';
 		return changed ? 'send' : here || !there.save ? 'nothing' : 'take';
 	}
-	if (!changed) return 'take';
+	if (!changed || (here && unplayed(here, seen))) return 'take';
 	if (!here) return there.save ? 'take' : 'nothing';
+	if (seen?.asked && there.save && (when !== (there.save.when ?? 0) || apart(here, there.save))) return 'ask';
 	return !there.save || when! > (there.save.when ?? 0) ? 'send' : 'take';
 }
 
@@ -108,10 +120,10 @@ async function list(): Promise<Kept[]> {
 }
 const found = (all: Kept[], slot: number): Omit<Kept, 'slot'> => all.find((s) => s.slot === slot) ?? { revision: 0, save: null };
 
-/** Has the server take a slot as it is here. Where another page has been there since and went on for longer, that is left to stand, for `sync` to fetch. */
-async function send(of: string, slot: number): Promise<void> {
+/** Has the server take a slot as it is here. Where another page has been there since and went on for longer, that is left to stand, for `sync` to fetch. `plain` is not for the page that plays it. */
+async function send(of: string, slot: number, plain = true): Promise<void> {
 	for (let tries = 0; tries < 3; tries++) {
-		if (owned() !== of) return;
+		if (owned() !== of || (!plain && off(slot))) return;
 		const save = read(slot);
 		const was = seen(of)?.[slot];
 		if (!was?.gone && (!save || was?.when === (save.when ?? 0))) return;
@@ -130,16 +142,19 @@ async function send(of: string, slot: number): Promise<void> {
 			const gone = !!seen(of)?.[slot]?.gone;
 			return see(of, slot, { revision, when: gone ? null : (save!.when ?? 0), ...(gone && { gone }) });
 		}
+		const mine = !kept.halted && plays?.of === of && plays.slot === slot;
+		// It is where it was thought to be, but another page has been given the seat.
+		if (revision === (was?.revision ?? 0)) return mine ? halts() : undefined;
 		const there = found(await list(), slot);
-		if (!kept.halted && plays?.of === of && plays.slot === slot && others(there.save)) return halts();
+		if (mine && strange(there.save)) return plays!.sure ? halts() : splits(there.revision);
 		if (settle(save, was, there) !== 'send') return;
 		see(of, slot, { when: null, ...seen(of)?.[slot], revision: there.revision });
 	}
 	throw new Error('another page keeps writing');
 }
 
-/** Makes this browser's characters and the server's the same. Rejects if the server cannot be reached. */
-export async function sync(): Promise<void> {
+/** Makes this browser's characters and the server's the same. Rejects if the server cannot be reached. Where another page saves meanwhile, it is gone round again, up to `tries` times in all. */
+export async function sync(tries = 3): Promise<void> {
 	const of = owned();
 	if (!of) return;
 	await last;
@@ -154,11 +169,13 @@ export async function sync(): Promise<void> {
 		had.forEach((save, i) => save && write(save, i) && see(of, i, { revision: 0, when: null, adopts: true }));
 		if (had.some(Boolean)) store?.setItem(ADOPTED, of);
 	}
+	let again = false;
 	for (const slot of slots) {
 		let there = found(saves, slot);
 		const here = read(slot);
 		const was = seen(of)?.[slot];
 		const does = settle(here, was, there);
+		if (does === 'ask') continue;
 		if (does === 'take') {
 			if (!there.save || was?.gone) empties(slot);
 			if (there.save && !write(there.save, slot)) throw new Error('there is no room for it here');
@@ -171,6 +188,10 @@ export async function sync(): Promise<void> {
 				see(of, slot, { when: null, ...seen(of)?.[slot], revision: there.revision });
 				await send(of, slot);
 				there = found(await list(), slot);
+				if (there.revision !== seen(of)?.[slot]?.revision) {
+					again = true;
+					continue;
+				}
 			}
 			// The sheet is made of a save that has all of it.
 			owe(slot, []);
@@ -178,11 +199,16 @@ export async function sync(): Promise<void> {
 		// Until the zone has filled the bags, which it does of the save it has, none goes that has what it is still to be told of them.
 		const bare = !!there.sheet && !there.sheet.bags;
 		if (theirs && (there.sheet || was?.adopts)) know(of, slot, { pages: there.sheet?.pages?.map(([page]) => page) ?? [], fresh: (there.fresh ?? !!was?.adopts) || bare });
+		const [had, now] = [read(slot), seen(of)?.[slot]];
+		const plain = !!had && !now?.asked && (unplayed(had, now) || JSON.stringify(had) === JSON.stringify(there.save));
 		const right = there.sheet && theirs && rights(slot, there.sheet, there.sheet_ms ?? 0);
 		if (does !== 'send' && !right) continue;
-		see(of, slot, { when: null, ...seen(of)?.[slot], revision: there.revision, ...(does === 'send' && !here && { gone: true }) });
+		see(of, slot, { when: null, ...now, revision: there.revision, ...(does === 'send' && !here && { gone: true }), ...(right && plain && { mended: read(slot)!.when }) });
 		await send(of, slot);
+		const left = read(slot);
+		again ||= !!left && unplayed(left, seen(of)?.[slot]);
 	}
+	if (again && tries > 1) await sync(tries - 1);
 }
 
 type Owed = [page: number, deeds: Deed[]][];
@@ -194,16 +220,21 @@ function owed(slot: number): Owed {
 		return [];
 	}
 }
-function owe(slot: number, all: Owed): void {
+/** Returns whether it is there now. */
+function owe(slot: number, all: Owed): boolean {
 	const [store, at] = [local(), owedAt(owned()!, slot)];
 	const some = all.filter(([, deeds]) => deeds.length);
 	try {
 		if (some.length) store?.setItem(at, JSON.stringify(some));
 		else store?.removeItem(at);
+		return !!store;
 	} catch {
 		// They are still sent for as long as this page is there.
+		return false;
 	}
 }
+/** What a deed is known by, whichever page did it. */
+const called = ({ page, seq }: Deed): string => `${page}.${seq}`;
 /** What was done with a character of an account by pages before this one that the zone never said is on its disk. */
 export const owing = (slot: number): Deed[] => (owned() ? owed(slot).flatMap(([, deeds]) => deeds) : []);
 
@@ -283,11 +314,11 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 export function sends(slot: number, first = false): void {
 	const of = owned();
 	// Another page has it, and may have gone on from less than this.
-	if (!of || (kept.ended && plays?.slot === slot)) return;
+	if (!of || off(slot)) return;
 	if (!first && plays?.of === of && plays.slot === slot && known(of)[slot]?.fresh) return;
 	clearTimeout(timer);
 	const went = kept.here ?? 0;
-	last = last.then(() => send(of, slot)).then(
+	last = last.then(() => takes(of, slot)).then(() => send(of, slot, false)).then(
 		() => {
 			failed = false;
 			if (owned() === of) kept.there = Math.max(kept.there ?? 0, went);
@@ -296,13 +327,16 @@ export function sends(slot: number, first = false): void {
 		() => {
 			if (!failed) lost.tell();
 			failed = true;
+			if (plays) plays.asks = false;
 			timer = setTimeout(() => sends(slot, first), AGAIN);
 		},
 	);
 }
 
 /** Why a page may not go on with an account's character. */
-export type Halt = 'elsewhere' | 'out';
+export type Halt = 'elsewhere' | 'out' | 'both';
+/** Why an account's game stands still for want of a line: only just gone, asked for the first time or again, away for long, no place free, or a page of another release. */
+export type Parts = 'blink' | 'joins' | 'rejoins' | 'long' | 'full' | 'old';
 export const kept = {
 	/** When what is played was last saved in this browser and had reached the server, in milliseconds. */
 	here: null as number | null,
@@ -321,8 +355,14 @@ export const kept = {
 	done: 0,
 	/** Which of its slot's characters is played, by `lifeOf`. */
 	life: null as string | null,
+	/** Whether another page saved while this one was made, so that it is loaded anew to go on from that. */
+	turns: false,
+	/** Why it stands still without the zone, or null while it does not. */
+	parts: null as Parts | null,
 	/** Called as any of these does. */
 	changed: () => {},
+	/** Loads the page anew, for the same character. */
+	again: () => {},
 };
 /** Whether the zone holds the character that is played. */
 export const held = ({ slot }: Pick<Game, 'slot'>): boolean => slot !== null && owned() !== null;
@@ -331,30 +371,114 @@ export const held = ({ slot }: Pick<Game, 'slot'>): boolean => slot !== null && 
 interface Plays {
 	of: string;
 	slot: number;
-	/** When what it began with was played, and when it saved since. */
-	from: number;
-	saved: Set<number>;
+	/** What it began with, and what it saved since, by when that was. */
+	from: Made;
+	saved: Map<number, Made>;
 	/** The pages that are not another's, and whether those are all that had played it as this one came. */
 	pages: Set<number>;
 	whole: boolean;
+	/** Whether the zone has given it the seat, whether it is being asked for what was saved until then, and whether what it plays is known to go on from that. */
+	seated: boolean;
+	asks: boolean;
+	sure: boolean;
+	/** Whether anything may have been done in it yet. */
+	begun: boolean;
 }
 let plays: Plays | null = null;
+/** Whether what is in a slot is no more this page's to write. */
+const off = (slot: number): boolean => plays?.slot === slot && (kept.ended || kept.turns);
+/** Whether the page has the seat, and is yet to know what was saved before that. */
+const opens = (): boolean => !!plays?.seated && !plays.sure;
+/** Whether it is yet to be known from which save the game goes on. */
+export const asks = (): boolean => kept.turns || !!plays?.asks;
+/** Whether all is to stand still: for that, or for want of a line. */
+export const pends = (): boolean => asks() || kept.parts !== null;
+/** Whether nothing is to be waited for before play begins. */
+export const begins = (): boolean => !!kept.halted || kept.stale || (!asks() && (!plays || plays.sure));
+/** Whether a save is what this page began with, or one of its own. */
+const its = (save: Save): boolean => {
+	const at = madeAt(save);
+	return [plays!.from, plays!.saved.get(at)].some((one) => !!one && madeAt(one) === at && !apart(save, one));
+};
+/** Whether a save is neither what this page began with, nor one of its own or an earlier one of the page that made that. Clocks are compared only with themselves. */
+const strange = (save: Save | null): boolean => {
+	if (!save || !plays || its(save)) return false;
+	const { from } = plays;
+	return !(from.told && save.told && !apart(save, from) && madeAt(save) < madeAt(from));
+};
 /** Whether a save of the character this page plays is of another page that played it since. */
-const others = (save: Save | null): boolean => !!save && !!plays && madeAt(save) > plays.from && !plays.saved.has(madeAt(save));
+const others = (save: Save | null): boolean => !!save && !!plays && madeAt(save) >= madeAt(plays.from) && !its(save);
 
 /** Has all stand still, as another page has gone on with the character. What this one saved here since does not go before that one's. */
-function halts(): void {
-	const { of, slot } = plays!;
-	const [save, was] = [read(slot), seen(of)?.[slot]];
-	if (save && was && !others(save)) see(of, slot, { ...was, when: save.when ?? 0 });
+export function halts(): void {
+	if (plays) {
+		const { of, slot } = plays;
+		const [save, was] = [read(slot), seen(of)?.[slot]];
+		// It stands until the other saves, with its deeds still owed: "play here" goes on from it, and each is weighed once.
+		if (save && was && !others(save)) see(of, slot, { ...was, when: save.when ?? 0 });
+	}
 	[kept.ended, kept.halted] = [true, 'elsewhere'];
 	kept.changed();
 }
 
+/** How the game is this moment, as it would be saved. */
+let makes: () => Save | null = () => null;
+/** Where the server was when both were found to have gone on. */
+let split = 0;
+/** Has all stand still, as this page and another have both gone on from the same, until the player says which is to stand. */
+function splits(revision: number): void {
+	notes();
+	split = revision;
+	const { of, slot } = plays!;
+	if (!strange(read(slot))) see(of, slot, { revision: 0, when: null, ...seen(of)?.[slot], asked: true });
+	[kept.ended, kept.halted] = [true, 'both'];
+	kept.changed();
+}
+/** Has what this page has stand, or what the other saved, for the page to be loaded anew with. */
+export async function chooses(mine: boolean): Promise<void> {
+	const { of, slot } = plays!;
+	const [here, was, now] = [read(slot), seen(of)?.[slot], makes()];
+	notes();
+	if (mine) {
+		if (!now || !write(now, slot)) throw new Error('there is no room for it here');
+		// If the other has saved again since, that is found by the next page and asked anew.
+		return see(of, slot, { revision: split, when: null, asked: true });
+	}
+	if (here && !strange(here)) see(of, slot, { revision: 0, ...was, when: here.when ?? 0, asked: false });
+	await sync();
+}
+
+/** Looks, once it has the seat and no page before it can save any more, whether one did since its game was made. Then it is loaded anew, with what it did told to the zone or owed; but if it has something too that the server has not, the player is asked. */
+async function takes(of: string, slot: number): Promise<void> {
+	const on = plays;
+	if (on?.of !== of || on.slot !== slot || !opens() || off(slot)) return;
+	const there = found(await list(), slot);
+	on.asks = false;
+	if (plays !== on || off(slot)) return;
+	const [here, was] = [read(slot), seen(of)?.[slot]];
+	const local = strange(here);
+	if (!local && (there.revision === (was?.revision ?? 0) || !strange(there.save))) {
+		on.sure = true;
+		return;
+	}
+	if (on.begun || (!local && here && here.when !== was?.when && !unplayed(here, was))) return splits(there.revision);
+	notes();
+	kept.turns = true;
+	void sync().then(
+		() => kept.again(),
+		() => {
+			kept.turns = false;
+			halts();
+		},
+	);
+}
+/** Whether a page that this one was never told of has been given the seat in this browser. */
+const passed = (): boolean => !!plays?.whole && !!known(plays.of)[plays.slot]?.pages?.some((page) => !plays!.pages.has(page));
+
 /** Hears which pages the zone knows to have played the character. Returns whether another has since this one came to it, and then has all stand still. */
 export function overtaken(pages: readonly number[]): boolean {
 	if (!plays) return false;
-	if ((plays.whole && pages.some((page) => !plays!.pages.has(page))) || others(read(plays.slot))) {
+	if ((plays.whole && pages.some((page) => !plays!.pages.has(page))) || (!opens() && others(read(plays.slot)))) {
 		halts();
 		return true;
 	}
@@ -367,13 +491,22 @@ export function overtaken(pages: readonly number[]): boolean {
 	return false;
 }
 
-/** The zone has the character now, and makes its sheet of no save any more: only now can one be sent without what was done being counted twice. */
+/** How long all stands still for the server to say what was saved, in milliseconds. It is heard after that too. */
+const STILL = 3000;
+let still: ReturnType<typeof setTimeout> | undefined;
+/** The zone has the character now, and makes its sheet of no save any more: only now can one be sent without what was done being counted twice. The page has the seat, and those before it in this browser see that at once. If the line went before the server said what was saved, that is asked anew. */
 export function joined(slot: number): void {
 	const of = owned()!;
 	const was = known(of)[slot];
-	if (!was?.fresh) return;
-	know(of, slot, { ...was, fresh: false });
-	sends(slot);
+	const first = !!plays && !plays.sure;
+	if (first) {
+		const on = plays!;
+		[on.seated, on.asks] = [true, true];
+		clearTimeout(still);
+		still = setTimeout(() => (on.asks = false), STILL);
+	}
+	if (first || was?.fresh) know(of, slot, { pages: first ? [...new Set([...(was?.pages ?? []), ...plays!.pages])] : (was?.pages ?? null), fresh: false });
+	if (first || was?.fresh) sends(slot);
 }
 
 type Going = Pick<Game, 'feet' | 'led' | 'life' | 'outside' | 'realm' | 'rolls' | 'warren'>;
@@ -401,19 +534,27 @@ function goes(game: Game): Save {
 let notes = () => {};
 /** Saves the game, and returns whether that is done. */
 export function stores(game: Game): boolean {
-	if (kept.ended || lifeOf(game.slot) !== kept.life) return false;
+	if (kept.ended || kept.turns || lifeOf(game.slot) !== kept.life) return false;
 	const theirs = held(game);
 	if (theirs) {
 		notes();
-		if (others(read(game.slot!))) {
-			halts();
+		// Nothing was played yet, and a save would say that there was.
+		if (kept.parts && !plays?.begun) return false;
+		const save = read(game.slot!);
+		if (opens() && strange(save)) return false;
+		if (passed() || others(save)) {
+			if (plays!.seated) halts();
+			else splits(seen(plays!.of)?.[plays!.slot]?.revision ?? 0);
 			return false;
 		}
 	}
 	const save = goes(game);
+	// To make it tells what is no more of what lay there.
+	if (theirs) notes();
 	if (!write(save, game.slot)) return false;
 	kept.here = Date.now();
-	plays?.saved.add(madeAt(save));
+	const { played, told, when } = save;
+	plays?.saved.set(madeAt(save), { played, told, when });
 	sends(game.slot!);
 	return true;
 }
@@ -428,13 +569,18 @@ export function settled(game: Game): boolean {
 
 /** How often the game is saved while it is played; how long after a deed, and at most after the first of many; and how often it is looked what is owed, in milliseconds. */
 const [EVERY, SOON, MOST, NOTES] = [30_000, 3000, 10_000, 1000];
-/** Saves the game as it goes on: `tick` with each frame, and `now` before it is left or waits. An account's is saved then whatever they are at, as the zone has what they did. */
-export function autosave(game: Game): { tick: () => void; now: () => void } {
+/** Saves the game as it goes on: `tick` with each frame, and `now` before it is left or waits. An account's is saved then whatever they are at, as the zone has what they did. `made` is the save the game was made of, if that is known. */
+export function autosave(game: Game, made?: Made): { tick: () => void; now: () => void } {
 	let [from, noted] = [Date.now(), 0];
-	/** What the browser has of what is owed, and when the first and the last deed since the last save were seen. */
-	let [had, last] = ['[]', 0];
+	/** When the first and the last deed since the last save were seen. */
 	let since: [first: number, last: number] | null = null;
-	const taken = new Set([PAGE]);
+	// The zone may have answered for the pages before it by the first look.
+	const begun = held(game) ? tally.owes() : [];
+	const took = new Set(begun.map(called));
+	/** Its own deeds, by when it last put them down there. */
+	let put = new Set<string>();
+	/** What the browser has of what is owed, and the last deed that was seen. */
+	let [had, last] = [JSON.stringify(begun), 0];
 	kept.life = lifeOf(game.slot);
 	marks(game);
 	plays = null;
@@ -443,7 +589,7 @@ export function autosave(game: Game): { tick: () => void; now: () => void } {
 		const [save, was] = [read(slot), known(of)[slot]?.pages];
 		// Where it could not be asked, its sheet may be yet to be made.
 		if (!known(of)[slot]) know(of, slot, { pages: null, fresh: true });
-		plays = { of, slot, from: save ? madeAt(save) : 0, saved: new Set(), pages: new Set([PAGE, ...(was ?? []), ...owing(slot).map(({ page }) => page)]), whole: !!was };
+		plays = { of, slot, from: made ?? save ?? {}, saved: new Map(), pages: new Set([PAGE, ...(was ?? []), ...owing(slot).map(({ page }) => page)]), whole: false, seated: false, asks: false, sure: false, begun: false };
 	}
 	const note = () => {
 		noted = Date.now();
@@ -456,11 +602,16 @@ export function autosave(game: Game): { tick: () => void; now: () => void } {
 		last = done;
 		if (now === had) return;
 		had = now;
-		for (const { page } of owes) taken.add(page);
-		// Another page of the same browser may have its own there.
-		owe(game.slot!, [...owed(game.slot!).filter(([page]) => !taken.has(page)), ...[...taken].map((page): Owed[number] => [page, owes.filter((d) => d.page === page)]).sort(([a], [b]) => +(a === PAGE) - +(b === PAGE))]);
+		const all = owed(game.slot!);
+		const own = owes.filter((d) => d.page === PAGE);
+		const [still, there] = [owes, all.flatMap(([, deeds]) => deeds)].map((some) => new Set(some.map(called)));
+		// Another page may have done more since, or have heard of what this one still owes.
+		const rest = all.filter(([page]) => page !== PAGE).map(([page, deeds]): Owed[number] => [page, deeds.filter((d) => !took.has(called(d)) || still.has(called(d)))]);
+		// While the sheet is fresh all are put down again.
+		if (owe(game.slot!, [...rest, [PAGE, own.filter((d) => !put.has(called(d)) || there.has(called(d)))]])) put = new Set(known(owned()!)[game.slot!]?.fresh ? [] : own.map(called));
 	};
 	notes = note;
+	makes = () => goes(game);
 	const save = () => {
 		// Where there is no room for it, it is not tried again each frame.
 		from = Date.now();
@@ -474,6 +625,7 @@ export function autosave(game: Game): { tick: () => void; now: () => void } {
 		},
 		tick: () => {
 			const now = Date.now();
+			if (plays) plays.begun = true;
 			if (now - noted >= NOTES) note();
 			if (stands(game)) marks(game);
 			const due = now - Math.max(from, kept.here ?? 0) >= EVERY || (since && (now - since[1] >= SOON || now - since[0] >= MOST));
@@ -495,3 +647,4 @@ export function erases(slot: number): void {
 	see(of, slot, { revision: seen(of)?.[slot]?.revision ?? 0, when: null, gone: true });
 	sends(slot);
 }
+

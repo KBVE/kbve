@@ -151,6 +151,8 @@ export interface Lies {
 	drops: Drops;
 	/** What of a save lies where no floor is known yet. */
 	lain?: () => Save['drops'];
+	/** Lays more there, once the floors where it is to lie are known. */
+	relays?: (all: Save['drops']) => void;
 	ground: Footing;
 	/** What blood flies through there and lands on, what of it lies there, and what has come off bodies. */
 	struck: Strikes;
@@ -321,6 +323,8 @@ export async function create(stage: Stage, figures: Figures, stones: Stones, see
 		/** How much blood the dead have been given to drink, by who they are, and the bodies that are no longer to lie there. */
 		fed: new Map<string, number>(),
 		claims: [] as number[],
+		/** What those have on them who are hauled up and stand nowhere yet. */
+		hauled: new Set<Pack>(),
 		kinds,
 		beast: { body: hulk, outline: anatomy(beast.outline.geometry, beast.body.skeleton, SEAMS), inside: surface({ map: dry, smooth: true }) },
 		/** What has become of those that lie in the halls, by the hall. */

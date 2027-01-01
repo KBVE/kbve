@@ -7,7 +7,7 @@ import { GEAR, MADE, inks, leant } from '../gear';
 import { lobsterPage } from '../lobster';
 import { strewn, strews } from '../lying';
 import { crushed, lockOf } from '../lock';
-import { haul, out, pieces, type Drops, type Item } from '../loot';
+import { HANGS, haul, out, pieces, type Drops, type Item } from '../loot';
 import { PHOTO, PORTRAIT, SWORD, TORCH, kind, nameFor, slot, type Ref, type Some } from '../pack';
 import { HUNG } from '../painting';
 import { PRINTS } from '../polaroid';
@@ -138,7 +138,10 @@ export function loot(game: Game): System {
 				stage.scene.add(mesh);
 				shown.set(item, mesh);
 			}
+			const sunk = drops.sunk(item);
 			mesh.position.copy(item.at);
+			mesh.position.y -= sunk * HANGS;
+			mesh.scale.setScalar(1 - sunk);
 			mesh.rotation.y = now * 3 + item.at.x * 5;
 		}
 	};

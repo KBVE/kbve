@@ -2,8 +2,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CREDITS, credits } from './credits';
+import { paper } from './faces.fixture';
 import { LINE, places } from './screens';
 import { words } from './words';
+
+globalThis.document = paper() as Document;
 
 const file = readFileSync(join(import.meta.dirname, '../public/CREDITS.txt'), 'utf8');
 

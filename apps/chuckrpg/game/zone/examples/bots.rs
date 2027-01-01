@@ -1,6 +1,6 @@
 //! Headless players for a load test, each predicting itself as the browser does:
 //!
-//!   cargo run --release -p psx-zone --example bots -- [count] [seconds] [url]
+//!   cargo run --release -p psx-zone --example bots -- [count] [seconds] [url] [spread]
 
 use std::time::{Duration, Instant};
 
@@ -28,9 +28,10 @@ async fn main() -> anyhow::Result<()> {
     let url = args
         .next()
         .unwrap_or_else(|| "ws://127.0.0.1:7211/ws".into());
+    let spread = args.next().is_some_and(|a| a == "spread");
     let until = Instant::now() + Duration::from_secs(seconds);
     let bots: Vec<_> = (0..count)
-        .map(|n| tokio::spawn(bot(n, url.clone(), until)))
+        .map(|n| tokio::spawn(bot(n, url.clone(), until, spread)))
         .collect();
     let mut all = Tally::default();
     for b in bots {
@@ -51,7 +52,18 @@ async fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
-async fn bot(n: u32, url: String, until: Instant) -> anyhow::Result<Tally> {
+/// Places all over the valley, far out of each other's sight.
+const SPREAD: [[f32; 3]; 7] = [
+    [2.0, 1.8, 40.0],
+    [-5.0, 4.0, 114.0],
+    [-60.0, 25.0, -688.0],
+    [-93.0, 27.0, -648.0],
+    [0.0, 3.0, -510.0],
+    [0.0, 3.0, -250.0],
+    [64.0, 61.0, 218.0],
+];
+
+async fn bot(n: u32, url: String, until: Instant, spread: bool) -> anyhow::Result<Tally> {
     let (ws, _) = tokio_tungstenite::connect_async(url).await?;
     let (mut tx, mut rx) = ws.split();
     let mut mind = Predictor::default();
@@ -60,7 +72,16 @@ async fn bot(n: u32, url: String, until: Instant) -> anyhow::Result<Tally> {
         held: "iron-sword".into(),
         ..Default::default()
     };
-    let at = [13.0 - (n % 8) as f32, 0.0, 30.0 + (n / 8) as f32 * 2.0];
+    let at = if spread {
+        let ([x, y, z], k) = (SPREAD[n as usize % SPREAD.len()], (n / 7) as f32);
+        [
+            x + (k * 2.4).sin() * (2.0 + k),
+            y,
+            z + (k * 2.4).cos() * (2.0 + k),
+        ]
+    } else {
+        [13.0 - (n % 8) as f32, 0.0, 30.0 + (n / 8) as f32 * 2.0]
+    };
     let join = mind.join(&format!("bot{n}"), "", at, false, look);
     tx.send(Message::Binary(join.into())).await?;
     let mut clock = tokio::time::interval(Duration::from_secs(1) / 30);

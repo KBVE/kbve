@@ -1,20 +1,22 @@
 //! Browsers' own predictor against a zone over real sockets.
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use futures_util::{SinkExt, StreamExt};
 use kbve_proto::kbve::chuckrpg::v1::{
     ZoneAlly, ZoneAllyLook, ZoneAsk, ZoneBlow, ZoneChange, ZoneClientMessage, ZoneCreatureDoes,
     ZoneCreatureKind, ZoneDeed, ZoneDeedKind, ZoneFoe, ZoneHeap, ZoneLies, ZoneLook, ZoneLoose,
-    ZoneLying, ZoneMark, ZoneMarkKind, ZoneOwn, ZonePlace, ZoneRefusalKind, ZoneSearch, ZoneShelf,
-    ZoneSource, ZoneSourceKind, ZoneStrike, ZoneTable, ZoneTableStands, ZoneTaken, ZoneTrade,
-    ZoneTradeDoes, ZoneVitals, zone_ask, zone_client_message, zone_place, zone_shelf, zone_thing,
+    ZoneLying, ZoneMark, ZoneMarkKind, ZoneOwn, ZonePile, ZonePlace, ZoneRefusalKind, ZoneSearch,
+    ZoneShelf, ZoneSource, ZoneSourceKind, ZoneStrike, ZoneTable, ZoneTableStands, ZoneTaken,
+    ZoneTrade, ZoneTradeDoes, ZoneVitals, zone_ask, zone_client_message, zone_place, zone_shelf,
+    zone_thing,
 };
 use kbve_proto::kbve::common::v1::Vec3F;
 use kbve_proto::kbve::item::v1::HeldItem;
 use prost::Message as _;
 use psx_client::{Hands, Heard, Predictor, Thing};
-use psx_sim::{Input, Ride};
+use psx_sim::dungeon::{APART, SPAN};
+use psx_sim::{Input, Ride, cage};
 use psx_zone::account::Accounts;
 use psx_zone::saves::{Does, Saves};
 use psx_zone::sheet::Sheet;
@@ -1631,12 +1633,16 @@ fn pile(item: &str, count: u32) -> ZoneLoose {
 
 impl Player {
     async fn signed(at: &str, which: usize, page: u32) -> Self {
+        Self::signed_at(at, which, page, ([13.0, 0.0, 40.0], false)).await
+    }
+
+    async fn signed_at(at: &str, which: usize, page: u32, (foot, below): ([f32; 3], bool)) -> Self {
         let (name, claims, by) = SIGNED[which];
         let (mut ws, _) = connect_async(at).await.unwrap();
         let mut mind = Predictor::default();
         mind.plays = (Some(0), page);
         let token = [HEAD, claims, by].join(".");
-        let frame = mind.join(name, &token, [13.0, 0.0, 40.0], false, dressed("rags"));
+        let frame = mind.join(name, &token, foot, below, dressed("rags"));
         ws.send(Message::Binary(frame.into())).await.unwrap();
         let mut p = Self { ws, mind };
         assert!(matches!(p.hear().await, Heard::Welcome(_)));
@@ -1644,6 +1650,23 @@ impl Player {
             p.hear().await;
         }
         p
+    }
+
+    /// Waits until the zone has them at `foot` in the dungeon.
+    async fn stands(&mut self, foot: [f32; 3]) {
+        let within = Instant::now() + Duration::from_secs(10);
+        while self.mind.me().unwrap().foot != foot {
+            assert!(Instant::now() < within, "never at {foot:?}");
+            let input = Input {
+                ride: Some(Ride { foot }),
+                ..Input::default()
+            };
+            let frame = self.mind.input(input, Hands::default()).unwrap();
+            self.send(frame).await;
+            while self.mind.pending() > 0 {
+                self.hear().await;
+            }
+        }
     }
 
     async fn id_of(&mut self, name: &str) -> u32 {
@@ -1782,6 +1805,65 @@ async fn a_zone_that_stops_as_two_agree_leaves_all_of_it_or_none() {
     std::fs::remove_file(path).unwrap();
 }
 
+/// Their pages are the same ones before and after, as those of a paused game are.
+#[tokio::test]
+async fn a_table_is_not_there_after_a_restart_and_a_trade_is_struck_for_both_or_none() {
+    for (n, says) in ["open", "half", "agreed", "struck"].into_iter().enumerate() {
+        let (path, zone) = trades(&format!("trade-restart-{n}")).await;
+        let saves = Saves::open(&path).unwrap();
+        let was = purses(&saves);
+        let swapped =
+            |[ann, bob]: [[u32; 2]; 2]| [[ann[0] - 10, ann[1] + 2], [bob[0] + 10, bob[1] - 2]];
+        let mut ann = Player::signed(&zone.ws, 0, 7).await;
+        let mut bob = Player::signed(&zone.ws, 1, 8).await;
+        let table = sits(&mut ann, &mut bob).await;
+        if says != "open" {
+            ann.trade(ZoneTradeDoes::Agree, 0, &[], table).await;
+            bob.table(|t| t.they_agreed).await;
+        }
+        if n > 1 {
+            bob.trade(ZoneTradeDoes::Agree, 0, &[], table).await;
+        }
+        match says {
+            "agreed" => drop(ann.table(|t| t.agreed && t.they_agreed).await),
+            "struck" => drop(ann.table(|t| t.stands() == ZoneTableStands::Done).await),
+            _ => {}
+        }
+        zone.stop.send(()).unwrap();
+        zone.ends.await.unwrap().unwrap();
+        let kept = purses(&saves);
+        let done = kept == swapped(was);
+        assert!(done || kept == was, "{says}: {was:?} {kept:?}");
+        assert!(says == "agreed" || done == (says == "struck"), "{says}");
+
+        let zone = keeps_for(&path, Some(accounts().await)).await;
+        let mut ann = Player::signed(&zone.ws, 0, 7).await;
+        let mut bob = Player::signed(&zone.ws, 1, 8).await;
+        for (p, kept) in [&mut ann, &mut bob].into_iter().zip(kept) {
+            let own = p.own(|o| o.sheet.is_some()).await;
+            assert_eq!(wired_coins(&own), kept[0], "{says}");
+            let deals = own.sheet.unwrap().deals.into_iter().map(|d| d.table);
+            let due: &[u32] = if done { &[table] } else { &[] };
+            assert_eq!(deals.collect::<Vec<_>>(), due, "{says}");
+        }
+        // A yes that is said again is to no table.
+        ann.trade(ZoneTradeDoes::Agree, 0, &[], table).await;
+        bob.trade(ZoneTradeDoes::Agree, 0, &[], table).await;
+        let next = sits(&mut ann, &mut bob).await;
+        assert_ne!(next, table, "{says}");
+        assert_eq!(purses(&saves), kept, "{says}");
+        ann.trade(ZoneTradeDoes::Agree, 0, &[], next).await;
+        bob.trade(ZoneTradeDoes::Agree, 0, &[], next).await;
+        for p in [&mut ann, &mut bob] {
+            p.table(|t| t.stands() == ZoneTableStands::Done).await;
+        }
+        assert_eq!(purses(&saves), swapped(kept), "{says}");
+        zone.stop.send(()).unwrap();
+        zone.ends.await.unwrap().unwrap();
+        std::fs::remove_file(path).unwrap();
+    }
+}
+
 #[tokio::test]
 async fn one_who_joins_in_another_tab_or_leaves_is_at_no_table() {
     let (path, zone) = trades("trade-tabs").await;
@@ -1798,6 +1880,59 @@ async fn one_who_joins_in_another_tab_or_leaves_is_at_no_table() {
     sits(&mut ann, &mut bob).await;
     ann.ws.close(None).await.unwrap();
     bob.table(|t| t.stands() == ZoneTableStands::Ended).await;
+    assert_eq!(purses(&saves), was);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[tokio::test]
+async fn a_table_ends_with_nothing_given_as_one_walks_off_or_takes_the_stairs_or_the_lift() {
+    let (path, zone) = trades("trade-off").await;
+    let saves = Saves::open(&path).unwrap();
+    let was = purses(&saves);
+    let floor = SPAN * APART;
+    let green = ([0.0; 3], [2.0, 0.0, 0.0]);
+    let [x, z] = cage::MIDDLE;
+    let lift = ([x, 0.0, z], [x, 0.0, z + 1.0]);
+    let mut ann = Player::signed_at(&zone.ws, 0, 7, (green.0, true)).await;
+    let mut bob = Player::signed_at(&zone.ws, 1, 8, (green.1, true)).await;
+    // Where both are, where he goes, and whether she has him in full there.
+    for ((hers, his), to, whole) in [
+        (green, [120.0, 0.0, 0.0], true),
+        (green, [135.0, 0.0, 0.0], true),
+        (green, [136.0, 0.0, 0.0], false),
+        (green, [2.0 + floor, 0.0, 0.0], false),
+        (lift, [x + floor, 0.0, z + 1.0], true),
+    ] {
+        ann.stands(hers).await;
+        bob.stands(his).await;
+        let table = sits(&mut ann, &mut bob).await;
+        ann.trade(ZoneTradeDoes::Agree, 0, &[], table).await;
+        bob.table(|t| t.they_agreed).await;
+        bob.stands(to).await;
+        for p in [&mut ann, &mut bob] {
+            p.table(|t| t.stands() == ZoneTableStands::Ended).await;
+        }
+        bob.trade(ZoneTradeDoes::Agree, 0, &[], table).await;
+        let [tx, ty, tz] = to;
+        let there = Some(Vec3F {
+            x: tx,
+            y: ty,
+            z: tz,
+        });
+        while ann.mind.others()[0].foot != there {
+            ann.hear().await;
+        }
+        assert_eq!(ann.mind.others()[0].pose.is_some(), whole, "{to:?}");
+        let him = ann.id_of("bob").await;
+        ann.mind.table = None;
+        ann.trade(ZoneTradeDoes::Ask, him, &[], 0).await;
+        let no = ann.table(|_| true).await;
+        assert_eq!((no.stands(), no.player), (ZoneTableStands::Ended, him));
+        // One who says nothing for long is let go of.
+        ann.walk(0.0, 1, Hands::default()).await;
+    }
+    zone.stop.send(()).unwrap();
+    zone.ends.await.unwrap().unwrap();
     assert_eq!(purses(&saves), was);
     std::fs::remove_file(path).unwrap();
 }
@@ -1927,5 +2062,292 @@ async fn who_an_altar_takes_out_is_gone_below_stands_by_the_barrow_and_has_paid_
             break;
         }
     }
+    std::fs::remove_file(path).unwrap();
+}
+
+#[tokio::test]
+async fn a_page_that_gave_up_its_seat_saves_no_more() {
+    let path = file("passed");
+    let zone = keeps(&path).await;
+    let saves = Saves::open(&path).unwrap();
+    saves.put("anyone", 0, 0, Does::Save("{}")).unwrap();
+    let web = reqwest::Client::new();
+    let put = async |page: u32, seen: u32| {
+        let one = format!("{}/saves/0?revision={seen}&page={page}", zone.web);
+        let told = web.put(one).body("{}").send().await.unwrap();
+        (told.status().as_u16(), told.text().await.unwrap())
+    };
+    let _ann = Player::plays(&zone.ws, 0, 7).await;
+    assert_eq!(put(7, 1).await, (200, r#"{"revision":2}"#.into()));
+    let _again = Player::plays(&zone.ws, 0, 8).await;
+    assert_eq!(put(7, 2).await, (409, r#"{"revision":2}"#.into()));
+    assert_eq!(put(8, 2).await, (200, r#"{"revision":3}"#.into()));
+    assert_eq!(put(7, 2).await, (409, r#"{"revision":3}"#.into()));
+    std::fs::remove_file(path).unwrap();
+}
+
+/// How long a page is without a seat as one release gives way to the next: the new zone is there before the old one is told to stop.
+#[tokio::test]
+async fn a_page_is_soon_seated_at_the_zone_that_takes_over() {
+    let path = file("over");
+    let (old, new) = (keeps(&path).await, keeps(&path).await);
+    let mut ann = Player::plays(&old.ws, 0, 7).await;
+    let mut all = Vec::new();
+    for seq in 1..=20 {
+        ann.send(deed(0, seq, 1)).await;
+    }
+    ann.own(|o| o.ack == 20).await;
+    let stopped = Instant::now();
+    let mut last = stopped;
+    old.stop.send(()).unwrap();
+    while let Some(Ok(Message::Binary(_))) = ann.ws.next().await {
+        last = Instant::now();
+    }
+    let closed = Instant::now();
+    all.push(("the last word after the stop", last - stopped));
+    all.push(("from that to the close", closed - last));
+    let mut ann = Player::plays(&new.ws, 0, 7).await;
+    all.push(("from the close to the seat", closed.elapsed()));
+    let own = ann.own(|o| o.sheet.is_some()).await;
+    all.push(("from the close to the sheet", closed.elapsed()));
+    assert_eq!((own.page, own.ack), (7, 20));
+    println!("{all:?}");
+    assert!(stopped.elapsed() < Duration::from_secs(3), "{all:?}");
+    old.ends.await.unwrap().unwrap();
+    std::fs::remove_file(path).unwrap();
+}
+
+/// One whose page says nothing any more, though the zone still tells it all.
+#[tokio::test]
+async fn one_whose_line_dies_loses_nothing_until_the_zone_lets_go_of_them() {
+    let path = file("silent");
+    let zone = keeps(&path).await;
+    let by_the_den = ([16.0, 0.0, -53.0], false);
+    let mut ann = Player::join_as(&zone.ws, "ann", "blue-dress", by_the_den, (Some(0), 7)).await;
+    ann.send(deed(0, 1, 5)).await;
+    let vitals = ZoneVitals {
+        health: 31.0,
+        energy: 4.0,
+        mana: 5.0,
+    };
+    ann.send(said(zone_client_message::Message::Vitals(vitals)))
+        .await;
+    ann.own(|o| o.kept == 1).await;
+    let was = on_disk(&path);
+    let silent = Instant::now();
+    let mut harm = 0.0;
+    while let Ok(Some(Ok(Message::Binary(b)))) =
+        tokio::time::timeout(Duration::from_secs(20), ann.ws.next()).await
+    {
+        ann.mind.hear(&b);
+        harm += ann.mind.bites().iter().map(|b| b.harm).sum::<f32>();
+    }
+    let lasts = silent.elapsed().as_secs();
+    assert!((10..18).contains(&lasts), "let go of after {lasts} s");
+    assert!(harm > 0.0, "the wolves were at them");
+    zone.stop.send(()).unwrap();
+    zone.ends.await.unwrap().unwrap();
+    let now = on_disk(&path);
+    assert_eq!(now.have, was.have);
+    assert_eq!(now.vitals.unwrap().health, 31.0);
+    assert_eq!(now.ack(7), 1);
+    std::fs::remove_file(path).unwrap();
+}
+
+/// Both have given and got, or neither has, however soon after her yes she is cut off.
+#[tokio::test]
+async fn a_trade_cut_off_halfway_is_whole_for_both_or_none() {
+    for (n, ms) in [0, 10, 40, 80, 200, 600].into_iter().enumerate() {
+        let (path, zone) = trades(&format!("trade-cut-{n}")).await;
+        let saves = Saves::open(&path).unwrap();
+        let was = purses(&saves);
+        let mut ann = Player::signed(&zone.ws, 0, 7).await;
+        let mut bob = Player::signed(&zone.ws, 1, 8).await;
+        let table = sits(&mut ann, &mut bob).await;
+        bob.trade(ZoneTradeDoes::Agree, 0, &[], table).await;
+        ann.trade(ZoneTradeDoes::Agree, 0, &[], table).await;
+        tokio::time::sleep(Duration::from_millis(ms)).await;
+        drop(ann);
+        let over =
+            |t: &ZoneTable| matches!(t.stands(), ZoneTableStands::Done | ZoneTableStands::Ended);
+        let told = bob.table(over).await.stands();
+        zone.stop.send(()).unwrap();
+        zone.ends.await.unwrap().unwrap();
+        let mut due = was;
+        if told == ZoneTableStands::Done {
+            due[0] = [was[0][0] - 10, was[0][1] + 2];
+            due[1] = [was[1][0] + 10, was[1][1] - 2];
+        }
+        println!("cut off after {ms} ms: {told:?}");
+        assert_eq!(purses(&saves), due, "cut off after {ms} ms: {told:?}");
+        std::fs::remove_file(path).unwrap();
+    }
+}
+
+#[tokio::test]
+async fn a_table_at_which_one_has_gone_silent_ends_with_nothing_given() {
+    let (path, zone) = trades("trade-silent").await;
+    let saves = Saves::open(&path).unwrap();
+    let was = purses(&saves);
+    let ann_joined = Instant::now();
+    let mut ann = Player::signed(&zone.ws, 0, 7).await;
+    let mut bob = Player::signed(&zone.ws, 1, 8).await;
+    let table = sits(&mut ann, &mut bob).await;
+    bob.trade(ZoneTradeDoes::Agree, 0, &[], table).await;
+    bob.table(|t| t.agreed).await;
+    // His page goes on beside her, and hers neither says anything nor hangs up.
+    let mut yaw = 1.0;
+    let ended = loop {
+        bob.walk(yaw, 5, Hands::default()).await;
+        yaw += std::f32::consts::PI;
+        let stands = bob.mind.table.as_ref().unwrap().stands();
+        if stands != ZoneTableStands::Open || ann_joined.elapsed() > Duration::from_secs(25) {
+            break stands;
+        }
+    };
+    assert_eq!(ended, ZoneTableStands::Ended);
+    let lasts = ann_joined.elapsed().as_secs();
+    assert!(lasts >= 14, "by her silence, not after {lasts} s");
+    zone.stop.send(()).unwrap();
+    zone.ends.await.unwrap().unwrap();
+    assert_eq!(purses(&saves), was);
+    drop(ann);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[tokio::test]
+async fn what_a_page_did_that_had_lost_its_seat_is_weighed_once_from_a_later_one() {
+    let path = file("late-deeds");
+    let zone = keeps(&path).await;
+    let had = coins(&on_disk(&path));
+    let mut one = Player::plays(&zone.ws, 0, 7).await;
+    one.send(deed(0, 1, 5)).await;
+    one.own(|o| o.kept == 1).await;
+    let mut two = Player::plays(&zone.ws, 0, 8).await;
+    // It is told nothing of these, and has them still. The zone may have hung up on it already.
+    for late in [deed(0, 2, 40), deed(0, 3, -60)] {
+        let _ = one.ws.send(Message::Binary(late.into())).await;
+    }
+    two.send(deed(0, 1, 2)).await;
+    two.own(|o| (o.page, o.kept) == (8, 1)).await;
+    assert_eq!(on_disk(&path).ack(7), 1);
+
+    for page in [9, 10] {
+        let mut on = Player::plays(&zone.ws, 0, page).await;
+        for (seq, coins) in [(1, 5), (2, 40), (3, -60)] {
+            on.send(deed(7, seq, coins)).await;
+        }
+        let own = on.own(|o| (o.page, o.kept) == (7, 3)).await;
+        assert!(own.refused.is_empty());
+        assert_eq!(coins(&on_disk(&path)), had + 5 + 2 + 40 - 60);
+    }
+    std::fs::remove_file(path).unwrap();
+}
+
+/// A deed that does so much with bread, on a pile of that page where one is given.
+fn bread(seq: u32, kind: ZoneDeedKind, by: i32, pile: Option<u32>) -> Vec<u8> {
+    let item = HeldItem {
+        item_ref: "bread".into(),
+        count: by.unsigned_abs(),
+        ..Default::default()
+    };
+    let items = vec![ZoneLoose {
+        item: Some(item),
+        ..Default::default()
+    }];
+    let pile = pile.map(|page| ZonePile {
+        page,
+        number: 1,
+        items,
+    });
+    said(zone_client_message::Message::Deed(ZoneDeed {
+        seq,
+        kind: kind.into(),
+        changes: vec![ZoneChange {
+            r#ref: "bread".into(),
+            by,
+        }],
+        piles: pile.into_iter().collect(),
+        ..Default::default()
+    }))
+}
+
+#[tokio::test]
+async fn a_pile_taken_up_by_one_page_is_not_had_again_by_the_next() {
+    let path = file("pile");
+    let zone = keeps(&path).await;
+    let mut ann = Player::plays(&zone.ws, 0, 7).await;
+    ann.send(bread(1, ZoneDeedKind::Found, 3, None)).await;
+    ann.send(bread(2, ZoneDeedKind::Laid, -3, Some(7))).await;
+    ann.own(|o| o.kept == 2).await;
+    drop(ann);
+    let ends = |zone: Zone| async {
+        zone.stop.send(()).unwrap();
+        zone.ends.await.unwrap().unwrap();
+    };
+    ends(zone).await;
+    let mut had = vec![];
+    for page in 8..=11 {
+        let zone = keeps(&path).await;
+        let mut ann = Player::plays(&zone.ws, 0, page).await;
+        let first = ann.own(|o| o.page == page && o.sheet.is_some()).await;
+        let piles = first.sheet.unwrap().piles;
+        assert_eq!(piles.len(), usize::from(page == 8));
+        ann.send(bread(1, ZoneDeedKind::Found, 3, Some(7))).await;
+        let own = ann.own(|o| o.page == page && o.ack == 1).await;
+        assert_eq!(own.refused.len(), usize::from(page > 8));
+        ann.own(|o| o.page == page && o.kept == 1).await;
+        drop(ann);
+        ends(zone).await;
+        had.push(on_disk(&path).have["bread"]);
+    }
+    assert_eq!(had, [3, 3, 3, 3]);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[tokio::test]
+async fn a_second_page_does_not_have_what_the_first_took_up_a_moment_before() {
+    let path = file("pile-seat");
+    let zone = keeps(&path).await;
+    let mut ann = Player::plays(&zone.ws, 0, 7).await;
+    ann.send(bread(1, ZoneDeedKind::Found, 3, None)).await;
+    ann.send(bread(2, ZoneDeedKind::Laid, -3, Some(7))).await;
+    ann.send(bread(3, ZoneDeedKind::Found, 2, Some(7))).await;
+    ann.own(|o| o.ack == 3).await;
+    let mut late = Player::plays(&zone.ws, 0, 8).await;
+    let sheet = late.own(|o| o.page == 8 && o.sheet.is_some()).await.sheet;
+    let left: Vec<_> = (sheet.unwrap().piles.iter())
+        .map(|p| p.items[0].item.as_ref().unwrap().count)
+        .collect();
+    assert_eq!(left, [1]);
+    late.send(bread(1, ZoneDeedKind::Found, 3, Some(7))).await;
+    let own = late.own(|o| o.page == 8 && o.ack == 1).await;
+    assert_eq!(own.refused, [1]);
+    late.send(bread(2, ZoneDeedKind::Found, 1, Some(7))).await;
+    late.own(|o| o.page == 8 && o.kept == 2).await;
+    assert_eq!(on_disk(&path).have["bread"], 3);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[tokio::test]
+async fn a_named_pile_that_was_taken_up_is_not_counted_as_found_again() {
+    let path = file("again");
+    let zone = keeps(&path).await;
+    let mut ann = Player::plays(&zone.ws, 0, 7).await;
+    ann.send(bread(1, ZoneDeedKind::Found, 3, None)).await;
+    ann.send(bread(2, ZoneDeedKind::Laid, -3, Some(7))).await;
+    ann.send(bread(3, ZoneDeedKind::Found, 3, Some(7))).await;
+    ann.own(|o| o.ack == 3).await;
+    for page in [8, 9] {
+        let mut next = Player::plays(&zone.ws, 0, page).await;
+        next.send(bread(1, ZoneDeedKind::Found, 3, Some(7))).await;
+        next.send(bread(2, ZoneDeedKind::Used, -1, None)).await;
+        next.own(|o| o.page == page && o.ack == 2).await;
+    }
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    let told = reqwest::get(format!("{}/metrics", zone.web)).await.unwrap();
+    let told = told.text().await.unwrap();
+    assert!(told.contains("\npsx_zone_found_again_total 0\n"), "{told}");
+    assert!(told.contains("\npsx_zone_found_worth_total "), "{told}");
     std::fs::remove_file(path).unwrap();
 }

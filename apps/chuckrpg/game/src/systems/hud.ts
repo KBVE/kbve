@@ -84,6 +84,11 @@ const effects = (ref: string): string[] => [
 ];
 const parts = (foe: Foe): Parts => Object.fromEntries(foe.limbs.map((l) => [l.name, l.hurt]));
 
+type News = { text: string; left: number }[];
+/** What is still to be read after `dt`. That the server does not answer is not, once it is `back`. */
+export const unread = (news: News, dt: number, back: boolean): News =>
+	news.map((n) => ({ ...n, left: n.left - dt })).filter((n) => n.left > 0 && !(back && n.text === words('news.only_here')));
+
 /** Tells the player how they and those about them fare. */
 export function hud(game: Game, draw: Draw): System {
 	const { feet, guard, hands, life, me, pack, stage, warren } = game;
@@ -219,7 +224,8 @@ export function hud(game: Game, draw: Draw): System {
 	}
 
 	/** What has been found, until it has been read: nobody reads it before they play. */
-	let news: { text: string; left: number }[] = [];
+	let news: News = [];
+	let parted = false;
 
 	function menu(): View['menu'] {
 		if (!game.menu) return null;
@@ -302,7 +308,8 @@ export function hud(game: Game, draw: Draw): System {
 	const allyName = (e: number) => (woken(e) ? words('names.thrall') : RISEN.has(Enemy[e]) ? words('names.risen') : calledBy(home(e)));
 
 	function view(dt: number): View {
-		news = [...news.map((n) => ({ ...n, left: n.left - (game.awake ? dt : 0) })).filter((n) => n.left > 0), ...pack.news.splice(0).map((text) => ({ text, left: 3 }))].slice(-5);
+		news = [...unread(news, game.awake ? dt : 0, parted && !kept.parts), ...pack.news.splice(0).map((text) => ({ text, left: 3 }))].slice(-5);
+		parted = !!kept.parts;
 		const away = game.realm.in;
 		const on = (game.sights = away ? null : aimed());
 		if (on !== null) target = { of: Struck[on] ?? Enemy[on], e: on, since: 0 };
@@ -324,7 +331,7 @@ export function hud(game: Game, draw: Draw): System {
 			coin: pack.count('coin'),
 			spell: { of: game.spell, cost: COSTS[game.spell], can: game.mana.now >= COSTS[game.spell] && !game.rests[game.spell] && (game.spell !== 'enrage' || game.rage.full), rests: Math.ceil(game.rests[game.spell] ?? 0) },
 			potion: pack.count('potion') + pack.count('vitality-potion'),
-			news: [...news.map((n) => n.text), ...(kept.stale ? [words('online.old')] : kept.lacks ? [words('online.missing')] : [])],
+			news: [...news.map((n) => n.text), ...(kept.lacks ? [words('online.missing')] : [])],
 			menu: menu(),
 			book: book(game),
 			pointer: pointer(),

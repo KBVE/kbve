@@ -7,8 +7,8 @@ import { act, click, drop, drink, halve, lay, point, takeAll, toggle } from '../
 import { cursor } from '../pointers';
 import { FOV } from '../stage';
 import { entry, type Game } from '../game';
-import { held, kept, sent, sync, type autosave } from '../roster';
-import { controls, halted, leaving, outdated, parting, paused, spot, type Screen } from '../screens';
+import { chooses, held, kept, pends, sent, sync, type autosave } from '../roster';
+import { controls, halted, leaving, parted, parting, paused, spot, type Screen } from '../screens';
 import { change, preferences, settings, turns } from '../settings';
 import { saddlebag, tack } from '../saddle';
 import { hold, stands } from '../title';
@@ -70,7 +70,34 @@ export function input(game: Game, saving: ReturnType<typeof autosave>): void {
 		document.exitPointerLock();
 		game.rest.show(screen);
 	};
-	let [stopped, asked] = [false, false];
+	let stopped = false;
+	/** Whether a screen is there that says why the game stands still, and whether it was played before that, with the pointer or without. */
+	let stood: { awake: boolean; held: boolean } | null = null;
+	/** Has the player told once it takes longer than a moment, and go on where they were when it is over. */
+	const parts = () => {
+		const { parts: why } = kept;
+		if (why === 'blink') {
+			saving.now();
+			return stills();
+		}
+		if (why) {
+			if (!stood) {
+				stood = { awake: game.awake, held: document.pointerLockElement === canvas };
+				saving.now();
+				chat.typing = null;
+				game.map = game.book = null;
+				game.awake = false;
+				stills();
+			}
+			return game.rest.show(parted(why));
+		}
+		if (!stood) return;
+		// Whoever has let go of the pointer meanwhile takes it again by a click.
+		game.awake = stood.awake && (!stood.held || document.pointerLockElement === canvas);
+		stood = null;
+		if (!game.awake) game.rest.show(waits());
+	};
+	let was: typeof kept.parts = null;
 	kept.changed = () => {
 		if (kept.halted) {
 			game.menu = null;
@@ -78,9 +105,9 @@ export function input(game: Game, saving: ReturnType<typeof autosave>): void {
 			stopped = true;
 			return;
 		}
-		if (kept.stale && !asked) {
-			asked = true;
-			return breaks(outdated());
+		if (kept.parts !== was) {
+			was = kept.parts;
+			return parts();
 		}
 		if (!game.awake && game.rest.screen.rows[0]?.does === 'resume') game.rest.show(waits(), game.rest.on);
 	};
@@ -97,7 +124,7 @@ export function input(game: Game, saving: ReturnType<typeof autosave>): void {
 			game.rest.show(preferences(settings, held(game)), game.rest.on);
 		}
 		if (what === 'leave') game.rest.show(leaving());
-		if (what === 'back') game.rest.show(waits());
+		if (what === 'back') game.rest.show(stood && was && was !== 'blink' ? parted(was) : waits());
 		if (what === 'part' && held(game)) {
 			// The character is the account's, and is not played without it.
 			chat.stop();
@@ -132,12 +159,17 @@ export function input(game: Game, saving: ReturnType<typeof autosave>): void {
 				() => game.rest.show(halted(kept.halted!, words('title.unreached'))),
 			);
 		}
+		if (what === 'mine' || what === 'theirs') {
+			game.rest.show({ heading: words('title.fetching'), rows: [] });
+			void chooses(what === 'mine').then(kept.again, () => game.rest.show(halted('both', words('title.unreached'))));
+		}
 		if (what === 'resume') {
 			game.awake = true;
 			hold(canvas);
 		}
 	};
 	addEventListener('keydown', (e) => {
+		if (game.awake && pends()) return void (/^(Arrow|Tab|Space)/.test(e.code) && e.preventDefault());
 		if (!game.awake) {
 			if (/^(Arrow|Tab|Space)/.test(e.code)) e.preventDefault();
 			return void (e.repeat || rest(game.rest.key(e.code)));
@@ -291,7 +323,7 @@ export function input(game: Game, saving: ReturnType<typeof autosave>): void {
 	});
 	addEventListener('contextmenu', (e) => e.preventDefault());
 	document.addEventListener('pointerlockchange', () => {
-		if (document.pointerLockElement === canvas) game.awake = !kept.halted;
+		if (document.pointerLockElement === canvas) game.awake = !kept.halted && !stood;
 		else {
 			keys.clear();
 			looses();
@@ -301,7 +333,7 @@ export function input(game: Game, saving: ReturnType<typeof autosave>): void {
 	});
 	canvas.addEventListener('mousedown', (e) => {
 		if (!game.awake && document.pointerLockElement !== canvas) return void (e.button === 0 && rest(game.rest.click(...spot(e, canvas))));
-		if (kept.halted) return;
+		if (kept.halted || pends()) return;
 		if (document.pointerLockElement !== canvas) return hold(canvas);
 		game.awake = true;
 		if (game.map) return void (e.button === 0 && pin(game));
@@ -361,6 +393,7 @@ export function input(game: Game, saving: ReturnType<typeof autosave>): void {
 	addEventListener(
 		'wheel',
 		(e) => {
+			if (pends()) return;
 			if (game.map) nearer(game.map, Math.exp(-Math.sign(e.deltaY) * 0.15));
 			else if (game.flies && !game.menu) game.string = Math.min(STRINGS[1], Math.max(STRINGS[0], game.string * Math.exp(-Math.sign(e.deltaY) * 0.08)));
 			else if (idle()) {
@@ -374,7 +407,7 @@ export function input(game: Game, saving: ReturnType<typeof autosave>): void {
 	);
 	addEventListener('pointermove', (e) => {
 		if (!game.awake && document.pointerLockElement !== canvas) canvas.style.cursor = cursor(game.rest.point(...spot(e, canvas)) ? 'click' : 'normal');
-		if (document.pointerLockElement !== canvas) return;
+		if (document.pointerLockElement !== canvas || pends()) return;
 		const dots = canvas.width / canvas.clientWidth;
 		const [x, y] = moved(e);
 		if (game.map) return pan(game.map, x * dots, y * dots);

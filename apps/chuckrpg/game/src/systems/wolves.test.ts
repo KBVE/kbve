@@ -2,12 +2,15 @@ import { createWorld } from 'bitecs';
 import { BufferGeometry, Material, Object3D, PerspectiveCamera, Scene, SkinnedMesh, Skeleton, Texture, Vector3 } from 'three';
 import { expect, it, vi } from 'vitest';
 import { DENS } from '../den';
-import { Struck, type Game } from '../game';
+import { Carries, Struck, type Game } from '../game';
 import type { Led } from '../online/herd';
 import { ground } from '../valley';
 import { Wolf } from '../wolf';
 import { rig } from '../rig.fixture';
-import { wolves } from './wolves';
+import { CELL, act, layout, takeAll, toggle } from '../menu';
+import { Drops } from '../loot';
+import { Pack } from '../pack';
+import { pelt, ruins, skins, wolves } from './wolves';
 
 const model = await rig('wolf');
 vi.mock('three/addons/loaders/GLTFLoader.js', () => ({
@@ -93,4 +96,63 @@ it('leaves a dead wolf and what came off it lying when the zone no longer tells 
 	steps();
 	expect(there()).toEqual([]);
 	expect(pieces.size).toBe(0);
+});
+
+const wide = () => new Pack({ grids: { pack: { width: 10, height: 10, placed: [] } }, worn: { by_slot: {} } });
+/** A page with one dead wolf, and what the player does with its bag open. */
+async function skinned() {
+	const { all, game, steps, there } = await valley();
+	const drops = new Drops({ ground: () => 0 } as never);
+	Object.assign(game.lies.valley, { drops });
+	Object.assign(game.stage, { canvas: { width: 640, height: 480 } });
+	Object.assign(game, { pack: wide(), menu: null, life: { dead: null, bolster: () => {} } });
+	all.set(2, led('die', 1));
+	steps();
+	const wolf = there().find((w) => w.fallen)!;
+	const e = Struck.indexOf(wolf);
+	/** Gives the first thing in the pack, as a click on it does. */
+	const puts = () => {
+		const { grid } = layout(640, 480, game.pack.grid, game.menu!.with!.pack.grid);
+		const { x, y } = game.pack.grid.placed[0];
+		Object.assign(game.menu!, { x: grid.x + (x + 0.5) * CELL, y: grid.y + (y + 0.5) * CELL });
+		act(game);
+	};
+	const goes = { 'the player goes far off': () => (all.clear(), (game.feet.x += 230), steps()), 'another gets it up': () => void game.wolves!.takes(wolf) };
+	return { drops, e, game, goes, puts };
+}
+const WAYS = ['the player goes far off', 'another gets it up'] as const;
+
+it.each(WAYS)('has a pelt that was taken off a wolf and put back lie there when the wolf goes, as %s', async (way) => {
+	const { drops, e, game, goes, puts } = await skinned();
+	skins(game, e);
+	const had = Carries[e].count('wolf-pelt');
+	expect(had).toBeGreaterThan(0);
+	takeAll(game);
+	expect(Carries[e].grid.placed).toEqual([]);
+	const all = game.pack.grid.placed.length;
+	while (game.pack.grid.placed.length) puts();
+	toggle(game);
+	expect(Carries[e].grid.placed.length).toBe(all);
+	goes[way]();
+	expect(drops.items.filter(({ ref }) => ref === 'wolf-pelt').length).toBe(had);
+	expect(Carries[e]).toBeUndefined();
+});
+
+it.each(WAYS)('lays nothing down that is the wolf’s own, and shuts its bag, as %s', async (way) => {
+	const { drops, e, game, goes } = await skinned();
+	skins(game, e);
+	goes[way]();
+	expect([game.menu, drops.items]).toEqual([null, []]);
+});
+
+it('has a pelt of the player’s own lie there where the wolf’s was spoiled', async () => {
+	const { drops, e, game, goes, puts } = await skinned();
+	ruins(game, e);
+	expect(pelt(game, e).count('wolf-pelt')).toBe(0);
+	game.pack.add('wolf-pelt');
+	skins(game, e);
+	puts();
+	toggle(game);
+	goes['the player goes far off']();
+	expect(drops.items.map(({ ref }) => ref)).toEqual(['wolf-pelt']);
 });

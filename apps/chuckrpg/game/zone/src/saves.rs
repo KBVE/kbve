@@ -15,7 +15,7 @@ use rusqlite::{
 };
 use serde_json::value::RawValue;
 
-use crate::heaps::{Found, GRACE_MS, Heap, Loose, Shift};
+use crate::heaps::{FOREVER, Found, GRACE_MS, Heap, Loose, STAYS, Shift};
 use crate::sheet::{Filling, Sheet};
 use crate::sources::{BLOWS, Counts, Filed, Own, Renewal, Source, Take};
 use crate::things::{How, Lies, Shelved, Spot};
@@ -614,8 +614,7 @@ impl Saves {
         tx.execute("DELETE FROM taken WHERE full_ms <= ?1", [ms])?;
         tx.execute(FULL_SHELVES, [ms])?;
         let past = ms - GRACE_MS;
-        tx.execute(OLD_LOOSE, [past])?;
-        tx.execute("DELETE FROM heap WHERE until_ms <= ?1", [past])?;
+        clears(&tx, past)?;
         let mut wrote = Vec::with_capacity(all.len());
         for (group, sheets) in all.iter().zip(&sheets) {
             wrote.push(write_together(&mut tx, group, sheets, ms)?);
@@ -816,8 +815,23 @@ fn spots(db: &Connection, all: &[Shelved]) -> anyhow::Result<Vec<Spot>> {
         .collect()
 }
 
-const OLD_LOOSE: &str =
-    "DELETE FROM loose WHERE heap IN (SELECT id FROM heap WHERE until_ms <= ?1)";
+/// As `Heaps::clears` has it of all that lay there too long, one after the other.
+fn clears(db: &Connection, past: i64) -> anyhow::Result<()> {
+    let [deed, ring] = STAYS;
+    db.prepare_cached(
+        "DELETE FROM loose WHERE item NOT IN (?2, ?3)
+         AND heap IN (SELECT id FROM heap WHERE until_ms <= ?1)",
+    )?
+    .execute(params![past, deed, ring])?;
+    db.prepare_cached(
+        "DELETE FROM heap WHERE until_ms <= ?1
+         AND NOT EXISTS (SELECT 1 FROM loose WHERE heap = id)",
+    )?
+    .execute([past])?;
+    db.prepare_cached("UPDATE heap SET until_ms = ?2 WHERE until_ms <= ?1")?
+        .execute([past, FOREVER])?;
+    Ok(())
+}
 
 /// Writes what was done to the ground, unless there is not as much there any more.
 fn shifts(db: &Connection, shift: &Shift) -> anyhow::Result<bool> {
@@ -902,9 +916,11 @@ fn heaps(db: &Connection, only: Option<u64>, now: i64) -> anyhow::Result<Vec<Hea
         "SELECT id, account, slot, page, seq, x, y, z, below, until_ms,
             number, item, count, wear, tier, of_ref, print, sigil, young
          FROM heap JOIN loose ON heap = id
-         WHERE until_ms > ?1 AND (?2 IS NULL OR id = ?2) ORDER BY id, number",
+         WHERE (until_ms > ?1 OR item IN (?3, ?4)) AND (?2 IS NULL OR id = ?2)
+         ORDER BY id, number",
     )?;
-    let mut rows = each.query(params![now, only.map(|id| id as i64)])?;
+    let [deed, ring] = STAYS;
+    let mut rows = each.query(params![now, only.map(|id| id as i64), deed, ring])?;
     let mut all: Vec<Heap> = Vec::new();
     while let Some(r) = rows.next()? {
         let id = r.get::<_, i64>(0)? as u64;
@@ -1058,13 +1074,16 @@ impl Said {
     }
 }
 
-/// A sheet, less what need not be told of as the save has it.
+/// A sheet, less what need not be told of as the save has it, and with what the save calls the piles if it has yet to know.
 fn saved(mut sheet: Sheet, save: &str) -> (Sheet, Said) {
     let said = Said::of(save);
     if let Some(told) = said.told {
         sheet.saved(told);
     }
     sheet.settles(&said.settled);
+    if sheet.piles.is_none() {
+        sheet.names(&serde_json::from_str(save).unwrap_or_default());
+    }
     (sheet, said)
 }
 
@@ -2065,6 +2084,21 @@ mod tests {
         assert_eq!((rows("heap"), rows("loose")), (1, 2));
         does(&new, 1, coins(3), Vec::new(), now + GRACE_MS);
         assert_eq!((rows("heap"), rows("loose")), (0, 0));
+
+        // What stays is there for whoever opens the file, before the rest of its heap is out of it and after.
+        let mut mixed = heap(7, now);
+        mixed.items.get_mut(&1).unwrap().item = STAYS[0].into();
+        let lays = vec![Shift::Lays(mixed.into())];
+        assert_eq!(does(&old, 0, coins(3), lays, now), Wrote::Done);
+        for (after, until_ms) in [(GRACE_MS - 1, now), (GRACE_MS, FOREVER)] {
+            does(&new, 1, coins(3), Vec::new(), now + after);
+            let [ref last] = is(&new)[..] else {
+                panic!("it is gone");
+            };
+            assert_eq!(last.items[&1].item, STAYS[0]);
+            assert_eq!(last.until_ms, until_ms);
+        }
+        assert_eq!((rows("heap"), rows("loose")), (1, 1));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

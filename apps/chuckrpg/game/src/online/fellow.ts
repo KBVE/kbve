@@ -20,7 +20,7 @@ import { CLEAN, grip, isShield, made, shield, socket, type ShieldRef } from '../
 import { Rod } from '../staff';
 import { WAND, WANDS, isStaff } from '../staves';
 import { COMES, LANDS } from '../swing';
-import { arm, muster, type Made } from '../systems/foes';
+import { arm, muster, yields, type Made } from '../systems/foes';
 import type { Loan } from '../systems/horses';
 import { tip } from '../systems/rival';
 import { top } from '../roofs';
@@ -169,6 +169,7 @@ export class Fellow {
 			const body = bodyAt(game, seen);
 			if (body !== null) {
 				this.haul = new Haul(foe.figure, poseOf(Enemy[body].figure));
+				yields(game, body);
 				game.claims.push(body);
 			}
 		}

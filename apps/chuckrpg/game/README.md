@@ -22,7 +22,9 @@ The page takes one flag, `?boss`. In dev, `psx` in the console holds the game's 
 ## Online
 
 Whoever is signed in plays online, always: that is where their character is. A guest does where the zone takes them, unless `Play online` is
-off in the settings (`?online` in dev goes before that). Both only in a build that was told of a zone
+off in the settings (`?online` in dev goes before that). An account's character is not played without the zone: while the line is gone all
+stands still (`kept.parts`, by `src/online/parted.ts`), after 1 s with a screen that says so and leads to the title, after 30 s with one that says
+the server cannot be reached. The page tries again within 3 s each time, and at once when it is looked at or the browser is online again. A guest plays on. Both only in a build that was told of a zone
 (`VITE_PSX_ZONE`, a `wss://` address, with `chuckrpg-game:wasm` run first; in dev it is `ws://127.0.0.1:7211/ws`). What the zone has is in `docs/plans/psx-online`, the one cage of the lift, and which veins of ore are worked out.
 
 ```bash
@@ -364,7 +366,11 @@ file in `src/systems` and a line in that list.
   `psx.owes.<account>.<slot>`, by page, and the next page sends it on. At the title `righted` in `src/roster.ts` mends each save by its sheet; what there
   is no room for is its `over`, and lies at the player's feet. The pause says `Saved to your account` only once the save is there and every
   deed is on the zone's disk. A page whose account plays on elsewhere, or is signed out, stands still for good (`kept.halted`): also one that
-  comes back after another played, which it knows by the pages the zone names (`overtaken`). What was asked of the houses as the line was lost is
+  comes back after another played, which it knows by the pages the zone names (`overtaken`).
+  The page that is given the seat first looks whether the one before it saved while its own game was made (`takes`), and is then loaded anew to go on from that;
+  if it has something too that the server never got, the player is asked which of the two is to stand (`splits`), and nothing is written before. By which is newer it goes by the revision last seen and not by the clock.
+  At the title, `settle` still has the later one stand by the clock, unasked;
+  from the seat on the zone takes no save of a page before it. What was asked of the houses as the line was lost is
   settled by how they are on the next one (`src/asked.ts`).
 - `src/save.ts` has the slots, in the browser's own storage. A game goes on from where the player was; a death leads
   back to the altar they last prayed at (`altar`), a cold one too. In the valley it leads to the altar there (`src/wakes.ts`). Each system adds what it alone knows through `game.keeps`, and starts from `game.resumes`. Blood, soot and burnt ferns are not kept.

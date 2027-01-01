@@ -8,6 +8,7 @@ use kbve_proto::kbve::chuckrpg::v1::{
 };
 use kbve_proto::kbve::common::v1::{Vec2F, Vec3F};
 use prost::Message;
+use psx_sim::zone::TELLS;
 use psx_sim::{Input, PlayerId, PlayerState, Ride, Zone, ground};
 
 /// A correction under this many metres is float noise, not a misprediction.
@@ -15,8 +16,8 @@ pub const CORRECTION_EPSILON: f32 = 0.01;
 /// Inputs kept for replay: past these the zone has dropped them as well.
 const PENDING: usize = 90;
 
-/// What of the wire this client understands, as `ZoneJoin.knows` has it: from 1, where a thing that is moved is from; from 2, bags and shelves; from 3, the ground; from 4, veins past what is baked; from 5, trade between players.
-pub const KNOWS: u32 = 5;
+/// What of the wire this client understands, as `ZoneJoin.knows` has it: from 1, where a thing that is moved is from; from 2, bags and shelves; from 3, the ground; from 4, veins past what is baked; from 5, trade between players; from 6, what each pile is called; from 7, that who is missing from a snapshot may only be far off.
+pub const KNOWS: u32 = 7;
 
 /// What the local player's hands are doing, for others to see.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -273,6 +274,7 @@ impl Predictor {
         self.zone.state(self.me.filter(|_| self.spawned)?)
     }
 
+    /// Of who is far off no more is known than where they were a second ago at most.
     pub fn others(&self) -> &[ZonePlayer] {
         &self.others
     }
@@ -394,18 +396,33 @@ impl Predictor {
         self.creatures = s.creatures;
         self.foes = s.foes;
         let mut correction = 0.0;
-        self.others.clear();
+        let known = self.members.len();
+        let all = s.tick.is_multiple_of(TELLS);
+        if all {
+            self.others.clear();
+        }
         for p in s.players {
             if Some(p.player_id) == self.me {
                 correction = self.reconcile(&state(&p));
-            } else {
-                self.others.push(p);
+                continue;
+            }
+            let had = (self.others).binary_search_by_key(&p.player_id, |o| o.player_id);
+            match (had, p.foot.is_some()) {
+                (Ok(i), true) => self.others[i] = p,
+                (Err(i), true) => self.others.insert(i, p),
+                (had, false) => {
+                    self.members.remove(&p.player_id);
+                    if let Ok(i) = had {
+                        self.others.remove(i);
+                    }
+                }
             }
         }
-        let (others, me) = (&self.others, self.me);
-        let known = self.members.len();
-        self.members
-            .retain(|&id, _| Some(id) == me || others.iter().any(|p| p.player_id == id));
+        if all {
+            let (others, me) = (&self.others, self.me);
+            self.members
+                .retain(|&id, _| Some(id) == me || others.iter().any(|p| p.player_id == id));
+        }
         self.changes += u32::from(self.members.len() != known);
         Heard::Snapshot {
             tick: s.tick,
@@ -538,5 +555,48 @@ mod tests {
         assert_eq!(p.table, None);
         assert_eq!(p.lies, (false, vec![]));
         assert_eq!(p.knows, 0);
+    }
+
+    /// A zone that knows 6 has everyone in full in each snapshot, and has no word for who leaves.
+    #[test]
+    fn who_leaves_a_zone_that_knows_6_is_gone_within_a_second_and_nobody_else_is() {
+        let player = |player_id| ZonePlayer {
+            player_id,
+            foot: Some(vec3([player_id as f32, 0.0, 0.0])),
+            pose: Some(ZonePose::default()),
+            ..Default::default()
+        };
+        let mut p = Predictor::default();
+        let mut told = |message| {
+            let message = Some(message);
+            p.hear(&ZoneServerMessage { message }.encode_to_vec());
+            let named: Vec<_> = p.members().map(|m| m.player_id).collect();
+            let others: Vec<_> = p.others().iter().map(|o| o.player_id).collect();
+            assert!(p.others().iter().all(|o| o.pose.is_some()));
+            (named, others)
+        };
+        let member = |player_id| ZoneMember {
+            player_id,
+            ..Default::default()
+        };
+        told(zone_server_message::Message::Welcome(ZoneWelcome {
+            player_id: 1,
+            knows: KNOWS - 1,
+            members: [1, 2, 3].map(member).to_vec(),
+            ..Default::default()
+        }));
+        for tick in (2..=2 * TELLS).step_by(2) {
+            let there: &[u32] = if tick < 10 { &[1, 2, 3] } else { &[1, 3] };
+            let has = told(zone_server_message::Message::Snapshot(ZoneSnapshot {
+                tick,
+                players: there.iter().copied().map(player).collect(),
+                ..Default::default()
+            }));
+            if tick < TELLS {
+                assert_eq!(has, (vec![1, 2, 3], vec![2, 3]));
+            } else {
+                assert_eq!(has, (vec![1, 3], vec![3]));
+            }
+        }
     }
 }

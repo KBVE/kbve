@@ -1,6 +1,6 @@
 import type { Game } from '../game';
 import { room, type Laid } from '../grid';
-import { toggle } from '../menu';
+import { dress, toggle } from '../menu';
 import { Pack, heldOf, isItem, own, size, type Ref, type Some } from '../pack';
 import { chat } from '../talk';
 import type { Tally } from '../tally';
@@ -24,8 +24,8 @@ const MOST = 10;
 const [MARKS, HOLDS] = [3, 1];
 /** How long the zone may have another offer than was made before it is taken at its word, in seconds. */
 const PATIENCE = 3;
-/** For how long what was agreed to stays aside once the table is left and the zone has yet to say how it ended, and from when on that is told of, in seconds. */
-const [BIDES, TOLD] = [5, 0.5];
+/** How long after the table is left it is told of that what was agreed to stays aside, in seconds. */
+const TOLD = 0.5;
 
 /** One line of `ZoneClient.table`, with each pile as it is written, or null for none. */
 export function told(line: string): { stands: number; player: number; table: number; agreed: boolean; they: boolean; mine: string[]; theirs: string[] } | null {
@@ -96,7 +96,7 @@ export class Barter {
 	private open: Open | null = null;
 	/** Whose table was left, until the zone says that it is over. */
 	private left: string | null = null;
-	/** For how much longer what was agreed to stays aside. */
+	/** For how much longer it is not told of that what was agreed to stays aside. */
 	private bides = 0;
 	/** Whether the last save has a deal in it. */
 	private kept: boolean;
@@ -109,7 +109,7 @@ export class Barter {
 		private readonly game: Game,
 		private readonly zone: Pick<Zone, 'trade' | 'table'>,
 		private readonly send: (frame: Uint8Array) => void,
-		private readonly tally: Pick<Tally, 'dealt' | 'settled' | 'trades' | 'hurries'>,
+		private readonly tally: Pick<Tally, 'asides' | 'dealt' | 'settled' | 'trades' | 'hurries'>,
 		/** What a player is called. */
 		private readonly named: (player: number) => string | undefined,
 		/** Saves the game, and returns whether that is done. */
@@ -146,7 +146,7 @@ export class Barter {
 		}
 		if (this.drawn === open.number) {
 			// Whatever becomes of this page, the next one has to know of it.
-			this.tally.trades({ table: open.number, gave: open.has.split(';').filter(Boolean).map(read), got: open.theirs.map(read) });
+			this.tally.trades({ table: open.number, gave: open.has.split(';').filter(Boolean).map(read), got: open.theirs.map(read), name: open.name });
 			this.kept = true;
 			if (!this.saves()) {
 				this.forgets();
@@ -196,7 +196,7 @@ export class Barter {
 
 	/** A sheet was heard, and what was still on the table after a trade is the player's. */
 	settles(): void {
-		if (!this.open && !(this.bides && this.tally.dealt)) this.regains();
+		if (!this.open) this.regains();
 		this.settled();
 	}
 
@@ -205,6 +205,8 @@ export class Barter {
 		const { open } = this;
 		// Of what was agreed to nobody can say yet whether it came to that.
 		if (open && !this.tally.dealt) this.over(open.name);
+		else if (open || this.bides) this.aside(open?.name ?? this.left);
+		this.bides = 0;
 		this.shuts();
 		this.regains();
 		this.asked = this.asks = this.left = null;
@@ -252,7 +254,7 @@ export class Barter {
 		const { game } = this;
 		const name = this.named(player) ?? (this.asked ?? this.asks)?.name ?? '?';
 		this.asked = this.asks = null;
-		if (!game.awake || game.life.dead !== null || game.realm.in) {
+		if (!game.awake || game.life.dead !== null || game.realm.in || this.tally.dealt) {
 			this.left = name;
 			this.says('leave', player);
 			return false;
@@ -309,10 +311,10 @@ export class Barter {
 	}
 
 	private done({ mine, table, theirs }: { mine: string[]; table: number; theirs: string[] }): void {
-		this.tally.trades({ table, gave: mine.map(read), got: theirs.map(read), done: true });
+		this.tally.trades({ table, gave: mine.map(read), got: theirs.map(read), name: this.open?.name ?? this.left ?? '?', done: true });
 		// What is on the table stays there until the sheet comes, which has it no more.
 		this.shuts();
-		this.bides = BIDES;
+		this.bides = 0;
 		this.left = this.asked = this.asks = null;
 		this.kept = true;
 		this.saves();
@@ -345,21 +347,23 @@ export class Barter {
 		this.left = open.name;
 		this.says('leave', open.player);
 		this.shuts();
-		if (this.tally.dealt) this.bides = BIDES;
+		if (this.tally.dealt) this.bides = TOLD;
 		else this.regains();
 	}
 
 	/** It is not known yet whether what was agreed to is still the player's. */
 	private waits(dt: number): void {
-		const was = this.bides;
-		this.bides = Math.max(0, was - dt);
-		const at = BIDES - TOLD;
-		if (this.left !== null && was > at && this.bides <= at) this.game.pack.news.push(words('barter.aside', { name: this.left }));
-		// The sheet that settles it finds it wherever it is by then.
-		if (!this.bides) this.regains();
+		this.bides = Math.max(0, this.bides - dt);
+		if (!this.bides && this.tally.dealt) this.aside(this.left);
 	}
 
+	private aside(name: string | null): void {
+		this.game.pack.news.push(words('barter.aside', { name: name ?? '?' }));
+	}
+
+	/** Has back what is on no table, but what was agreed to only once a sheet tells how that ended: it may be another's. */
 	private regains(): void {
+		if (this.tally.dealt) return;
 		this.bides = 0;
 		this.game.pack.regains();
 	}
@@ -367,6 +371,9 @@ export class Barter {
 	private shuts(): void {
 		const { game, open } = this;
 		this.open = null;
-		if (open && game.menu?.with === open.with) toggle(game);
+		if (!open) return;
+		if (game.menu?.with === open.with) toggle(game);
+		// It may have been taken back off the table before the zone knew.
+		if (this.tally.asides()) dress(game);
 	}
 }

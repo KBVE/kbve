@@ -364,6 +364,21 @@ message ZoneDeed {
   // The heap that is laid, whose `to` is a ZoneLying with nothing set. Refused
   // unless its items come to just what `changes` has.
   ZoneHeap heap = 9;
+  // LAID without a heap: what of `changes` goes on which pile, a new one or one
+  // that is there; the rest has no name.
+  // FOUND: all of `changes`, by the pile it is out of. Refused if one has not as
+  // much, and drawing on no allowance. An arrow may be had as a broken one.
+  // USED, without `changes`: what of these piles is no more, though nobody took it.
+  repeated ZonePile piles = 10;
+}
+
+// What lies where the zone holds no ground, for the player who laid it alone.
+message ZonePile {
+  // The page that laid it and that page's number for it, neither of them 0.
+  uint32 page = 1;
+  uint32 number = 2;
+  // What is in it, or what of it is taken; their own numbers are not used.
+  repeated ZoneLoose items = 3;
 }
 
 // Things that lie on the ground together.
@@ -629,6 +644,9 @@ message ZoneSheet {
   // are told on for a while, as an older save may still replace that one.
   // 6 is kept for building: ZoneRepute.
   repeated ZoneDeal deals = 7;
+  // Every pile there is of theirs, whatever their save has. A page keeps them to
+  // 384 entries in all; past that nothing is laid, and none is forgotten.
+  repeated ZonePile piles = 8;
 }
 
 // A trade that was struck, as one of the two has it.

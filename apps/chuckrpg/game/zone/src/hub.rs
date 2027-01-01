@@ -23,6 +23,7 @@ use crate::heaps::{Heaps, Key, Sees, Which};
 use crate::live::Afoot;
 use crate::saves::now_ms;
 use crate::sheet::Place;
+use crate::sight::{Frames, Sight};
 use crate::sources::Shared;
 use crate::things::Things;
 
@@ -35,7 +36,7 @@ pub const NAMES_EVERY: u64 = 4 * TICK_HZ as u64;
 /// The longest a blow puts anyone off, seconds: nothing holds them longer than ice.
 const DAZES: f32 = FROST_NOVA_DURATION_MS / 1000.0;
 /// Which of the wire's messages this zone knows, as `ZoneWelcome.knows`.
-pub const KNOWS: u32 = 5;
+pub const KNOWS: u32 = 7;
 
 const WORN: usize = 12;
 const REF_CHARS: usize = 48;
@@ -61,6 +62,7 @@ pub struct Hub {
     heaps: Arc<Mutex<Heaps>>,
     /// What each was told of what lies on the ground.
     sees: BTreeMap<PlayerId, Sees>,
+    sight: Sight,
     gates: Gates,
     /// What has come of the houses and the doors since it was last told.
     news: ZoneThings,
@@ -98,6 +100,7 @@ impl Default for Hub {
             things: Arc::default(),
             heaps: Arc::default(),
             sees: BTreeMap::new(),
+            sight: Sight::default(),
             gates: Gates::default(),
             news: ZoneThings::default(),
             cleared: Vec::new(),
@@ -233,6 +236,7 @@ impl Hub {
 
     pub fn leave(&mut self, id: PlayerId) {
         self.zone.leave(id);
+        self.sight.leaves(id);
         self.members.remove(&id);
         self.poses.remove(&id);
         self.fought.remove(&id);
@@ -535,9 +539,9 @@ impl Hub {
         }
     }
 
-    /// Steps the zone once; the snapshot to send everyone, on the ticks that
+    /// Steps the zone once; the snapshot to send each player, on the ticks that
     /// have one.
-    pub fn tick(&mut self) -> Option<Bytes> {
+    pub fn tick(&mut self) -> Option<Frames> {
         self.zone.step();
         let tick = self.zone.tick();
         if !tick.is_multiple_of(EVERY) {
@@ -559,7 +563,8 @@ impl Hub {
                 rise: s.rise,
                 ack: s.ack,
                 riding: s.riding,
-                pose: self.poses.get(&s.id).copied(),
+                // None is for who is only a dot.
+                pose: Some(self.poses.get(&s.id).copied().unwrap_or_default()),
                 allies: self.near(s.id, s.foot),
                 below: s.below,
             })
@@ -591,15 +596,14 @@ impl Hub {
             .filter(|m| tick.is_multiple_of(NAMES_EVERY) || changed.contains(&m.player_id))
             .cloned()
             .collect();
-        Some(framed(zone_server_message::Message::Snapshot(
-            ZoneSnapshot {
-                tick,
-                players,
-                members,
-                creatures: self.zone.creatures().into_iter().map(seen).collect(),
-                foes,
-            },
-        )))
+        let creatures = self.zone.creatures().into_iter().map(seen).collect();
+        Some(self.sight.frames(ZoneSnapshot {
+            tick,
+            players,
+            members,
+            creatures,
+            foes,
+        }))
     }
 }
 

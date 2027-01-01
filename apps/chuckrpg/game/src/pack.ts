@@ -138,6 +138,10 @@ export class Pack {
 	hand: Held | null = null;
 	/** What is laid here is called, if this is what a dead one has. */
 	pile?: string;
+	/** What here is their own, as it was when last looked at: the rest was put there. */
+	theirs?: Some[];
+	/** What there was no room for here, of the bow and arrows of one of the dead: it is still on them. */
+	lacks: Some[] = [];
 	/** What has been thrown down and does not lie on the floor yet. */
 	readonly thrown: Some[] = [];
 	/** What has left their hands and is still theirs, until it lies where the zone can be told of it. */

@@ -1,6 +1,7 @@
 import { known } from './account';
-import type { Halt } from './roster';
+import type { Halt, Parts } from './roster';
 import { words } from './words';
+import { broken } from './lines';
 /** One line of a screen: what choosing it does, what it says, and what else can be done with it. */
 export interface Row {
 	does: string;
@@ -56,9 +57,14 @@ export const CARD = { w: 148, h: 216, foot: 24 };
 export const KEY = 17;
 const KEYS = 274;
 const HEAD = 62;
+/** How large a note is written, how far apart its lines are, and what is left free of them at both sides, in pixels. */
+export const NOTE = { size: 12, high: 14, free: 10 };
 /** How far apart lines to be read are, in pixels, and what is left under them. */
 export const LINE = 12;
 const UNDER = 10;
+
+/** A note in the lines it takes in a picture so wide. */
+export const noted = (note: string, width: number): string[] => broken(note, NOTE.size, width - 2 * NOTE.free);
 
 /** Where everything on a screen goes in a picture so large. */
 export function places(screen: Screen, width: number, height: number): { heading: number; keys: number; lines: number; rows: (Rect & { side: Rect | null })[] } {
@@ -68,10 +74,11 @@ export function places(screen: Screen, width: number, height: number): { heading
 	const reads = screen.lines?.length ? screen.lines.length * LINE + UNDER : 0;
 	// The first screen's heading is larger, and takes more room above the rest.
 	const rise = screen.home ? 22 : 0;
-	const all = rise + HEAD + (screen.keys ? KEYS : 0) + reads + deck + highs.reduce((a, h) => a + h + GAP, -GAP);
+	const head = HEAD + (screen.note ? (noted(screen.note, width).length - 1) * NOTE.high : 0);
+	const all = rise + head + (screen.keys ? KEYS : 0) + reads + deck + highs.reduce((a, h) => a + h + GAP, -GAP);
 	const top = Math.max(0, Math.round((height - all) / 2));
 	const x = Math.round((width - WIDE) / 2);
-	let y = top + rise + HEAD + (screen.keys ? KEYS : 0) + reads;
+	let y = top + rise + head + (screen.keys ? KEYS : 0) + reads;
 	const left = Math.round((width - cards * (CARD.w + GAP) + GAP) / 2);
 	const dealt = screen.rows.slice(0, cards).map(({ side }, i) => {
 		const card = { x: left + i * (CARD.w + GAP), y, w: CARD.w, h: CARD.h };
@@ -83,7 +90,7 @@ export function places(screen: Screen, width: number, height: number): { heading
 		y += h + GAP;
 		return row;
 	});
-	return { heading: top + rise + 30, keys: top + rise + HEAD, lines: top + rise + HEAD, rows: [...dealt, ...rows] };
+	return { heading: top + rise + 30, keys: top + rise + head, lines: top + rise + head, rows: [...dealt, ...rows] };
 }
 
 const inside = (r: Rect | null, x: number, y: number) => !!r && x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
@@ -175,12 +182,18 @@ export const paused = (name = known, saved?: string, stale = false): Screen => (
 });
 export const leaving = (): Screen => ({ heading: words('screens.leaving'), note: words('screens.leaving_note'), rows: [{ does: 'back', name: words('screens.leaving_no') }, { does: 'quit', name: words('screens.leaving_yes') }], back: 'back' });
 /** What is left of a game that may not go on here, and why. */
-export const halted = (why: Halt, note = words(why === 'out' ? 'screens.out_note' : 'screens.elsewhere_note')): Screen => ({
-	heading: words(why === 'out' ? 'screens.out' : 'screens.elsewhere'),
+export const halted = (why: Halt, note = words(why === 'out' ? 'screens.out_note' : why === 'both' ? 'screens.both_note' : 'screens.elsewhere_note')): Screen => ({
+	heading: words(why === 'out' ? 'screens.out' : why === 'both' ? 'screens.both' : 'screens.elsewhere'),
 	note,
-	rows: [...(why === 'elsewhere' ? [{ does: 'here', name: words('screens.here') }] : []), { does: 'quit', name: words('screens.leave') }],
+	rows: [...(why === 'elsewhere' ? [{ does: 'here', name: words('screens.here') }] : why === 'both' ? [{ does: 'mine', name: words('screens.mine') }, { does: 'theirs', name: words('screens.theirs') }] : []), { does: 'quit', name: words('screens.leave') }],
 });
-/** Asked once of who plays a page of another release than the zone's. */
-export const outdated = (): Screen => ({ heading: words('screens.outdated'), note: words('screens.outdated_note'), rows: [{ does: 'again', name: words('screens.again') }, { does: 'resume', name: words('screens.alone') }], back: 'back' });
+/** Of a page of another release than the zone's, which has to be loaded again. */
+export const outdated = (): Screen => ({ heading: words('screens.outdated'), note: words('screens.outdated_note'), rows: [{ does: 'again', name: words('screens.again') }, { does: 'leave', name: words('screens.leave') }] });
+/** While an account's game stands still for the zone. It goes on by itself. */
+export const parted = (why: Exclude<Parts, 'blink'>): Screen => {
+	if (why === 'old') return outdated();
+	const [heading, note] = why === 'long' ? [words('screens.unreached'), words('screens.unreached_note')] : why === 'full' ? [words('screens.full'), words('screens.full_note')] : [words(why === 'joins' ? 'screens.joins' : 'screens.rejoins'), words('screens.parted_note')];
+	return { heading, note, rows: [{ does: 'leave', name: words('screens.leave') }] };
+};
 /** While the last of it is sent. */
 export const parting = (): Screen => ({ heading: words('screens.saving'), rows: [] });

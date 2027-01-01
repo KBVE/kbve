@@ -131,10 +131,20 @@
 		"out": "Você saiu da sua conta",
 		"out_note": "O que você fez fica guardado neste navegador até você entrar de novo.",
 		"here": "Jogar aqui",
+		"both": "Isto foi jogado em dois lugares",
+		"both_note": "Também foi jogado em outro lugar, e só um dos dois pode continuar. O que você carrega e aprendeu é igual nos dois; recompensas, mapa e cavalos talvez não.",
+		"mine": "Continuar desta página",
+		"theirs": "Continuar da outra",
 		"again": "Recarregar a página",
 		"outdated": "O ChuckRPG foi atualizado",
 		"outdated_note": "Recarregue a página para jogar online. Seu jogo é salvo antes.",
-		"alone": "Continuar offline"
+		"joins": "Conectando…",
+		"rejoins": "Conectando de novo…",
+		"parted_note": "Até lá, tudo fica parado.",
+		"unreached": "Não foi possível acessar o servidor",
+		"unreached_note": "Nada se perdeu. O jogo continua tentando e segue sozinho.",
+		"full": "O vale está cheio",
+		"full_note": "O jogo continua assim que houver lugar."
 	},
 	"settings": {
 		"language": "Idioma",
@@ -163,7 +173,6 @@
 		"old": "Jogando offline: recarregue a página para jogar online",
 		"missing": "Recarregue a página: parte do jogo não pode ser mostrada",
 		"elsewhere": "Você está online em outra página: esta continua offline e não salva mais",
-		"kept": "Jogando offline: o que você faz fica guardado aqui até o servidor voltar",
 		"apart": "Sem contato com o vale: o que é de todos fica onde está",
 		"first": "Outra pessoa chegou primeiro"
 	},
@@ -834,6 +843,7 @@
 		"wake_spoilt": "O cristal se apaga, e a cinza com ele",
 		"wakes": "{{item}} desperta",
 		"put_right": "O servidor corrigiu os seus pertences",
+		"too_much_lies": "Havia coisas suas demais pelo chão: as de menor valor se perderam",
 		"fish_giant": "{{what}}! Na estalagem ninguém vai acreditar"
 	},
 	"talk": {

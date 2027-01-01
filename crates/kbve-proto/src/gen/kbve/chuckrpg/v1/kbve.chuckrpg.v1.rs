@@ -511,11 +511,34 @@ pub struct ZoneDeed {
     /// unless its items come to just what `changes` has.
     #[prost(message, optional, tag = "9")]
     pub heap: ::core::option::Option<ZoneHeap>,
+    /// LAID without a heap: what of `changes` goes on which pile, a new one or one
+    /// that is there; the rest has no name.
+    /// FOUND: all of `changes`, by the pile it is out of. Refused if one has not as
+    /// much, and drawing on no allowance. An arrow may be had as a broken one.
+    /// USED, without `changes`: what of these piles is no more, though nobody took it.
+    #[prost(message, repeated, tag = "10")]
+    pub piles: ::prost::alloc::vec::Vec<ZonePile>,
 }
 impl ::prost::Name for ZoneDeed {
 const NAME: &'static str = "ZoneDeed";
 const PACKAGE: &'static str = "kbve.chuckrpg.v1";
 fn full_name() -> ::prost::alloc::string::String { "kbve.chuckrpg.v1.ZoneDeed".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.chuckrpg.v1.ZoneDeed".into() }}
+/// What lies where the zone holds no ground, for the player who laid it alone.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ZonePile {
+    /// The page that laid it and that page's number for it, neither of them 0.
+    #[prost(uint32, tag = "1")]
+    pub page: u32,
+    #[prost(uint32, tag = "2")]
+    pub number: u32,
+    /// What is in it, or what of it is taken; their own numbers are not used.
+    #[prost(message, repeated, tag = "3")]
+    pub items: ::prost::alloc::vec::Vec<ZoneLoose>,
+}
+impl ::prost::Name for ZonePile {
+const NAME: &'static str = "ZonePile";
+const PACKAGE: &'static str = "kbve.chuckrpg.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.chuckrpg.v1.ZonePile".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.chuckrpg.v1.ZonePile".into() }}
 /// Things that lie on the ground together.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ZoneHeap {
@@ -931,6 +954,10 @@ pub struct ZoneSheet {
     /// 6 is kept for building: ZoneRepute.
     #[prost(message, repeated, tag = "7")]
     pub deals: ::prost::alloc::vec::Vec<ZoneDeal>,
+    /// Every pile there is of theirs, whatever their save has. A page keeps them to
+    /// 384 entries in all; past that nothing is laid, and none is forgotten.
+    #[prost(message, repeated, tag = "8")]
+    pub piles: ::prost::alloc::vec::Vec<ZonePile>,
 }
 impl ::prost::Name for ZoneSheet {
 const NAME: &'static str = "ZoneSheet";

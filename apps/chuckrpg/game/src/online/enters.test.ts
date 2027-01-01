@@ -7,7 +7,7 @@ import { Own } from './own';
 /** Has whatever is asked of it, and does nothing. */
 const all: never = new Proxy(function () {}, { get: (_, name) => (name === Symbol.toPrimitive ? () => 0 : name === Symbol.iterator ? () => [].values() : name === 'then' ? undefined : all), apply: () => all, construct: () => all, set: () => true }) as never;
 const { entered } = vi.hoisted(() => ({ entered: [] as (() => { x: number; y: number; z: number })[] }));
-vi.mock('./link', () => ({ Link: class { on = false; leave() {} send() {} enter(from: (typeof entered)[number]) { entered.push(from); } } }));
+vi.mock('./link', () => ({ Link: class { on = false; leave() {} send() {} waits() {} wakes() {} enter(from: (typeof entered)[number]) { entered.push(from); } } }));
 vi.mock('./zone', async (was) => ({ ...(await was<object>()), offers: true, fetches: async () => {}, zone: async () => all }));
 vi.mock('../account', async (was) => ({ ...(await was<object>()), token: async () => 'theirs' }));
 vi.mock('./acts', async (was) => ({ ...(await was<object>()), acts: () => () => ({}) }));

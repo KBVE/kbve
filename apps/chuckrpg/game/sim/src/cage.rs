@@ -96,6 +96,18 @@ fn between([x, z]: [f32; 2]) -> bool {
     (x - DOOR[0]).abs() < JAMBS[0] && (z - DOOR[1]).abs() < JAMBS[1]
 }
 
+/// Where one at `foot` is for whoever is on the floor of `eye`, as `beside` in
+/// src/online/cage.ts: those in the cage ride along, whichever floor each
+/// page has them on.
+pub fn beside(foot: [f32; 3], eye: [f32; 3]) -> [f32; 3] {
+    let (floor, at) = from(foot);
+    if !(0..FLOORS).contains(&floor) || !aboard(at) {
+        return foot;
+    }
+    let floors = (from(eye).0 - floor) as f32;
+    [foot[0] + floors * SPAN * APART, foot[1], foot[2]]
+}
+
 /// Whether a mark is of the cage or its levers, which are kept here.
 pub fn is(mark: &Mark) -> bool {
     mark.id == NAMED || mark.id.ends_with(CALL) || mark.id.contains(LEVER)
@@ -225,6 +237,15 @@ mod tests {
         for _ in 0..ticks(seconds) {
             *tick += 1;
             cage.run(*tick, feet);
+        }
+    }
+
+    #[test]
+    fn who_is_in_it_is_beside_whoever_is_by_it_on_any_floor() {
+        let seen = beside(at(3, IN), at(1, LANDING));
+        assert!((seen[0] - at(1, IN)[0]).abs() < 0.01 && seen[2] == at(1, IN)[2]);
+        for foot in [at(3, LANDING), at(FLOORS, IN)] {
+            assert_eq!(beside(foot, at(1, IN)), foot);
         }
     }
 
