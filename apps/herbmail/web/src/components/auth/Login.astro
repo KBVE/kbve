@@ -10,7 +10,7 @@ const providers = ALL_PROVIDERS.map((id) => ({ id, label: PROVIDERS[id].label, I
 
 const early = prepaint((apply, root) => {
   const mode = new URLSearchParams(location.search).get('mode') === 'register' ? 'register' : 'signin';
-  apply(root, { state: 'idle', mode, link: 'none' });
+  apply(root, { state: 'idle', mode, link: 'none', notice: 'no' });
 });
 ---
 
@@ -22,6 +22,8 @@ const early = prepaint((apply, root) => {
     <h1 data-when="mode:register" hidden>Make your address</h1>
     <p>One KBVE account. Your username becomes your address.</p>
   </header>
+
+  <p class="hm-alert" role="status" data-when="notice:yes" hidden><span data-bind="notice"></span></p>
 
   <div class="hm-login-sent" role="status" data-when="sent" hidden>
     <MailCheck size={28} aria-hidden="true" />

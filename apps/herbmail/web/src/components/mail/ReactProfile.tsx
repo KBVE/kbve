@@ -3,12 +3,14 @@ import { useStore } from '@nanostores/react';
 import { $auth } from '@kbve/droid';
 import { authBridge, initSupa } from '../../lib/supa';
 import { ApiError, claimUsername, getMailbox, type MailboxStats } from '../../lib/api';
+import { useLeaveOnSignOut } from '../../lib/signedOut';
 import { Bind, useActions, useScope, useScopeState } from '@kbve/astro/scope';
 import { profileFields, readProfileCache, writeProfileCache } from './profileFields';
 
 export default function ReactProfile() {
 	const { anchor, root } = useScope();
 	const auth = useStore($auth);
+	useLeaveOnSignOut();
 	const [stats, setStats] = useState<MailboxStats | null>(readProfileCache);
 	const [error, setError] = useState<string | null>(null);
 	const [copied, setCopied] = useState(false);
@@ -24,7 +26,6 @@ export default function ReactProfile() {
 		if (auth.tone === 'loading') return;
 		if (auth.tone !== 'auth') {
 			setStats(null);
-			writeProfileCache(null);
 			return;
 		}
 		let cancelled = false;

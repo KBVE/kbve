@@ -133,6 +133,7 @@
 .hm-captcha:empty { border-radius: 8px; background: var(--color-paper-2); max-width: 303px; }
 .hm-login-submit { justify-content: center; min-height: 2.75rem; }
 .hm-login-forgot { margin: 0; font-size: var(--text-sm); }
+.hm-login > .hm-alert { margin: 0; background: var(--color-paper-2); }
 .hm-login-sent { display: grid; justify-items: start; gap: var(--space-xs); color: var(--color-ink); }
 .hm-login-sent h2 { margin: var(--space-xs) 0 0; font-size: var(--text-xl); }
 .hm-login-sent p { margin: 0; color: var(--color-ink-2); }

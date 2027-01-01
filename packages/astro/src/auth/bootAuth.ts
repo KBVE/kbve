@@ -64,10 +64,13 @@ function pushSession(session: any) {
  * an AuthBridge's IndexedDB session if the gateway (localStorage) had
  * no session. This bridges the storage mismatch between the two clients
  * so any app using both gets seamless OAuth session propagation.
+ *
+ * With `stillStored`, the health check signs nobody out who is merely offline.
  */
 export async function bootAuth(
 	gateway: SupabaseGateway,
 	bridge?: AuthBridge,
+	stillStored?: () => Promise<boolean>,
 ): Promise<void> {
 	registerSupabaseGateway(gateway);
 	if (_booted) return;
@@ -140,6 +143,7 @@ export async function bootAuth(
 			try {
 				const check = await gateway.getSession().catch(() => null);
 				if (!check?.session || isSessionExpired(check.session)) {
+					if (await stillStored?.()) return;
 					console.log(
 						'[bootAuth] Health check: session expired, resetting to anon',
 					);
