@@ -11,6 +11,7 @@ const GROUND: Shader = preload("res://ground.gdshader")
 const SHADE := 4
 
 var houses: Array[Dictionary] = []
+var grove: TownTrees
 
 
 func _ready() -> void:
@@ -31,6 +32,9 @@ func _ready() -> void:
 	)
 	for lot: Rect2i in TownMap.houses():
 		_house(lot, PAINT[houses.size() % PAINT.size()])
+	grove = TownTrees.new()
+	add_child(grove)
+	grove.populate(TownMap.trees())
 
 
 func _house(lot: Rect2i, paint: Color) -> void:
@@ -43,10 +47,14 @@ func _house(lot: Rect2i, paint: Color) -> void:
 				(near if x == last.x or y == last.y else far).append(Vector3(x, 0, y))
 	var home := Node3D.new()
 	add_child(home)
-	_boxes(_raised(far, WALL), Vector3(1, WALL, 1), paint, home)
+	var siding := ShaderMaterial.new()
+	siding.shader = GROUND
+	siding.set_shader_parameter("kind", 5)
+	siding.set_shader_parameter("tint", paint)
+	_boxes(_raised(far, WALL), Vector3(1, WALL, 1), Color.WHITE, home, siding)
 	var front := Node3D.new()
 	home.add_child(front)
-	_boxes(_raised(near, WALL), Vector3(1, WALL, 1), paint, front)
+	_boxes(_raised(near, WALL), Vector3(1, WALL, 1), Color.WHITE, front, siding)
 	_windows(lot, near, front)
 	var sill := _boxes(_raised(near, SILL), Vector3(1, SILL, 1), paint.darkened(0.2), home)
 	var slate := ShaderMaterial.new()
@@ -62,7 +70,7 @@ func _roof(lot: Rect2i, home: Node3D, slate: Material, paint: Color) -> Node3D:
 	home.add_child(roof)
 	var middle := Vector3(lot.position.x + (lot.size.x - 1) / 2.0, WALL + 0.1, lot.position.y + (lot.size.y - 1) / 2.0)
 	var half_span := (lot.size.y + 0.6) / 2.0
-	var rise := 0.75
+	var rise := 1.3
 	var pitch := atan2(rise, half_span)
 	var depth := sqrt(half_span * half_span + rise * rise) + 0.16
 	for side: float in [-1.0, 1.0]:
@@ -100,19 +108,31 @@ func _windows(lot: Rect2i, walls: Array, under: Node3D) -> void:
 	var glass_z: Array = []
 	var frames_x: Array = []
 	var glass_x: Array = []
+	var bars_z: Array = []
+	var bars_x: Array = []
+	var ledges_z: Array = []
+	var ledges_x: Array = []
 	for tile: Vector3 in walls:
 		if int(tile.x) == last.x and int(tile.z) == last.y:
 			continue
 		if int(tile.z) == last.y and (int(tile.x) - lot.position.x) % 3 == 1:
 			frames_z.append(tile + Vector3(0, 1.55, 0.512))
 			glass_z.append(tile + Vector3(0, 1.55, 0.53))
+			bars_z.append(tile + Vector3(0, 1.55, 0.55))
+			ledges_z.append(tile + Vector3(0, 1.1, 0.56))
 		if int(tile.x) == last.x and (int(tile.z) - lot.position.y) % 3 == 1:
 			frames_x.append(tile + Vector3(0.512, 1.55, 0))
 			glass_x.append(tile + Vector3(0.53, 1.55, 0))
+			bars_x.append(tile + Vector3(0.55, 1.55, 0))
+			ledges_x.append(tile + Vector3(0.56, 1.1, 0))
 	_boxes(frames_z, Vector3(0.67, 0.8, 0.04), Color(0.22, 0.18, 0.14), under)
 	_boxes(glass_z, Vector3(0.54, 0.66, 0.025), Color(0.18, 0.31, 0.37), under)
 	_boxes(frames_x, Vector3(0.04, 0.8, 0.67), Color(0.22, 0.18, 0.14), under)
 	_boxes(glass_x, Vector3(0.025, 0.66, 0.54), Color(0.18, 0.31, 0.37), under)
+	_boxes(bars_z, Vector3(0.035, 0.66, 0.03), Color(0.24, 0.2, 0.16), under)
+	_boxes(bars_x, Vector3(0.03, 0.66, 0.035), Color(0.24, 0.2, 0.16), under)
+	_boxes(ledges_z, Vector3(0.8, 0.09, 0.15), Color(0.48, 0.45, 0.39), under)
+	_boxes(ledges_x, Vector3(0.15, 0.09, 0.8), Color(0.48, 0.45, 0.39), under)
 
 
 func _raised(feet: Array, height: float) -> Array:
@@ -139,6 +159,7 @@ func _boxes(at: Array, size: Vector3, color: Color, under: Node3D, material: Mat
 
 
 func open_around(foot: Vector3) -> void:
+	grove.fade_around(foot)
 	var at := Vector2i(roundi(foot.x), roundi(foot.z))
 	for house in houses:
 		var open: bool = house.lot.grow_individual(SHADE, SHADE, 0, 0).has_point(at)
