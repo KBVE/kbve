@@ -19,7 +19,7 @@ Single-Deployment service. No backend secrets — no ExternalSecret, no SealedSe
 
 The Deployment runs under a restricted PodSecurity profile:
 
-- `runAsNonRoot: true`, UID/GID `10001`. The image, `registry.gitlab.com/kbve/workspace/supportdate-web`, runs that way with a read-only root and a writable `/tmp`.
+- `runAsNonRoot: true`, UID/GID `10001`. The image, `ghcr.io/kbve/kbve/supportdate-web`, runs that way with a read-only root and a writable `/tmp`.
 - `readOnlyRootFilesystem: true` with a 64Mi `emptyDir` mounted at `/tmp` for scratch
 - `allowPrivilegeEscalation: false`, all Linux capabilities dropped
 - `seccompProfile: RuntimeDefault`
