@@ -1,0 +1,44 @@
+name: Shared caches
+
+# Saves the crate and pnpm downloads on dev. A pull request reads only its own
+# caches and those of its base branch, so without this each starts from nothing.
+# The keys and paths must stay equal to those in ci.yml and setup-js.
+on:
+    push:
+        branches: [dev]
+    workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+    group: shared-caches-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    save:
+        name: Save
+        if: github.ref == 'refs/heads/dev'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - uses: ./.github/actions/setup-js
+            - name: Look for the cargo registry
+              id: cargo
+              uses: actions/cache@v6
+              with:
+                  path: |
+                      ~/.cargo/registry/index
+                      ~/.cargo/registry/cache
+                      ~/.cargo/git/db
+                  key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+                  lookup-only: true
+            - uses: ./.github/actions/setup-rust
+              if: steps.cargo.outputs.cache-hit != 'true'
+            - name: Download the crates
+              if: steps.cargo.outputs.cache-hit != 'true'
+              run: cargo fetch --locked
