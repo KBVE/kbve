@@ -232,6 +232,97 @@ describe('the wolves', () => {
 		expect(w.at.z).toBeGreaterThan(tree.z);
 	});
 
+	it('look for the way while they howl, and do not stand long for one that is not found', () => {
+		const barred = (search: () => Generator<void, { x: number; z: number }[] | null>) => {
+			const all = new Turns();
+			const round = new Round(search, REROUTES, all);
+			const w = wolf({ ground: () => 0, clear: (a, b) => Math.hypot(a.x - b.x, a.z - b.z) < 2, round });
+			let ran: number | null = null;
+			const known: boolean[] = [];
+			return { w, known, ran: () => ran, go: (seconds: number, at: Vector3) => run(w, seconds, (t) => (all.frame(), w.does === 'hunt' && known.push(!!round.way), w.at.length() > 0.01 && (ran ??= t), at)) };
+		};
+		const howls = barred(function* () {
+			for (let k = 0; k < 90; k++) yield;
+			return [{ x: 5, z: 5 }];
+		});
+		howls.go(4, new Vector3(0, 0, 9));
+		expect(howls.known.length).toBeGreaterThan(0);
+		expect(howls.known.every(Boolean)).toBe(true);
+		const never = barred(function* () {
+			for (;;) yield;
+		});
+		never.w.rouse();
+		never.go(2, new Vector3(0, 0, 9));
+		expect(never.ran()).toBeGreaterThan(0.5);
+		expect(never.ran()).toBeLessThan(0.8);
+	});
+
+	it('do not leap at what bars them while they stand for their first way', () => {
+		for (let seed = 1; seed <= 20; seed++) {
+			const all = new Turns();
+			const round = new Round(function* () {
+				for (;;) yield;
+			}, REROUTES, all);
+			const w = wolf({ ground: () => 0, clear: () => false, round }, seed);
+			w.rouse();
+			run(w, 0.55, () => (all.frame(), expect(w.does, `with seed ${seed}`).toBe('hunt'), new Vector3(0, 0, 3)));
+		}
+	});
+
+	it('bite whom they reach though the way there leads aside of them', () => {
+		const all = new Turns();
+		const round = new Round(function* () {
+			return [{ x: 5, z: 0 }, { x: 5, z: 5 }];
+		}, REROUTES, all);
+		const w = wolf({ ground: () => 0, clear: (a, b) => Math.hypot(a.x - b.x, a.z - b.z) < 1, round });
+		w.rouse();
+		expect(run(w, 4, () => (all.frame(), new Vector3(0, 0, -1.4))).length).toBeGreaterThan(0);
+	});
+
+	it('go round a thin wall to bite, and not through it', () => {
+		const wall = (a: { x: number; z: number }, b: { x: number; z: number }) => (a.z - 0.7) * (b.z - 0.7) < 0 && Math.min(a.x, b.x) < 3;
+		for (let seed = 1; seed <= 20; seed++) {
+			const all = new Turns();
+			const round = new Round(function* (from, to) {
+				return from.z < 0.7 ? [{ x: 4, z: 0 }, { x: 4, z: 1.4 }, to] : [to];
+			}, REROUTES, all);
+			const w = wolf({ ground: () => 0, clear: (a, b) => !wall(a, b), walls: wall, round }, seed);
+			w.rouse();
+			const from: number[] = [];
+			run(w, 8, () => (all.frame(), new Vector3(0, 0, 1.4)), () => w.does === 'bite' && void from.push(w.at.z));
+			const bites = run(w, 4, () => (all.frame(), new Vector3(0, 0, 1.4)), () => w.does === 'bite' && void from.push(w.at.z));
+			expect(Math.min(...from), `with seed ${seed}`).toBeGreaterThan(0.7);
+			expect(bites.length, `with seed ${seed}`).toBeGreaterThan(0);
+		}
+	});
+
+	it('do not bite whom a wall comes before as their jaws close', () => {
+		let w: Wolf;
+		const jaws = (shuts: boolean) => {
+			w = wolf({ ground: () => 0, clear: () => true, walls: () => shuts && ['bite', 'leap'].includes(w.does) });
+			w.rouse();
+			return run(w, 6, () => new Vector3(0, 0, 1.4)).length;
+		};
+		expect(jaws(false)).toBeGreaterThan(0);
+		expect(jaws(true)).toBe(0);
+	});
+
+	it('look for a wall from the height a leap up a slope has brought them to', () => {
+		const slope = (z: number) => 0.6 * z;
+		const bites = (above: number) => {
+			const walls: Land['walls'] = (a, b) => {
+				const low = slope(a.z + 0.3) + above;
+				return w.does === 'leap' && a.y + ((b.y - a.y) * 0.3) / (b.z - a.z) > low;
+			};
+			const w: Wolf = wolf({ ground: (_, z) => slope(z), clear: () => true, walls });
+			const them = new Vector3();
+			let leapt = false;
+			w.rouse();
+			return run(w, 6, () => (leapt ? them : them.set(0, slope(w.at.z + 3.2), w.at.z + 3.2)), () => (leapt ||= w.does === 'leap') && w.does !== 'leap').length;
+		};
+		expect([bites(-0.02), bites(0.02)]).toEqual([0, 1]);
+	});
+
 	it('go as the zone has them, and leave it to say what a blow does', () => {
 		const w = wolf();
 		const told: [number, boolean][] = [];

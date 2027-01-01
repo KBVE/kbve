@@ -311,21 +311,25 @@ impl Valley {
             w: 0.0,
             d: 0.0,
             r,
+            wall: None,
         });
-        let walls = self.walls.iter().map(|&(b, low, high)| (b, low, high));
-        let tops = self.tops.iter().map(|&(b, top)| (b, top - BODY, top));
-        let built = walls.chain(tops).filter(|(b, low, high)| {
+        let walls = self.walls.iter();
+        let walls = walls.map(|&(b, low, high)| (b, low, high, Some([low, high])));
+        let tops = self.tops.iter();
+        let tops = tops.map(|&(b, top)| (b, top - BODY, top, None));
+        let built = walls.chain(tops).filter(|(b, low, high, _)| {
             let ground = self.height(b.x, b.z);
             *high > ground + CLIMB && *low < ground + BODY
         });
         trunks
-            .chain(built.map(|(b, ..)| Solid {
+            .chain(built.map(|(b, .., wall)| Solid {
                 x: b.x,
                 z: b.z,
                 yaw: b.yaw,
                 w: b.w,
                 d: b.d,
                 r: 0.0,
+                wall,
             }))
             .collect()
     }

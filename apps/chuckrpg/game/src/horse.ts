@@ -1,5 +1,5 @@
 /** How a wild horse of the valley's herd grazes, wanders and bolts: steered here, and only shown by its clips. */
-import { ALTAR, BARROWS, HAMLET, built, known, road, woods, stony } from './valley';
+import { ALTAR, BARROWS, HAMLET, built, known, road, walls, woods, stony } from './valley';
 import { placed } from './haunts';
 import { heading } from './heading';
 import { GREENS } from './villages';
@@ -87,6 +87,9 @@ const BALKS = 2.5;
 const CELL = 2;
 const MARGIN = 40;
 const CELLS = 80 * 80;
+/** How wide the cells are by which one goes out of what that grid shuts in, in metres, and how many of them are looked at. */
+const CLOSE = 0.5;
+const OUTS = 2400;
 /** How many cells about where it is going are looked at first, to tell a place that is shut in. */
 const POCKET = 160;
 /** How many cells are gone on from in one step of a search, and as how many one counts whose room is not known yet. */
@@ -132,7 +135,7 @@ function apart(x: number, z: number, trees: readonly { x: number; z: number; siz
 /** What a way is found by, kept from one search to the next: the trees no more than `NEAR` from anywhere in each square `SQUARE` wide, and of the middle of each cell how much room there is and how steep it is. A gate that opens is no matter, as one keeps off the barrow it is in. */
 const [SQUARE, NEAR, SIDE] = [8, 1, 32];
 const NONE: readonly { x: number; z: number; size: number }[] = [];
-const field = { trees: NONE, houses: -1, by: new Map<number, { x: number; z: number; size: number }[]>(), room: new Map<number, Float32Array>(), steep: new Map<number, Float32Array>() };
+const field = { trees: NONE, houses: -1, by: new Map<number, { x: number; z: number; size: number }[]>(), room: new Map<number, Float32Array>(), close: new Map<number, Float32Array>(), steep: new Map<number, Float32Array>() };
 const key = (i: number, j: number) => (j + 50000) * 100000 + i;
 /** Gives up what is known of the ground, as on a page just opened. */
 export function unknown(): void {
@@ -142,7 +145,7 @@ export function unknown(): void {
 /** Begins the field again if the trees or the houses are other than they were. */
 function fresh(): void {
 	const [trees, houses] = [woods(), known()];
-	if (houses !== field.houses || trees !== field.trees) field.room.clear();
+	if (houses !== field.houses || trees !== field.trees) for (const all of [field.room, field.close]) all.clear();
 	field.houses = houses;
 	if (trees === field.trees) return;
 	field.trees = trees;
@@ -160,13 +163,13 @@ const about = (x: number, z: number) => field.by.get(key(Math.floor(x / SQUARE),
 /** How many cells had to be looked at since a search last stopped. */
 let asked = 0;
 /** What `of` says of the middle of a cell, worked out the first time it is asked. */
-function held(all: Map<number, Float32Array>, i: number, j: number, of: (x: number, z: number) => number): number {
+function held(all: Map<number, Float32Array>, i: number, j: number, of: (x: number, z: number) => number, wide = CELL): number {
 	const [p, q] = [Math.floor(i / SIDE), Math.floor(j / SIDE)];
 	let part = all.get(key(p, q));
 	if (!part) all.set(key(p, q), (part = new Float32Array(SIDE * SIDE).fill(NaN)));
 	const k = (j - q * SIDE) * SIDE + i - p * SIDE;
 	if (Number.isNaN(part[k])) asked++;
-	return Number.isNaN(part[k]) ? (part[k] = of((i + 0.5) * CELL, (j + 0.5) * CELL)) : part[k];
+	return Number.isNaN(part[k]) ? (part[k] = of((i + 0.5) * wide, (j + 0.5) * wide)) : part[k];
 }
 /** How far off a village is one of the player's, in metres. */
 const HERE = 120;
@@ -330,8 +333,8 @@ class Heap {
 
 /** A way from `from` to `to` round what stands between, as places a cell apart, or null when there is none near: A* on a grid about them both. */
 export const path = (from: { x: number; z: number }, to: { x: number; z: number }, steepest = Infinity): { x: number; z: number }[] | null => whole(seekPath(from, to, steepest));
-/** The same, a step at a time. */
-export function* seekPath(from: { x: number; z: number }, to: { x: number; z: number }, steepest = Infinity): Search<{ x: number; z: number }[] | null> {
+/** The same, a step at a time, and no part of it straight between two places that `bars` says something is between. */
+export function* seekPath(from: { x: number; z: number }, to: { x: number; z: number }, steepest = Infinity, bars?: typeof walls): Search<{ x: number; z: number }[] | null> {
 	const [i0, j0] = [Math.floor((Math.min(from.x, to.x) - MARGIN) / CELL), Math.floor((Math.min(from.z, to.z) - MARGIN) / CELL)];
 	const [x0, z0] = [i0 * CELL, j0 * CELL];
 	const [w, d] = [Math.ceil((Math.max(from.x, to.x) + MARGIN - x0) / CELL), Math.ceil((Math.max(from.z, to.z) + MARGIN - z0) / CELL)];
@@ -340,7 +343,10 @@ export function* seekPath(from: { x: number; z: number }, to: { x: number; z: nu
 	fresh();
 	const cell = (p: { x: number; z: number }) => Math.floor((p.z - z0) / CELL) * w + Math.floor((p.x - x0) / CELL);
 	const mid = (i: number) => ({ x: x0 + ((i % w) + 0.5) * CELL, z: z0 + (Math.floor(i / w) + 0.5) * CELL });
-	const [start, goal] = [cell(from), cell(to)];
+	const [start, home] = [cell(from), cell(to)];
+	// One in the same cell with something between is a place of its own, next to all about that cell.
+	const goal = start === home && bars?.(from, to) ? w * d : home;
+	const own = (i: number) => (i === goal ? home : i);
 	// Begun too near something, it may go anywhere with as much room as where it is.
 	const room = Math.min(GIRTH / 2, apart(from.x, from.z, about(from.x, from.z)) - 0.01);
 	const slope = Math.max(steepest, steepest < Infinity ? steep(from.x, from.z) : 0);
@@ -348,11 +354,11 @@ export function* seekPath(from: { x: number; z: number }, to: { x: number; z: nu
 		const [p, q] = [i0 + (i % w), j0 + Math.floor(i / w)];
 		return held(field.room, p, q, (x, z) => apart(x, z, about(x, z))) >= room && (slope === Infinity || held(field.steep, p, q, steep) <= slope);
 	};
-	const seen = new Int8Array(w * d).fill(-1);
+	const seen = new Int8Array(w * d + 1).fill(-1);
 	const open = (i: number) => (seen[i] < 0 ? (seen[i] = +(i === start || i === goal || free(i))) : seen[i]);
 	/** Goes on to each cell that can be stepped to from `i`. */
 	const steps = (i: number, to: (n: number, long: number) => void) => {
-		const [x, z] = [i % w, Math.floor(i / w)];
+		const [x, z] = [own(i) % w, Math.floor(own(i) / w)];
 		for (let dz = -1; dz <= 1; dz++)
 			for (let dx = -1; dx <= 1; dx++) {
 				const [nx, nz] = [x + dx, z + dz];
@@ -360,9 +366,15 @@ export function* seekPath(from: { x: number; z: number }, to: { x: number; z: nu
 				const n = nz * w + nx;
 				// Not through the corner between two that are shut.
 				if (!open(n) || (dx && dz && (!open(z * w + nx) || !open(nz * w + x)))) continue;
-				to(n, dx && dz ? CELL * Math.SQRT2 : CELL);
+				const long = dx && dz ? CELL * Math.SQRT2 : CELL;
+				to(n, long);
+				if (n === home && goal !== home) to(goal, long);
 			}
 	};
+	const spot = (i: number) => (i === start ? from : i === goal ? to : mid(i));
+	const roomy = (i: number) => i !== start && i !== goal && held(field.room, i0 + (i % w), j0 + Math.floor(i / w), (x, z) => apart(x, z, about(x, z))) >= GIRTH / 2;
+	/** Whether something is between two cells: never where both have room, as `apart` keeps 1.5 m off all that is built. */
+	const barred = (i: number, n: number) => !!bars && !(roomy(i) && roomy(n)) && (asked++, bars(spot(i), spot(n)));
 	let n = 0;
 	asked = 0;
 	const tires = () => {
@@ -373,17 +385,18 @@ export function* seekPath(from: { x: number; z: number }, to: { x: number; z: nu
 	const pocket = new Set([goal]);
 	for (const i of pocket) {
 		if (pocket.size > POCKET || pocket.has(start)) break;
-		steps(i, (n) => pocket.add(n));
+		steps(i, (n) => void (pocket.has(n) || barred(i, n) || pocket.add(n)));
 		if (tires()) yield;
 	}
 	if (pocket.size <= POCKET && !pocket.has(start)) return null;
-	const cost = new Float32Array(w * d).fill(Infinity);
-	const back = new Int32Array(w * d).fill(-1);
+	const cost = new Float32Array(w * d + 1).fill(Infinity);
+	const back = new Int32Array(w * d + 1).fill(-1);
 	const left = (i: number) => {
-		const [x, z] = [x0 + ((i % w) + 0.5) * CELL - to.x, z0 + (Math.floor(i / w) + 0.5) * CELL - to.z];
+		const at = mid(own(i));
+		const [x, z] = [at.x - to.x, at.z - to.z];
 		return Math.sqrt(x * x + z * z);
 	};
-	const done = new Uint8Array(w * d);
+	const done = new Uint8Array(w * d + 1);
 	const heap = new Heap();
 	heap.push(left(start), start);
 	cost[start] = 0;
@@ -399,10 +412,111 @@ export function* seekPath(from: { x: number; z: number }, to: { x: number; z: nu
 		if (tires()) yield;
 		steps(i, (n, long) => {
 			const c = cost[i] + long;
-			if (c >= cost[n]) return;
+			if (c >= cost[n] || barred(i, n)) return;
 			[cost[n], back[n]] = [c, i];
 			heap.push(c + left(n), n);
 		});
+	}
+	return null;
+}
+
+/** How near to someone is as good as at them for whoever only has to reach them, and how far apart the places about them are looked at, in metres. */
+const REACH = 1.5;
+const TRIES = 0.25;
+/** How many cells were gone on from by the searches below since one of them last stopped. */
+let steps = 0;
+/** Whether what was looked at since then is enough for one step. */
+function tires(): boolean {
+	if (++steps + asked * ASKS < GOES) return false;
+	steps = asked = 0;
+	return true;
+}
+/** Whether there is room to stand at a place. */
+function roomy(x: number, z: number): boolean {
+	asked++;
+	return apart(x, z, about(x, z)) >= GIRTH / 2;
+}
+/** `clear`, a step at a time. */
+function* seekClear(a: { x: number; z: number }, b: { x: number; z: number }): Search<boolean> {
+	const looks = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / LOOKS);
+	for (let i = 1; i <= looks; i++) {
+		if (!roomy(a.x + ((b.x - a.x) * i) / looks, a.z + ((b.z - a.z) * i) / looks)) return false;
+		if (tires()) yield;
+	}
+	return true;
+}
+/** The places there is room to stand within reach of `at` with no wall between, the nearest on each side, nearest first. */
+function* beside(at: { x: number; z: number }): Search<{ x: number; z: number }[]> {
+	const sides = new Map<number, { x: number; z: number }>();
+	for (let r = 0; r <= REACH; r += TRIES)
+		for (let k = 0; k < (r ? 16 : 1); k++) {
+			if (sides.has(k >> 2)) continue;
+			const p = { x: at.x + Math.sin((k * Math.PI) / 8) * r, z: at.z + Math.cos((k * Math.PI) / 8) * r };
+			if (roomy(p.x, p.z)) {
+				if (!r) return [p];
+				if (!walls(p, at)) sides.set(k >> 2, p);
+			}
+			if (tires()) yield;
+		}
+	return [...sides.values()];
+}
+/** Whether a cell of the grid is one of more than `POCKET` that hang together; those that are not are put in `shut`. */
+function* wide(i: number, j: number, shut: Set<number>): Search<boolean> {
+	const open = (i: number, j: number) => held(field.room, i, j, (x, z) => apart(x, z, about(x, z))) >= GIRTH / 2;
+	if (shut.has(key(i, j)) || !open(i, j)) return false;
+	const all = new Map([[key(i, j), [i, j]]]);
+	for (const [a, b] of all.values()) {
+		if (all.size > POCKET) return true;
+		for (const [x, z] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) if (!all.has(key(x, z)) && open(x, z)) all.set(key(x, z), [x, z]);
+		if (tires()) yield;
+	}
+	for (const k of all.keys()) shut.add(k);
+	return false;
+}
+/** The way from `at` out to the middle of a cell of the grid that is not shut in, or null if there is none. */
+function* out(at: { x: number; z: number }): Search<{ x: number; z: number }[] | null> {
+	fresh();
+	const [i0, j0] = [Math.floor(at.x / CLOSE), Math.floor(at.z / CLOSE)];
+	const open = (i: number, j: number) => (i === i0 && j === j0) || held(field.close, i, j, (x, z) => apart(x, z, about(x, z)), CLOSE) >= GIRTH / 2;
+	const all = [{ i: i0, j: j0, back: -1 }];
+	const seen = new Set([key(i0, j0)]);
+	const shut = new Set<number>();
+	const mid = (i: number, j: number, long: number) => ({ x: (i + 0.5) * long, z: (j + 0.5) * long });
+	for (let n = 0; n < all.length && n < OUTS; n++) {
+		const { i, j } = all[n];
+		const p = mid(i, j, CLOSE);
+		const [a, b] = [Math.floor(p.x / CELL), Math.floor(p.z / CELL)];
+		const to = mid(a, b, CELL);
+		if (Math.hypot(to.x - p.x, to.z - p.z) < CLOSE && (yield* wide(a, b, shut))) {
+			const way = [to];
+			for (let k = n; k > 0; k = all[k].back) way.unshift(mid(all[k].i, all[k].j, CLOSE));
+			// Only where it turns, or whoever goes along it has too many to look at.
+			const turns: typeof way = [];
+			for (const [k, p] of way.entries()) if (k === way.length - 1 || !(yield* seekClear(turns.at(-1) ?? at, way[k + 1]))) turns.push(p);
+			return turns;
+		}
+		for (let dj = -1; dj <= 1; dj++)
+			for (let di = -1; di <= 1; di++) {
+				const [x, z] = [i + di, j + dj];
+				if (seen.has(key(x, z)) || !open(x, z) || (di && dj && (!open(x, j) || !open(i, z)))) continue;
+				seen.add(key(x, z));
+				all.push({ i: x, j: z, back: n });
+			}
+		if (tires()) yield;
+	}
+	return null;
+}
+/** A way to `to` that leads through no wall, or where the grid shuts one of the two in, to within reach of it. */
+export function* seekReach(from: { x: number; z: number }, to: { x: number; z: number }): Search<{ x: number; z: number }[] | null> {
+	const way = yield* seekPath(from, to, Infinity, walls);
+	if (way) return way;
+	yield;
+	const goes = yield* out(from);
+	if (!goes) return null;
+	for (const near of yield* beside(to)) {
+		const comes = yield* out(near);
+		const way = comes && (yield* seekPath(goes.at(-1)!, comes.at(-1)!, Infinity, walls));
+		if (way) return [...goes, ...way, ...comes.slice(0, -1).reverse(), near];
 	}
 	return null;
 }
