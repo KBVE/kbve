@@ -23,6 +23,8 @@ jobs:
             - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
             - uses: actions/checkout@v7
               with:
+                  fetch-depth: 0
+                  filter: blob:none
                   persist-credentials: false
             - name: Install system libraries
               run: |
