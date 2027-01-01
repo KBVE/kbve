@@ -15,6 +15,9 @@ export const MAINTAINERS = new Map([
     [90814067, 'jzanecook'],
 ]);
 
+// The workflows that run on a push to dev.
+export const ON_DEV = ['images.yml', 'dev-to-main.yml'];
+
 const PASSED = new Set(['success', 'skipped', 'neutral']);
 
 // A completed check can only change the verdict of PRs at that commit. The
@@ -77,7 +80,7 @@ function run() {
         }
     }
     // A push made with the workflow's own token starts no workflow.
-    if (merged) gh('workflow', 'run', 'dev-to-main.yml', '-R', repo, '--ref', 'dev');
+    for (const file of merged ? ON_DEV : []) gh('workflow', 'run', file, '-R', repo, '--ref', 'dev');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) run();
