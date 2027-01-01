@@ -1,0 +1,24 @@
+## Talos machine config patch — node metrics and health ports reachable from inside only.
+## Apply: talosctl -n <node> patch machineconfig --patch @node-metrics-firewall.yaml
+##
+## Same shape as kubelet-firewall.yaml. :9963 is the Cilium operator's metrics,
+## :9964 cilium-envoy's and :4240 cilium-health, none of which asks who is
+## calling. :9100 is node-exporter behind kube-rbac-proxy. Prometheus reaches
+## them from the pod CIDR.
+
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: node-metrics-ingress
+portSelector:
+    ports:
+        - 4240
+        - 9100
+        - 9963-9964
+    protocol: tcp
+ingress:
+    - subnet: 127.0.0.0/8
+    - subnet: ::1/128
+    - subnet: 169.254.116.108/32
+    - subnet: 142.132.206.74/32
+    - subnet: 10.244.0.0/16
+    - subnet: 10.10.0.0/16

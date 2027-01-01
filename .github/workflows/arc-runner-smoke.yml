@@ -1,0 +1,19 @@
+name: ARC runner smoke
+
+on:
+    workflow_dispatch:
+
+permissions: {}
+
+jobs:
+    smoke:
+        if: github.ref == 'refs/heads/main' && github.ref_protected
+        runs-on: arc-runner-set
+        timeout-minutes: 10
+        steps:
+            - name: Verify runner tools and isolation
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  buildctl --version
+                  test ! -e /var/run/secrets/kubernetes.io/serviceaccount/token

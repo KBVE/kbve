@@ -2,7 +2,7 @@
 # Exercises scope.sh against the real tree.
 #
 # Real data rather than fixtures, because what this has to get right is which
-# of the eight games' assets actually sit under a given build's source_path --
+# games' assets actually sit under a given build's source_path --
 # a question only the working tree can answer, and the one the hardcoded
 # five-game loop it replaced got wrong.
 set -euo pipefail

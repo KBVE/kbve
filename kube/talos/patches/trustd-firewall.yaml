@@ -1,0 +1,18 @@
+## Talos machine config patch — trustd :50001 reachable from the node and wg0 only.
+## Apply: talosctl -n <node> patch machineconfig --patch @trustd-firewall.yaml
+##
+## trustd signs the certificates of joining workers. There is one node, so
+## nothing else ever calls it. A worker added later needs its address here.
+
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: trustd-ingress
+portSelector:
+    ports:
+        - 50001
+    protocol: tcp
+ingress:
+    - subnet: 127.0.0.0/8
+    - subnet: ::1/128
+    - subnet: 142.132.206.74/32
+    - subnet: 10.10.0.0/16

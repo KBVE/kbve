@@ -9,6 +9,10 @@ const CI_TASKS = new Set([
     'check-links',
     'check-core',
     'check-wasm',
+    'server-clippy',
+    'server-test',
+    'zone-test',
+    'zone-clippy',
 ]);
 
 export function ciTask(project, id) {

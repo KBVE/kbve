@@ -13,6 +13,8 @@ use bevy::prelude::*;
 use lightyear::netcode::NetcodeServer;
 use lightyear::prelude::server::{NetcodeConfig, Start};
 use lightyear::prelude::*;
+#[cfg(feature = "websocket")]
+use lightyear::websocket::prelude::tungstenite::protocol::WebSocketConfig;
 use mmorpg_net::dim2::PROTOCOL_ID;
 
 /// Where UDP listens unless `RAREICON_UDP_PORT` says otherwise.
@@ -23,6 +25,12 @@ pub const DEFAULT_UDP_PORT: u16 = 5010;
 /// other.
 #[cfg(feature = "websocket")]
 const DEFAULT_WS_PORT: u16 = 5011;
+
+/// The largest WebSocket message or frame taken from a client. The socket reads
+/// before netcode has checked a token, and its defaults let a stranger make the
+/// server buffer 64 MiB a connection. A game packet is under 2 KiB.
+#[cfg(feature = "websocket")]
+const MAX_WS_MESSAGE: usize = 64 * 1024;
 
 /// Thirty-two zero bytes. Fine on a laptop, a vulnerability anywhere else --
 /// see [`private_key`].
@@ -113,6 +121,13 @@ fn netcode(key: [u8; 32]) -> NetcodeServer {
     NetcodeServer::new(config)
 }
 
+#[cfg(feature = "websocket")]
+fn ws_limits() -> WebSocketConfig {
+    WebSocketConfig::default()
+        .max_message_size(Some(MAX_WS_MESSAGE))
+        .max_frame_size(Some(MAX_WS_MESSAGE))
+}
+
 fn listen(mut commands: Commands) {
     // Read once and handed to the one server. Two calls would be two chances
     // for the environment to change underneath them.
@@ -160,11 +175,38 @@ fn listen(mut commands: Commands) {
             // No TLS here: a deployed server terminates it at the ingress.
             config: WsConfig::builder()
                 .with_bind_address(ws)
-                .with_no_encryption(),
+                .with_no_encryption()
+                .with_socket_config(ws_limits()),
         });
         info!("websocket listening on {ws}");
     }
 
     let server = server.id();
     commands.trigger(Start { entity: server });
+}
+
+#[cfg(all(test, feature = "websocket"))]
+mod tests {
+    use std::io::Cursor;
+
+    use lightyear::websocket::prelude::tungstenite::{Error, WebSocket, protocol::Role};
+
+    use super::*;
+
+    /// What the server makes of a masked binary message of `len` zero bytes.
+    fn read(len: usize) -> Result<usize, Error> {
+        let mut frame = vec![0x82, 0xff];
+        frame.extend((len as u64).to_be_bytes());
+        frame.extend([0; 4]);
+        frame.resize(frame.len() + len, 0);
+        WebSocket::from_raw_socket(Cursor::new(frame), Role::Server, Some(ws_limits()))
+            .read()
+            .map(|message| message.len())
+    }
+
+    #[test]
+    fn a_stranger_cannot_make_the_socket_buffer_a_large_message() {
+        assert_eq!(read(MAX_WS_MESSAGE).unwrap(), MAX_WS_MESSAGE);
+        assert!(matches!(read(MAX_WS_MESSAGE + 1), Err(Error::Capacity(_))));
+    }
 }

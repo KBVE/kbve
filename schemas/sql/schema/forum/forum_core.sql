@@ -1009,7 +1009,7 @@ CREATE POLICY comments_author_insert ON forum.comments
 
 CREATE POLICY thread_tags_public_read ON forum.thread_tags
     FOR SELECT TO anon, authenticated
-    USING (TRUE);
+    USING (EXISTS (SELECT 1 FROM forum.threads t WHERE t.id = thread_id));
 
 -- ===========================================
 -- GRANTS — reads broad, mutations RPC-only (item 1)

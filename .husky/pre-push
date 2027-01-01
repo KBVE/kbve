@@ -1,9 +1,8 @@
 #!/usr/bin/env sh
-# Git LFS upload — uploads any LFS-tracked blobs to the endpoint configured in
-# the repo-root .lfsconfig (Forgejo KBVE/rareicon).
+# Git LFS uploads use the repo-root .lfsconfig endpoint.
 #
 # No-op for repos / refs that don't have any LFS-tracked content,
-# so contributors who only touch non-Unity code see zero overhead.
+# so contributors who only touch code see zero overhead.
 
 # The ref list is read once: the role guard, git-lfs and the game check below all want it.
 refs=$(cat)
@@ -21,17 +20,12 @@ command -v git-lfs >/dev/null 2>&1 || { echo >&2 "\nThis repository is configure
 # game a push touches, so it was buffered above and feeds both.
 printf '%s\n' "$refs" | git lfs pre-push "$@" || exit $?
 
-# Every game's bytes land in the root .lfsconfig endpoint above, and Forgejo
-# dedups content across the org — so a blob physically exists but is not
-# associated with the game's own repo. Per-game CI pulls with that game's URL
-# and 404s on anything never registered (issue #15225: four gem icons broke the
-# herbmail vite-game build). Claim the new pointers here, scoped to the pushed
-# range so the cost tracks the change rather than the size of the repo.
+# Register new pointers with their game endpoint so scoped pulls can find them.
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 [ -x "$root/kbve.sh" ] || exit 0
 zero=0000000000000000000000000000000000000000
 
-for game in rareicon arpg geoatlas arcade; do
+for game in $("$root/tools/lfs/remotes.sh" list); do
     prefix=$("$root/kbve.sh" -lfs "$game" path 2>/dev/null) || continue
     [ -n "$prefix" ] || continue
 

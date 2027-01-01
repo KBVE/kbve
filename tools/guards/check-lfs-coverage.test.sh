@@ -25,8 +25,17 @@ expect() {
 
 expect lfs apps/arpg/web/public/assets/arcade/arpg/sprites/hero.png
 expect lfs apps/arpg/web-arpg/public/assets/arcade/arpg/sprites/hero.png
+expect lfs apps/rareicon/game/sheets/adventurer/characters.png
+expect lfs apps/rentearth/game/assets/creatures/armor.png
+expect lfs apps/rentearth/game/assets/creatures/armor.webp
+expect lfs apps/rentearth/game/assets/creatures/armor.bin
+expect lfs apps/rentearth/source/metahuman/example/ExportManifest.json
+expect lfs apps/chuckrpg/game/public/models/horse.glb
+expect lfs apps/kbve/desktop/src-tauri/resources/start.wav
 
 expect unspecified unreal/KBVEROWS/Source/ThirdParty/lib/libkbve.a
+expect unspecified docs/itemdb/art/item.aseprite
+expect unspecified apps/rentearth/web/public/screenshot.jpg
 expect unspecified apps/arpg/web-arpg/package.json
 
 python3 tools/guards/check-lfs-coverage.py >/dev/null || {
