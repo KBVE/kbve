@@ -51,17 +51,19 @@ jobs:
                   set -euo pipefail
                   round() {
                       name=$1; shift
-                      rm -rf target .moon/cache
+                      rm -rf dist/target .moon/cache
                       sccache --zero-stats >/dev/null 2>&1 || true
                       start=$(date +%s); moon run --force "$@" >/tmp/log 2>&1 || { tail -60 /tmp/log; exit 1; }
                       took=$(( $(date +%s) - start ))
-                      hits=$(sccache --show-stats 2>/dev/null | grep -E '^(Cache hits  |Cache misses  |Cache size)' | tr -s ' ' | tr '\n' ';')
-                      echo "RESULT $name ${took}s target $(du -sh target | cut -f1) cache $(du -sh ~/.cache/sccache 2>/dev/null | cut -f1) $hits" | tee -a "$GITHUB_STEP_SUMMARY"
+                      hits=$(sccache --show-stats 2>/dev/null | grep -E '^(Compile requests  |Cache hits  |Cache misses  |Non-cacheable calls|Cache size)' | tr -s ' ' | tr '\n' ';')
+                      echo "RESULT $name ${took}s target $(du -sh dist/target | cut -f1) cache $(du -sh ~/.cache/sccache 2>/dev/null | cut -f1) $hits" | tee -a "$GITHUB_STEP_SUMMARY"
                   }
                   read -ra seen <<<"$SEEN"; read -ra unseen <<<"$UNSEEN"
                   round 'seen, no sccache' "${seen[@]}"
                   round 'unseen, no sccache' "${unseen[@]}"
                   export RUSTC_WRAPPER=sccache CARGO_INCREMENTAL=0 SCCACHE_CACHE_SIZE=8G
                   round 'seen, empty cache' "${seen[@]}"
+                  sccache --show-stats
+                  sccache --show-stats | grep -qE '^Cache misses +[1-9]' || { echo '::error::sccache was never used'; exit 1; }
                   round 'seen, warm cache' "${seen[@]}"
                   round 'unseen, same cache' "${unseen[@]}"
