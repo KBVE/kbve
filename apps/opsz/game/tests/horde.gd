@@ -26,7 +26,7 @@ func _run() -> void:
 	var scroll := InputEventPanGesture.new()
 	scroll.delta = Vector2(0, 4)
 	var eye: Camera3D = main.get_node("Eye")
-	root.size = Vector2i(1280, 720)
+	root.size = Vector2i(2560, 1440)
 	await _frame()
 	await _frame()
 	var size := eye.size

@@ -13,6 +13,8 @@ void fragment() {
 	// A pixel of the art is one of the world's, and lies right on it: see Figure.snap.
 	ivec2 pixel = ivec2(clamp(UV * cell, vec2(0.0), cell - 1.0));
 	int place = int(round(texelFetch(layers, ivec3(pixel, layer), 0).r * 255.0));
+	// What is above this says which leg it is, for the shadow.
+	place &= 127;
 	if (place == 0) {
 		discard;
 	}

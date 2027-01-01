@@ -1,6 +1,5 @@
 //! Painted pieces, one to a bone, laid between joints as the game's camera sees them.
 
-use std::cmp::Reverse;
 use std::f32::consts::{FRAC_PI_4, FRAC_PI_6, PI, SQRT_2, TAU};
 use std::sync::LazyLock;
 
@@ -12,8 +11,6 @@ use crate::head::{self, Head};
 
 pub const WIDTH: usize = 304;
 pub const HEIGHT: usize = 280;
-/// How many of those are as wide as one of the painter's, which is what is shown.
-pub const PIXEL: usize = 2;
 /// The pixel a body stands on.
 pub const FOOT: Vec2 = Vec2::new(152.0, 228.0);
 /// Pixels to a metre, at which the art is two pixels to each of its own. A tile is 144 across.
@@ -331,7 +328,14 @@ impl Camera {
     }
 }
 
-/// A byte to a pixel: 0 where there is nothing, and else its part times `COLORS` plus its colour.
+/// What is added to a pixel of the right leg.
+pub const RIGHT_LEG: u8 = 128;
+
+/// What is added to the air where there is a body behind it, which does cast a shadow.
+pub const BEHIND: u8 = 128;
+
+/// A byte to a pixel: 0 where there is nothing, and else its part times `COLORS` plus its colour,
+/// and `RIGHT_LEG` or `BEHIND` if it is that.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Cell(pub Vec<u8>);
 
@@ -358,6 +362,10 @@ pub struct Lay {
     pub bare: bool,
     /// Of a man, for what is under it is his.
     pub male: bool,
+    /// For a boot that is not seen from its side, where its toes are from its heel.
+    pub toes: Option<Vec2>,
+    /// Of the right leg, which has a shadow from its own foot.
+    pub right_leg: bool,
 }
 
 impl Lay {
@@ -371,6 +379,8 @@ impl Lay {
             wide: 1.0,
             bare: false,
             male: false,
+            toes: None,
+            right_leg: false,
         }
     }
 
@@ -433,47 +443,49 @@ impl Cell {
                         continue;
                     }
                     let color = AIR + u8::from(out > 0.6) + u8::from(out > 0.88);
-                    self.0[y * WIDTH + x] = Part::Gear as u8 * COLORS as u8 + color;
+                    let pixel = &mut self.0[y * WIDTH + x];
+                    let gear = Part::Gear as u8 * COLORS as u8;
+                    // Over more air, whatever was behind that still is.
+                    let body = (*pixel > 0 && *pixel < gear) || *pixel & BEHIND > 0;
+                    *pixel = gear + color + if body { BEHIND } else { 0 };
                 }
             }
         }
     }
 
     pub fn at(&self, x: usize, y: usize) -> u8 {
-        self.0[y * WIDTH + x]
+        self.0[y * WIDTH + x] & !RIGHT_LEG
     }
 
-    /// The picture in pixels as large as the painter's, each the colour most of it has, and of
-    /// those that have as much the one there is least of about it, which keeps thin lines.
-    pub fn grain(&self) -> Vec<u8> {
-        let mut out = Vec::with_capacity(WIDTH * HEIGHT / (PIXEL * PIXEL));
-        for y in (0..HEIGHT).step_by(PIXEL) {
-            for x in (0..WIDTH).step_by(PIXEL) {
-                let within = [(0, 0), (1, 0), (0, 1), (1, 1)].map(|(i, j)| self.at(x + i, y + j));
-                let many = |c: u8| within.iter().filter(|o| **o == c).count();
-                if within[1..].iter().all(|c| *c == within[0]) || many(0) > 2 {
-                    out.push(if many(0) > 2 { 0 } else { within[0] });
+    /// Paints a boot by rule: a shaft, and a foot that goes from the heel to the toes.
+    fn boot(&mut self, lay: &Lay, toes: Vec2, dark: bool) {
+        let heel = lay.root + Vec2::new(0.0, 4.5);
+        let near = |at: Vec2, a: Vec2, b: Vec2| {
+            let way = b - a;
+            let t = (at - a).dot(way) / way.length_squared().max(0.01);
+            at.distance(a + way * t.clamp(0.0, 1.0))
+        };
+        let (low, high) = (lay.root - 14.0, lay.root + 18.0);
+        for y in low.y.max(0.0) as usize..(high.y.max(0.0) as usize).min(HEIGHT) {
+            for x in low.x.max(0.0) as usize..(high.x.max(0.0) as usize).min(WIDTH) {
+                let at = Vec2::new(x as f32 + 0.5, y as f32 + 0.5);
+                let foot = near(at, heel, heel + toes);
+                if foot > 4.2 && near(at, lay.root, heel) > 3.4 {
                     continue;
                 }
-                let about = |c: u8| {
-                    (y.saturating_sub(1)..(y + 3).min(HEIGHT))
-                        .flat_map(|v| {
-                            (x.saturating_sub(1)..(x + 3).min(WIDTH)).map(move |u| (u, v))
-                        })
-                        .filter(|(u, v)| self.at(*u, *v) == c)
-                        .count()
-                };
-                let most = within
-                    .into_iter()
-                    .filter(|c| *c > 0)
-                    .max_by_key(|c| (many(*c), Reverse(about(*c))));
-                out.push(most.unwrap_or(0));
+                let sole = at.y > heel.y + toes.y.max(0.0) + 2.0;
+                let color = if dark || sole { 1 } else { 2 };
+                self.0[y * WIDTH + x] = Part::Legs as u8 * COLORS as u8
+                    + color
+                    + if lay.right_leg { RIGHT_LEG } else { 0 };
             }
         }
-        out
     }
 
     pub fn lay(&mut self, piece: &Piece, lay: &Lay) {
+        if let Some(toes) = lay.toes {
+            return self.boot(lay, toes, piece.from == BOOT[1].from);
+        }
         let root = Vec2::from(piece.root);
         let bone = (Vec2::from(piece.tip) - root).normalize();
         let over = if lay.over { -1.0 } else { 1.0 };
@@ -521,11 +533,12 @@ impl Cell {
                     continue;
                 }
                 // What is bare has its part with it, for skin is the same wherever it is.
-                self.0[y * WIDTH + x] = if lay.bare {
+                let color = if lay.bare {
                     color
                 } else {
                     piece.part as u8 * COLORS as u8 + color
                 };
+                self.0[y * WIDTH + x] = color | if lay.right_leg { RIGHT_LEG } else { 0 };
             }
         }
     }
@@ -562,21 +575,6 @@ mod tests {
                 assert!(drawn * 4 > all, "{p:?}: {drawn} of {all}");
             }
         }
-    }
-
-    #[test]
-    fn a_pixel_is_what_most_of_it_is_and_keeps_a_thin_line() {
-        let mut cell = Cell::default();
-        for y in 0..8 {
-            for x in 0..8 {
-                cell.0[y * WIDTH + x] = if y == 4 { 2 } else { 1 };
-            }
-        }
-        cell.0[20 * WIDTH + 20] = 3;
-        let small = cell.grain();
-        let at = |x: usize, y: usize| small[y * WIDTH / PIXEL + x];
-        assert_eq!([at(1, 1), at(1, 2), at(1, 3)], [1, 2, 1]);
-        assert_eq!([at(4, 1), at(10, 10)], [0, 0]);
     }
 
     #[test]

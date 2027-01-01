@@ -26,11 +26,11 @@ pub struct Figures {
 
 fn picture(cell: &draw::Cell) -> Option<Gd<Image>> {
     Image::create_from_data(
-        (draw::WIDTH / draw::PIXEL) as i32,
-        (draw::HEIGHT / draw::PIXEL) as i32,
+        draw::WIDTH as i32,
+        draw::HEIGHT as i32,
         false,
         Format::R8,
-        &PackedByteArray::from(cell.grain()),
+        &PackedByteArray::from(cell.0.as_slice()),
     )
 }
 
@@ -136,6 +136,18 @@ impl Figures {
         }
     }
 
+    /// The ground under someone's left foot in their picture, and then under the right, from `foot`.
+    #[func]
+    fn soles(&self, layer: i32) -> Vector4 {
+        match self.cast.get(layer as usize) {
+            Some(Some(member)) => {
+                let [left, right] = member.actor.soles();
+                Vector4::new(left.x, left.y, right.x, right.y)
+            }
+            _ => Vector4::ZERO,
+        }
+    }
+
     /// Seconds until the blow someone is in lands.
     #[func]
     fn lands(&self, layer: i32) -> f32 {
@@ -201,17 +213,17 @@ impl Figures {
 
     #[func]
     fn cell() -> Vector2 {
-        Vector2::new(draw::WIDTH as f32, draw::HEIGHT as f32) / draw::PIXEL as f32
+        Vector2::new(draw::WIDTH as f32, draw::HEIGHT as f32)
     }
 
     /// The pixel of a cell that is on the ground beneath the body.
     #[func]
     fn foot() -> Vector2 {
-        Vector2::new(draw::FOOT.x, draw::FOOT.y) / draw::PIXEL as f32
+        Vector2::new(draw::FOOT.x, draw::FOOT.y)
     }
 
     #[func]
     fn pixels_per_metre() -> f32 {
-        draw::SCALE / draw::PIXEL as f32
+        draw::SCALE
     }
 }

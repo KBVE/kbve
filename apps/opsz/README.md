@@ -73,10 +73,11 @@ The art decides what someone looks like, and the skeleton only how they move.
   in his hair, chest and arms. Others do not see which one you chose yet.
 - The art has eleven flat colours, so a teammate or a zombie is a row of other
   ones in `looks.rs`, and no new art.
-- Everything is drawn in pixels as large as the artist's. `Cell::grain` brings a
-  figure to them, `main.gd` has Godot draw the world in them and enlarge it by a
-  whole number, which is what zooming changes, and the camera and figures keep to
-  their grid. The film strips below show a figure before `grain`.
+- Everything is drawn in pixels as large as the finest of the artist's. `main.gd`
+  has Godot draw the world in them and enlarge it by a whole number, which is what
+  zooming changes, and the camera and figures keep to their grid.
+- A foot stays where it is put until the body is too far from it, and then steps.
+  `Actor::tread` says where, and the painted legs are drawn out to reach it.
 - There are three views, front, side and back, turned over for the other way.
 - `bake/clips.py` takes the motion out of Quaternius's Universal Animation
   Libraries (CC0). The 21 bones have the names and parents of Unreal's Manny, so

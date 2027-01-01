@@ -12,6 +12,8 @@ const FADE := 0.16
 const SUN := Vector3(0.3164, -0.7513, -0.5792)
 const LIE := 5.0
 const SINK := 1.5
+## How much nearer the camera a picture is than they are, for a curb not to hide their feet.
+const BEFORE := 0.35
 ## How long they face whom they strike.
 const FACES := 0.42
 
@@ -73,6 +75,7 @@ static func shadow_for(among: Figures) -> ShaderMaterial:
 	dark.set_shader_parameter("layers", among.layers())
 	dark.set_shader_parameter("cell", Figures.cell())
 	dark.set_shader_parameter("foot", Figures.foot())
+	dark.set_shader_parameter("ground", _ground())
 	return dark
 
 
@@ -134,12 +137,25 @@ func _process(dt: float) -> void:
 		if Vector2(off.x, off.z).length() > 0.05:
 			toward = atan2(off.x, off.z)
 	if eye:
-		skin.position = snap(position, eye.basis) - position
+		skin.position = snap(position, eye.basis) - position + eye.basis.z * BEFORE
 	cast.step(layer, dt, position, toward if faces > 0.0 else yaw, seen)
+	if seen:
+		shade.set_instance_shader_parameter("soles", cast.soles(layer))
 
 
 func _exit_tree() -> void:
 	cast.leave(layer)
+
+
+## The ground a pixel to the right in the picture goes over, and then a pixel down. Of each, how high a
+## body would have to be for its shadow to come as far along the light, and then how far it is across it.
+static func _ground() -> Vector4:
+	var away := Vector3(SUN.x, 0, SUN.z) / -SUN.y
+	var across := Vector3(-away.z, 0, away.x).normalized()
+	var right := Vector3(cos(TURN), 0, -sin(TURN))
+	var down := Vector3(sin(TURN), 0, cos(TURN)) / sin(TILT)
+	var along := away / away.length_squared() * cos(TILT)
+	return Vector4(right.dot(along), right.dot(across), down.dot(along), down.dot(across))
 
 
 ## A picture's shape as the sun lays it on the ground: away from the feet by its height, and across
