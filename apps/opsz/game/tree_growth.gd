@@ -9,6 +9,9 @@ const THIN := 0.48
 const SPRAY_APART := 5.4
 const LEAVES: Texture2D = preload("res://art/leaf_sprays.png")
 const BARK: Texture2D = preload("res://art/bark.png")
+const BARK_NORMAL: Texture2D = preload("res://art/bark_normal.png")
+const WILLOW: Texture2D = preload("res://art/bark_willow.png")
+const WILLOW_NORMAL: Texture2D = preload("res://art/bark_willow_normal.png")
 
 var seed: int
 var build: int
@@ -38,20 +41,19 @@ func _grow() -> void:
 		))
 	var trunk := {points = points, foot = 12.0, tip = 5.1, taper = 1.05, depth = -1}
 	limbs.append(trunk)
+	var first := _chance(23, 0) * TAU
 	for i in 7:
-		var turn := i * GOLDEN + _chance(i, 33) * 0.4
-		var reach := 17.0 + (_chance(i, 34) - 0.5) * 9.0
-		var bend := (_chance(i, 35) - 0.5) * 0.84
-		var heft := 0.7 + _chance(i, 36) * 0.7
+		var turn := first + ((i + 0.5 + (_chance(400 + i, 0) - 0.5) * 0.8) / 7.0) * TAU
+		var reach := 20.0 + (_chance(200 + i, 0) - 0.5) * 9.0
+		var bend := (_chance(300 + i, 0) - 0.5) * 0.84
+		var heft := 0.7 + _chance(500 + i, 0) * 0.7
 		var root: Array[Vector3] = []
-		for k in 5:
-			var t := k / 4.0
+		for k in 9:
+			var t := k / 8.0
 			var angle := turn + bend * t * t
 			var far := 1.2 + reach * t
-			# The buried tip leaves only a short buttress above the soil.
-			root.append(Vector3(cos(angle) * far, 4.7 * heft * pow(1 - t, 2.4) - 6 * t * t, sin(angle) * far))
-		limbs.append({points = root, foot = 2.9 * heft * 1.34, tip = 0.4, taper = 1.35, depth = -2})
-	var first := _chance(23, 0) * TAU
+			root.append(Vector3(cos(angle) * far, 6.5 * heft * pow(1 - t, 2.4) - 6 * t * t, sin(angle) * far))
+		limbs.append({points = root, foot = 3.9 * heft * 1.34, tip = 0.4, taper = 1.35, depth = -2})
 	var low := 0.36 if build == 0 else 0.4
 	var top := 0.84 if build == 0 else 0.94
 	for i in 7:
@@ -131,9 +133,12 @@ func _wood() -> Mesh:
 		if depth > 2:
 			continue
 		var points: Array[Vector3] = limb.points
-		var sides := 12 if depth == -1 else (7 if depth == 0 else 4)
+		var sides := 12 if depth == -1 else (8 if depth == -2 else (7 if depth == 0 else 4))
 		var rings: Array[Array] = []
 		var normals: Array[Array] = []
+		var travel := PackedFloat32Array([0.0])
+		for i in range(1, points.size()):
+			travel.append(travel[-1] + points[i - 1].distance_to(points[i]) * PIXEL / 1.2)
 		var guide := (points[1] - points[0]).normalized()
 		var side := _square(guide)
 		for i in points.size():
@@ -148,19 +153,27 @@ func _wood() -> Mesh:
 			var center := points[i] * PIXEL
 			if depth == -1 and i == 0:
 				center.y -= 6 * PIXEL
+			if depth == -2:
+				# The growth line is unchanged; the mesh sinks into OPSZ's flat soil.
+				center.y -= 2.5 * (1.0 - float(i) / (points.size() - 1)) * PIXEL
 			var ring: Array[Vector3] = []
 			var face: Array[Vector3] = []
 			for s in sides + 1:
 				var turn := s * TAU / sides
 				var normal := side * cos(turn) + other * sin(turn)
-				ring.append(center + normal * radius)
-				face.append(normal)
+				if depth == -2:
+					ring.append(center + Vector3(normal.x, normal.y * 0.62, normal.z) * radius)
+					face.append(Vector3(normal.x, normal.y / 0.62, normal.z).normalized())
+				else:
+					ring.append(center + normal * radius)
+					face.append(normal)
 			rings.append(ring)
 			normals.append(face)
-		var circumference: float = limb.foot * PI * PIXEL / 1.2
+		var about: float = limb.foot * PI * PIXEL
+		var circumference: float = (roundf(about / 1.2) if about > 1.2 * 0.7 else about / 1.2)
 		for i in points.size() - 1:
-			var v0 := points[i].y * PIXEL / 1.2 + depth * 3.7
-			var v1 := points[i + 1].y * PIXEL / 1.2 + depth * 3.7
+			var v0 := travel[i] + depth * 3.7 / 1.2
+			var v1 := travel[i + 1] + depth * 3.7 / 1.2
 			for s in sides:
 				var u0 := float(s) / sides * circumference
 				var u1 := float(s + 1) / sides * circumference
@@ -169,12 +182,19 @@ func _wood() -> Mesh:
 				for vertex in 6:
 					var corner := corners[vertex]
 					draw.set_uv(uvs[vertex])
-					draw.set_normal(normals[corner.x][corner.y])
-					draw.set_color(Color(0.9, 0.88, 0.83) if s % 3 else Color(0.77, 0.75, 0.72))
-					draw.add_vertex(rings[corner.x][corner.y])
+					var point: Vector3 = rings[corner.x][corner.y]
+					var normal: Vector3 = normals[corner.x][corner.y]
+					var color := Color(0.9, 0.88, 0.83) if s % 3 else Color(0.77, 0.75, 0.72)
+					var moss := clampf((0.45 - point.y) / 0.45, 0, 1) * clampf(normal.y + 0.2, 0, 1) * (0.2 + 0.35 * _chance(s, depth + 19))
+					draw.set_normal(normal)
+					draw.set_color(color.lerp(Color(0.48, 0.62, 0.39), moss))
+					draw.add_vertex(point)
 	var mesh := draw.commit()
 	var bark := StandardMaterial3D.new()
-	bark.albedo_texture = BARK
+	bark.albedo_texture = BARK if build == 0 else WILLOW
+	bark.normal_enabled = true
+	bark.normal_texture = BARK_NORMAL if build == 0 else WILLOW_NORMAL
+	bark.normal_scale = 0.65
 	bark.vertex_color_use_as_albedo = true
 	bark.roughness = 1.0
 	bark.uv1_triplanar = false
