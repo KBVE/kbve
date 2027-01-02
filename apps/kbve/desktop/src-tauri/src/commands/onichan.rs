@@ -72,8 +72,6 @@ pub fn onichan_get_history(manager: State<'_, Arc<OnichanManager>>) -> Vec<Conve
     manager.local_history()
 }
 
-// Model management commands
-
 #[tauri::command]
 #[specta::specta]
 pub fn get_onichan_models(manager: State<'_, Arc<OnichanModelManager>>) -> Vec<OnichanModelInfo> {
@@ -446,8 +444,6 @@ pub async fn local_tts_speak(
     .await
     .map_err(|e| format!("Task failed: {}", e))?
 }
-
-// Conversation mode commands
 
 #[tauri::command]
 #[specta::specta]

@@ -192,7 +192,6 @@ impl<R: Runtime> OnichanManager<R> {
 
         self.emit_current_state("thinking", Some("Processing your message...".to_string()));
 
-        // Add user message to history
         {
             let mut histories = self.histories.lock().unwrap();
             histories.of(user_id).push(ConversationMessage {
@@ -221,7 +220,6 @@ impl<R: Runtime> OnichanManager<R> {
                     }
                 }
 
-                // Emit response event
                 let _ = self.app_handle.emit(
                     "onichan-response",
                     OnichanResponse {
@@ -258,7 +256,6 @@ impl<R: Runtime> OnichanManager<R> {
             );
         }
 
-        // Query long-term memory for relevant context
         let memory_context = if let Some(uid) = user_id {
             if let Some(memory_mgr) = self.memory() {
                 match memory_mgr.query_context(uid, user_text, 3) {
@@ -286,7 +283,6 @@ impl<R: Runtime> OnichanManager<R> {
             String::new()
         };
 
-        // Build system prompt with memory context
         let base_prompt = "You are Onichan, an unfiltered and charismatic AI hanging out in a Discord voice chat. \
 You have a wild personality - you say whatever comes to mind and aren't afraid to be edgy or controversial.\n\
 \n\
@@ -418,7 +414,6 @@ Be that chaotic friend who makes every call entertaining - unpredictable, real, 
         let hashtag_re = regex::Regex::new(r"\s*#\w+").unwrap();
         cleaned = hashtag_re.replace_all(&cleaned, "").to_string();
 
-        // Strip "ChatGPT:" or "**ChatGPT**:" prefixes
         let chatgpt_re = regex::Regex::new(r"^\*{0,2}ChatGPT\*{0,2}:\s*").unwrap();
         cleaned = chatgpt_re.replace(&cleaned, "").to_string();
 
@@ -450,7 +445,6 @@ Be that chaotic friend who makes every call entertaining - unpredictable, real, 
             }
         }
 
-        // Also strip other common prefixes
         for prefix in &["user:", "system:", "bot:", "onichan:"] {
             if cleaned.to_lowercase().starts_with(prefix) {
                 cleaned = cleaned[prefix.len()..].trim_start().to_string();
@@ -484,7 +478,6 @@ Be that chaotic friend who makes every call entertaining - unpredictable, real, 
 
         // Take only first two sentences if response is very long
         if cleaned.chars().count() > 200 {
-            // Find the second sentence ending
             let mut sentence_count = 0;
             let mut cut_idx = cleaned.len();
             for (i, c) in cleaned.char_indices() {
@@ -585,7 +578,6 @@ impl OnichanManager {
                 // Use local TTS via the sidecar (Piper neural TTS)
                 if let Some(tts_manager) = self.tts() {
                     info!("Using local TTS for speech synthesis");
-                    // Set the output device from settings
                     tts_manager.set_output_device(settings.selected_output_device.clone());
                     match tts_manager.speak(text, volume) {
                         Ok(()) => {

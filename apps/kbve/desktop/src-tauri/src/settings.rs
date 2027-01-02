@@ -302,7 +302,6 @@ pub struct AppSettings {
     pub append_trailing_space: bool,
     #[serde(default = "default_app_language")]
     pub app_language: String,
-    // Filler word detection settings
     #[serde(default = "default_filler_detection_enabled")]
     pub filler_detection_enabled: bool,
     #[serde(default)]
@@ -314,7 +313,6 @@ pub struct AppSettings {
     // UI state tracking (not persisted, runtime only)
     #[serde(default = "default_active_ui_section")]
     pub active_ui_section: String,
-    // Onichan conversation settings
     #[serde(default = "default_onichan_silence_threshold")]
     pub onichan_silence_threshold: u64,
     // DevOps agent settings - which agents are enabled
@@ -503,7 +501,6 @@ fn default_post_process_providers() -> Vec<PostProcessProvider> {
         });
     }
 
-    // Custom provider always comes last
     providers.push(PostProcessProvider {
         id: "custom".to_string(),
         label: "Custom".to_string(),
@@ -699,20 +696,17 @@ impl AppSettings {
 }
 
 pub fn load_or_create_app_settings(app: &AppHandle) -> AppSettings {
-    // Initialize store
     let store = app
         .store(SETTINGS_STORE_PATH)
         .expect("Failed to initialize store");
 
     let mut settings = if let Some(settings_value) = store.get("settings") {
-        // Parse the entire settings object
         match serde_json::from_value::<AppSettings>(settings_value) {
             Ok(mut settings) => {
                 debug!("Found existing settings: {:?}", settings);
                 let default_settings = get_default_settings();
                 let mut updated = false;
 
-                // Merge default bindings into existing settings
                 for (key, value) in default_settings.bindings {
                     if let std::collections::hash_map::Entry::Vacant(e) =
                         settings.bindings.entry(key)

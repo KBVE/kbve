@@ -4,7 +4,6 @@ mod handle;
 mod manager;
 mod view;
 
-// Concrete view implementations
 mod general;
 
 #[cfg(test)]

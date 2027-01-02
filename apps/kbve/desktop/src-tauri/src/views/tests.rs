@@ -43,13 +43,10 @@ mod actor_tests {
     async fn actor_responds_to_stop_command() {
         let (cmd_tx, mut status_rx, _cancel) = spawn_test_actor();
 
-        // Wait for Running
         status_rx.changed().await.unwrap();
 
-        // Send Stop
         cmd_tx.send(ViewCommand::Stop).await.unwrap();
 
-        // Wait for status change
         status_rx.changed().await.unwrap();
         assert_eq!(*status_rx.borrow(), ViewStatus::Paused);
     }
@@ -96,7 +93,6 @@ mod actor_tests {
 
         status_rx.changed().await.unwrap(); // Running
 
-        // Update config
         cmd_tx
             .send(ViewCommand::UpdateConfig(serde_json::json!({
                 "theme": "light",
@@ -109,7 +105,6 @@ mod actor_tests {
         // Small yield to let the actor process the command
         tokio::task::yield_now().await;
 
-        // Get snapshot to verify
         let (snap_tx, snap_rx) = tokio::sync::oneshot::channel::<ViewSnapshot>();
         cmd_tx
             .send(ViewCommand::GetSnapshot(snap_tx))
@@ -120,7 +115,6 @@ mod actor_tests {
         assert_eq!(snapshot.data["theme"], "light");
         assert_eq!(snapshot.data["language"], "es");
         assert_eq!(snapshot.data["launch_at_login"], true);
-        // start_minimized should remain default
         assert_eq!(snapshot.data["start_minimized"], false);
     }
 
@@ -157,14 +151,11 @@ mod actor_tests {
 
         status_rx.changed().await.unwrap(); // Running
 
-        // Cancel the actor
         cancel.cancel();
 
-        // Wait for Stopped
         status_rx.changed().await.unwrap();
         assert_eq!(*status_rx.borrow(), ViewStatus::Stopped);
 
-        // Channel should be closed now
         let result = cmd_tx.send(ViewCommand::Start).await;
         assert!(result.is_err());
     }

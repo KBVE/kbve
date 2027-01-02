@@ -362,7 +362,6 @@ pub(super) fn create(
         return Err(format!("Session name must start with '{}'", HANDY_PREFIX));
     }
 
-    // Check if session already exists
     let existing = list_sessions()?;
     if existing.iter().any(|s| s.name == session_name) {
         return Err(format!("Session '{}' already exists", session_name));
@@ -642,7 +641,6 @@ pub fn recover_sessions() -> Result<Vec<RecoveredSession>, String> {
 
     for session in sessions {
         if let Some(metadata) = session.metadata {
-            // Only recover sessions from this machine
             if !super::forge::is_this_machine(&metadata.machine_id) {
                 continue;
             }
@@ -705,15 +703,12 @@ pub fn recover_all_sessions(
 
     for session in sessions {
         let result = match session.recommended_action {
-            RecoveryAction::Resume => {
-                // Already running, nothing to do
-                RecoveryResult {
-                    session: session.metadata.session.clone(),
-                    success: true,
-                    action: RecoveryAction::Resume,
-                    error: None,
-                }
-            }
+            RecoveryAction::Resume => RecoveryResult {
+                session: session.metadata.session.clone(),
+                success: true,
+                action: RecoveryAction::Resume,
+                error: None,
+            },
             RecoveryAction::Restart => {
                 if auto_restart {
                     match restart_agent(&session.metadata.session) {
@@ -764,15 +759,12 @@ pub fn recover_all_sessions(
                     }
                 }
             }
-            RecoveryAction::None => {
-                // Nothing to do
-                RecoveryResult {
-                    session: session.metadata.session.clone(),
-                    success: true,
-                    action: RecoveryAction::None,
-                    error: None,
-                }
-            }
+            RecoveryAction::None => RecoveryResult {
+                session: session.metadata.session.clone(),
+                success: true,
+                action: RecoveryAction::None,
+                error: None,
+            },
         };
 
         results.push(result);
@@ -870,7 +862,6 @@ pub fn build_sandboxed_agent_command(
 ) -> Result<String, String> {
     use super::docker;
 
-    // First get the base agent command
     let inner_command = build_agent_command_inner(
         agent_type,
         repo,
@@ -879,7 +870,6 @@ pub fn build_sandboxed_agent_command(
         config.auto_accept,
     )?;
 
-    // Build docker run command
     let container_name = &config.sandbox.name;
     let image = "node:20-bookworm"; // Base image with Node.js for Claude Code
 
@@ -907,7 +897,6 @@ pub fn build_sandboxed_agent_command(
         }
     }
 
-    // Add resource limits
     if let Some(ref mem) = config.memory_limit {
         docker_args.push(format!("-m {}", mem));
     }
@@ -928,18 +917,15 @@ pub fn build_sandboxed_agent_command(
             docker_args.push(remapped.to_docker_arg());
         }
     } else {
-        // Use ports as-is
         for port_mapping in &config.ports {
             docker_args.push(port_mapping.to_docker_arg());
         }
     }
 
-    // Pass through credentials from host environment
     docker_args.push("-e GH_TOKEN".to_string());
     docker_args.push("-e GITHUB_TOKEN".to_string());
     docker_args.push("-e ANTHROPIC_API_KEY".to_string());
 
-    // Add context env vars
     docker_args.push(format!("-e HANDY_ISSUE_REF={}#{}", repo, issue_number));
     docker_args.push(format!("-e HANDY_AGENT_TYPE={}", agent_type));
     docker_args.push(format!("-e HANDY_CONTAINER_NAME={}", container_name));
@@ -951,7 +937,6 @@ pub fn build_sandboxed_agent_command(
         docker_args.push(format!("-e HANDY_PORT_RANGE_END={}", end));
     }
 
-    // Add image and command
     docker_args.push(image.to_string());
     docker_args.push("sh -c".to_string());
 
@@ -1007,7 +992,6 @@ pub fn build_agent_command(
     issue_number: u64,
     issue_title: Option<&str>,
 ) -> Result<String, String> {
-    // Non-sandboxed mode: don't auto-accept
     build_agent_command_inner(agent_type, repo, issue_number, issue_title, false)
 }
 

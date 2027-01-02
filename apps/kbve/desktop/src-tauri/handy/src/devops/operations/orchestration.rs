@@ -105,7 +105,6 @@ pub async fn start_orchestration(
                 .unwrap_or(false)
         })
         .filter_map(|issue| {
-            // Extract phase number from body
             issue
                 .body
                 .as_ref()
@@ -143,7 +142,6 @@ pub async fn start_orchestration(
                 phase_num, existing.number
             ));
             result.started_phases.push(*phase_num);
-            // Add existing issue to result
             result.sub_issues.push(SubIssueInfo {
                 issue_number: existing.number as u32,
                 title: existing.title.clone(),
@@ -157,7 +155,6 @@ pub async fn start_orchestration(
 
         let phase = &epic.phases[phase_idx];
 
-        // Check dependencies
         if !phase.dependencies.is_empty() {
             result.warnings.push(format!(
                 "Phase {} has dependencies: {:?}. Proceeding anyway.",
@@ -177,7 +174,6 @@ pub async fn start_orchestration(
         result.started_phases.push(*phase_num);
     }
 
-    // Create sub-issues in GitHub
     if !sub_issue_configs.is_empty() {
         match create_sub_issues(
             epic.epic_number,
@@ -211,12 +207,10 @@ pub async fn start_orchestration(
             ));
         } else {
             for sub_issue in &result.sub_issues {
-                // Only spawn for agent-assisted (not "manual")
                 if sub_issue.agent_type == "manual" {
                     continue;
                 }
 
-                // Spawn agent
                 match spawn_agent_for_issue(
                     &epic.repo,
                     sub_issue.issue_number,
@@ -255,14 +249,12 @@ fn create_phase_issue(
     // Create a concise title: "Phase N: Name"
     let title = truncate_title(&format!("Phase {}: {}", phase_num, phase.name));
 
-    // Determine agent type based on approach
     let agent_type = match phase.approach.as_str() {
         "agent-assisted" => default_agent_type.to_string(),
         "automated" => "automated".to_string(),
         _ => "manual".to_string(),
     };
 
-    // Build comprehensive tasks list from phase
     let tasks_text = if phase.tasks.is_empty() {
         phase.description.clone()
     } else {
@@ -286,7 +278,6 @@ fn create_phase_issue(
         }
     };
 
-    // Build acceptance criteria
     let mut criteria = vec![
         "All tasks completed".to_string(),
         "Tests pass".to_string(),
@@ -396,7 +387,6 @@ pub async fn get_epic_phase_status(
             .filter(|issue| {
                 let body = issue.body.as_deref().unwrap_or("");
 
-                // Must reference the epic
                 let refs_epic = body.contains(&format!("Epic**: #{}", epic_number));
 
                 // Must be for this phase (check body for "**Phase**: N")
@@ -465,7 +455,6 @@ pub async fn update_epic_phase_status_on_github(
     // Parse the body and update phase statuses
     let updated_body = update_phases_in_body(&body, phase_statuses);
 
-    // Also update the progress section
     let total_issues: u32 = phase_statuses.iter().map(|p| p.total_issues).sum();
     let completed_issues: u32 = phase_statuses.iter().map(|p| p.completed_issues).sum();
     let percentage = if total_issues > 0 {
@@ -477,7 +466,6 @@ pub async fn update_epic_phase_status_on_github(
     let updated_body =
         update_progress_in_body(&updated_body, completed_issues, total_issues, percentage);
 
-    // Update the issue
     forge::update_issue_body_async(epic_repo, epic_number, &updated_body).await
 }
 
@@ -499,7 +487,6 @@ fn update_phases_in_body(body: &str, phase_statuses: &[PhaseStatus]) -> String {
                 // Find the end of the status line (next newline)
                 let after_status = &result[abs_status_pos..];
                 if let Some(line_end) = after_status.find('\n') {
-                    // Replace the status line
                     let new_status = format_phase_status(status);
                     let before = &result[..abs_status_pos];
                     let after = &result[abs_status_pos + line_end..];
@@ -535,13 +522,11 @@ fn format_phase_status(status: &PhaseStatus) -> String {
 
 /// Update the progress section in the Epic body.
 fn update_progress_in_body(body: &str, completed: u32, total: u32, percentage: u32) -> String {
-    // Find the progress section
     if let Some(progress_start) = body.find("## Progress") {
         let after_header = &body[progress_start..];
         if let Some(line_start) = after_header.find('\n') {
             let after_newline = &after_header[line_start + 1..];
             if let Some(line_end) = after_newline.find('\n') {
-                // Replace the progress line
                 let progress_line = format!(
                     "{}/{} sub-issues completed ({}%)",
                     completed, total, percentage
@@ -568,7 +553,6 @@ fn extract_phase_statuses_from_body(body: &str) -> std::collections::HashMap<u32
 
         // Look for phase headers: "### Phase N: Name"
         if trimmed.starts_with("### Phase ") {
-            // Extract phase number
             let after_phase = trimmed.trim_start_matches("### Phase ");
             if let Some(num_end) = after_phase.find(':') {
                 if let Ok(num) = after_phase[..num_end].trim().parse::<u32>() {
@@ -624,7 +608,6 @@ pub async fn mark_phase_status(
 ) -> Result<(), String> {
     use crate::devops::forge;
 
-    // Get the current Epic issue
     let issue = forge::get_issue_async(epic_repo, epic_number).await?;
     let body = issue.body.unwrap_or_default();
 
@@ -646,7 +629,6 @@ pub async fn mark_phase_status(
     // Update just this phase in the body
     let updated_body = update_phases_in_body(&body, &[phase_status]);
 
-    // Update the issue on GitHub
     forge::update_issue_body_async(epic_repo, epic_number, &updated_body).await
 }
 
@@ -654,7 +636,6 @@ pub async fn mark_phase_status(
 fn extract_phase_name_from_body(body: &str, phase_number: u32) -> Option<String> {
     for line in body.lines() {
         let trimmed = line.trim();
-        // Look for "### Phase N: Name"
         if trimmed.starts_with("### Phase ") {
             let after_phase = trimmed.trim_start_matches("### Phase ");
             if let Some(colon_pos) = after_phase.find(':') {

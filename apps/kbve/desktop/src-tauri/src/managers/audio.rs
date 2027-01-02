@@ -69,7 +69,6 @@ fn set_mute(mute: bool) {
             return;
         }
 
-        // 2. PulseAudio (pactl)
         if Command::new("pactl")
             .args(["set-sink-mute", "@DEFAULT_SINK@", mute_val])
             .output()
@@ -79,7 +78,6 @@ fn set_mute(mute: bool) {
             return;
         }
 
-        // 3. ALSA (amixer)
         let _ = Command::new("amixer")
             .args(["set", "Master", amixer_state])
             .output();
@@ -173,7 +171,6 @@ impl AudioRecordingManager {
             did_mute: Arc::new(Mutex::new(false)),
         };
 
-        // Always-on?  Open immediately.
         if matches!(mode, MicrophoneMode::AlwaysOn) {
             manager.start_microphone_stream()?;
         }
@@ -197,7 +194,6 @@ impl AudioRecordingManager {
             settings.selected_microphone.as_ref()?
         };
 
-        // Find the device by name
         match list_input_devices() {
             Ok(devices) => devices
                 .into_iter()
@@ -293,7 +289,6 @@ impl AudioRecordingManager {
         *did_mute_guard = false;
 
         if let Some(rec) = self.recorder.lock().unwrap().as_mut() {
-            // If still recording, stop first.
             if *self.is_recording.lock().unwrap() {
                 let _ = rec.stop();
                 *self.is_recording.lock().unwrap() = false;
@@ -397,9 +392,7 @@ impl AudioRecordingManager {
                     self.stop_microphone_stream();
                 }
 
-                // Pad if very short
                 let s_len = samples.len();
-                // debug!("Got {} samples", s_len);
                 if s_len < WHISPER_SAMPLE_RATE && s_len > 0 {
                     let mut padded = samples;
                     padded.resize(WHISPER_SAMPLE_RATE * 5 / 4, 0.0);

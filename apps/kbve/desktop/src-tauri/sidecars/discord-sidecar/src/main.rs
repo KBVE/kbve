@@ -31,10 +31,6 @@ use std::time::{Duration, Instant};
 use symphonia_core::io::MediaSource;
 use tokio::sync::{mpsc, oneshot, Mutex, RwLock};
 
-// ============================================================================
-// Request/Response Types for IPC
-// ============================================================================
-
 #[derive(Debug, Deserialize)]
 #[serde(tag = "type")]
 enum Request {
@@ -152,10 +148,6 @@ enum DiscordCommand {
     Shutdown,
 }
 
-// ============================================================================
-// Audio buffer for tracking user speech
-// ============================================================================
-
 struct UserAudioBuffer {
     samples: Vec<i16>,
     last_packet_time: Instant,
@@ -171,10 +163,6 @@ impl UserAudioBuffer {
         }
     }
 }
-
-// ============================================================================
-// Shared State
-// ============================================================================
 
 struct BotState {
     in_voice: bool,
@@ -251,7 +239,6 @@ impl TypeMapKey for BotStateKey {
     type Value = Arc<RwLock<BotState>>;
 }
 
-// Key for storing the call handle
 struct CallKey;
 type CallHolder = Arc<Mutex<Option<Arc<tokio::sync::Mutex<songbird::Call>>>>>;
 impl TypeMapKey for CallKey {
@@ -311,7 +298,6 @@ impl VoiceEventHandler for VoiceReceiver {
                     listening
                 );
 
-                // Track speaking state changes
                 let buffer = state
                     .user_audio_buffers
                     .entry(speaking.ssrc)
@@ -343,7 +329,6 @@ impl VoiceEventHandler for VoiceReceiver {
                         // Convert i16 stereo 48kHz to f32 mono 16kHz
                         let mono_16k = convert_audio(&buffer.samples, 48000, 16000);
 
-                        // Encode as base64
                         let bytes: Vec<u8> =
                             mono_16k.iter().flat_map(|&s| s.to_le_bytes()).collect();
                         let audio_base64 = BASE64.encode(&bytes);
@@ -359,7 +344,6 @@ impl VoiceEventHandler for VoiceReceiver {
                         send_response(&Response::UserStoppedSpeaking { user_id });
                     }
 
-                    // Clear buffer
                     buffer.samples.clear();
                 }
             }
@@ -402,9 +386,7 @@ impl VoiceEventHandler for VoiceReceiver {
                 // Get bot's user ID to filter out
                 let bot_user_id = state.bot_user_id.clone();
 
-                // Collect audio from speaking users
                 for (ssrc, data) in &tick.speaking {
-                    // Check if we have decoded audio
                     if let Some(decoded) = data.decoded_voice.as_ref() {
                         // Look up user_id before taking mutable borrow on user_audio_buffers
                         let user_id_for_log = state
@@ -473,7 +455,6 @@ impl VoiceEventHandler for VoiceReceiver {
                             log::info!("{} talked over the bot; playback stopped", user_id_for_log);
                         }
                     } else {
-                        // No decoded audio - track failure count
                         let user_id_for_log = state
                             .ssrc_to_user
                             .get(ssrc)
@@ -560,7 +541,6 @@ impl VoiceEventHandler for VoiceReceiver {
                 let mut to_send: Vec<(u32, String, Vec<i16>, bool)> = Vec::new();
 
                 for ssrc in ssrcs_to_process {
-                    // Look up user_id first
                     let user_id = state
                         .ssrc_to_user
                         .get(&ssrc)
@@ -574,7 +554,6 @@ impl VoiceEventHandler for VoiceReceiver {
                                 "Ignoring bot's own audio in silence timeout (SSRC {})",
                                 ssrc
                             );
-                            // Still clear the buffer
                             if let Some(buffer) = state.user_audio_buffers.get_mut(&ssrc) {
                                 buffer.samples.clear();
                                 buffer.is_speaking = false;
@@ -600,7 +579,6 @@ impl VoiceEventHandler for VoiceReceiver {
                     // Convert i16 stereo 48kHz to f32 mono 16kHz
                     let mono_16k = convert_audio(&samples, 48000, 16000);
 
-                    // Encode as base64
                     let bytes: Vec<u8> = mono_16k.iter().flat_map(|&s| s.to_le_bytes()).collect();
                     let audio_base64 = BASE64.encode(&bytes);
 
@@ -677,13 +655,8 @@ fn resample(samples: &[f32], from_rate: u32, to_rate: u32) -> Vec<f32> {
     out[delay..delay + want].to_vec()
 }
 
-// ============================================================================
-// Serenity Event Handler
-// ============================================================================
-
 struct Handler;
 
-// Track when guilds are ready
 struct GuildsReady;
 impl TypeMapKey for GuildsReady {
     type Value = Arc<tokio::sync::RwLock<bool>>;
@@ -702,7 +675,6 @@ impl EventHandler for Handler {
             ready.guilds.len()
         );
 
-        // Log guild IDs from ready payload
         for guild in &ready.guilds {
             log::info!("  - Guild ID from ready: {}", guild.id);
         }
@@ -711,7 +683,6 @@ impl EventHandler for Handler {
         // after detecting the connection is ready
         log::info!("Ready event processed, waiting for main loop to send response");
 
-        // Start command processing loop
         let data = ctx.data.read().await;
         if let Some(state) = data.get::<BotStateKey>() {
             let state = state.clone();
@@ -727,7 +698,6 @@ impl EventHandler for Handler {
             if let Some(mut command_rx) = state_write.command_rx.take() {
                 drop(state_write);
 
-                // Spawn command handler
                 let ctx_clone = ctx.clone();
                 let state_clone = state.clone();
                 tokio::spawn(async move {
@@ -742,27 +712,20 @@ impl EventHandler for Handler {
     }
 
     async fn voice_state_update(&self, _ctx: Context, _old: Option<VoiceState>, _new: VoiceState) {
-        // Track voice state changes if needed
     }
 
     async fn guild_create(&self, ctx: Context, guild: Guild, _is_new: Option<bool>) {
         log::info!("Guild cached: {} ({})", guild.name, guild.id);
 
-        // Log total cached guilds
         let cached_count = ctx.cache.guilds().len();
         log::info!("Total guilds in cache: {}", cached_count);
 
-        // Mark guilds as ready
         let data = ctx.data.read().await;
         if let Some(ready_flag) = data.get::<GuildsReady>() {
             *ready_flag.write().await = true;
         }
     }
 }
-
-// ============================================================================
-// Command Handler
-// ============================================================================
 
 async fn handle_discord_command(
     ctx: &Context,
@@ -964,14 +927,12 @@ async fn join_voice(
         *holder_guard = Some(call_lock.clone());
     }
 
-    // Update state
     {
         let mut state_guard = state.write().await;
         state_guard.in_voice = true;
         state_guard.current_guild = Some(guild_id);
         state_guard.current_channel = Some(channel_id);
 
-        // Get names from cache
         if let Some(guild) = ctx.cache.guild(guild_id) {
             state_guard.guild_name = Some(guild.name.clone());
             if let Some(channel) = guild.channels.get(&channel_id) {
@@ -1002,7 +963,6 @@ async fn leave_voice(
         .await
         .map_err(|e| format!("Failed to leave voice: {:?}", e))?;
 
-    // Update state
     {
         let mut state_guard = state.write().await;
         state_guard.in_voice = false;
@@ -1089,26 +1049,20 @@ async fn play_audio(
     // First resample to 48kHz if needed, then duplicate to stereo
     let resampled = resample(audio_data, sample_rate, 48000);
 
-    // Calculate expected duration for logging/fallback timeout
     let duration_secs = resampled.len() as f64 / sample_rate as f64;
     log::debug!("Playing {:.2}s of audio", duration_secs);
 
-    // Convert mono to stereo (interleaved f32)
     let stereo: Vec<f32> = resampled
         .iter()
         .flat_map(|&sample| [sample, sample]) // duplicate for L+R
         .collect();
 
-    // Convert f32 samples to bytes (little-endian)
     let audio_bytes: Vec<u8> = stereo.iter().flat_map(|&s| s.to_le_bytes()).collect();
 
-    // Create the memory source
     let source = MemoryAudioSource::new(audio_bytes);
 
-    // Create RawAdapter - expects f32 interleaved PCM
     let adapter = RawAdapter::new(source, 48000, 2);
 
-    // Convert to Input
     let input: Input = adapter.into();
 
     // Create a channel to wait for playback completion
@@ -1147,19 +1101,11 @@ async fn play_audio(
     Ok(())
 }
 
-// ============================================================================
-// IPC Communication
-// ============================================================================
-
 fn send_response(response: &Response) {
     let json = serde_json::to_string(response).unwrap();
     println!("{}", json);
     io::stdout().flush().unwrap();
 }
-
-// ============================================================================
-// Main
-// ============================================================================
 
 #[tokio::main]
 async fn main() {
@@ -1175,7 +1121,6 @@ async fn main() {
 
     log::info!("Discord sidecar starting...");
 
-    // Signal ready
     send_response(&Response::Ok {
         message: "Discord sidecar ready".to_string(),
     });
@@ -1185,12 +1130,10 @@ async fn main() {
         None::<mpsc::Sender<DiscordCommand>>,
     ));
 
-    // Track if we're connected
     let connected = Arc::new(tokio::sync::RwLock::new(false));
     let client_handle: Arc<tokio::sync::Mutex<Option<tokio::task::JoinHandle<()>>>> =
         Arc::new(tokio::sync::Mutex::new(None));
 
-    // Spawn stdin reader task
     let command_tx_clone = command_tx.clone();
     let connected_clone = connected.clone();
     let client_handle_clone = client_handle.clone();
@@ -1198,7 +1141,6 @@ async fn main() {
     // We need to read stdin in a blocking manner but process commands async
     let (stdin_tx, mut stdin_rx) = mpsc::channel::<String>(32);
 
-    // Spawn blocking stdin reader
     std::thread::spawn(move || {
         let stdin = io::stdin();
         for line in stdin.lock().lines() {
@@ -1216,7 +1158,6 @@ async fn main() {
         }
     });
 
-    // Process commands
     loop {
         let line = match stdin_rx.recv().await {
             Some(l) => l,
@@ -1263,12 +1204,10 @@ async fn main() {
                     | GatewayIntents::GUILD_MESSAGES
                     | GatewayIntents::MESSAGE_CONTENT; // Additional intent for debugging
 
-                // Create shared state
                 let state = Arc::new(RwLock::new(BotState::new(new_rx)));
                 let call_holder = Arc::new(Mutex::new(None));
                 let guilds_ready = Arc::new(tokio::sync::RwLock::new(false));
 
-                // Configure cache to store guild information
                 let cache_settings = CacheSettings::default();
 
                 // Configure Songbird with DecodeMode::Decode to receive audio
@@ -1296,7 +1235,6 @@ async fn main() {
 
                 let connected_inner = connected_clone.clone();
 
-                // Start client in background task
                 let handle = tokio::spawn(async move {
                     *connected_inner.write().await = true;
                     if let Err(e) = client.start().await {
@@ -1335,7 +1273,6 @@ async fn main() {
                 log::info!("Disconnecting from Discord...");
                 *connected.write().await = false;
 
-                // Abort client task if running
                 if let Some(handle) = client_handle.lock().await.take() {
                     handle.abort();
                 }
@@ -1604,7 +1541,6 @@ async fn main() {
                 sample_rate,
                 interrupt_by,
             } => {
-                // Decode base64 audio
                 let audio_bytes = match BASE64.decode(&audio_base64) {
                     Ok(b) => b,
                     Err(e) => {
@@ -1615,7 +1551,6 @@ async fn main() {
                     }
                 };
 
-                // Convert bytes to f32 samples
                 let audio_data: Vec<f32> = audio_bytes
                     .chunks(4)
                     .filter_map(|chunk| {
@@ -1677,13 +1612,11 @@ async fn main() {
             Request::Shutdown => {
                 log::info!("Shutdown requested");
 
-                // Send shutdown to Discord task
                 let tx_guard = command_tx.lock().await;
                 if let Some(tx) = tx_guard.as_ref() {
                     let _ = tx.send(DiscordCommand::Shutdown).await;
                 }
 
-                // Abort client task if running
                 if let Some(handle) = client_handle.lock().await.take() {
                     handle.abort();
                 }

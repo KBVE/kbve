@@ -145,24 +145,20 @@ impl SidecarProcess {
             .spawn()
             .map_err(|e| crate::sidecar::sidecar_spawn_error(WHAT, sidecar_path, e))?;
 
-        // Take stdout for the reader thread
         let stdout = child
             .stdout
             .take()
             .ok_or_else(|| "Failed to get sidecar stdout".to_string())?;
 
-        // Create channels for response communication
         let (response_tx, response_rx) = mpsc::channel();
         let reader_running = Arc::new(AtomicBool::new(true));
         let reader_running_clone = reader_running.clone();
         let event_tx_clone = event_tx.clone();
 
-        // Spawn reader thread
         let reader_handle = thread::spawn(move || {
             Self::reader_loop(stdout, response_tx, event_tx_clone, reader_running_clone);
         });
 
-        // Wait for the ready message
         let response = response_rx
             .recv_timeout(std::time::Duration::from_secs(10))
             .map_err(|e| format!("Failed to receive ready message: {}", e))?;
@@ -202,7 +198,6 @@ impl SidecarProcess {
             line.clear();
             match reader.read_line(&mut line) {
                 Ok(0) => {
-                    // EOF
                     debug!("Sidecar stdout closed");
                     break;
                 }
@@ -436,7 +431,6 @@ impl SidecarProcess {
     }
 
     fn shutdown(&mut self) {
-        // Stop the reader thread first
         self.reader_running.store(false, Ordering::Relaxed);
 
         if let Err(e) = self.send_request(&SidecarRequest::Shutdown) {
@@ -481,7 +475,6 @@ pub struct DiscordManager {
 
 impl DiscordManager {
     pub fn new(sidecar_path: PathBuf) -> Self {
-        // Create event channel
         let (event_tx, event_rx) = mpsc::channel();
 
         Self {
@@ -521,7 +514,6 @@ impl DiscordManager {
         };
 
         if needs_respawn {
-            // Clear the dead sidecar if any
             let was_running = guard.is_some();
             if was_running {
                 warn!("Discord sidecar crashed, respawning...");
@@ -566,7 +558,6 @@ impl DiscordManager {
                                 if let Err(e) = sidecar.join_voice(&guild_id, &channel_id) {
                                     error!("Failed to rejoin voice after crash: {}", e);
                                 } else if state.was_listening {
-                                    // Re-enable listening if it was enabled
                                     if let Err(e) = sidecar.enable_listening() {
                                         error!("Failed to re-enable listening after crash: {}", e);
                                     }
@@ -630,7 +621,6 @@ impl DiscordManager {
 
         let result = sidecar.connect(&token);
 
-        // Track connection state for crash recovery
         if result.is_ok() {
             let mut state = self.connection_state.lock().unwrap();
             state.was_connected = true;
@@ -644,7 +634,6 @@ impl DiscordManager {
         if let Some(ref mut sidecar) = *guard {
             sidecar.disconnect()?;
         }
-        // Clear connection state
         let mut state = self.connection_state.lock().unwrap();
         *state = DiscordConnectionState::default();
         Ok(())
@@ -660,7 +649,6 @@ impl DiscordManager {
 
         let result = sidecar.join_voice(guild_id, channel_id);
 
-        // Track voice state for crash recovery
         if result.is_ok() {
             let mut state = self.connection_state.lock().unwrap();
             state.guild_id = Some(guild_id.to_string());
@@ -675,7 +663,6 @@ impl DiscordManager {
         if let Some(ref mut sidecar) = *guard {
             sidecar.leave_voice(guild_id)?;
         }
-        // Clear voice state
         let mut state = self.connection_state.lock().unwrap();
         state.guild_id = None;
         state.channel_id = None;
@@ -732,7 +719,6 @@ impl DiscordManager {
 
         let result = sidecar.enable_listening();
 
-        // Track listening state for crash recovery
         if result.is_ok() {
             let mut state = self.connection_state.lock().unwrap();
             state.was_listening = true;
@@ -746,7 +732,6 @@ impl DiscordManager {
         if let Some(ref mut sidecar) = *guard {
             sidecar.disable_listening()?;
         }
-        // Track listening state
         let mut state = self.connection_state.lock().unwrap();
         state.was_listening = false;
         Ok(())

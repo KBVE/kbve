@@ -127,13 +127,11 @@ impl DiscordConversationManager {
         // Enable Onichan mode so process_input will work
         self.onichan_manager.enable();
 
-        // Clear conversation history to start fresh
         self.onichan_manager.clear_discord_history();
 
         crate::amy_staff::forget();
         VOICES.lock().unwrap().0.clear();
 
-        // Clear any old audio queue
         self.audio_queue.lock().unwrap().clear();
 
         // Load the transcription model in the background
@@ -182,7 +180,6 @@ impl DiscordConversationManager {
 
         *self.worker_handle.lock().unwrap() = Some(handle);
 
-        // Emit state change
         let _ = self
             .app_handle
             .emit("discord-conversation-state", "listening");
@@ -200,10 +197,8 @@ impl DiscordConversationManager {
         self.is_running.store(false, Ordering::Relaxed);
         self.discord_manager.set_interrupter(None);
 
-        // Disable Onichan mode
         self.onichan_manager.disable();
 
-        // Disable listening on the Discord sidecar
         let _ = self.discord_manager.disable_listening();
 
         // Wait for worker to finish (with timeout)
@@ -310,7 +305,6 @@ async fn run_discord_conversation_loop_async(
     // but LLM responses are generated one at a time
     let (transcription_tx, mut transcription_rx) = mpsc::channel::<TranscriptionResult>(32);
 
-    // Track active transcription tasks per user
     let active_transcriptions: Arc<Mutex<std::collections::HashSet<String>>> =
         Arc::new(Mutex::new(std::collections::HashSet::new()));
 
@@ -348,7 +342,6 @@ async fn run_discord_conversation_loop_async(
                                     .send((user_id, samples, sample_rate))
                                     .is_err()
                                 {
-                                    // Channel closed, main loop stopped
                                     break;
                                 }
                             }
@@ -399,9 +392,7 @@ async fn run_discord_conversation_loop_async(
             continue;
         }
 
-        // Non-blocking check for transcription results
         while let Ok(result) = transcription_rx.try_recv() {
-            // Remove from active transcriptions
             {
                 let mut active = active_transcriptions.lock().unwrap();
                 active.remove(&result.user_id);
@@ -413,7 +404,6 @@ async fn run_discord_conversation_loop_async(
         // Drain all buffered audio from the receiver task
         // This processes ALL audio that arrived while we were busy, preventing drops
         while let Ok((user_id, samples, sample_rate)) = audio_event_rx.try_recv() {
-            // Queue the audio for this user
             let mut queue = audio_queue.lock().unwrap();
             let buffer = UserAudioBuffer::new(samples, sample_rate);
             queue.entry(user_id.clone()).or_default().push(buffer);
@@ -445,13 +435,11 @@ async fn run_discord_conversation_loop_async(
             };
 
             for (user_id, buffers) in users_to_transcribe {
-                // Mark as actively transcribing
                 {
                     let mut active = active_transcriptions.lock().unwrap();
                     active.insert(user_id.clone());
                 }
 
-                // Merge buffers for this user
                 let sample_rate = buffers.first().map(|b| b.sample_rate).unwrap_or(16000);
                 let mut merged_samples = Vec::new();
                 for buffer in buffers {
@@ -479,7 +467,6 @@ async fn run_discord_conversation_loop_async(
                     samples_to_transcribe.len() as f32 / sample_rate as f32
                 );
 
-                // Spawn transcription task
                 let tx = transcription_tx.clone();
                 let tm = transcription_manager.clone();
                 let uid = user_id.clone();
@@ -491,7 +478,6 @@ async fn run_discord_conversation_loop_async(
                 tokio::spawn(async move {
                     let _ = app.emit("discord-conversation-state", "transcribing");
 
-                    // Run transcription in blocking task (CPU-bound)
                     let transcription_result =
                         tokio::task::spawn_blocking(move || tm.transcribe(samples_to_transcribe))
                             .await;
@@ -1286,7 +1272,6 @@ fn decode_audio(audio_base64: &str, sample_rate: u32) -> Result<Vec<f32>, String
         ));
     }
 
-    // Resample to 16kHz if needed
     let samples_16k = if sample_rate != 16000 {
         resample(&samples, sample_rate, 16000)
     } else {
@@ -1509,7 +1494,6 @@ mod tests {
             ("Amy search the issues", "Amy search is broken"),
             ("Amy wait for the build", "Amy waits for the build"),
             ("Amy stop can you hear me", "Amy set the timer"),
-            // "Please" straight after her name.
             ("Amy please fix the build", "Amy fixes the build"),
             ("Amy please reindex the graph", "Amy reindexed the graph"),
             ("Amy, please put it back", "Amy put it back"),

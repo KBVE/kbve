@@ -128,7 +128,6 @@ pub fn assign_issue_to_agent(
     // 1. Fetch the issue to ensure it exists
     let issue = forge::get_issue(&config.tracking_repo, config.issue_number)?;
 
-    // 2. Create spawn config
     let settings = crate::settings::get_settings(app);
     let spawn_config = SpawnConfig {
         repo: config.work_repo.clone(),
@@ -144,7 +143,6 @@ pub fn assign_issue_to_agent(
     // 3. Spawn the agent (creates worktree and session)
     let spawn_result = orchestrator::spawn_agent(&spawn_config, &config.repo_path)?;
 
-    // 4. Create pipeline item
     let mut pipeline_item = PipelineItem::from_issue(
         &issue,
         &config.tracking_repo,
@@ -160,7 +158,6 @@ pub fn assign_issue_to_agent(
         &spawn_result.machine_id,
     );
 
-    // 6. Update labels on the issue
     if !config.remove_labels.is_empty() {
         let remove_refs: Vec<&str> = config.remove_labels.iter().map(|s| s.as_str()).collect();
         let _ = forge::update_labels(
@@ -171,7 +168,6 @@ pub fn assign_issue_to_agent(
         );
     }
 
-    // 7. Save to pipeline state
     let mut state = load_pipeline_state(app);
     state.add_item(pipeline_item.clone());
     save_pipeline_state(app, &state);
@@ -184,7 +180,6 @@ pub fn assign_issue_to_agent(
 
 /// Skip an issue and update its labels.
 pub fn skip_issue(app: &AppHandle, config: &SkipIssueConfig) -> Result<PipelineItem, String> {
-    // 1. Fetch the issue
     let issue = forge::get_issue(&config.repo, config.issue_number)?;
 
     // 2. Create a pipeline item to record the skip
@@ -195,7 +190,6 @@ pub fn skip_issue(app: &AppHandle, config: &SkipIssueConfig) -> Result<PipelineI
         pipeline_item.error = Some(reason.clone());
     }
 
-    // 3. Update labels
     let add_labels = if config.add_labels.is_empty() {
         vec!["agent-skipped"]
     } else {
@@ -223,7 +217,6 @@ pub fn skip_issue(app: &AppHandle, config: &SkipIssueConfig) -> Result<PipelineI
         let _ = forge::add_comment(&config.repo, config.issue_number, &comment);
     }
 
-    // 5. Save to history
     let mut state = load_pipeline_state(app);
     state.history.push(pipeline_item.clone());
     save_pipeline_state(app, &state);
@@ -238,14 +231,11 @@ pub fn list_pipeline_items(
 ) -> Result<Vec<PipelineItem>, String> {
     let mut state = load_pipeline_state(app);
 
-    // Get active sessions
     let sessions = orchestrator::list_agent_statuses()?;
 
-    // Aggregate pipeline state with session data
     let work_repo = work_repo.unwrap_or("");
     let items = super::pipeline::aggregate_pipeline_state(&state, &sessions, work_repo);
 
-    // Update state with aggregated items
     for item in &items {
         if let Some(existing) = state.items.get_mut(&item.id) {
             existing.session_name = item.session_name.clone();
@@ -301,7 +291,6 @@ pub fn detect_and_link_prs(app: &AppHandle, work_repo: &str) -> Result<Vec<Pipel
     let mut state = load_pipeline_state(app);
     let mut updated_items = Vec::new();
 
-    // Get open PRs for the repo
     let prs = forge::list_prs(work_repo, Some("open"), None, Some(100))?;
 
     // Check each active item without a PR
@@ -314,7 +303,6 @@ pub fn detect_and_link_prs(app: &AppHandle, work_repo: &str) -> Result<Vec<Pipel
         }
     }
 
-    // Save updated state
     if !updated_items.is_empty() {
         save_pipeline_state(app, &state);
     }
@@ -336,12 +324,10 @@ pub fn sync_all_pr_statuses(app: &AppHandle) -> Result<Vec<PipelineItem>, String
         }
     }
 
-    // Save updated state
     if !updated_items.is_empty() {
         save_pipeline_state(app, &state);
     }
 
-    // Archive completed items
     state.archive_completed();
     save_pipeline_state(app, &state);
 
@@ -429,8 +415,6 @@ pub fn remove_pipeline_item(
     save_pipeline_state(app, &state);
     Ok(removed)
 }
-
-// ========== Epic State Management ==========
 
 /// Status of a phase within an Epic (for persisted tracking)
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -577,7 +561,6 @@ pub fn save_epic_state(app: &AppHandle, state: &EpicStoreState) {
 pub fn set_active_epic(app: &AppHandle, epic_info: &EpicInfo) -> ActiveEpicState {
     let mut state = load_epic_state(app);
 
-    // Convert phases to tracked phases
     let tracked_phases: Vec<TrackedPhase> = epic_info
         .phases
         .iter()
@@ -699,7 +682,6 @@ pub fn set_active_epic_from_recovery(
         })
         .collect();
 
-    // Group sub-issues by phase
     let mut phase_issues: std::collections::HashMap<u32, Vec<&ExistingSubIssue>> =
         std::collections::HashMap::new();
     for sub in &recovery.sub_issues {
@@ -708,7 +690,6 @@ pub fn set_active_epic_from_recovery(
         }
     }
 
-    // Build tracked phases with sub-issue info
     let tracked_phases: Vec<TrackedPhase> = recovery
         .epic
         .phases
@@ -726,7 +707,6 @@ pub fn set_active_epic_from_recovery(
                 .filter(|s| s.state.eq_ignore_ascii_case("closed"))
                 .count();
 
-            // Count open sub-issues
             let open_subs: Vec<_> = phase_subs
                 .iter()
                 .filter(|s| s.state.eq_ignore_ascii_case("open"))
@@ -759,7 +739,6 @@ pub fn set_active_epic_from_recovery(
                 } else if has_active_agent {
                     TrackedPhaseStatus::InProgress
                 } else if open_subs.is_empty() && completed > 0 {
-                    // All sub-issues are closed
                     TrackedPhaseStatus::Completed
                 } else if !open_subs.is_empty() {
                     // Has open issues but no agent working - still in progress
@@ -872,7 +851,6 @@ pub fn clear_active_epic(app: &AppHandle, archive: bool) -> Option<ActiveEpicSta
     if let Some(active) = state.active_epic.take() {
         if archive {
             state.history.push(active.clone());
-            // Trim history
             while state.history.len() > state.max_history {
                 state.history.remove(0);
             }
@@ -922,7 +900,6 @@ pub async fn sync_active_epic(app: &AppHandle) -> Result<Option<ActiveEpicState>
     let state = load_epic_state(app);
 
     if let Some(active) = &state.active_epic {
-        // Save local-only state before reload
         let local_state: std::collections::HashMap<u32, LocalSubIssue> = active
             .sub_issues
             .iter()
@@ -939,7 +916,6 @@ pub async fn sync_active_epic(app: &AppHandle) -> Result<Option<ActiveEpicState>
             })
             .collect();
 
-        // Reload from GitHub
         let recovery = super::operations::epic::load_epic_for_recovery(
             active.tracking_repo.clone(),
             active.epic_number,
@@ -954,14 +930,12 @@ pub async fn sync_active_epic(app: &AppHandle) -> Result<Option<ActiveEpicState>
             if let Some((pr_url, pr_number, agent_session, agent_type)) =
                 local_state.get(&sub_issue.issue_number)
             {
-                // Preserve PR info
                 if sub_issue.pr_url.is_none() {
                     sub_issue.pr_url = pr_url.clone();
                 }
                 if sub_issue.pr_number.is_none() {
                     sub_issue.pr_number = *pr_number;
                 }
-                // Preserve agent session info
                 if sub_issue.agent_session.is_none() {
                     sub_issue.agent_session = agent_session.clone();
                 }
@@ -971,7 +945,6 @@ pub async fn sync_active_epic(app: &AppHandle) -> Result<Option<ActiveEpicState>
             }
         }
 
-        // Save the merged state
         let mut final_state = load_epic_state(app);
         final_state.active_epic = Some(updated.clone());
         save_epic_state(app, &final_state);
@@ -1040,7 +1013,6 @@ pub async fn on_pipeline_item_complete(
                         })
                         .collect();
 
-                    // Update Epic issue on GitHub
                     super::operations::update_epic_phase_status_on_github(
                         &updated_state.tracking_repo,
                         updated_state.epic_number,
@@ -1071,7 +1043,6 @@ pub async fn on_pipeline_item_complete(
 /// Used by the Epic monitor to detect when agents have completed work
 /// by creating PRs, enabling automatic Epic progress updates.
 pub async fn check_sessions_for_prs(app: &AppHandle) -> Result<Vec<PrDetectionResult>, String> {
-    // Get all active sessions
     let sessions = tokio::task::spawn_blocking(tmux::list_sessions)
         .await
         .map_err(|e| format!("Task join error: {}", e))?
@@ -1108,7 +1079,6 @@ pub async fn check_sessions_for_prs(app: &AppHandle) -> Result<Vec<PrDetectionRe
 
     let mut results = Vec::new();
 
-    // Check each session for PRs
     for session in agent_sessions {
         match detect_pr_for_agent(&session.name).await {
             Ok(Some(mut result)) => {
@@ -1134,7 +1104,6 @@ pub async fn check_sessions_for_prs(app: &AppHandle) -> Result<Vec<PrDetectionRe
                                 result.issue_number
                             );
 
-                            // Emit event for real-time UI updates
                             let _ = app.emit(
                                 "agent-pr-created",
                                 serde_json::json!({
@@ -1172,7 +1141,6 @@ fn update_sub_issue_pr_url(
     let mut state = load_epic_state(app);
 
     if let Some(ref mut active) = state.active_epic {
-        // Find and update the sub-issue
         for sub_issue in &mut active.sub_issues {
             if sub_issue.issue_number == issue_number {
                 sub_issue.pr_url = Some(pr_url.to_string());
@@ -1189,10 +1157,6 @@ fn update_sub_issue_pr_url(
         save_epic_state(app, &state);
     }
 }
-
-// ============================================================================
-// PR Merge Commands for Ready State
-// ============================================================================
 
 /// Result of merging a single PR
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
@@ -1253,14 +1217,12 @@ pub async fn merge_ready_pr(
 
     let active = state.active_epic.as_ref().ok_or("No active Epic")?;
 
-    // Find the sub-issue
     let sub_issue = active
         .sub_issues
         .iter()
         .find(|s| s.issue_number == issue_number)
         .ok_or_else(|| format!("Sub-issue #{} not found in active Epic", issue_number))?;
 
-    // Check it has a PR
     let pr_url = sub_issue
         .pr_url
         .as_ref()
@@ -1299,7 +1261,6 @@ pub async fn merge_ready_pr(
                 if let Some(path) = super::worktree::of_issue(repo_path, issue_number.into()) {
                     return path;
                 }
-                // Worktrees are typically at <repo>/../handy-worktrees/issue-<number>
                 let base = std::path::Path::new(repo_path)
                     .parent()
                     .unwrap_or(std::path::Path::new(repo_path));
@@ -1428,7 +1389,6 @@ pub async fn process_ready_prs(
         merges.push(result);
     }
 
-    // Find next phase to work on
     let state = load_epic_state(app);
     let next_phase = if let Some(active) = &state.active_epic {
         active
@@ -1440,7 +1400,6 @@ pub async fn process_ready_prs(
         None
     };
 
-    // Optionally auto-start agents for next phase
     let agents_started = if auto_start_next_phase && next_phase.is_some() {
         log::info!("Auto-starting agents for phase {:?}", next_phase);
         // TODO: Implement auto-start logic - spawn agents for queued issues in next phase

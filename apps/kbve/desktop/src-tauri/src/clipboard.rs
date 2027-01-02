@@ -25,14 +25,12 @@ fn paste_via_clipboard(
     let clipboard = app_handle.clipboard();
     let clipboard_content = clipboard.read_text().unwrap_or_default();
 
-    // Write text to clipboard first
     clipboard
         .write_text(text)
         .map_err(|e| format!("Failed to write to clipboard: {}", e))?;
 
     std::thread::sleep(std::time::Duration::from_millis(50));
 
-    // Send paste key combo
     #[cfg(target_os = "linux")]
     let key_combo_sent = try_send_key_combo_linux(paste_method)?;
 
@@ -51,7 +49,6 @@ fn paste_via_clipboard(
 
     std::thread::sleep(std::time::Duration::from_millis(50));
 
-    // Restore original clipboard content
     clipboard
         .write_text(&clipboard_content)
         .map_err(|e| format!("Failed to restore clipboard: {}", e))?;
@@ -81,7 +78,6 @@ fn try_send_key_combo_linux(paste_method: &PasteMethod) -> Result<bool, String> 
             return Ok(true);
         }
     } else {
-        // X11: prefer xdotool, then ydotool
         if is_xdotool_available() {
             info!("Using xdotool for key combo");
             send_key_combo_via_xdotool(paste_method)?;
@@ -119,7 +115,6 @@ fn try_direct_typing_linux(text: &str) -> Result<bool, String> {
             return Ok(true);
         }
     } else {
-        // X11: prefer xdotool, then ydotool
         if is_xdotool_available() {
             info!("Using xdotool for direct text input");
             type_text_via_xdotool(text)?;
@@ -222,7 +217,6 @@ fn type_text_via_dotool(text: &str) -> Result<(), String> {
         .map_err(|e| format!("Failed to spawn dotool: {}", e))?;
 
     if let Some(mut stdin) = child.stdin.take() {
-        // dotool uses "type <text>" command
         writeln!(stdin, "type {}", text)
             .map_err(|e| format!("Failed to write to dotool stdin: {}", e))?;
     }
@@ -381,7 +375,6 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<(), String> {
 
     info!("Using paste method: {:?}", paste_method);
 
-    // Get the managed Enigo instance
     let enigo_state = app_handle
         .try_state::<EnigoState>()
         .ok_or("Enigo state not initialized")?;
@@ -390,7 +383,6 @@ pub fn paste(text: String, app_handle: AppHandle) -> Result<(), String> {
         .lock()
         .map_err(|e| format!("Failed to lock Enigo: {}", e))?;
 
-    // Perform the paste operation
     match paste_method {
         PasteMethod::None => {
             info!("PasteMethod::None selected - skipping paste action");

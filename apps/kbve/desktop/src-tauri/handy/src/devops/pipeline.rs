@@ -312,7 +312,6 @@ impl PipelineState {
         if let Some(item) = self.items.remove(id) {
             if item.is_complete() {
                 self.history.push(item.clone());
-                // Trim history if needed
                 while self.history.len() > self.max_history {
                     self.history.remove(0);
                 }
@@ -376,7 +375,6 @@ pub fn aggregate_pipeline_state(
 ) -> Vec<PipelineItem> {
     let mut items: HashMap<String, PipelineItem> = existing_state.items.clone();
 
-    // Update existing items with session status
     for session in sessions {
         if let Some(issue_number) = session.issue_number {
             let repo = session.repo.as_deref().unwrap_or(work_repo);
@@ -388,12 +386,10 @@ pub fn aggregate_pipeline_state(
             });
 
             if let Some(item) = item {
-                // Update session info
                 item.session_name = Some(session.session.clone());
                 item.worktree_path = session.worktree.clone();
                 item.machine_id = Some(session.machine_id.clone());
 
-                // Update status based on session state
                 if !item.is_complete() {
                     item.status = PipelineStatus::InProgress;
                 }

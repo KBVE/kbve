@@ -133,7 +133,6 @@ impl TtsSidecarProcess {
             .spawn()
             .map_err(|e| crate::utils::sidecar_spawn_error("Local TTS", sidecar_path, e))?;
 
-        // Wait for the ready message
         let stdout = child
             .stdout
             .as_mut()
@@ -182,7 +181,6 @@ impl TtsSidecarProcess {
             .flush()
             .map_err(|e| format!("Failed to flush TTS sidecar stdin: {}", e))?;
 
-        // Read response
         let stdout = self
             .child
             .stdout
@@ -792,7 +790,6 @@ impl LocalTtsManager {
         };
 
         if needs_respawn {
-            // Clear the old sidecar if any
             let was_running = guard.is_some();
             if let Some(mut old) = guard.take() {
                 if old.is_alive() {
@@ -845,7 +842,6 @@ impl LocalTtsManager {
         // Piper models need a JSON config next to the onnx; kokoro does not
         // (its sidecar looks for a voices/ directory instead).
         if !Self::is_kokoro_model(model_path) && !json_path.exists() {
-            // Try the alternate naming convention
             let alt_json_path = PathBuf::from(format!("{}.json", onnx_path.display()));
             if !alt_json_path.exists() {
                 let err = format!(
@@ -883,7 +879,6 @@ impl LocalTtsManager {
                 error!("Failed to unload TTS model: {}", e);
             }
         }
-        // Clear the tracked model path
         let mut model_path_guard = self.loaded_model_path.lock().unwrap();
         *model_path_guard = None;
     }
@@ -986,13 +981,11 @@ impl LocalTtsManager {
             if e.contains("Broken pipe") || e.contains("empty response") || e.contains("crashed") {
                 warn!("TTS sidecar appears to have crashed during speak, attempting recovery...");
 
-                // Force respawn by clearing the sidecar
                 {
                     let mut guard = self.sidecar.lock().unwrap();
                     *guard = None;
                 }
 
-                // Try to respawn and retry
                 self.ensure_sidecar()?;
 
                 let output_device = self.output_device.lock().unwrap().clone();
@@ -1037,13 +1030,11 @@ impl LocalTtsManager {
                     "TTS sidecar appears to have crashed during synthesize, attempting recovery..."
                 );
 
-                // Force respawn by clearing the sidecar
                 {
                     let mut guard = self.sidecar.lock().unwrap();
                     *guard = None;
                 }
 
-                // Try to respawn and retry
                 self.ensure_sidecar()?;
 
                 let mut guard = self.sidecar.lock().unwrap();

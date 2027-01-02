@@ -536,7 +536,6 @@ mod tests {
     #[test]
     fn an_engine_under_its_weekly_pace_has_room() {
         let now: DateTime<Utc> = "2026-12-15T21:00:00Z".parse().unwrap();
-        // 64% of the week gone.
         let reset = "2026-12-18T05:00:00Z";
         let c = decide(
             &engines(vec![window("Week", 0.44, reset)], vec![]),

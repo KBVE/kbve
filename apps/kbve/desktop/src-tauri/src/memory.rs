@@ -450,17 +450,14 @@ const SKIP_PHRASES: &[&str] = &[
 pub fn is_content_worth_storing(content: &str) -> bool {
     let trimmed = content.trim();
 
-    // Skip empty content
     if trimmed.is_empty() {
         return false;
     }
 
-    // Skip very short content
     if trimmed.len() < MIN_CHARS_FOR_STORAGE {
         return false;
     }
 
-    // Count words (split on whitespace)
     let word_count = trimmed.split_whitespace().count();
     if word_count < MIN_WORDS_FOR_STORAGE {
         return false;
@@ -469,7 +466,6 @@ pub fn is_content_worth_storing(content: &str) -> bool {
     // Check if it's just a common filler phrase
     let lower = trimmed.to_lowercase();
     for phrase in SKIP_PHRASES {
-        // Exact match or phrase with punctuation
         if lower == *phrase
             || lower == format!("{}.", phrase)
             || lower == format!("{}!", phrase)

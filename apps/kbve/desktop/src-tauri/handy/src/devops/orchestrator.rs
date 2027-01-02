@@ -136,7 +136,6 @@ fn parse_port_mappings(port_strings: &[String]) -> Vec<PortMapping> {
             continue;
         }
 
-        // Check for protocol suffix
         let (port_part, protocol) = if port_str.contains('/') {
             let parts: Vec<&str> = port_str.splitn(2, '/').collect();
             (parts[0], Some(parts.get(1).unwrap_or(&"tcp").to_string()))
@@ -144,7 +143,6 @@ fn parse_port_mappings(port_strings: &[String]) -> Vec<PortMapping> {
             (port_str, None)
         };
 
-        // Parse host:container or just port
         if port_part.contains(':') {
             let parts: Vec<&str> = port_part.splitn(2, ':').collect();
             if let (Ok(host), Ok(container)) = (parts[0].parse::<u16>(), parts[1].parse::<u16>()) {
@@ -174,35 +172,28 @@ fn detect_project_ports(worktree_path: &str) -> Vec<PortMapping> {
     let path = Path::new(worktree_path);
     let mut ports = Vec::new();
 
-    // Check for package.json (Node.js projects)
     let package_json = path.join("package.json");
     if package_json.exists() {
         if let Ok(content) = std::fs::read_to_string(&package_json) {
-            // Next.js / React
             if content.contains("\"next\"") {
                 ports.push(PortMapping::new(3000));
             }
-            // Vite
             if content.contains("\"vite\"") {
                 ports.push(PortMapping::new(5173));
                 ports.push(PortMapping::new(5174)); // HMR
                 ports.push(PortMapping::new(24678)); // WebSocket
             }
-            // Create React App
             if content.contains("\"react-scripts\"") {
                 ports.push(PortMapping::new(3000));
             }
-            // Angular
             if content.contains("\"@angular/core\"") {
                 ports.push(PortMapping::new(4200));
             }
-            // Expo (React Native)
             if content.contains("\"expo\"") {
                 ports.push(PortMapping::new(19000));
                 ports.push(PortMapping::new(19001));
                 ports.push(PortMapping::new(8081)); // Metro
             }
-            // Generic Node.js server
             if ports.is_empty()
                 && (content.contains("\"express\"")
                     || content.contains("\"fastify\"")
@@ -213,16 +204,13 @@ fn detect_project_ports(worktree_path: &str) -> Vec<PortMapping> {
         }
     }
 
-    // Check for Python projects
     let pyproject = path.join("pyproject.toml");
     let requirements = path.join("requirements.txt");
     let manage_py = path.join("manage.py");
 
     if manage_py.exists() {
-        // Django
         ports.push(PortMapping::new(8000));
     } else if pyproject.exists() || requirements.exists() {
-        // Check for FastAPI or Flask
         let check_files = [pyproject, requirements];
         for file in &check_files {
             if file.exists() {
@@ -240,14 +228,11 @@ fn detect_project_ports(worktree_path: &str) -> Vec<PortMapping> {
         }
     }
 
-    // Check for Go projects
     let go_mod = path.join("go.mod");
     if go_mod.exists() {
-        // Go web servers commonly use 8080
         ports.push(PortMapping::new(8080));
     }
 
-    // Check for Rust projects with Tauri
     let cargo_toml = path.join("Cargo.toml");
     if cargo_toml.exists() {
         if let Ok(content) = std::fs::read_to_string(&cargo_toml) {
@@ -256,14 +241,12 @@ fn detect_project_ports(worktree_path: &str) -> Vec<PortMapping> {
                 ports.push(PortMapping::new(1420)); // Tauri dev server
                 ports.push(PortMapping::new(5173)); // Vite
             }
-            // Actix/Axum/Rocket web frameworks
             if content.contains("actix") || content.contains("axum") || content.contains("rocket") {
                 ports.push(PortMapping::new(8080));
             }
         }
     }
 
-    // Check for docker-compose.yml for additional ports
     let docker_compose = path.join("docker-compose.yml");
     let docker_compose_yaml = path.join("docker-compose.yaml");
     for compose_file in &[docker_compose, docker_compose_yaml] {
@@ -279,7 +262,6 @@ fn detect_project_ports(worktree_path: &str) -> Vec<PortMapping> {
                         let port_str = trimmed.trim_matches('"');
                         if let Some((host, _container)) = port_str.split_once(':') {
                             if let Ok(port) = host.parse::<u16>() {
-                                // Don't duplicate
                                 if !ports.iter().any(|p| p.host_port == port) {
                                     ports.push(PortMapping::new(port));
                                 }
@@ -291,7 +273,6 @@ fn detect_project_ports(worktree_path: &str) -> Vec<PortMapping> {
         }
     }
 
-    // Deduplicate
     let mut seen = std::collections::HashSet::new();
     ports.retain(|p| seen.insert(p.host_port));
 
@@ -379,7 +360,6 @@ pub fn spawn_agent(config: &SpawnConfig, repo_path: &str) -> Result<SpawnResult,
         )
     });
 
-    // 3. Create worktree for isolated work
     let branch = free_branch(config.issue_number, |b| {
         forge::prs_for_branch(&config.repo, b)
     })?;
@@ -392,7 +372,6 @@ pub fn spawn_agent(config: &SpawnConfig, repo_path: &str) -> Result<SpawnResult,
     };
     let worktree = worktree::create_worktree(repo_path, &worktree_name, &worktree_config, None)?;
 
-    // 4. Get machine ID
     let machine_id = forge::machine_id();
 
     // 5. Create tmux session (always - for both sandboxed and non-sandboxed)
@@ -594,7 +573,6 @@ pub fn create_pr_from_agent(
     body: Option<&str>,
     draft: bool,
 ) -> Result<forge::ForgePullRequest, String> {
-    // Get session metadata
     let metadata = tmux::get_session_metadata(session_name)?;
 
     let repo = metadata
@@ -608,10 +586,8 @@ pub fn create_pr_from_agent(
     let worktree_info = worktree::get_worktree_info(&worktree_path, &worktree_path)?;
     let branch = worktree_info.branch.ok_or("Worktree has no branch")?;
 
-    // Get default branch for base
     let default_branch = worktree::get_default_branch(&worktree_path)?;
 
-    // Create PR
     forge::create_pr(&repo, title, body, &default_branch, Some(&branch), draft)
 }
 
@@ -628,7 +604,6 @@ pub fn complete_agent_work(
     pr_body: Option<&str>,
     workflow_config: &WorkflowConfig,
 ) -> Result<CompleteWorkResult, String> {
-    // Get session metadata
     let metadata = tmux::get_session_metadata(session_name)?;
 
     let repo = metadata
@@ -651,7 +626,6 @@ pub fn complete_agent_work(
     let worktree_info = worktree::get_worktree_info(&worktree_path, &worktree_path)?;
     let branch = worktree_info.branch.ok_or("Worktree has no branch")?;
 
-    // Get default branch for base
     let default_branch = worktree::get_default_branch(&worktree_path)?;
 
     // Build PR body with issue reference if available
@@ -665,7 +639,6 @@ pub fn complete_agent_work(
         pr_body.map(|s| s.to_string()).unwrap_or_default()
     };
 
-    // 1. Create PR
     let pull_request = forge::create_pr(
         &repo,
         pr_title,
@@ -680,7 +653,6 @@ pub fn complete_agent_work(
 
     // 2. Update issue with PR link and labels
     if let Some(num) = issue_number {
-        // Add comment linking to the PR
         let comment = format!(
             "🤖 **Agent Work Complete**\n\n\
             Pull request created: #{}\n\n\
@@ -693,7 +665,6 @@ pub fn complete_agent_work(
             issue_updated = true;
         }
 
-        // Update labels
         let add_labels: Vec<&str> = workflow_config
             .pr_labels
             .iter()
@@ -723,14 +694,12 @@ pub fn complete_agent_work(
 ///
 /// Returns true if cleanup was performed.
 pub fn check_and_cleanup_merged_pr(session_name: &str, pr_number: u64) -> Result<bool, String> {
-    // Get session metadata
     let metadata = tmux::get_session_metadata(session_name)?;
     let repo = metadata
         .repo
         .clone()
         .ok_or("Session has no associated repository")?;
 
-    // Check PR status
     let pr_status = forge::get_pr_status(&repo, pr_number)?;
 
     // Check if PR state indicates it was merged
@@ -740,7 +709,6 @@ pub fn check_and_cleanup_merged_pr(session_name: &str, pr_number: u64) -> Result
             return Ok(false);
         }
 
-        // Update issue if linked
         if let Some(issue_ref) = &metadata.issue_ref {
             if let Some(issue_num) = issue_ref
                 .split('#')
@@ -913,24 +881,20 @@ mod tests {
 
     #[test]
     fn test_parse_port_mappings() {
-        // Simple port
         let ports = parse_port_mappings(&["3000".to_string()]);
         assert_eq!(ports.len(), 1);
         assert_eq!(ports[0].host_port, 3000);
         assert_eq!(ports[0].container_port, 3000);
 
-        // Host:container
         let ports = parse_port_mappings(&["8080:80".to_string()]);
         assert_eq!(ports.len(), 1);
         assert_eq!(ports[0].host_port, 8080);
         assert_eq!(ports[0].container_port, 80);
 
-        // With protocol
         let ports = parse_port_mappings(&["53:53/udp".to_string()]);
         assert_eq!(ports.len(), 1);
         assert_eq!(ports[0].protocol, Some("udp".to_string()));
 
-        // Multiple
         let ports = parse_port_mappings(&[
             "3000".to_string(),
             "8080:80".to_string(),

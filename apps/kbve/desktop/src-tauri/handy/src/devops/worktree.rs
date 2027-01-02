@@ -114,7 +114,6 @@ pub fn get_default_branch(repo_path: &str) -> Result<String, String> {
     if let Ok(output) = output {
         if output.status.success() {
             let branch = String::from_utf8_lossy(&output.stdout).trim().to_string();
-            // Remove "origin/" prefix
             if let Some(name) = branch.strip_prefix("origin/") {
                 return Ok(name.to_string());
             }
@@ -207,7 +206,6 @@ pub fn list_worktrees(repo_path: &str) -> Result<Vec<WorktreeInfo>, String> {
             current.head = line.strip_prefix("HEAD ").unwrap_or("").to_string();
         } else if line.starts_with("branch ") {
             let branch = line.strip_prefix("branch ").unwrap_or("");
-            // Remove refs/heads/ prefix
             current.branch = Some(
                 branch
                     .strip_prefix("refs/heads/")
@@ -219,7 +217,6 @@ pub fn list_worktrees(repo_path: &str) -> Result<Vec<WorktreeInfo>, String> {
         } else if line == "prunable" {
             current.is_prunable = true;
         } else if line == "detached" {
-            // Detached HEAD, no branch
             current.branch = None;
         }
     }
@@ -257,14 +254,12 @@ pub fn check_collision(
         details: None,
     };
 
-    // Check if path exists
     if Path::new(worktree_path).exists() {
         result.path_exists = true;
         result.has_collision = true;
         result.details = Some(format!("Directory already exists: {}", worktree_path));
     }
 
-    // Check if branch exists
     let branch_check = Command::new("git")
         .args(["rev-parse", "--verify", branch_name])
         .current_dir(repo_path)
@@ -338,7 +333,6 @@ pub fn create_worktree(
         .clone()
         .unwrap_or_else(|| worktree_name.clone());
 
-    // Determine worktree directory
     let base_path = config.base_path.clone().unwrap_or_else(|| {
         Path::new(&repo_root)
             .parent()
@@ -349,7 +343,6 @@ pub fn create_worktree(
     let worktree_path = PathBuf::from(&base_path).join(&worktree_name);
     let worktree_path_str = worktree_path.to_string_lossy().to_string();
 
-    // Check for collisions
     let collision = check_collision(repo_path, &worktree_path_str, &branch_name)?;
     if collision.has_collision {
         return Err(format!(
@@ -403,7 +396,6 @@ pub fn create_worktree_existing_branch(
     let repo_root = get_repo_root(repo_path)?;
     let project_name = get_project_name(repo_path)?;
 
-    // Build the worktree path
     let prefix = if config.prefix.is_empty() {
         format!("{}-", project_name)
     } else {
@@ -412,7 +404,6 @@ pub fn create_worktree_existing_branch(
 
     let worktree_name = format!("{}{}", prefix, branch_name);
 
-    // Determine worktree directory
     let base_path = config.base_path.clone().unwrap_or_else(|| {
         Path::new(&repo_root)
             .parent()
@@ -423,12 +414,10 @@ pub fn create_worktree_existing_branch(
     let worktree_path = PathBuf::from(&base_path).join(&worktree_name);
     let worktree_path_str = worktree_path.to_string_lossy().to_string();
 
-    // Check if path exists
     if Path::new(&worktree_path_str).exists() {
         return Err(format!("Directory already exists: {}", worktree_path_str));
     }
 
-    // Create the worktree using existing branch
     let output = Command::new("git")
         .args(["worktree", "add", &worktree_path_str, branch_name])
         .current_dir(repo_path)
@@ -606,7 +595,6 @@ pub fn remove_worktree(
 
     super::sandbox::clear(worktree_path)?;
 
-    // Remove the worktree
     let mut args = vec!["worktree", "remove"];
     if force {
         args.push("--force");
@@ -626,7 +614,6 @@ pub fn remove_worktree(
         ));
     }
 
-    // Delete the branch if requested
     if let Some(branch) = branch_to_delete {
         let delete_args = if force {
             vec!["branch", "-D", &branch]

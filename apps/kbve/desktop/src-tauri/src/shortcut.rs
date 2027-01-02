@@ -53,7 +53,6 @@ pub fn change_binding(
 ) -> Result<BindingResponse, String> {
     let mut settings = settings::get_settings(&app);
 
-    // Get the binding to modify
     let binding_to_modify = match settings.bindings.get(&id) {
         Some(binding) => binding.clone(),
         None => {
@@ -81,7 +80,6 @@ pub fn change_binding(
         }
     }
 
-    // Unregister the existing binding
     if let Err(e) = unregister_shortcut(&app, binding_to_modify.clone()) {
         let error_msg = format!("Failed to unregister shortcut: {}", e);
         error!("change_binding error: {}", error_msg);
@@ -93,11 +91,9 @@ pub fn change_binding(
         return Err(e);
     }
 
-    // Create an updated binding
     let mut updated_binding = binding_to_modify;
     updated_binding.current_binding = binding;
 
-    // Register the new binding
     if let Err(e) = register_shortcut(&app, updated_binding.clone()) {
         let error_msg = format!("Failed to register shortcut: {}", e);
         error!("change_binding error: {}", error_msg);
@@ -108,13 +104,10 @@ pub fn change_binding(
         });
     }
 
-    // Update the binding in the settings
     settings.bindings.insert(id, updated_binding.clone());
 
-    // Save the settings
     settings::write_settings(&app, settings);
 
-    // Return the updated binding
     Ok(BindingResponse {
         success: true,
         binding: Some(updated_binding),
@@ -214,7 +207,6 @@ pub fn change_overlay_position_setting(app: AppHandle, position: String) -> Resu
     settings.overlay_position = parsed;
     settings::write_settings(&app, settings);
 
-    // Update overlay position without recreating window
     crate::utils::update_overlay_position(&app);
 
     Ok(())
@@ -246,7 +238,6 @@ pub fn change_start_hidden_setting(app: AppHandle, enabled: bool) -> Result<(), 
     settings.start_hidden = enabled;
     settings::write_settings(&app, settings);
 
-    // Notify frontend
     let _ = app.emit(
         "settings-changed",
         serde_json::json!({
@@ -265,7 +256,6 @@ pub fn change_autostart_setting(app: AppHandle, enabled: bool) -> Result<(), Str
     settings.autostart_enabled = enabled;
     settings::write_settings(&app, settings);
 
-    // Apply the autostart setting immediately
     let autostart_manager = app.autolaunch();
     if enabled {
         let _ = autostart_manager.enable();
@@ -273,7 +263,6 @@ pub fn change_autostart_setting(app: AppHandle, enabled: bool) -> Result<(), Str
         let _ = autostart_manager.disable();
     }
 
-    // Notify frontend
     let _ = app.emit(
         "settings-changed",
         serde_json::json!({
@@ -508,12 +497,10 @@ pub fn update_post_process_prompt(
 pub fn delete_post_process_prompt(app: AppHandle, id: String) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
 
-    // Don't allow deleting the last prompt
     if settings.post_process_prompts.len() <= 1 {
         return Err("Cannot delete the last prompt".to_string());
     }
 
-    // Find and remove the prompt
     let original_len = settings.post_process_prompts.len();
     settings.post_process_prompts.retain(|p| p.id != id);
 
@@ -539,7 +526,6 @@ pub async fn fetch_post_process_models(
 ) -> Result<Vec<String>, String> {
     let settings = settings::get_settings(&app);
 
-    // Find the provider
     let provider = settings
         .post_process_providers
         .iter()
@@ -558,7 +544,6 @@ pub async fn fetch_post_process_models(
         }
     }
 
-    // Get API key
     let api_key = settings
         .post_process_api_keys
         .get(&provider_id)
@@ -582,7 +567,6 @@ pub async fn fetch_post_process_models(
 pub fn set_post_process_selected_prompt(app: AppHandle, id: String) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
 
-    // Verify the prompt exists
     if !settings.post_process_prompts.iter().any(|p| p.id == id) {
         return Err(format!("Prompt with id '{}' not found", id));
     }
@@ -624,8 +608,6 @@ pub fn change_app_language_setting(app: AppHandle, language: String) -> Result<(
 
     Ok(())
 }
-
-// ==================== Filler Word Detection Commands ====================
 
 #[tauri::command]
 #[specta::specta]
@@ -788,7 +770,6 @@ pub fn unregister_cancel_shortcut(app: &AppHandle) {
 }
 
 pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<(), String> {
-    // Validate human-level rules first
     if let Err(e) = validate_shortcut_string(&binding.current_binding) {
         warn!(
             "_register_shortcut validation error for binding '{}': {}",
@@ -839,7 +820,6 @@ pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<()
                             action.stop(ah, &binding_id_for_closure, &shortcut_string);
                         }
                     } else {
-                        // Toggle mode: toggle on press only
                         if event.state == ShortcutState::Pressed {
                             // Determine action and update state while holding the lock,
                             // but RELEASE the lock before calling the action to avoid deadlocks.

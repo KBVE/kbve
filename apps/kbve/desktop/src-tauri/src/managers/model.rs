@@ -54,7 +54,6 @@ pub struct ModelManager {
 
 impl ModelManager {
     pub fn new(app_handle: &AppHandle) -> Result<Self> {
-        // Create models directory in app data
         let models_dir = app_handle
             .path()
             .app_data_dir()
@@ -87,7 +86,6 @@ impl ModelManager {
             },
         );
 
-        // Add downloadable models
         available_models.insert(
             "medium".to_string(),
             ModelInfo {
@@ -145,7 +143,6 @@ impl ModelManager {
             },
         );
 
-        // Add NVIDIA Parakeet models (directory-based)
         available_models.insert(
             "parakeet-tdt-0.6b-v2".to_string(),
             ModelInfo {
@@ -212,7 +209,6 @@ impl ModelManager {
         // Migrate any bundled models to user directory
         manager.migrate_bundled_models()?;
 
-        // Check which models are already downloaded
         manager.update_download_status()?;
 
         // Auto-select a model if none is currently selected
@@ -286,7 +282,6 @@ impl ModelManager {
                     model.partial_size = 0;
                 }
             } else {
-                // For file-based models (existing logic)
                 let model_path = self.models_dir.join(&model.filename);
                 let partial_path = self.models_dir.join(format!("{}.partial", model.filename));
 
@@ -311,7 +306,6 @@ impl ModelManager {
 
         // If no model is selected or selected model is empty
         if settings.selected_model.is_empty() {
-            // Find the first available (downloaded) model
             let models = self.available_models.lock().unwrap();
             if let Some(available_model) = models.values().find(|model| model.is_downloaded) {
                 info!(
@@ -319,7 +313,6 @@ impl ModelManager {
                     available_model.id, available_model.name
                 );
 
-                // Update settings with the selected model
                 let mut updated_settings = settings;
                 updated_settings.selected_model = available_model.id.clone();
                 write_settings(&self.app_handle, updated_settings);
@@ -368,7 +361,6 @@ impl ModelManager {
             0
         };
 
-        // Mark as downloading
         {
             let mut models = self.available_models.lock().unwrap();
             if let Some(model) = models.get_mut(model_id) {
@@ -397,10 +389,8 @@ impl ModelManager {
             drop(response);
             let _ = fs::remove_file(&partial_path);
 
-            // Reset resume_from since we're starting fresh
             resume_from = 0;
 
-            // Restart download without range header
             response = client.get(&url).send().await?;
         }
 
@@ -408,7 +398,6 @@ impl ModelManager {
         if !response.status().is_success()
             && response.status() != reqwest::StatusCode::PARTIAL_CONTENT
         {
-            // Mark as not downloading on error
             {
                 let mut models = self.available_models.lock().unwrap();
                 if let Some(model) = models.get_mut(model_id) {
@@ -441,7 +430,6 @@ impl ModelManager {
             std::fs::File::create(&partial_path)?
         };
 
-        // Emit initial progress
         let initial_progress = DownloadProgress {
             model_id: model_id.to_string(),
             downloaded,
@@ -456,7 +444,6 @@ impl ModelManager {
             .app_handle
             .emit("model-download-progress", &initial_progress);
 
-        // Download with progress
         while let Some(chunk) = stream.next().await {
             let chunk = chunk.inspect_err(|_| {
                 let mut models = self.available_models.lock().unwrap();
@@ -474,7 +461,6 @@ impl ModelManager {
                 0.0
             };
 
-            // Emit progress event
             let progress = DownloadProgress {
                 model_id: model_id.to_string(),
                 downloaded,
@@ -510,7 +496,6 @@ impl ModelManager {
 
         // Handle directory-based models (extract tar.gz) vs file-based models
         if model_info.is_directory {
-            // Emit extraction started event
             let _ = self.app_handle.emit("model-extraction-started", model_id);
             info!("Extracting archive for directory-based model: {}", model_id);
 
@@ -520,23 +505,18 @@ impl ModelManager {
                 .join(format!("{}.extracting", model_info.filename));
             let final_model_dir = self.models_dir.join(&model_info.filename);
 
-            // Clean up any previous incomplete extraction
             if temp_extract_dir.exists() {
                 let _ = fs::remove_dir_all(&temp_extract_dir);
             }
 
-            // Create temporary extraction directory
             fs::create_dir_all(&temp_extract_dir)?;
 
-            // Open the downloaded tar.gz file
             let tar_gz = File::open(&partial_path)?;
             let tar = GzDecoder::new(tar_gz);
             let mut archive = Archive::new(tar);
 
-            // Extract to the temporary directory first
             archive.unpack(&temp_extract_dir).map_err(|e| {
                 let error_msg = format!("Failed to extract archive: {}", e);
-                // Clean up failed extraction
                 let _ = fs::remove_dir_all(&temp_extract_dir);
                 let _ = self.app_handle.emit(
                     "model-extraction-failed",
@@ -561,7 +541,6 @@ impl ModelManager {
                     fs::remove_dir_all(&final_model_dir)?;
                 }
                 fs::rename(&source_dir, &final_model_dir)?;
-                // Clean up temp directory
                 let _ = fs::remove_dir_all(&temp_extract_dir);
             } else {
                 // Multiple items or no directories, rename the temp directory itself
@@ -572,17 +551,14 @@ impl ModelManager {
             }
 
             info!("Successfully extracted archive for model: {}", model_id);
-            // Emit extraction completed event
             let _ = self.app_handle.emit("model-extraction-completed", model_id);
 
-            // Remove the downloaded tar.gz file
             let _ = fs::remove_file(&partial_path);
         } else {
             // Move partial file to final location for file-based models
             fs::rename(&partial_path, &model_path)?;
         }
 
-        // Update download status
         {
             let mut models = self.available_models.lock().unwrap();
             if let Some(model) = models.get_mut(model_id) {
@@ -592,7 +568,6 @@ impl ModelManager {
             }
         }
 
-        // Emit completion event
         let _ = self.app_handle.emit("model-download-complete", model_id);
 
         info!(
@@ -655,7 +630,6 @@ impl ModelManager {
             return Err(anyhow::anyhow!("No model files found to delete"));
         }
 
-        // Update download status
         self.update_download_status()?;
         debug!("ModelManager: download status updated");
 
@@ -695,7 +669,6 @@ impl ModelManager {
                 ))
             }
         } else {
-            // For file-based models (existing logic)
             if model_path.exists() && !partial_path.exists() {
                 Ok(model_path)
             } else {
@@ -718,7 +691,6 @@ impl ModelManager {
         let _model_info =
             _model_info.ok_or_else(|| anyhow::anyhow!("Model not found: {}", model_id))?;
 
-        // Mark as not downloading
         {
             let mut models = self.available_models.lock().unwrap();
             if let Some(model) = models.get_mut(model_id) {
