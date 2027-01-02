@@ -66,6 +66,47 @@ pub enum LogsMode {
     On,
 }
 
+/// Whether error groups become issues of the public repository: no, printed beside GitLab's,
+/// or written there instead of on GitLab.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PublicMode {
+    Off,
+    DryRun,
+    On,
+}
+
+/// What the public tickets need. No `Debug`, for the token's sake.
+pub struct PublicConfig {
+    pub mode: PublicMode,
+    pub token: Option<String>,
+    pub api: String,
+    pub repo: String,
+    pub max_new: usize,
+    pub max_open: usize,
+}
+
+impl PublicConfig {
+    pub fn from_env() -> Self {
+        Self {
+            mode: match get("TRIAGE_GITHUB", "off").trim() {
+                "on" => PublicMode::On,
+                "dry" | "dry-run" => PublicMode::DryRun,
+                _ => PublicMode::Off,
+            },
+            token: env::var("GITHUB_TOKEN")
+                .ok()
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty()),
+            api: get("GITHUB_API", "https://api.github.com")
+                .trim_end_matches('/')
+                .to_string(),
+            repo: get("TRIAGE_GITHUB_REPO", "KBVE/kbve"),
+            max_new: get("TRIAGE_GITHUB_MAX_NEW", "2").parse().unwrap_or(2),
+            max_open: get("TRIAGE_GITHUB_MAX_OPEN", "20").parse().unwrap_or(20),
+        }
+    }
+}
+
 impl LogsMode {
     fn parse(raw: &str) -> Self {
         match raw.trim() {
