@@ -1,0 +1,14 @@
+$schema: 'https://moonrepo.dev/schemas/tasks.json'
+
+inheritedBy:
+    tag: 'unreal'
+
+tasks:
+    build:
+        type: 'run'
+        script: 'python3 unreal/Cleanroom/build.py $project --jobs 4'
+        toolchains: ['system']
+        options:
+            cache: false
+            runInCI: false
+            runFromWorkspaceRoot: true
