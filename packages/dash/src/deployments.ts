@@ -18,7 +18,6 @@ export type { DeploymentApp, Deployments };
 export const DEPLOYMENTS = '/dashboard/cluster/v1/deployments';
 const ARGO_APPS = '/dashboard/argo/proxy/api/v1/applications';
 
-/** kbve.platform.v1.Deployments, summarised by dashboard-proxy and parsed by its generated schema. */
 export async function fetchDeployments(
 	get: DashGet,
 ): Promise<Deployments | null> {
@@ -37,7 +36,6 @@ export async function fetchDeployments(
 	}
 }
 
-/** How many apps came with a health and a sync state; Argo answers Unknown for one it could not judge. */
 export function appsRead(d: Deployments): { health: number; sync: number } {
 	const without = (unread: (a: DeploymentApp) => boolean) =>
 		d.total - (d.attention ?? []).filter(unread).length;
@@ -55,7 +53,6 @@ export function appsRead(d: Deployments): { health: number; sync: number } {
 	};
 }
 
-/** The server's word, except that apps nobody could judge are not healthy ones. */
 export function deploymentsStatus(d: Deployments): ServiceStatus {
 	const { health } = appsRead(d);
 	if (health <= 0) return 'unavailable';
@@ -66,7 +63,6 @@ export function deploymentsStatus(d: Deployments): ServiceStatus {
 export const healthName = (c: AppHealthCode) => AppHealths[c];
 export const syncName = (c: AppSyncCode) => AppSyncs[c];
 
-/** Apps Argo calls Degraded or Missing, in the server's order. */
 export function degradedNames(d: Deployments): string[] {
 	return (d.attention ?? [])
 		.filter(
@@ -77,8 +73,6 @@ export function degradedNames(d: Deployments): string[] {
 		.map((a) => a.name);
 }
 
-// Until every dashboard-proxy serves /deployments: the same summary as its
-// deployments::summarize, from the raw Argo list. Delete with that release.
 const HEALTH: Record<string, AppHealthCode> = {
 	Healthy: AppHealthCodes.APP_HEALTH_HEALTHY,
 	Progressing: AppHealthCodes.APP_HEALTH_PROGRESSING,

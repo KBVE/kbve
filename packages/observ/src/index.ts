@@ -9,15 +9,12 @@ export type { Vital, VitalName } from './vitals';
 
 let singleton: Observer | null = null;
 
-/// Browser entry: installs window error/rejection handlers + DOM/fetch breadcrumbs.
 export function initObserv(config: ObservConfig): Observer {
 	if (singleton) return singleton;
 	singleton = new Observer(config).install();
 	return singleton;
 }
 
-/// React Native entry: hooks `ErrorUtils.setGlobalHandler`, no DOM/beacon
-/// (flush falls back to fetch keepalive, which RN supports).
 export function initObservNative(config: ObservConfig): Observer {
 	if (singleton) return singleton;
 	singleton = new Observer({

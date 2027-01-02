@@ -4,7 +4,6 @@ layer: 'library'
 language: 'typescript'
 tags: ['vitest']
 
-# Every workspace package this builds from, theirs included.
 fileGroups:
     packages: ['/packages/proto-zod/package.json', '/packages/proto-zod/src/**/*']
 

@@ -23,7 +23,6 @@ import {
 } from '../alerts';
 import { useAlerts } from './provider';
 
-/** Reads the alerts now and every 30 seconds while the page is on screen. */
 export function usePollAlerts(): AlertsStore {
 	const alerts = useAlerts();
 	const range = useStore(alerts.$range);
@@ -44,7 +43,6 @@ function usePanel<T>(panel: AlertsPanel<T>) {
 	return {
 		rows,
 		loading: status === 'loading',
-		/** What stands in for the rows; `none` only once an answer says so. */
 		empty: (none: string) => (failure ? 'Unavailable' : rows ? none : 'Loading…'),
 	};
 }
@@ -83,7 +81,6 @@ const TOOLTIP = {
 
 const capital = (v: string) => (v ? v.charAt(0).toUpperCase() + v.slice(1) : v);
 
-/** The alerts Alertmanager has sent; the caller polls with `usePollAlerts`. */
 export function Alerts({ title = 'Alerts' }: { title?: string | null }) {
 	const alerts = useAlerts();
 	const range = useStore(alerts.$range);

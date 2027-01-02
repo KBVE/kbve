@@ -4,7 +4,6 @@ import {
 	type ServiceStatusValue,
 } from '@kbve/proto/platform-schema';
 
-/** kbve.platform.v1.ServiceStatus by name, plus the one state no server sends: still asking. */
 export type ServiceStatus =
 	Exclude<ServiceStatusValue, 'unspecified'> | 'loading';
 
@@ -13,11 +12,6 @@ export function statusName(code: ServiceStatusCode): ServiceStatus {
 	return !name || name === 'unspecified' ? 'unavailable' : name;
 }
 
-/**
- * A 4xx says our request or session is wrong, a 503 is the proxy with no
- * upstream, and no answer at all says nothing about the service: only a
- * server answering that it failed is an outage.
- */
 export function failureStatus(
 	httpStatus: number | null,
 	online: boolean,
@@ -43,7 +37,6 @@ export function statusLabel(status: ServiceStatus): string {
 	}
 }
 
-/** How loaded a percentage reads. */
 export function loadTone(percent: number): 'ok' | 'warn' | 'bad' {
 	if (percent >= 85) return 'bad';
 	return percent >= 70 ? 'warn' : 'ok';

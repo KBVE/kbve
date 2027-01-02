@@ -23,7 +23,6 @@ const NONE = 'No requests traced in this window';
 const request = { bucket: '2026-12-22 14:30:00', reqs: 3 };
 const endpoint = { path: '/api/Users/Login', n: 7, p50: 1, p95: 2, p99: 3 };
 
-/** Answers the named routes with rows and the rest with none. */
 const answers =
 	(by: Record<string, object[]>): DashGet =>
 	async (path) => {
