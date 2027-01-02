@@ -642,6 +642,7 @@ function game(pack: Pack) {
 }
 
 describe('what is let go of to be had again', () => {
+	const ALONE = 11;
 	beforeEach(() => {
 		const any: unknown = new Proxy(() => {}, { get: (_, key) => (key === Symbol.toPrimitive ? () => 0 : any), apply: () => any, set: () => true });
 		vi.stubGlobal('document', { createElement: () => ({ getContext: () => any }) });
@@ -658,6 +659,8 @@ describe('what is let go of to be had again', () => {
 		pack.throw();
 		expect(told()).toEqual([]);
 		run(DT, 0);
+		expect([told(), pack.aloft.length]).toEqual([[], 2]);
+		for (let t = 0; t < ALONE; t += DT) run(DT, t);
 		expect(told()).toEqual([['laid', '', { potion: -2 }, {}]]);
 		for (let t = 0; t < 2; t += DT) run(DT, t);
 		for (const { at } of [...g.drops.items]) {
@@ -713,7 +716,29 @@ describe('what is let go of to be had again', () => {
 		expect(told()).toEqual([]);
 		g.aims.held = false;
 		run(DT, 3);
+		expect([told(), pack.aloft.length]).toEqual([[], 1]);
+		g.lying.update(ALONE);
 		expect(told()).toEqual([['laid', '', { [ARROW]: -1 }, {}]]);
+	});
+
+	it('is no arrow where the bow still came up as its button was let go of with no line', () => {
+		for (const lets of [false, true]) {
+			const pack = new Pack();
+			pack.add(BOW);
+			pack.add(ARROW, 3);
+			pack.change();
+			const g = game(pack);
+			const run = archery(g);
+			g.aims.held = g.aims.fresh = true;
+			run(DT, 0);
+			for (let t = 0; t < 1; t += DT) run(0, t);
+			expect(g.aims.fresh, 'the bow is not up yet').toBe(true);
+			g.aims.held = false;
+			g.aims.lets = lets;
+			for (let t = 0; t < 1; t += DT) run(0, t);
+			for (let t = 0; t < 4; t += DT) run(DT, t);
+			expect(pack.aloft.length).toBe(lets ? 0 : 1);
+		}
 	});
 
 	it('is a torch that is thrown, or dropped for the bow, while a spare one comes to hand unsaid', () => {
@@ -730,7 +755,8 @@ describe('what is let go of to be had again', () => {
 			if (bow) g.torch.drops = true;
 			else g.torch.asked = true;
 			for (let t = 0; t < 2; t += DT) run(DT, t);
-			expect(g.tossed.length).toBe(1);
+			expect([g.tossed.length, told(), pack.aloft.length]).toEqual([1, [], 1]);
+			g.lying.update(ALONE);
 			expect(told()).toEqual([['laid', '', { [TORCH]: -1 }, {}]]);
 		}
 	});

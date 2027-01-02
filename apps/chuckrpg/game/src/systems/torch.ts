@@ -102,7 +102,6 @@ export function fling({ brands, ground, lying, stage: { camera } }: Game, held: 
 	const [of] = lying.lets([{ ref: TORCH, count: 1 }], does);
 	const brand = brands.toss(at, stem, way);
 	if (of) brand.of = of;
-	else brand.pile = lying.pile;
 }
 
 /** Takes one off the floor. Returns whether there was room for it. */
