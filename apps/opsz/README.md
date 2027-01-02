@@ -40,8 +40,9 @@ The title screen loads the game scene while you choose a name and either play
 solo or join a server. Solo play saves a character under Godot's `user://`
 directory using the operator name. It restores position, health, inventory,
 and companion roster, as well as the world seed. Saves are written periodically
-and when leaving the game. A server session currently does not survive a server
-restart.
+and when leaving the game. Server play stores the same character state by
+operator name through `embeddb` in a SQLite-format file, then restores it after
+the server restarts.
 
 WASD moves and Shift runs. Space or a click strikes a zombie, E or a click
 challenges a wild bot, the wheel or a trackpad zooms, and B changes between a woman and a man.
@@ -54,9 +55,14 @@ moon run opsz:smoke                      # both clients, a duel and the horde, n
 `moon run opsz:play -- --alone` needs no server: the town runs inside the game, for
 one player. `server/src/solo.rs` has it, and the browser build always plays so.
 
-`OPSZ_ADDR`, `OPSZ_SEED` and `OPSZ_ZOMBIES` set the server up. It lets anyone in
-by name, so it refuses an address others can reach unless `SUPABASE_JWT_SECRET`
-is set. The client cannot sign in yet.
+`OPSZ_ADDR`, `OPSZ_SEED` and `OPSZ_ZOMBIES` set the server up. The server stores
+characters and its world seed in `opsz.sqlite3` in its working directory. Set
+`OPSZ_DB_PATH` to place the SQLite file on durable storage. The first start
+records `OPSZ_SEED`; later starts reuse it, and an explicit conflicting seed
+stops the server. Online characters save every minute, on disconnect, and when
+the server receives Ctrl+C or SIGTERM. It lets anyone on the same machine in by
+name, so it refuses an address others can reach unless `SUPABASE_JWT_SECRET` is
+set. The client cannot sign in yet.
 
 ## In a browser
 
@@ -191,7 +197,7 @@ The skeleton decides where every joint is, and the art what there is between the
 - Duels between players; experience, evolution and a choice of active bot.
   `simgrid` has the parts, and `apps/arpg/server` shows their use.
 - The server does not limit how often a player strikes; the client does.
-- Server-side saves, pictures for the bots, sound, and a desktop export.
+- Pictures for the bots, sound, and a desktop export.
 
 ## Next
 

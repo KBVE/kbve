@@ -7,6 +7,7 @@
 
 # Rust build artifacts
 **/target/
+opsz.sqlite3*
 # Side target dirs: tools/reclaim moves a target/ to target-reclaimed-* while it
 # deletes it, and CARGO_TARGET_DIR=target-wt keeps a worktree's build out of the
 # main cache. Left unignored, either reads as an uncommitted edit.
