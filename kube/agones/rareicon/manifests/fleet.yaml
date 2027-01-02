@@ -63,6 +63,8 @@ spec:
                         app: rareicon-server
                         app.kubernetes.io/part-of: rareicon
                 spec:
+                    imagePullSecrets:
+                        - name: gitlab-registry
                     securityContext:
                         runAsNonRoot: true
                         runAsUser: 10001
@@ -72,7 +74,7 @@ spec:
                             type: RuntimeDefault
                     containers:
                         - name: rareicon-server
-                          image: ghcr.io/kbve/kbve/rareicon-server:0.1.110
+                          image: registry.gitlab.com/kbve/workspace/rareicon-server:0.1.110
                           imagePullPolicy: IfNotPresent
                           env:
                               - name: RAREICON_UDP_PORT
