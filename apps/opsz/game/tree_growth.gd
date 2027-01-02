@@ -8,6 +8,7 @@ const SIBLING := 0.39
 const THIN := 0.48
 const SPRAY_APART := 5.4
 const LEAVES: Texture2D = preload("res://art/leaf_sprays.png")
+const LEAF_SHADER: Shader = preload("res://tree_leaves.gdshader")
 const BARK: Texture2D = preload("res://art/bark.png")
 const BARK_NORMAL: Texture2D = preload("res://art/bark_normal.png")
 const WILLOW: Texture2D = preload("res://art/bark_willow.png")
@@ -42,14 +43,14 @@ func _grow() -> void:
 	var trunk := {points = points, foot = 12.0, tip = 5.1, taper = 1.05, depth = -1}
 	limbs.append(trunk)
 	var first := _chance(23, 0) * TAU
-	for i in 7:
-		var turn := first + ((i + 0.5 + (_chance(400 + i, 0) - 0.5) * 0.8) / 7.0) * TAU
+	for i in 5:
+		var turn := first + ((i + 0.5 + (_chance(400 + i, 0) - 0.5) * 0.8) / 5.0) * TAU
 		var reach := 20.0 + (_chance(200 + i, 0) - 0.5) * 9.0
 		var bend := (_chance(300 + i, 0) - 0.5) * 0.84
 		var heft := 0.7 + _chance(500 + i, 0) * 0.7
 		var root: Array[Vector3] = []
-		for k in 9:
-			var t := k / 8.0
+		for k in 25:
+			var t := k / 24.0
 			var angle := turn + bend * t * t
 			var far := 1.2 + reach * t
 			root.append(Vector3(cos(angle) * far, 6.5 * heft * pow(1 - t, 2.4) - 6 * t * t, sin(angle) * far))
@@ -133,7 +134,7 @@ func _wood() -> Mesh:
 		if depth > 2:
 			continue
 		var points: Array[Vector3] = limb.points
-		var sides := 12 if depth == -1 else (8 if depth == -2 else (7 if depth == 0 else 4))
+		var sides := 12 if depth == -1 or depth == -2 else (7 if depth == 0 else 4)
 		var rings: Array[Array] = []
 		var normals: Array[Array] = []
 		var travel := PackedFloat32Array([0.0])
@@ -149,20 +150,22 @@ func _wood() -> Mesh:
 			var other := tangent.cross(side)
 			var radius := _width(limb, float(i) / (points.size() - 1)) * 0.5 * PIXEL
 			if depth == -1 and i == 0:
-				radius *= 1.5
+				radius *= 1.08
 			var center := points[i] * PIXEL
 			if depth == -1 and i == 0:
 				center.y -= 6 * PIXEL
 			if depth == -2:
 				# The growth line is unchanged; the mesh sinks into OPSZ's flat soil.
-				center.y -= 2.5 * (1.0 - float(i) / (points.size() - 1)) * PIXEL
+				center.y -= 1.5 * (1.0 - float(i) / (points.size() - 1)) * PIXEL
 			var ring: Array[Vector3] = []
 			var face: Array[Vector3] = []
 			for s in sides + 1:
 				var turn := s * TAU / sides
 				var normal := side * cos(turn) + other * sin(turn)
 				if depth == -2:
-					ring.append(center + Vector3(normal.x, normal.y * 0.62, normal.z) * radius)
+					var point := center + Vector3(normal.x, normal.y * 0.62, normal.z) * radius
+						point.y -= maxf(0, Vector2(point.x, point.z).length() - 0.32) * 7.0
+					ring.append(point)
 					face.append(Vector3(normal.x, normal.y / 0.62, normal.z).normalized())
 				else:
 					ring.append(center + normal * radius)
@@ -247,15 +250,16 @@ func _foliage() -> Mesh:
 		var right := _square(face).rotated(face, _chance(i, 204) * TAU)
 		var big := 2 + SPRAY_APART * (0.95 + 0.35 * minf(1, found[i].count / 8.0))
 		for crossed in 2:
-			var up := face.cross(right) if crossed == 0 else (face + right * 0.35).normalized()
-			var ahead := right.cross(up).normalized()
+			var blade := right.rotated(face, crossed * TAU / 3.0)
+			var up := (face.cross(blade) + Vector3.UP * 0.16).normalized()
+			var ahead := blade.cross(up).normalized()
 			if ahead.dot(out) < 0:
 				ahead = -ahead
 			var pick := mini(3, int(_chance(i, 205 + crossed) * 4))
 			var size := big * (0.9 + _chance(i, 207 + crossed) * 0.25) * PIXEL
 			var corners: Array[Vector3] = []
 			for uv: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
-				corners.append(at * PIXEL + right * ((uv.x - 0.5) * 2 * size) + up * ((uv.y - 0.5) * 2 * size))
+				corners.append(at * PIXEL + blade * ((uv.x - 0.5) * 2 * size) + up * ((uv.y - 0.5) * 2 * size))
 			var cup := at * PIXEL + ahead * size * 0.42
 			for k in 4:
 				for vertex: int in [k, (k + 1) % 4, 4]:
@@ -263,16 +267,35 @@ func _foliage() -> Mesh:
 					draw.set_uv(Vector2((pick + uv.x) / 4.0, uv.y))
 					draw.set_color(Color(lerpf(0.55, 0.95, rim), lerpf(0.62, 1.0, rim), lerpf(0.61, 0.94, rim)))
 					draw.add_vertex(cup if vertex == 4 else corners[vertex])
+		for n in 24:
+			var y := 1.0 - 2.0 * (n + 0.5) / 24.0
+			var turn := n * GOLDEN + _chance(i * 31 + n, 221) * 0.7
+			var flat := sqrt(maxf(0, 1 - y * y))
+			var radial := Vector3(cos(turn) * flat, y * 0.8, sin(turn) * flat)
+			var center_leaf := at * PIXEL + radial * big * PIXEL * (0.42 + _chance(i * 31 + n, 222) * 0.38)
+			var axis := (radial * 0.55 + Vector3(
+				_chance(i * 31 + n, 223) - 0.5,
+				0.22 + _chance(i * 31 + n, 224) * 0.3,
+				_chance(i * 31 + n, 225) - 0.5
+			)).normalized()
+			var across := axis.cross(out + Vector3(0.17, 0.29, 0.11)).normalized()
+			var length := 0.055 + _chance(i * 31 + n, 226) * 0.035
+			var broad := length * (0.3 + _chance(i * 31 + n, 227) * 0.12)
+			var base := center_leaf - axis * length * 0.45
+			var left := center_leaf + across * broad
+			var right_tip := center_leaf - across * broad
+			var tip := center_leaf + axis * length * 0.55
+			var light := clampf(0.34 + rim * 0.28 + radial.y * 0.15 + _chance(i * 31 + n, 228) * 0.19, 0, 1)
+			var color := Color(0.18, 0.29, 0.19).lerp(Color(0.68, 0.78, 0.37), light)
+			for point: Vector3 in [base, left, right_tip, left, tip, right_tip]:
+				draw.set_uv(Vector2(-1, 0))
+				draw.set_color(color)
+				draw.add_vertex(point)
 	draw.generate_normals()
 	var mesh := draw.commit()
-	var leaves := StandardMaterial3D.new()
-	leaves.albedo_texture = LEAVES
-	leaves.vertex_color_use_as_albedo = true
-	leaves.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	leaves.alpha_scissor_threshold = 0.5
-	leaves.cull_mode = BaseMaterial3D.CULL_DISABLED
-	leaves.roughness = 1.0
-	leaves.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var leaves := ShaderMaterial.new()
+	leaves.shader = LEAF_SHADER
+	leaves.set_shader_parameter("atlas", LEAVES)
 	mesh.surface_set_material(0, leaves)
 	return mesh
 
