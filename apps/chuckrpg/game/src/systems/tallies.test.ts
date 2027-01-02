@@ -4,7 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Bulk, Enemy, Hide, In, Side, Struck, type Game } from '../game';
 import { suffered, suffers } from '../hurts';
 import { Tallies } from '../tallies';
+import { rig } from '../rig.fixture';
+import { Spider } from '../spider';
 import { tallies } from './tallies';
+
+const model = await rig('spider');
 
 type Who = { at: Vector3; left: number };
 let drawn: Tallies;
@@ -81,6 +85,29 @@ describe('what everyone has left', () => {
 		game.sights = e;
 		go(0.1);
 		expect(drawn.bars).toMatchObject([{ left: 1 }]);
+	});
+
+	it('is under the ceiling over a spider that hangs there, and over it all the way down', () => {
+		const { game, put, go } = set();
+		const ROOF = 3.4;
+		game.ground.struck = (_, to) => (to.y > ROOF ? { at: new Vector3() } : null) as never;
+		const { e } = put(4, 'foe');
+		const land = { ground: () => 0, reach: (at: Vector3) => at, step: (at: Vector3) => at, toward: () => null, clear: () => true, sees: () => true };
+		const s = new Spider(model.body(), model.clips, land as never, ROOF);
+		Struck[e] = Enemy[e] = s as never;
+		game.sights = e;
+		let was = Infinity;
+		for (const prey of [null, new Vector3(0, 0, 1)])
+			for (let i = 0; i < 90; i++) {
+				s.update(1 / 60, prey);
+				go(0.03);
+				expect(drawn.bars.length, `${prey && 'as it falls'} ${s.at.y}`).toBe(1);
+				const { y } = drawn.bars[0].at;
+				expect(y).toBeLessThan(ROOF);
+				expect(y).toBeLessThanOrEqual(was);
+				was = y;
+			}
+		expect([s.at.y, was]).toEqual([0, expect.closeTo(0.6)]);
 	});
 
 	it('is not told of friends, those who live there or horses, though what they lose is', () => {

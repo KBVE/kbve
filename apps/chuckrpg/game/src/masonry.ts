@@ -34,6 +34,8 @@ const at = (p: Vector3, salt: number) => chance(lap(Math.round(p.x / STEP), LAP 
 
 /** How much is broken off a corner at one of its heights, how far the rounding over a wall reaches, and the dirt at its foot, in metres. */
 const broken = (p: Vector3, k: number) => 0.015 + 0.125 * at(p, k) ** 1.5;
+/** The furthest that rounding comes out from a wall. */
+export const COVE = 0.42;
 const cove = (p: Vector3) => 0.2 + 0.22 * at(p, 20);
 const skirt = (p: Vector3) => 0.05 + 0.07 * at(p, 21);
 
@@ -79,7 +81,7 @@ export function* courses(open: Cells, filled: Cells, taken: Cells, x0: number, z
 			if (down) steps(whole, down, x, z);
 			else b.face([v(lx, 0, hz), v(hx, 0, hz), v(hx, 0, lz), v(lx, 0, lz)], UP, ...lying(x, z, 0), Tile.stone);
 			const top = high(x, z);
-			roof(b, (i, j) => open(i, j) && high(i, j) === top && (!wild || !!stair(i, j) || !!lift(i, j)), x, z, top);
+			roof(b, vaulted({ open, high, stair, lift }, top, wild), x, z, top);
 			const plain = filled(x, z);
 			for (const { d, u } of SIDES) {
 				if (top > HIGH && high(x + d.x, z + d.z) < top) upper(b, v((x + 0.5) * CELL, 0, (z + 0.5) * CELL).addScaledVector(d, CELL / 2).addScaledVector(u, -CELL / 2), u, d, [-1, 1].map((way) => (high(x + u.x * way, z + u.z * way) < top ? 'in' : 'straight')) as [End, End]);
@@ -116,13 +118,25 @@ export function* courses(open: Cells, filled: Cells, taken: Cells, x0: number, z
 /** How a tile lies flat over a cell, in step with the cells round it. */
 const lying = (x: number, z: number, y: number) => [v(Math.floor(x / 2) * SPAN, y, Math.floor(z / 2) * SPAN), v(SPAN, 0, 0), v(0, 0, SPAN)] as const;
 
-/** A ceiling that sags here and there, but not where it meets a wall. */
+/** The cells a built ceiling goes on over at one height. */
+export const vaulted = ({ open, high, stair, lift }: { open: Cells; high(x: number, z: number): number; stair(x: number, z: number): Stair | null; lift(x: number, z: number): Lifted }, top: number, wild: boolean): Cells => (x, z) => open(x, z) && high(x, z) === top && (!wild || !!stair(x, z) || !!lift(x, z));
+
+/** How far a ceiling sags at a corner, in metres: here and there, but not where it meets a wall. */
+function sag(open: Cells, i: number, j: number): number {
+	const free = [0, -1].every((a) => [0, -1].every((c) => open(Math.floor((i + a) / 2), Math.floor((j + c) / 2))));
+	return free ? 0.3 * chance(lap(i, LAP * 2), j, 22) : 0;
+}
+
+/** The same anywhere, over the two faces that `roof` lays from corner to corner. */
+export function sags(open: Cells, x: number, z: number): number {
+	const [i, j] = [Math.floor(x / STEP), Math.floor(z / STEP)];
+	const [a, c] = [x / STEP - i, z / STEP - j];
+	const [p, q, r] = [sag(open, i, j), a > c ? sag(open, i + 1, j) : sag(open, i, j + 1), sag(open, i + 1, j + 1)];
+	return p + (q - p) * Math.max(a, c) + (r - q) * Math.min(a, c);
+}
+
 function roof(b: Builder, open: Cells, x: number, z: number, high: number): void {
-	const corner = (i: number, j: number) => {
-		const [cx, cz] = [x * 2 + i, z * 2 + j];
-		const free = [0, -1].every((a) => [0, -1].every((c) => open(Math.floor((cx + a) / 2), Math.floor((cz + c) / 2))));
-		return v(cx * STEP, high - (free ? 0.3 * chance(lap(cx, LAP * 2), cz, 22) : 0), cz * STEP);
-	};
+	const corner = (i: number, j: number) => v((x * 2 + i) * STEP, high - sag(open, x * 2 + i, z * 2 + j), (z * 2 + j) * STEP);
 	for (let j = 0; j < 2; j++)
 		for (let i = 0; i < 2; i++) {
 			const [p, q, r, s] = [corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)];

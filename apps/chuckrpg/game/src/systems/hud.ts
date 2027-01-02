@@ -4,6 +4,7 @@ import { Vector3 } from 'three';
 import { FULL, type Draw } from '../draw';
 import { CELL } from '../dungeon';
 import { Beast } from '../beast';
+import { faced } from '../eyed';
 import { entry, Bulk, Enemy, Folk, Hide, Mark, Side, bulks, Struck, bodies, foes, seen, targets, type Game, type System } from '../game';
 import type { Foe } from '../foe';
 import { WARDS } from '../guard';
@@ -46,6 +47,7 @@ import { aim } from './kick';
 import { spoils } from './spoils';
 import type { Target } from '../target';
 import { Wolf } from '../wolf';
+import { Spider } from '../spider';
 import { kneeling } from './surface';
 import { bearable, shed, spent } from './sword';
 import { bare, hanging, lying } from './torch';
@@ -112,19 +114,9 @@ export function hud(game: Game, draw: Draw): System {
 
 	/** Whoever is nearest the middle of the view, if it is on them. */
 	function aimed(): number | null {
-		stage.camera.getWorldDirection(look);
-		let [best, least]: [number | null, number] = [null, Infinity];
-		for (const e of [...bodies(game), ...targets(game).filter((e) => Struck[e] instanceof Wolf)]) {
-			const { at, middle, fallen } = Struck[e] ?? Enemy[e];
-			if (fallen) continue;
-			to.copy(at).sub(stage.camera.position).setY(0);
-			const far = to.length();
-			// Anywhere from head to foot will do, so only the way round counts.
-			const off = Math.abs(to.x * -look.z + to.z * look.x) / Math.hypot(look.x, look.z);
-			if (far > NAMED || far > least || to.dot(look) < 0 || off > 0.35 || !seen(game, middle, true)) continue;
-			[best, least] = [e, far];
-		}
-		return best;
+		const all = new Map([...bodies(game), ...targets(game).filter((e) => Struck[e] instanceof Wolf || Struck[e] instanceof Spider)].map((e) => [Struck[e] ?? Enemy[e], e]));
+		const on = faced(stage.camera.position, stage.camera.getWorldDirection(look), [...all.keys()], NAMED, (at) => seen(game, at, true));
+		return on && all.get(on)!;
 	}
 
 	/** What E and F would do to a door from here. */
@@ -361,7 +353,7 @@ export function hud(game: Game, draw: Draw): System {
 				// In sixtieths, as all that is written is drawn anew for each.
 				...(game.golem ? [{ id: 'golem', name: words('names.golem'), left: game.golem.left(), parts: {}, stays: Math.ceil(game.golem.stays() * 60) / 60 }] : []),
 			],
-			target: shows && { name: Side[shows.e] === 'ally' ? allyName(shows.e) : (game.hunts.of(warren.seed, home(shows.e))?.name ?? gloss(npcdb[rival(home(shows.e) ?? '') ? 'barrow-necromancer' : shows.of.kind].name)), ally: Side[shows.e] === 'ally', parts: shows.of instanceof Wolf ? null : parts(shows.of as Foe), left: shows.of.left },
+			target: shows && { name: Side[shows.e] === 'ally' ? allyName(shows.e) : (game.hunts.of(warren.seed, home(shows.e))?.name ?? gloss(npcdb[rival(home(shows.e) ?? '') ? 'barrow-necromancer' : shows.of.kind].name)), ally: Side[shows.e] === 'ally', parts: shows.of instanceof Wolf || shows.of instanceof Spider ? null : parts(shows.of as Foe), left: shows.of.left },
 			prompts: [...prompts(), ...asking()],
 			dead: life.dead !== null,
 			chat: chat.shown(),

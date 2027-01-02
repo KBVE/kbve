@@ -6,7 +6,7 @@ const ENDS: Partial<Record<Boon, Word>> = { sharpened: 'news.boon_dulls', shield
 
 /** Lets run what was eaten and drunk, and says as it wears off. */
 export const boons = ({ boons, life, pack }: Game): System => (dt) => {
-	const sick = boons.ails.size;
+	const sick = [...boons.ails.keys()];
 	for (const of of dt ? boons.fades(dt, life) : []) if (ENDS[of]) pack.news.push(words(ENDS[of]));
-	if (sick && !boons.ails.size && life.dead === null) pack.news.push(words('news.boon_eases'));
+	if (sick.length && !boons.ails.size && life.dead === null) pack.news.push(words(sick.includes('venom') ? 'news.venom_eases' : 'news.boon_eases'));
 };

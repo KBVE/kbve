@@ -3,6 +3,7 @@ import { Boons, lasting } from './boons';
 import { Life } from './health';
 import { kind, type Ref } from './pack';
 import { itemdb } from './rows';
+import { VENOM } from './spider';
 
 const DT = 1 / 60;
 const runs = (b: Boons, life: Life, seconds: number) => {
@@ -56,6 +57,20 @@ describe('what is drunk and eaten', () => {
 		b.take('meat', life);
 		runs(b, life, 26);
 		expect(b.ails.size).toBe(0);
+	});
+
+	it.each([24, 30, 60, 75, 120, 144])('takes or gives the whole of its text at %i frames a second, and no more', (fps) => {
+		const whole = (start: number, begins: (b: Boons, life: Life) => void) => {
+			const [b, life] = [new Boons(), new Life()];
+			life.now = start;
+			begins(b, life);
+			for (let t = 0; t < 40; t += 1 / fps) b.fades(1 / fps, life);
+			return life.now - start;
+		};
+		expect(whole(30, (b) => b.ails.set('venom', { ...VENOM }))).toBe(-3);
+		expect(whole(30, (b, life) => b.take('meat', life))).toBe(-10);
+		for (const ref of Object.keys(itemdb) as Ref[])
+			for (const { of, much, long } of lasting(ref)) if (of === 'regen' && long < 40) expect([ref, whole(1, (b, life) => b.take(ref, life))]).toEqual([ref, Math.min(new Life().most - 1, Math.round(much * long))]);
 	});
 
 	it('is over with death', () => {

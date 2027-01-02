@@ -255,6 +255,7 @@
 		"barrow-skeleton": ["stats", "loot"],
 		"barrow-necromancer": ["name", "stats", "abilities", "loot"],
 		"bone-triceratops": ["name", "stats"],
+		"cave-spider": ["name", "stats", "abilities"],
 		"timber-wolf": ["name", "stats", "behavior", "loot"],
 		"innkeeper": ["name", "routine", "flavor_text", "extensions"],
 		"smith": ["name", "routine", "flavor_text", "extensions"],

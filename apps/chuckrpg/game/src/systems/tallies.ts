@@ -5,14 +5,15 @@ import { Bulk, Enemy, Hide, In, Side, Struck, here, seen, type Game, type System
 import { suffered } from '../hurts';
 import { BARS, Tallies, bar, drain, type Bar, type Whose } from '../tallies';
 import { Wolf } from '../wolf';
+import { Spider } from '../spider';
 
 /** How far off a bar is seen, in metres, for how long after a hurt or a look, how long it takes to go, and how often it is asked whether a wall is before it, in seconds. */
 const FAR = 18;
 const STAYS = 6;
 const GOES = 0.35;
 const ASKS = 0.2;
-/** How high over the ground they are on a bar is, in metres. */
-const OVER = { person: 2.05, wolf: 1.25 };
+/** How high over the ground they are on a bar is, in metres, and how far under the ceiling one that hangs there has it. */
+const OVER = { person: 2.05, wolf: 1.25, spider: 0.6 };
 
 interface Shown {
 	of: object;
@@ -70,7 +71,7 @@ export function tallies(game: Game): System {
 			if (who.left <= 0) s.stays = Math.min(s.stays, GOES * 2);
 			else if (wants) s.stays = STAYS;
 			drain(s.bar, who.left, dt);
-			s.bar.at.set(who.at.x, who.at.y + (who instanceof Wolf ? OVER.wolf : OVER.person), who.at.z);
+			s.bar.at.set(who.at.x, who instanceof Spider ? Math.min(who.at.y + OVER.spider, (who.roof ?? Infinity) - OVER.spider) : who.at.y + (who instanceof Wolf ? OVER.wolf : OVER.person), who.at.z);
 			near.push(e);
 		}
 		for (const [e, s] of shown) {
