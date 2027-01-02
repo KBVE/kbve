@@ -1,7 +1,7 @@
 [package]
 name = "kbve"
 description = "Axum and Diesel boilerplate for building backend micro service APIs."
-version = "0.1.26"
+version = "0.2.0"
 authors = ["kbve", "h0lybyte"]
 homepage = "https://kbve.com/"
 readme = "README.md"
@@ -45,8 +45,8 @@ tracing = { workspace = true }
 ulid = { workspace = true, features = ["std"] }
 url = { workspace = true }
 
-holy = { version = "0.2.2", path = "../holy" }
-jedi = { version = "0.2.3", path = "../jedi" }
+holy = { version = "0.2.3", path = "../holy" }
+jedi = { version = "0.3.0", path = "../jedi" }
 
 # Pinned here rather than in the workspace table: nothing else in this
 # repository talks to Diesel or needs these.

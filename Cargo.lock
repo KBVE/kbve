@@ -9402,7 +9402,7 @@ dependencies = [
 
 [[package]]
 name = "holy"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "holy-derive",
  "rand 0.10.2",
@@ -10215,7 +10215,7 @@ dependencies = [
 
 [[package]]
 name = "jedi"
-version = "0.2.3"
+version = "0.3.0"
 dependencies = [
  "ammonia",
  "async-trait",
@@ -10568,7 +10568,7 @@ dependencies = [
 
 [[package]]
 name = "kbve"
-version = "0.1.26"
+version = "0.2.0"
 dependencies = [
  "ammonia",
  "askama",
@@ -10861,7 +10861,7 @@ dependencies = [
 
 [[package]]
 name = "kbve-proto"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytes",
  "prost 0.14.6",

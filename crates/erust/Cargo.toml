@@ -24,7 +24,7 @@ bevy_supa = { version = "0.2.0", path = "../bevy_supa", default-features = false
     "auth",
 ] }
 chrono = { workspace = true, features = ["default", "serde"] }
-holy = { version = "0.2.2", path = "../holy" }
+holy = { version = "0.2.3", path = "../holy" }
 log = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }

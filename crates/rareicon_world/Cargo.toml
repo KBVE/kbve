@@ -52,7 +52,7 @@ bevy_reflect = { version = "0.20.1", default-features = false, optional = true }
 glam = { workspace = true, features = ["i64"] }
 # The creature sheets, decoded from the same baked `docs/npcdb` registry at
 # both ends; see `sheet`.
-kbve-proto = { path = "../kbve-proto", version = "0.1.0" }
+kbve-proto = { path = "../kbve-proto", version = "0.2.0" }
 # The level maths alone: without its features it carries no bevy.
 bevy_skills = { path = "../bevy_skills", version = "0.1.0", default-features = false }
 kbve-registry = { path = "../kbve-registry", version = "0.1.0" }
