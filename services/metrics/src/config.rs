@@ -83,6 +83,10 @@ pub struct PublicConfig {
     pub repo: String,
     pub max_new: usize,
     pub max_open: usize,
+    /// Events a day for a ticket. A visitor's own browser extension stays under it.
+    pub min_events: u64,
+    /// The same for the lines of a pod.
+    pub min_lines: u64,
 }
 
 impl PublicConfig {
@@ -103,6 +107,8 @@ impl PublicConfig {
             repo: get("TRIAGE_GITHUB_REPO", "KBVE/kbve"),
             max_new: get("TRIAGE_GITHUB_MAX_NEW", "2").parse().unwrap_or(2),
             max_open: get("TRIAGE_GITHUB_MAX_OPEN", "20").parse().unwrap_or(20),
+            min_events: get("TRIAGE_GITHUB_MIN_EVENTS", "10").parse().unwrap_or(10),
+            min_lines: get("TRIAGE_GITHUB_MIN_LINES", "100").parse().unwrap_or(100),
         }
     }
 }

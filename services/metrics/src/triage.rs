@@ -1104,7 +1104,8 @@ pub async fn run(cfg: &Config, ch: &ClickHouseConfig) -> anyhow::Result<()> {
     errors.and(public).and(schedules).and(backups)
 }
 
-/// Client errors first, then pod logs, under one cap.
+/// Client errors first, then pod logs, under one cap. Only what is frequent: a public ticket
+/// shows no message, so a rare error has nothing in it to act on.
 async fn public_errors(
     cfg: &Config,
     ch: &ClickHouseConfig,
@@ -1126,10 +1127,10 @@ async fn public_errors(
     };
     let mut groups = Vec::new();
     if let Ok(found) = &clients {
-        groups.extend(select(found.clone(), tcfg.min_events, tcfg.min_sessions));
+        groups.extend(select(found.clone(), pcfg.min_events, u64::MAX));
     }
     if let Ok(found) = &logs {
-        groups.extend(select(found.clone(), tcfg.log_min_lines, tcfg.log_min_days));
+        groups.extend(select(found.clone(), pcfg.min_lines, u64::MAX));
     }
     let filed = public::run(&groups, pcfg).await;
     clients.map(drop).and(logs.map(drop)).and(filed)
