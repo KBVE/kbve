@@ -1,13 +1,3 @@
-/**
- * CI Registry — Source of truth for all tracked monorepo apps and packages.
- *
- * This data is validated at import time by the Zod schemas generated from
- * kbve.ci.v1. Adding a new tracked item = adding an entry here.
- *
- * The schemas come from @kbve/proto, generated from schemas/proto. A copy
- * vendored here spent months two messages and two fields behind the proto.
- */
-
 import {
 	CiProjectSchema,
 	type CiProject,
@@ -16,14 +6,9 @@ import {
 } from '@kbve/proto/ci_registry-schema';
 import { z } from 'zod';
 
-// ---------------------------------------------------------------------------
-// Registry data — validated at import time
-// ---------------------------------------------------------------------------
-
 const ProjectArraySchema = z.array(CiProjectSchema);
 
 export const CI_PROJECTS: CiProject[] = ProjectArraySchema.parse([
-	// ── Docker Apps ─────────────────────────────────────────────
 	{
 		key: 'astro_kbve',
 		name: 'Axum KBVE',
@@ -189,7 +174,6 @@ export const CI_PROJECTS: CiProject[] = ProjectArraySchema.parse([
 		tags: ['docker', 'base-image', 'firecracker', 'python'],
 	},
 
-	// ── NPM Packages ───────────────────────────────────────────
 	{
 		key: 'droid',
 		name: 'Droid',
@@ -243,7 +227,6 @@ export const CI_PROJECTS: CiProject[] = ProjectArraySchema.parse([
 		tags: ['npm'],
 	},
 
-	// ── Rust Crates ────────────────────────────────────────────
 	{
 		key: 'q_crate',
 		name: 'Q',
@@ -323,7 +306,6 @@ export const CI_PROJECTS: CiProject[] = ProjectArraySchema.parse([
 		tags: ['crates', 'rust'],
 	},
 
-	// ── Python Packages ────────────────────────────────────────
 	{
 		key: 'py_lib_fudster',
 		name: 'Fudster',
@@ -353,7 +335,6 @@ export const CI_PROJECTS: CiProject[] = ProjectArraySchema.parse([
 		tags: ['python'],
 	},
 
-	// ── UE5 Server Builds ─────────────────────────────────────
 	{
 		key: 'unreal_chuck',
 		name: 'Chuck Dedicated Server',
@@ -370,7 +351,6 @@ export const CI_PROJECTS: CiProject[] = ProjectArraySchema.parse([
 		tags: ['ue5', 'server', 'gaming'],
 	},
 
-	// ── Unreal Plugins ─────────────────────────────────────────
 	{
 		key: 'ue_kbvexxhash',
 		name: 'KBVEXXHash',
@@ -456,30 +436,22 @@ export const CI_PROJECTS: CiProject[] = ProjectArraySchema.parse([
 	},
 ]);
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-/** Filter projects by pipeline type. */
 export function getProjectsByPipeline(
 	pipeline: DispatchPipelineValue,
 ): CiProject[] {
 	return CI_PROJECTS.filter((p) => p.pipeline === pipeline);
 }
 
-/** Look up a project by its alteration key. */
 export function getProjectByKey(key: string): CiProject | undefined {
 	return CI_PROJECTS.find((p) => p.key === key);
 }
 
-/** Filter projects by test framework. */
 export function getProjectsByTestFramework(
 	framework: TestFrameworkValue,
 ): CiProject[] {
 	return CI_PROJECTS.filter((p) => p.test_framework === framework);
 }
 
-/** Get summary counts per pipeline. */
 export function getRegistrySummary(): Record<string, number> {
 	const summary: Record<string, number> = {};
 	for (const p of CI_PROJECTS) {
