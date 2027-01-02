@@ -5,7 +5,7 @@ in it. Godot 4.8 draws it; `crates/simgrid` runs it.
 
 | Part | Holds |
 | --- | --- |
-| `town/` | The layout: one street, three houses. Server and client share it |
+| `town/` | The layout: one street, ten houses, and stair links. Server and client share it |
 | `figure/` | The people: painted pieces, and the skeleton that turns them |
 | `server/` | The horde, noise, companion bots, and duels with wild ones |
 | `bridge/` | `TownLink`, the wire and the player's prediction, `TownMap` and `Figures` |
@@ -17,7 +17,12 @@ draws grass, road markings, paving, floorboards and roof slate without art files
 House windows are fixtures on the walls that hide when a house opens. The
 trees grow from `town/`'s shared tree tiles, so their trunks block movement
 and sight for the server as well as the player. Their crowns fade near the
-player to keep the action visible. No RareIcon assets are used.
+player to keep the action visible, and trees in front of an open room hide. No RareIcon assets are used.
+
+The blue house north of the street has an upper floor and a basement. Walk onto
+the brown stair treads to climb or the grey treads to descend. Step off a stair
+and back on it to return. The server tracks the floor, and the client uses that
+floor for walls, other players, combat reach, and which part of the house opens.
 
 ## Running it
 
@@ -175,7 +180,7 @@ The skeleton decides where every joint is, and the art what there is between the
 
 ## Not there yet
 
-- Loot, hunger, injuries, building, doors that shut, and a second floor.
+- Loot, hunger, injuries, building, and doors that shut.
 - Duels between players; experience, evolution and a choice of active bot.
   `simgrid` has the parts, and `apps/arpg/server` shows their use.
 - The server does not limit how often a player strikes; the client does.

@@ -17,7 +17,7 @@ func _ready() -> void:
 
 
 func _process(_dt: float) -> void:
-	var at := link.foot() if link.placed() else Vector3(10000, 0, 10000)
+	var at := link.foot() if link.placed() and link.floor() == 0 else Vector3(10000, 0, 10000)
 	grass_paint.set_shader_parameter("player_at", at)
 	for paint in flower_paints:
 		paint.set_shader_parameter("player_at", at)

@@ -4,7 +4,7 @@ use bevy::prelude::*;
 use simgrid::proto::{self, Dir, Tile};
 use simgrid::rng::hash3;
 use simgrid::{
-    EntityKind, GridPos, Health, KindRegistry, MoveTarget, NpcSpec, Outbound, PlayerSlotTag,
+    EntityKind, Floor, GridPos, Health, KindRegistry, MoveTarget, NpcSpec, Outbound, PlayerSlotTag,
     SIM_TICK_HZ, SimClock, SimSeed, WalkableMap, spawn_npc_from_spec,
 };
 
@@ -45,7 +45,7 @@ pub fn fill(
     seed: Res<SimSeed>,
     registry: Res<KindRegistry>,
     zombies: Query<(&GridPos, &EntityKind), With<Zombie>>,
-    players: Query<&GridPos, With<PlayerSlotTag>>,
+    players: Query<(&GridPos, Option<&Floor>), With<PlayerSlotTag>>,
     mut filled: Local<bool>,
     mut commands: Commands,
 ) {
@@ -77,7 +77,9 @@ pub fn fill(
             continue;
         };
         let near = tile.chebyshev(world::start()) < CLEAR
-            || players.iter().any(|p| p.tile.chebyshev(tile) < CLEAR);
+            || players
+                .iter()
+                .any(|(p, floor)| floor.is_none_or(|f| f.0 == 0) && p.tile.chebyshev(tile) < CLEAR);
         if near || !taken.insert(tile) {
             continue;
         }
@@ -118,7 +120,13 @@ pub fn hunt(
         (Entity, &mut Zombie, &mut GridPos, &mut MoveTarget),
         Without<PlayerSlotTag>,
     >,
-    mut players: Query<(Entity, &PlayerSlotTag, &GridPos, &mut Health)>,
+    mut players: Query<(
+        Entity,
+        &PlayerSlotTag,
+        &GridPos,
+        Option<&Floor>,
+        &mut Health,
+    )>,
 ) {
     let mut taken: HashSet<Tile> = zombies
         .iter()
@@ -129,11 +137,14 @@ pub fn hunt(
         let here = pos.tile;
         let prey = players
             .iter()
-            .filter(|(_, _, p, hp)| {
-                hp.hp > 0 && p.tile.chebyshev(here) <= SIGHT && world::sees(here, p.tile)
+            .filter(|(_, _, p, floor, hp)| {
+                floor.is_none_or(|f| f.0 == 0)
+                    && hp.hp > 0
+                    && p.tile.chebyshev(here) <= SIGHT
+                    && world::sees(here, p.tile)
             })
-            .min_by_key(|(_, _, p, _)| p.tile.chebyshev(here))
-            .map(|(e, _, p, _)| (e, p.tile));
+            .min_by_key(|(_, _, p, _, _)| p.tile.chebyshev(here))
+            .map(|(e, _, p, _, _)| (e, p.tile));
 
         if let Some((who, at)) = prey {
             zombie.seeks = Some(at);
@@ -145,7 +156,7 @@ pub fn hunt(
                     pos.facing = dir.facing();
                 }
                 if clock.tick >= zombie.bites
-                    && let Ok((_, slot, _, mut hp)) = players.get_mut(who)
+                    && let Ok((_, slot, _, _, mut hp)) = players.get_mut(who)
                 {
                     zombie.bites = clock.tick + BITE_TICKS;
                     hp.hp -= BITE;

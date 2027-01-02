@@ -41,6 +41,25 @@ impl TownMap {
             .collect()
     }
 
+    #[func]
+    fn storey_height() -> f32 {
+        opsz_town::STOREY_HEIGHT
+    }
+
+    #[func]
+    fn stair_links() -> Array<VarDictionary> {
+        opsz_town::STAIRS
+            .iter()
+            .map(|stair| {
+                vdict! {
+                    "tile" => Vector2i::new(stair.tile.0, stair.tile.1),
+                    "floor" => stair.floor,
+                    "dest_floor" => stair.dest_floor,
+                }
+            })
+            .collect()
+    }
+
     /// Whether nothing stands between two places.
     #[func]
     fn sees(from: Vector3, to: Vector3) -> bool {
