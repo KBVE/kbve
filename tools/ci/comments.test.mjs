@@ -29,6 +29,7 @@ test('code that looks like a comment is left alone', () => {
 
 test('a comment a tool or a licence needs is allowed', () => {
     assert.deepEqual(lines('a.ts', '// eslint-disable-next-line no-console\n/// <reference types="vite/client" />\nf(/* wgsl */ `x`);'), []);
+    assert.deepEqual(lines('a.mjs', "/** @type {import('vite').UserConfig} */\nexport default {};"), []);
     assert.deepEqual(lines('a.sh', '# shellcheck disable=SC2086'), []);
     assert.deepEqual(lines('a.sql', '-- migrate:up\nselect 1;'), []);
     assert.deepEqual(lines('a.py', '# /// script\n# dependencies = []\n# ///'), []);
