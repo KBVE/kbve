@@ -64,6 +64,9 @@ static func paint_for(among: Figures) -> ShaderMaterial:
 	paint.shader = preload("res://figure.gdshader")
 	paint.set_shader_parameter("layers", among.layers())
 	paint.set_shader_parameter("palette", ImageTexture.create_from_image(Figures.palette()))
+	paint.set_shader_parameter("faces", ImageTexture.create_from_image(Figures.face_palette()))
+	paint.set_shader_parameter("side", Figures.face_side())
+	paint.set_shader_parameter("finer", Figures.finer())
 	paint.set_shader_parameter("cell", Figures.cell())
 	return paint
 

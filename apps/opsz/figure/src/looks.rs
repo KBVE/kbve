@@ -5,7 +5,7 @@ use std::f32::consts::{FRAC_PI_2, FRAC_PI_3, PI};
 use glam::{Quat, Vec2, Vec3};
 
 use crate::draw::*;
-use crate::head::{HAIR_LIT, HEART, Head, MIDDLE};
+use crate::head::{self, HEART, Head, SHADES};
 use crate::light::{self, Light, in_view};
 use crate::rig::{ARMS, Bone, LEGS, Pose};
 
@@ -195,20 +195,80 @@ pub fn palette() -> Vec<u8> {
                 if i == Part::Gear as usize && color == HANDLE {
                     rgb = lighter(rgb, 3);
                 }
-                // Hair in the light is that of its own colour.
-                if i == Part::Head as usize && color == HAIR_LIT as usize {
-                    let hair = part
-                        .iter()
-                        .find(|(c, _)| *c == 3)
-                        .map_or(ART[3], |(_, rgb)| *rgb);
-                    rgb = lighter(hair, 5);
-                }
                 out.extend_from_slice(&rgb.to_be_bytes()[1..]);
                 out.push(255);
             }
         }
     }
     out
+}
+
+fn between(a: u32, b: u32, t: f32) -> u32 {
+    [16, 8, 0].iter().fold(0, |all, at| {
+        let [a, b] = [a, b].map(|c| ((c >> at) & 255) as f32);
+        all | ((a + (b - a) * t) as u32) << at
+    })
+}
+
+fn shining(rgb: u32, much: f32) -> u32 {
+    [16, 8, 0].iter().fold(0, |all, at| {
+        let own = ((rgb >> at) & 255) as f32;
+        all | ((own * much + 10.0 * much).min(255.0) as u32) << at
+    })
+}
+
+const IRISES: [u32; 6] = [0x2fb4e8, 0x4fae5a, 0x8a5424, 0xffe04a, 0xffe04a, 0xffe04a];
+
+fn face_colors(scheme: usize) -> [u32; SHADES] {
+    let of = |color: usize| {
+        let own = SCHEMES[scheme][Part::Head as usize];
+        own.iter()
+            .find(|(own, _)| *own == color)
+            .map_or(ART[color], |(_, rgb)| *rgb)
+    };
+    let [dark, low, hair, lip, shade, skin] = [1, 2, 3, 5, 7, 8].map(of);
+    let lip = between(lip, shade, 0.25);
+    let skins = [
+        between(shade, dark, 0.55),
+        between(shade, dark, 0.26),
+        shade,
+        between(shade, skin, 0.6),
+        skin,
+        between(skin, 0xfff6e8, 0.5),
+    ];
+    let hairs = [dark, low, hair, shining(hair, 1.35), shining(hair, 1.9)];
+    let iris = IRISES[scheme];
+    let mut all = [0; SHADES];
+    let mut put = |from: u8, colors: &[u32]| {
+        all[usize::from(from)..][..colors.len()].copy_from_slice(colors);
+    };
+    put(head::SKIN, &skins);
+    put(head::HAIR, &hairs);
+    put(
+        head::IRIS,
+        &[between(iris, dark, 0.3), between(iris, 0xffffff, 0.15)],
+    );
+    put(
+        head::LIP,
+        &[between(lip, dark, 0.6), between(lip, dark, 0.2), lip],
+    );
+    put(head::LASH, &[between(dark, 0, 0.3)]);
+    put(head::DIM, &[0xb9a9b8, 0xf6f1ee]);
+    put(head::BLUSH, &skins.map(|rgb| between(rgb, lip, 0.24)));
+    put(head::MAW, &[0x2a0e16, 0xd8cfa8]);
+    put(head::EMBER, &[iris, 0xfff6c0]);
+    put(head::SORE, &[0x6e1f28, 0xa83a3c]);
+    all
+}
+
+pub fn face_palette() -> Vec<u8> {
+    (0..SCHEMES.len())
+        .flat_map(face_colors)
+        .flat_map(|rgb| {
+            let [_, r, g, b] = rgb.to_be_bytes();
+            [r, g, b, 255]
+        })
+        .collect()
 }
 
 /// How far down a foot slopes from its ankle to its ball when it stands flat.
@@ -634,13 +694,6 @@ fn uncurl(pose: &mut Pose) {
 
 const LOWER: f32 = 0.35;
 
-fn face_middle() -> Vec2 {
-    HEAD.off([
-        f32::from(HEAD.from[0]) + MIDDLE.x,
-        f32::from(HEAD.from[1]) + MIDDLE.y,
-    ])
-}
-
 pub fn dress(stance: &Stance) -> Cell {
     let mut cell = Cell::default();
     paint(&mut cell, stance);
@@ -651,9 +704,17 @@ pub(crate) fn paint(cell: &mut Cell, stance: &Stance) {
     if stance.look == Look::Skeleton {
         return crate::skeleton::paint(cell, stance);
     }
-    for (_, piece, lay) in &arrange(stance) {
+    let pieces = arrange(stance);
+    let head = pieces.iter().position(|(_, _, lay)| lay.head.is_some());
+    let (under, over) = pieces.split_at(head.map_or(0, |at| at + 1));
+    for (_, piece, lay) in under {
         cell.lay(piece, lay);
     }
+    let mut rest = Cell::default();
+    for (_, piece, lay) in over {
+        rest.lay(piece, lay);
+    }
+    cell.add(&rest);
 }
 
 /// The pieces of someone as they are laid, the furthest first.
@@ -760,21 +821,18 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
 
     let [ahead, crown] = [Face, Crown].map(|to| (p[to] - p[Head]).normalize_or(Vec3::Y));
     let heart = p[Head] + crown * HEART.y + ahead * HEART.z;
-    let mut head = lay(
-        Vec2::ZERO,
-        (aim(&camera, p[Head], p[Crown], 1.0).0, 1.0),
-        true,
-    );
-    head.root = camera.see(heart) - head.put(face_middle());
-    head.over = false;
-    head.head = Some(crate::head::Head {
-        facing: Camera::new(*gaze).facing,
-        pitch: crown.dot(camera.back).asin(),
-        lit: *lit || *look == Look::Zombie,
-        short: build.male,
-        dead: *look == Look::Zombie,
-        ..*face
-    });
+    let head = Lay {
+        head: Some(crate::head::Head {
+            facing: Camera::new(*gaze).facing,
+            pitch: crown.dot(camera.back).asin(),
+            roll: crown.dot(camera.right).atan2(crown.dot(camera.up)),
+            lit: *lit || *look == Look::Zombie,
+            male: build.male,
+            dead: *look == Look::Zombie,
+            ..*face
+        }),
+        ..lay(camera.see(heart), (Vec2::NEG_Y, 1.0), true)
+    };
     // Hung forward and seen from behind, a head is beyond the shoulders.
     let hung = camera.depth(heart) < camera.depth(p[Spine5]) - if behind { 0.1 } else { 0.16 };
     let head_at = mid + if hung { 0.05 } else { 0.2 };
@@ -923,13 +981,6 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
     }
 
     pieces.sort_by(|a, b| a.0.total_cmp(&b.0));
-    for (_, _, lay) in &mut pieces {
-        // A face is too few pixels to turn a little or to lie across two, so it does neither.
-        if lay.head.is_some() && lay.along.dot(Vec2::NEG_Y) > UPRIGHT {
-            let middle = lay.put(face_middle());
-            lay.root += middle.round() - middle;
-        }
-    }
     pieces
 }
 
@@ -981,14 +1032,15 @@ mod tests {
     #[test]
     fn a_face_is_seen_from_before_and_not_from_behind() {
         let pose = Clip::Idle.at(0.0);
-        // Lit skin, lips and eyes. A nape is in the shade of the hair.
-        let skin = |yaw: f32| {
+        let features = |yaw: f32| {
             let cell = dress(&Stance::new(Look::Operative, pose, yaw));
-            cell.0.iter().filter(|c| matches!(**c, 5 | 8 | 9)).count()
+            let tile = cell.1.expect("a head").tile;
+            let of = head::IRIS..head::BLUSH;
+            tile.iter().filter(|c| of.contains(*c)).count()
         };
-        assert!(skin(TURN) > 60);
-        assert!(skin(TURN + PI / 2.0) > 60, "{}", skin(TURN + PI / 2.0));
-        assert_eq!(skin(TURN + PI), 0);
+        assert!(features(TURN) > 40, "{}", features(TURN));
+        assert!(features(TURN + PI / 2.0) > 8);
+        assert_eq!(features(TURN + PI), 0);
     }
 
     #[test]
@@ -1062,14 +1114,19 @@ mod tests {
         let count = |cell: &Cell, part: Part| {
             cell.0
                 .iter()
-                .map(|c| c & !RIGHT_LEG)
+                .enumerate()
+                .filter(|(i, _)| {
+                    cell.fine(i % WIDTH * head::FINER, i / WIDTH * head::FINER)
+                        .is_none()
+                })
+                .map(|(_, c)| c & !RIGHT_LEG)
                 .filter(|c| *c > 0 && *c as usize / COLORS == part as usize)
                 .count() as f32
         };
         // From the side, one leg hides as much of the other as the stance has it.
         for (trunk, turn, parts) in [
-            (&FRONT, -0.5, &[Part::Head, Part::Coat, Part::Legs][..]),
-            (&SIDE, -PI / 2.0, &[Part::Head, Part::Coat]),
+            (&FRONT, -0.5, &[Part::Coat, Part::Legs][..]),
+            (&SIDE, -PI / 2.0, &[Part::Coat]),
         ] {
             let goal = goal(trunk);
             let stood = dress(&Stance::new(
