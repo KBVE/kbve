@@ -302,7 +302,8 @@ pub struct ShopStock(pub HashMap<String, Vec<String>>);
 #[derive(Resource, Default, Clone)]
 pub struct ItemPrices(pub HashMap<String, (u32, u32)>);
 
-#[derive(Clone)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct SavedPlayer {
     pub slots: Vec<ItemStack>,
     pub hp: i32,

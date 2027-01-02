@@ -26,6 +26,7 @@ var asked := -1
 var asked_at := Vector3.INF
 var asking := 0.0
 var last_floor := 0
+var save_path := ""
 
 @onready var link: TownLink = $Link
 @onready var town: Node3D = $Town
@@ -43,6 +44,10 @@ func _ready() -> void:
 			alone = true
 		elif arg.begins_with("--name="):
 			called = arg.trim_prefix("--name=")
+	if get_tree().has_meta("opsz_name"):
+		called = String(get_tree().get_meta("opsz_name"))
+		server = String(get_tree().get_meta("opsz_server"))
+		alone = bool(get_tree().get_meta("opsz_alone"))
 	eye.rotation = Vector3(TILT, TURN, 0)
 	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_NEAREST
 	link.joined.connect(func(_slot: int) -> void: hud.say(""))
@@ -52,6 +57,7 @@ func _ready() -> void:
 	link.duelled.connect(hud.duel)
 	link.mustered.connect(hud.muster)
 	link.noted.connect(func(_ok: bool, text: String) -> void: hud.note(text))
+	link.saved.connect(_save_game)
 	hud.chose.connect(link.use_move)
 	hud.overrode.connect(link.override_bot)
 	hud.ran.connect(link.run_off)
@@ -60,11 +66,24 @@ func _ready() -> void:
 
 func _join() -> void:
 	if alone:
-		link.play_alone(called, randi())
+		save_path = "user://opsz-%s.json" % called.sha256_text()
+		var json := FileAccess.get_file_as_string(save_path) if FileAccess.file_exists(save_path) else ""
+		link.play_alone(called, randi(), json)
 		return
 	hud.say("Joining the town...")
 	if not link.join(server, called):
 		_parted("That address cannot be joined.", false)
+
+
+func _save_game(json: String) -> void:
+	if save_path.is_empty():
+		return
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
+	if file == null:
+		push_error("Character could not be saved: %s" % error_string(FileAccess.get_open_error()))
+		return
+	file.store_string(json)
+	file.flush()
 
 
 func _parted(why: String, again: bool) -> void:

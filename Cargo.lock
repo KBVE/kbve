@@ -14405,6 +14405,7 @@ dependencies = [
  "opsz-server",
  "opsz-town",
  "serde",
+ "serde_json",
  "simgrid",
 ]
 
@@ -14422,10 +14423,13 @@ version = "0.1.0"
 dependencies = [
  "axum 0.8.9",
  "bevy",
+ "embeddb",
  "kbve-registry",
  "opsz-town",
  "serde",
+ "serde_json",
  "simgrid",
+ "tempfile",
  "tokio",
  "tracing",
  "tracing-subscriber",

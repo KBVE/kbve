@@ -12,6 +12,8 @@ publish = false
 default = ["net"]
 net = [
     "dep:axum",
+    "dep:embeddb",
+    "dep:serde_json",
     "dep:tracing-subscriber",
     "simgrid/default",
     "tokio/macros",
@@ -29,9 +31,14 @@ required-features = ["net"]
 opsz-town = { path = "../town" }
 simgrid = { path = "../../../crates/simgrid", default-features = false }
 serde = { workspace = true }
+serde_json = { workspace = true, optional = true }
+embeddb = { path = "../../../crates/embeddb", default-features = false, optional = true }
 kbve-registry = { path = "../../../crates/kbve-registry" }
 bevy = { workspace = true, features = ["bevy_state"] }
 axum = { workspace = true, features = ["ws", "http1", "tokio"], optional = true }
 tokio = { workspace = true, features = ["sync"] }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true, features = ["default", "env-filter", "fmt"], optional = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

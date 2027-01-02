@@ -45,6 +45,11 @@ impl Roster {
 
     #[cfg(feature = "server")]
     pub(crate) fn release(&mut self, slot: proto::PlayerSlot) {
+        self.unseat(slot);
+    }
+
+    /// Remove a local player's seat so the simulation harvests their save on its next tick.
+    pub fn unseat(&mut self, slot: proto::PlayerSlot) {
         if let Some(s) = self.slots.get_mut(slot.0 as usize) {
             *s = None;
         }

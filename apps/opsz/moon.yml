@@ -18,6 +18,7 @@ tags: ['godot']
 dependsOn:
     - 'simgrid'
     - 'kbve-registry'
+    - 'embeddb'
 
 fileGroups:
     rust:
