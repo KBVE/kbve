@@ -9,3 +9,4 @@ pub mod draw;
 pub mod head;
 pub mod looks;
 pub mod rig;
+mod skeleton;

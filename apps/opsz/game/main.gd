@@ -107,7 +107,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_B:
 				crowd.change_me()
 			KEY_E:
-				challenge(crowd.nearest("wild-bot", link.foot(), TALK_REACH))
+				challenge(crowd.nearest(["wild-bot"], link.foot(), TALK_REACH))
 
 
 func _zoom(size: float) -> void:
@@ -144,11 +144,11 @@ func _click(at: Vector2) -> void:
 	)
 	if ground == null:
 		return
-	var bot: int = crowd.nearest("wild-bot", ground, CLICK_REACH)
+	var bot: int = crowd.nearest(["wild-bot"], ground, CLICK_REACH)
 	if bot >= 0:
 		challenge(bot)
 	else:
-		strike(crowd.nearest("zombie", ground, CLICK_REACH), ground)
+		strike(crowd.nearest(crowd.FOES, ground, CLICK_REACH), ground)
 
 
 ## Strikes at someone, or if at nobody then the way of `at`, as soon as the last blow is over.

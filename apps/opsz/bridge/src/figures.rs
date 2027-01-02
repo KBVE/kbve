@@ -40,6 +40,8 @@ impl Figures {
     const OPERATIVE: i32 = Look::Operative as i32;
     #[constant]
     const ZOMBIE: i32 = Look::Zombie as i32;
+    #[constant]
+    const SKELETON: i32 = Look::Skeleton as i32;
     /// The most who can be drawn at once.
     #[constant]
     const MOST: i32 = 192;

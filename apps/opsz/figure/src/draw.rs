@@ -9,10 +9,10 @@ use crate::actor::Trace;
 use crate::body;
 use crate::head::{self, Head};
 
-pub const WIDTH: usize = 312;
-pub const HEIGHT: usize = 320;
+pub const WIDTH: usize = 360;
+pub const HEIGHT: usize = 336;
 /// The pixel a body stands on.
-pub const FOOT: Vec2 = Vec2::new(156.0, 236.0);
+pub const FOOT: Vec2 = Vec2::new(180.0, 240.0);
 /// Pixels to a metre, at which the art is two pixels to each of its own. A tile is 144 across.
 pub const SCALE: f32 = 72.0 * SQRT_2;
 /// The camera's pitch below level. Two across to one up.
@@ -31,10 +31,11 @@ pub enum Part {
     Coat,
     Arm,
     Legs,
+    Bone,
     Gear,
 }
 
-pub const PARTS: usize = 5;
+pub const PARTS: usize = 6;
 
 /// A box of the art, and the two points in it that go on a bone's ends. All are as in the
 /// eightfold picture, whose pieces point down and face left.

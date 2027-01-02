@@ -4,14 +4,15 @@ use bevy::prelude::*;
 use simgrid::proto::{self, Dir, Tile};
 use simgrid::rng::hash3;
 use simgrid::{
-    GridPos, Health, KindRegistry, MoveTarget, NpcSpec, Outbound, PlayerSlotTag, SIM_TICK_HZ,
-    SimClock, SimSeed, WalkableMap, spawn_npc_from_spec,
+    EntityKind, GridPos, Health, KindRegistry, MoveTarget, NpcSpec, Outbound, PlayerSlotTag,
+    SIM_TICK_HZ, SimClock, SimSeed, WalkableMap, spawn_npc_from_spec,
 };
 
 use crate::noise::Noises;
 use crate::world;
 
 pub const ZOMBIES: usize = 50;
+const SKELETON_IN: usize = 5;
 const HP: i32 = 20;
 const BITE: i32 = 6;
 const BITE_TICKS: u32 = SIM_TICK_HZ;
@@ -43,7 +44,7 @@ pub fn fill(
     clock: Res<SimClock>,
     seed: Res<SimSeed>,
     registry: Res<KindRegistry>,
-    zombies: Query<&GridPos, With<Zombie>>,
+    zombies: Query<(&GridPos, &EntityKind), With<Zombie>>,
     players: Query<&GridPos, With<PlayerSlotTag>>,
     mut filled: Local<bool>,
     mut commands: Commands,
@@ -60,11 +61,14 @@ pub fn fill(
     if due == 0 {
         return;
     }
-    let Some(kind) = registry.kind_of(world::ZOMBIE) else {
+    let [Some(zombie), Some(skeleton)] =
+        [world::ZOMBIE, world::SKELETON].map(|name| registry.kind_of(name))
+    else {
         return;
     };
-    let mut taken: HashSet<Tile> = zombies.iter().map(|p| p.tile).collect();
+    let mut taken: HashSet<Tile> = zombies.iter().map(|(p, _)| p.tile).collect();
     let mut left = due;
+    let mut skeletons = zombies.iter().filter(|(_, k)| k.0 == skeleton).count();
     for roll in 0..(due as u64 * 20) {
         if left == 0 {
             break;
@@ -77,8 +81,10 @@ pub fn fill(
         if near || !taken.insert(tile) {
             continue;
         }
+        let bare = (skeletons + 1) * SKELETON_IN <= have + due - left + 1;
+        skeletons += usize::from(bare);
         let spec = NpcSpec {
-            kind,
+            kind: if bare { skeleton } else { zombie },
             origin: tile,
             floor: 0,
             ticks_per_tile: TICKS_PER_TILE,
@@ -265,6 +271,27 @@ mod tests {
         assert_eq!(at.len(), ZOMBIES);
         assert!(at.iter().all(|t| t.chebyshev(world::start()) >= CLEAR));
         assert_eq!(at.iter().collect::<HashSet<_>>().len(), ZOMBIES);
+    }
+
+    #[test]
+    fn one_in_five_is_a_skeleton_however_many_fall() {
+        let mut town = town(ZOMBIES);
+        town.run(1);
+        let skeleton = world::registry().kind_of(world::SKELETON).unwrap();
+        for _ in 0..3 {
+            let world = town.app.world_mut();
+            let all: Vec<(Entity, u16)> = world
+                .query_filtered::<(Entity, &EntityKind), With<Zombie>>()
+                .iter(world)
+                .map(|(e, k)| (e, k.0))
+                .collect();
+            assert_eq!(all.len(), ZOMBIES);
+            let bare = all.iter().filter(|(_, k)| *k == skeleton).count();
+            assert_eq!(bare, ZOMBIES / SKELETON_IN);
+            let fallen = all.iter().find(|(_, k)| *k != skeleton).unwrap().0;
+            world.despawn(fallen);
+            town.run(REFILL_TICKS + 1);
+        }
     }
 
     #[test]
