@@ -38,8 +38,8 @@ git clone https://github.com/KBVE/kbve.git
 cd kbve
 pnpm install
 
-moon run astro-kbve:dev        # kbve.com dev server
-moon run herbmail:dev    # herbmail.com dev server
+moon run kbve-web:dev          # kbve.com dev server
+moon run herbmail:server-dev   # herbmail.com, built and served
 ```
 
 Game assets are stored in Git LFS on a private server. A clone leaves them as small pointer files, and

@@ -28,6 +28,6 @@ function registry the image bakes into `_shared/manifest.ts` at build time.
 
 ```sh
 moon run edge:check        # deno check, plus the bare-specifier guard
-moon run edge:containerx   # build kbve/edge:latest
-moon run edge:e2e          # build, boot on :9100, run the vitest suite in e2e/
+moon run edge:image        # build kbve/edge:local
+moon run edge:e2e          # build, boot, run the vitest suite in e2e/
 ```
