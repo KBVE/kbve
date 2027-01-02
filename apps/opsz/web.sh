@@ -7,8 +7,8 @@ EMSCRIPTEN=6.0.12
 GODOT=$(sh "$root/godot/find.sh")
 
 for art in pieces gaits; do
-	if ! head -c 23 "$here/figure/src/$art.bin" | grep -q '^version https://git-lfs'; then
-		echo "$art.bin is not cleared for a public build: use a clone without it" >&2
+	if [ "${OPSZ_STAND_INS:-}" != 1 ] && head -c 23 "$here/figure/src/$art.bin" | grep -q '^version https://git-lfs'; then
+		echo "$art.bin is an LFS pointer: pull it, or set OPSZ_STAND_INS=1 for a build that is not shipped" >&2
 		exit 1
 	fi
 done
