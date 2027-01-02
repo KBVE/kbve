@@ -18,19 +18,19 @@ permissions: {}
 
 jobs:
     starts:
-        name: steamcmd starts
+        name: steamcmd reaches Steam
         if: github.event_name == 'pull_request'
         runs-on: ubuntu-latest
         timeout-minutes: 10
         container:
             image: steamcmd/steamcmd:ubuntu-24@sha256:05a57dfec48860b3f62c08e217f2b32661629a3ad988675bf93ffb10800f4f31
         steps:
-            - name: Update steamcmd and reach Steam
+            - name: Log in to Steam as nobody
               shell: bash
               run: |
                   export HOME=/root
-                  steamcmd +quit 2>&1 | tee /tmp/steamcmd.log
-                  grep -q 'Loading Steam API.*OK' /tmp/steamcmd.log
+                  steamcmd +@ShutdownOnFailedCommand 1 +login anonymous +quit 2>&1 | tee /tmp/steamcmd.log
+                  tr -d '\n' < /tmp/steamcmd.log | grep -q 'to Steam Public.*OK.*Waiting for user info.*OK'
 
     watch:
         if: >-
