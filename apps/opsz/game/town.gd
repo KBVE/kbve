@@ -31,7 +31,11 @@ func _ready() -> void:
 	var stairs: Array[Dictionary] = TownMap.stair_links()
 	for lot: Rect2i in TownMap.houses():
 		var paint := PAINT[houses.size() % PAINT.size()]
-		var levels := {0: _house(lot, paint, 0)}
+		var stairwell := Vector2i(-1, -1)
+		for stair: Dictionary in stairs:
+			if stair.floor == 0 and stair.dest_floor < 0 and lot.has_point(stair.tile):
+				stairwell = stair.tile
+		var levels := {0: _house(lot, paint, 0, stairwell)}
 		var multilevel: bool = lot.has_point(stairs[0].tile)
 		if multilevel:
 			levels[1] = _house(lot, paint, 1)
@@ -43,7 +47,7 @@ func _ready() -> void:
 	grove.populate(TownMap.trees())
 
 
-func _house(lot: Rect2i, paint: Color, storey: int) -> Dictionary:
+func _house(lot: Rect2i, paint: Color, storey: int, stairwell: Vector2i = Vector2i(-1, -1)) -> Dictionary:
 	var near: Array = []
 	var far: Array = []
 	var last := lot.end - Vector2i.ONE
@@ -58,10 +62,18 @@ func _house(lot: Rect2i, paint: Color, storey: int) -> Dictionary:
 	var boards := ShaderMaterial.new()
 	boards.shader = GROUND
 	boards.set_shader_parameter("kind", 3 if storey >= 0 else 2)
-	_boxes(
-		[Vector3(lot.position.x + (lot.size.x - 1) / 2.0, -0.05, lot.position.y + (lot.size.y - 1) / 2.0)],
-		Vector3(lot.size.x, 0.1, lot.size.y), Color.WHITE, home, boards
-	)
+	if lot.has_point(stairwell):
+		var floor_tiles: Array[Vector3] = []
+		for y in range(lot.position.y, lot.end.y):
+			for x in range(lot.position.x, lot.end.x):
+				if Vector2i(x, y) != stairwell and Vector2i(x, y) != stairwell + Vector2i.RIGHT:
+					floor_tiles.append(Vector3(x, -0.05, y))
+		_boxes(floor_tiles, Vector3(1.01, 0.1, 1.01), Color.WHITE, home, boards)
+	else:
+		_boxes(
+			[Vector3(lot.position.x + (lot.size.x - 1) / 2.0, -0.05, lot.position.y + (lot.size.y - 1) / 2.0)],
+			Vector3(lot.size.x, 0.1, lot.size.y), Color.WHITE, home, boards
+		)
 	var siding := ShaderMaterial.new()
 	siding.shader = GROUND
 	siding.set_shader_parameter("kind", 5)
@@ -94,9 +106,21 @@ func _stairs(stairs: Array[Dictionary]) -> void:
 			var up: bool = stair.dest_floor > stair.floor
 			var color := Color(0.52, 0.36, 0.19) if up else Color(0.31, 0.33, 0.34)
 			var steps: Array[Vector3] = []
-			for i in 4:
-				steps.append(Vector3(tile.x, 0.05 + i * 0.1, tile.y - 0.34 + i * 0.22))
-			_boxes(steps, Vector3(0.82, 0.11, 0.2), color, home)
+			if stair.floor == 0 and not up:
+				var stone := Color(0.13, 0.13, 0.12)
+				_boxes([
+					Vector3(tile.x + 0.5, -0.77, tile.y - 0.46),
+					Vector3(tile.x + 0.5, -0.77, tile.y + 0.46)
+				], Vector3(1.94, 1.54, 0.08), stone, home)
+				_boxes([Vector3(tile.x + 1.46, -0.77, tile.y)], Vector3(0.08, 1.54, 0.92), stone, home)
+				_boxes([Vector3(tile.x + 0.5, -1.54, tile.y)], Vector3(1.92, 0.06, 0.88), Color(0.065, 0.065, 0.06), home)
+				for i in 7:
+					steps.append(Vector3(tile.x - 0.34 + i * 0.26, 0.03 - i * 0.22, tile.y))
+				_boxes(steps, Vector3(0.25, 0.12, 0.78), color, home)
+			else:
+				for i in 4:
+					steps.append(Vector3(tile.x, 0.05 + i * 0.1, tile.y - 0.34 + i * 0.22))
+				_boxes(steps, Vector3(0.82, 0.11, 0.2), color, home)
 			break
 
 
