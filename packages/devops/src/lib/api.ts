@@ -6,8 +6,6 @@ import {
 	__md2json,
 } from './sanitization';
 
-// Prompt Engine Interface
-
 interface FunctionParameter {
 	type: string;
 	properties: {
@@ -77,11 +75,6 @@ const sanitizationFunctions: {
 	4: __md2json,
 };
 
-/**
- * Fetches the prompt from the API using a ULID.
- * @param ulid - The ULID to fetch the prompt for.
- * @returns The prompt object.
- */
 export async function _prompt(ulid: string): Promise<PromptItem> {
 	if (!_isULID(ulid)) {
 		throw new Error(`Invalid ULID: ${ulid}`);
@@ -106,11 +99,6 @@ export async function _prompt(ulid: string): Promise<PromptItem> {
 	}
 }
 
-/**
- * Constructs the headers for the API request.
- * @param kbve_api - The API token for authentication.
- * @returns The headers object.
- */
 export function _headers(kbve_api?: string): Record<string, string> {
 	const headers: Record<string, string> = {
 		'Content-Type': 'application/json',
@@ -123,14 +111,6 @@ export function _headers(kbve_api?: string): Record<string, string> {
 	return headers;
 }
 
-/**
- * Makes a POST request to the specified API with the given payload.
- * @param url - The URL of the API to call.
- * @param payload - The payload to send in the request.
- * @param headers - The headers to include in the request.
- * @returns The API response data.
- * @throws Error if the response status is not successful.
- */
 export async function _post<T>(
 	url: string,
 	payload: object,
@@ -154,12 +134,6 @@ export async function _post<T>(
 	}
 }
 
-/**
- * Sanitizes the message based on the specified sanitization level.
- * @param message - The message to sanitize.
- * @param level - The sanitization level to apply.
- * @returns The sanitized message.
- */
 export async function _message(
 	message: string,
 	level: number,
@@ -170,15 +144,6 @@ export async function _message(
 	return message;
 }
 
-/**
- * Processes the groq request.
- * @param system - The system to use.
- * @param message - The message to process.
- * @param kbve_api - The API token for authentication.
- * @param model - The model to use.
- * @param sanitizationLevel - The level of sanitization to apply.
- * @returns The response data from the API.
- */
 export async function _groq(
 	system: string,
 	message: string,
