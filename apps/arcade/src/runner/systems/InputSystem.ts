@@ -33,6 +33,9 @@ export class InputSystem {
 	private onGrappleRelease: (() => void) | null = null;
 	private onRestartAttempt: (() => void) | null = null;
 
+	private readonly onTouchStart = (e: TouchEvent) => this.handleTouchStart(e);
+	private readonly onTouchEnd = (e: TouchEvent) => this.handleTouchEnd(e);
+
 	constructor(scene: Phaser.Scene) {
 		this.scene = scene;
 	}
@@ -72,12 +75,10 @@ export class InputSystem {
 		canvas.focus();
 
 		// Touch events
-		canvas.addEventListener(
-			'touchstart',
-			this.handleTouchStart.bind(this),
-			{ passive: false },
-		);
-		canvas.addEventListener('touchend', this.handleTouchEnd.bind(this), {
+		canvas.addEventListener('touchstart', this.onTouchStart, {
+			passive: false,
+		});
+		canvas.addEventListener('touchend', this.onTouchEnd, {
 			passive: false,
 		});
 	}
@@ -217,11 +218,8 @@ export class InputSystem {
 		this.scene.input.off('pointerup', this.handlePointerUp, this);
 
 		const canvas = this.scene.game.canvas;
-		canvas.removeEventListener(
-			'touchstart',
-			this.handleTouchStart.bind(this),
-		);
-		canvas.removeEventListener('touchend', this.handleTouchEnd.bind(this));
+		canvas.removeEventListener('touchstart', this.onTouchStart);
+		canvas.removeEventListener('touchend', this.onTouchEnd);
 
 		this.onGrappleRelease = null;
 		this.onRestartAttempt = null;

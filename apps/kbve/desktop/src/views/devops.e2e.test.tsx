@@ -116,7 +116,7 @@ describe('DevOps view (e2e-style)', () => {
 				(c) => c.cmd === 'agent_voice_set_enabled',
 			);
 			expect(call).toBeDefined();
-			expect((call?.args as { enabled: boolean }).enabled).toBe(true);
+			expect((call!.args as { enabled: boolean }).enabled).toBe(true);
 		});
 	});
 

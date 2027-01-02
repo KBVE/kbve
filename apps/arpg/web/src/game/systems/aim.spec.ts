@@ -196,7 +196,7 @@ describe('rayTarget', () => {
 		// This comparison is `> perp` (not `>=`), so the boundary is a hit —
 		// the opposite of the cone's strict half-width.
 		const c = cand(1, 5, 2);
-		const perp = Math.abs(2 * 1 - 0 * 0) / 1; // dx*ny - dy*nx with aim +x
+		const perp = 2;
 		expect(
 			rayTarget([c], ORIGIN, { x: 10, y: 0 }, { perp, range: 15 }),
 		).toBe(1);

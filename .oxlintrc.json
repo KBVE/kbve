@@ -1,0 +1,43 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"categories": { "correctness": "error" },
+	"rules": {
+		"eslint/no-control-regex": "off",
+		"eslint/no-unused-expressions": "off",
+		"eslint/no-unused-private-class-members": "off",
+		"eslint/no-unused-vars": "off",
+		"typescript/no-this-alias": "off",
+		"typescript/triple-slash-reference": "off",
+		"unicorn/no-invalid-fetch-options": "off",
+		"unicorn/no-new-array": "off",
+		"unicorn/no-useless-fallback-in-spread": "off",
+		"unicorn/no-useless-spread": "off",
+		"unicorn/prefer-string-starts-ends-with": "off"
+	},
+	"overrides": [
+		{
+			"files": ["**/*.test.ts"],
+			"rules": { "eslint/require-yield": "off" }
+		},
+		{
+			"files": ["apps/chuckrpg/game/src/letters.ts"],
+			"rules": { "eslint/no-misleading-character-class": "off" }
+		},
+		{
+			"files": ["apps/chuckrpg/game/src/rising.ts"],
+			"rules": { "unicorn/no-thenable": "off" }
+		},
+		{
+			"files": ["packages/proto-zod/codegen/memory-limits.spec.ts"],
+			"rules": { "eslint/no-loss-of-precision": "off" }
+		}
+	],
+	"ignorePatterns": [
+		"**/dist/**",
+		"**/generated/**",
+		"**/generated.ts",
+		"**/openapi-types.ts",
+		"**/wasm-pkg/**",
+		"packages/proto-zod/src/*-schema.ts"
+	]
+}

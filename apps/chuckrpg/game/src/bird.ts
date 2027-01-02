@@ -133,7 +133,7 @@ export function live(b: Robin, dt: number, land: Land, random: () => number, thr
 	if (b.mode === 'fly') return flight(b, dt, land, random);
 	const near = threat ? Math.hypot(b.x - threat.x, b.z - threat.z) : Infinity;
 	if (b.mode === 'roost') return roost(b, dt, land, random, near < SHY.fast && threat!.speed > SHY.quick ? threat : null);
-	if (b.leaves || near < (threat!?.speed > SHY.quick ? SHY.fast : SHY.slow)) {
+	if (b.leaves || near < ((threat?.speed ?? 0) > SHY.quick ? SHY.fast : SHY.slow)) {
 		depart(b, land.goal(b, threat), true, random);
 		return true;
 	}
