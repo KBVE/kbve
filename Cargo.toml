@@ -271,4 +271,5 @@ strip = false
 # Upstream: emilk/egui#8401 (open since 2026-08-08, no fix in flight) and
 # vladbat00/bevy_egui#498. Delete this patch and the fork when #8401 lands.
 [patch.crates-io]
+godot = { git = "https://github.com/godot-rust/gdext", rev = "c9cf69963b" }
 egui = { git = "https://github.com/KBVE/egui", branch = "kbve-base" }

@@ -10,15 +10,8 @@ export interface SiteGraphLoaderProps extends Omit<
 	'currentSlug'
 > {
 	currentSlug: string;
-	/** DOM data attribute the loader inspects on mount to detect initial open state. */
 	collapsedAttribute?: string;
-	/** Panel id on the droid event bus; defaults to `'right'`. */
 	panelId?: string;
-	/**
-	 * Min viewport width (px) at which the graph mounts. Below this the
-	 * loader renders nothing — the right sidebar isn't available on mobile,
-	 * so the graph would sit orphaned. Defaults to 1024.
-	 */
 	mobileBreakpoint?: number;
 }
 
@@ -38,16 +31,6 @@ function useViewportAtLeast(minPx: number): boolean {
 	return matches;
 }
 
-/**
- * Lazy-mounts SiteGraph + Backlinks on droid `panel-open` for the right
- * sidebar. Skips downloading the d3-force chunk until the user actually
- * opens the panel; once mounted, stays in the DOM (hidden) so re-opens
- * don't refetch the graph.
- *
- * Manages a fullscreen-modal toggle: clicking the expand button in the
- * inline graph swaps in a full-viewport overlay; ESC or the close
- * control returns to the inline view.
- */
 export function SiteGraphLoader({
 	currentSlug,
 	collapsedAttribute = 'data-right-sidebar-collapsed',

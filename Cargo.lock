@@ -8146,9 +8146,8 @@ dependencies = [
 
 [[package]]
 name = "gdextension-api"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3489a9e7463353467db3cfe3eb12de31c9b6200e4f928bde4959bf5db5b31d2f"
+version = "0.5.2"
+source = "git+https://github.com/godot-rust/godot4-prebuilt?branch=release-v0.5#8da3be429674be2cc550ef6ddd287038cb8fb11e"
 
 [[package]]
 name = "gdk"
@@ -8814,8 +8813,7 @@ dependencies = [
 [[package]]
 name = "godot"
 version = "0.5.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ba96a0ad41a2e44b0e8cfa7b92af0e23af1f69469ac3f84d3777967ef14c90cc"
+source = "git+https://github.com/godot-rust/gdext?rev=c9cf69963b#c9cf69963b7923da54513643e454b633740c6afb"
 dependencies = [
  "godot-core",
  "godot-macros",
@@ -8824,8 +8822,7 @@ dependencies = [
 [[package]]
 name = "godot-bindings"
 version = "0.5.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2e2ffeedd7b97d594425503b3963eb772e11932068c3c01e1d440bd71af50209"
+source = "git+https://github.com/godot-rust/gdext?rev=c9cf69963b#c9cf69963b7923da54513643e454b633740c6afb"
 dependencies = [
  "gdextension-api",
 ]
@@ -8833,14 +8830,12 @@ dependencies = [
 [[package]]
 name = "godot-cell"
 version = "0.5.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8902909b791acd45474d90882274bb38a1b0b43da5863b7d92e161a7b95db210"
+source = "git+https://github.com/godot-rust/gdext?rev=c9cf69963b#c9cf69963b7923da54513643e454b633740c6afb"
 
 [[package]]
 name = "godot-codegen"
 version = "0.5.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a749924f046f12bbe674423ac58bebad680e061c81b34d6b2f88c20b413bd19e"
+source = "git+https://github.com/godot-rust/gdext?rev=c9cf69963b#c9cf69963b7923da54513643e454b633740c6afb"
 dependencies = [
  "godot-bindings",
  "heck 0.5.0",
@@ -8852,8 +8847,7 @@ dependencies = [
 [[package]]
 name = "godot-core"
 version = "0.5.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7ca3c5dcd5da917ef916a8dc6f94ed0da22a5c37e26643e43021611f7d7f65e2"
+source = "git+https://github.com/godot-rust/gdext?rev=c9cf69963b#c9cf69963b7923da54513643e454b633740c6afb"
 dependencies = [
  "glam 0.32.1",
  "godot-bindings",
@@ -8865,8 +8859,7 @@ dependencies = [
 [[package]]
 name = "godot-ffi"
 version = "0.5.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "84a796eeb5f0674e59eaf8803cd56dea152afd481d4571a6286a6e0bdb9dd223"
+source = "git+https://github.com/godot-rust/gdext?rev=c9cf69963b#c9cf69963b7923da54513643e454b633740c6afb"
 dependencies = [
  "godot-bindings",
  "godot-codegen",
@@ -8876,8 +8869,7 @@ dependencies = [
 [[package]]
 name = "godot-macros"
 version = "0.5.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "84baa19adf89dbdcef06d82ff126e05eb80cfee56592d34b14d9d2fe5e4a1752"
+source = "git+https://github.com/godot-rust/gdext?rev=c9cf69963b#c9cf69963b7923da54513643e454b633740c6afb"
 dependencies = [
  "godot-bindings",
  "proc-macro2",
@@ -14403,6 +14395,7 @@ version = "0.1.0"
 dependencies = [
  "godot",
  "opsz-figure",
+ "opsz-server",
  "opsz-town",
  "serde",
  "simgrid",

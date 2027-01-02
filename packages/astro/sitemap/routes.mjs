@@ -3,11 +3,6 @@ import path from 'node:path';
 
 const ROUTE_EXTENSIONS = new Set(['.astro', '.md', '.mdx', '.mdoc', '.html']);
 
-/**
- * Trailing slashes off, without a regex. `/\/+$/` backtracks quadratically on a
- * long run of slashes, and both callers here take their input from outside this
- * module — a URL pathname and the configured base.
- */
 function stripTrailingSlashes(value) {
 	let end = value.length;
 	while (end > 0 && value.charCodeAt(end - 1) === 47) end -= 1;
@@ -34,11 +29,6 @@ export function walk(dir, out = []) {
 	return out;
 }
 
-/**
- * Route for a source file, relative to the directory that owns its routes.
- * `index` collapses to its parent. Dynamic segments cannot be resolved back to
- * a single URL, so those files are skipped rather than guessed at.
- */
 export function routeFor(baseDir, file, prefix) {
 	const rel = path.relative(baseDir, file).split(path.sep).join('/');
 	const ext = path.extname(rel);
@@ -53,9 +43,6 @@ export function routeFor(baseDir, file, prefix) {
 	return routeKey(`${prefix}/${slug}`.replace(/\/{2,}/g, '/'));
 }
 
-/**
- * Map every statically resolvable route in an app to the file that renders it.
- */
 export function collectRoutes({
 	appDir,
 	srcDir = 'src',

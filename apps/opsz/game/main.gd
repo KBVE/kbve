@@ -17,6 +17,7 @@ const CLICK_REACH := 1.2
 const OCCLUDED: Shader = preload("res://occluded_player.gdshader")
 
 var server := "ws://127.0.0.1:7985/ws"
+var alone := OS.has_feature("web")
 var called := "Operator %d" % (randi() % 1000)
 var rested := 0.0
 ## How many metres high a view is asked for.
@@ -48,6 +49,9 @@ func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--server="):
 			server = arg.trim_prefix("--server=")
+			alone = false
+		elif arg == "--alone":
+			alone = true
 		elif arg.begins_with("--name="):
 			called = arg.trim_prefix("--name=")
 	eye.rotation = Vector3(TILT, TURN, 0)
@@ -66,6 +70,9 @@ func _ready() -> void:
 
 
 func _join() -> void:
+	if alone:
+		link.play_alone(called, randi())
+		return
 	hud.say("Joining the town...")
 	if not link.join(server, called):
 		_parted("That address cannot be joined.", false)

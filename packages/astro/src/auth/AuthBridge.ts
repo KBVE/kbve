@@ -10,26 +10,17 @@ import type { OAuthProvider } from './providers';
 
 export type { OAuthProvider };
 
-/** The path a provider sends a player back to, when nobody says otherwise. */
 const DEFAULT_CALLBACK = '/auth/callback';
 
-/** Which provider the redirect left for, so the callback knows whose token it holds. */
 const PENDING_PROVIDER_KEY = 'kbve:oauth:provider';
 const providerTokenKey = (p: OAuthProvider) => `kbve:oauth:token:${p}`;
 
 export interface AuthBridgeOptions {
-	/**
-	 * Extra OAuth scopes per provider. A provider named here also has its
-	 * access token kept at the callback: Supabase drops `provider_token` on
-	 * its first refresh, so the callback is the one moment it can be read.
-	 */
 	scopes?: Partial<Record<OAuthProvider, string>>;
 }
 
 type StoreName = 'localStorage' | 'sessionStorage';
 
-// By name: with site data blocked, merely reading the global throws, and that
-// must land inside these guards rather than in the caller's sign-in.
 function storageGet(store: StoreName, key: string): string | null {
 	try {
 		return globalThis[store]?.getItem(key) ?? null;
@@ -43,7 +34,6 @@ function storageSet(store: StoreName, key: string, value: string | null) {
 		if (value === null) globalThis[store]?.removeItem(key);
 		else globalThis[store]?.setItem(key, value);
 	} catch {
-		// Blocked storage costs the token, not the sign-in.
 	}
 }
 
@@ -57,18 +47,6 @@ export class AuthBridge {
 	private _sealed = false;
 	private scopes: Partial<Record<OAuthProvider, string>>;
 
-	/**
-	 * `callbackPath` is a same-origin path, and a site is free to be strict
-	 * about its shape. One built with `trailingSlash: 'always'` has no route
-	 * at `/auth/callback`: the file is `/auth/callback/index.html`, its dev
-	 * server answers the bare path with a 404 and its host with a 301. A
-	 * redirect costs a round trip everywhere else, but this is the one URL
-	 * nobody can retype, because the fragment on it is the session -- so the
-	 * site that wants the slash asks for it here.
-	 *
-	 * Whatever is passed must also be listed in the project's Supabase
-	 * redirect allowlist, which matches the URL as written.
-	 */
 	constructor(
 		url: string,
 		anonKey: string,
@@ -81,15 +59,10 @@ export class AuthBridge {
 		this.scopes = options.scopes ?? {};
 	}
 
-	/** Where supabase-js keeps the session of `url` by default. */
 	private get storageKey(): string {
 		return `sb-${new URL(this.url).hostname.split('.')[0]}-auth-token`;
 	}
 
-	/**
-	 * Whose session is stored, or null for nobody's: known also while offline or with a renewal
-	 * due. Rejects when the store cannot be read, which is no sign-out.
-	 */
 	async storedUserId(): Promise<string | null> {
 		const stored = await this.storage.read(this.storageKey);
 		if (!stored) return null;
@@ -107,9 +80,6 @@ export class AuthBridge {
 			this.client = null;
 		};
 
-		// After handleCallback() seeds the session, the bridge is sealed.
-		// autoRefreshToken is disabled post-seal so only the SharedWorker
-		// owns token refresh writes — prevents IDB contention.
 		this.client = createClient(this.url, this.anonKey, {
 			auth: {
 				storage,
@@ -143,16 +113,13 @@ export class AuthBridge {
 		const { data, error } = await client.auth.getSession();
 		if (error) throw error;
 		this.keepProviderToken(data.session?.provider_token ?? null);
-		// Set shared cookie so other *.kbve.com subdomains can detect the session
 		if (data.session?.access_token) {
 			setSharedToken(data.session.access_token);
 		}
-		// Seal after callback — SharedWorker now owns token refresh
 		this._sealed = true;
 		return data.session;
 	}
 
-	/** GoTrue enforces captcha on password flows, so both take an hCaptcha token. */
 	async signInWithPassword(params: { email: string; password: string; captchaToken: string }) {
 		const client = this.ensureClient();
 		const { data, error } = await client.auth.signInWithPassword({
@@ -166,7 +133,6 @@ export class AuthBridge {
 		return data.session;
 	}
 
-	/** `username` rides in user_metadata for the profile hook to claim once the email is confirmed. */
 	async signUpWithPassword(params: {
 		email: string;
 		password: string;
@@ -187,11 +153,6 @@ export class AuthBridge {
 		return data;
 	}
 
-	/**
-	 * Kept only for the provider this site asked scopes of, and only when the
-	 * redirect said it left for that provider: `app_metadata.provider` names
-	 * the first identity ever linked, not the one just used.
-	 */
 	private keepProviderToken(token: string | null) {
 		const pending = storageGet('sessionStorage', PENDING_PROVIDER_KEY);
 		storageSet('sessionStorage', PENDING_PROVIDER_KEY, null);
@@ -199,17 +160,14 @@ export class AuthBridge {
 		storageSet('localStorage', providerTokenKey(pending as OAuthProvider), token);
 	}
 
-	/** The provider's access token from the last sign-in with it, if one was kept. */
 	getProviderToken(provider: OAuthProvider): string | null {
 		return storageGet('localStorage', providerTokenKey(provider));
 	}
 
-	/** For a token the provider has refused: the next sign-in keeps a fresh one. */
 	clearProviderToken(provider: OAuthProvider): void {
 		storageSet('localStorage', providerTokenKey(provider), null);
 	}
 
-	/** Rejects when the server was not told, but the local session is gone either way. */
 	async signOut() {
 		for (const p of Object.keys(this.scopes) as OAuthProvider[]) {
 			this.clearProviderToken(p);
@@ -233,15 +191,10 @@ export class AuthBridge {
 		}
 	}
 
-	/**
-	 * Full cleanup: clear all auth data from IndexedDB and close the connection.
-	 * Call this during logout to avoid blocking `deleteDatabase` from other tabs.
-	 */
 	async destroy() {
 		try {
 			await withDeadline(this.storage.clearAll());
 		} catch {
-			// best-effort
 		}
 		this.storage.close();
 		this.client = null;

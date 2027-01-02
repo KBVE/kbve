@@ -1,20 +1,9 @@
 import type { Extractor, ExtractorResult } from '../../types';
 
 export interface CollectionRefField {
-	/** Frontmatter field name (supports dot-paths like `meta.related`). */
 	path: string;
-	/**
-	 * Prefix prepended to the referenced id when forming the target slug.
-	 * Use this when refs point at a different collection than the current
-	 * entry (e.g. `npc/` for items referencing NPCs).
-	 */
 	prefix?: string;
-	/** Relationship label written to `node.edges`. */
 	relationship?: string;
-	/**
-	 * Custom slug derivation; receives the raw ref value and returns the
-	 * canonical slug. Defaults to `String(ref).toLowerCase()`.
-	 */
 	slugify?: (raw: unknown) => string | null;
 }
 
@@ -41,20 +30,6 @@ function defaultSlugify(raw: unknown): string | null {
 	return null;
 }
 
-/**
- * Walks frontmatter for declared collection-reference fields (typically
- * Astro `reference()` schema entries) and emits links to the referenced
- * slugs. Each field can carry its own prefix, relationship label, and
- * slug derivation strategy.
- *
- * Example wiring:
- *   collectionRefsExtractor({
- *     fields: [
- *       { path: 'related_npcs', prefix: 'npc/', relationship: 'npc' },
- *       { path: 'spawns_in', prefix: 'location/', relationship: 'location' },
- *     ],
- *   })
- */
 export function collectionRefsExtractor(
 	options: CollectionRefsOptions,
 ): Extractor {

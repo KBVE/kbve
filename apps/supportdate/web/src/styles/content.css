@@ -1,0 +1,132 @@
+.content-page {
+	padding-bottom: var(--section-gap);
+}
+.content-page__eyebrow,
+.content-page__back,
+.post-card time,
+.content-page time,
+.horoscope__date {
+	color: var(--color-muted);
+	font-size: var(--text-sm);
+}
+.content-page__eyebrow {
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+}
+.content-page__back {
+	width: fit-content;
+}
+.post-list,
+.sign-list,
+.sign-picker {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.post-list {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--gap-columns);
+}
+.post-card,
+.sign-card {
+	height: 100%;
+	padding: var(--space-xl);
+	border: 1px solid var(--color-rule);
+	border-radius: var(--radius-stock);
+	background: var(--color-card);
+}
+.post-card {
+	display: grid;
+	align-content: start;
+	gap: var(--space-md);
+}
+.post-card h2 {
+	font-size: var(--text-2xl);
+}
+.post-card a {
+	text-decoration: none;
+}
+.post-card a:hover,
+.post-card a:focus-visible {
+	text-decoration: underline;
+}
+.post-body {
+	display: grid;
+	gap: var(--space-lg);
+	max-width: 70ch;
+	font-size: var(--text-lg);
+}
+.post-body h2 {
+	margin-top: var(--space-lg);
+	font-size: var(--text-2xl);
+}
+.post-body a {
+	color: var(--color-accent-2);
+}
+.sign-picker {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xs);
+	margin-bottom: var(--space-xl);
+}
+.sign-picker a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: var(--space-xs) var(--space-md);
+	border: 1px solid var(--color-rule);
+	border-radius: var(--radius-input);
+	text-decoration: none;
+	background: var(--color-card);
+}
+.sign-picker a:hover,
+.sign-picker a:focus-visible {
+	background: var(--color-paper-3);
+}
+.sign-list {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--gap-columns);
+}
+.sign-card {
+	display: grid;
+	align-content: start;
+	gap: var(--space-md);
+	scroll-margin-top: var(--space-xl);
+}
+.sign-card:target {
+	outline: 3px solid var(--color-focus);
+	outline-offset: 3px;
+}
+.sign-card h2 {
+	font-size: var(--text-xl);
+}
+.sign-card__dates,
+.sign-card__move {
+	color: var(--color-ink-2);
+}
+.sign-card__move strong {
+	color: var(--color-ink);
+}
+.horoscope__note {
+	margin-top: var(--space-xl);
+	color: var(--color-muted);
+	font-size: var(--text-sm);
+}
+@media (max-width: 60rem) {
+	.sign-list {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+@media (max-width: 40rem) {
+	.post-list,
+	.sign-list {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.post-card,
+	.sign-card {
+		padding: var(--space-lg);
+	}
+}

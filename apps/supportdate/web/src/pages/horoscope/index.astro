@@ -1,0 +1,98 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { SIGNS, dailyReading, localDateKey } from '../../lib/horoscope';
+import '../../styles/content.css';
+
+const today = new Date();
+const dayLabel = (date: Date) =>
+	new Intl.DateTimeFormat('en', {
+		month: 'long',
+		day: 'numeric',
+		year: 'numeric',
+	}).format(date);
+---
+
+<Layout
+	title="Daily horoscope | SupportDate"
+	description="A playful daily reading and a small connection prompt for every zodiac sign.">
+	<section class="container content-page">
+		<div class="page-head">
+			<p class="content-page__eyebrow">A little daily ritual</p>
+			<h1>Your daily horoscope</h1>
+			<p class="lead">
+				Pick your sign for a thought to carry into the day.
+			</p>
+			<p class="horoscope__date">
+				<time datetime={localDateKey(today)} data-horoscope-date>
+					{dayLabel(today)}
+				</time>
+			</p>
+		</div>
+		<nav aria-label="Choose a zodiac sign">
+			<ul class="sign-picker">
+				{
+					SIGNS.map((sign) => (
+						<li>
+							<a href={`#${sign.slug}`}>{sign.name}</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+		<ol class="sign-list">
+			{
+				SIGNS.map((sign) => {
+					const reading = dailyReading(sign, today);
+					return (
+						<li>
+							<article
+								class="sign-card"
+								id={sign.slug}
+								data-sign={sign.slug}>
+								<h2>{sign.name}</h2>
+								<p data-reading>{reading.note}</p>
+								<p class="sign-card__move">
+									<strong>Try this:</strong>{' '}
+									<span data-move>{reading.move}</span>
+								</p>
+							</article>
+						</li>
+					);
+				})
+			}
+		</ol>
+		<p class="horoscope__note">
+			For fun and reflection. The readings change with your local calendar
+			day.
+		</p>
+	</section>
+</Layout>
+
+<script>
+	import { SIGNS, dailyReading, localDateKey } from '../../lib/horoscope';
+
+	const date = document.querySelector<HTMLTimeElement>(
+		'[data-horoscope-date]',
+	)!;
+	let shown = '';
+	const update = () => {
+		const today = new Date();
+		const key = localDateKey(today);
+		if (key === shown) return;
+		shown = key;
+		date.dateTime = key;
+		date.textContent = new Intl.DateTimeFormat('en', {
+			month: 'long',
+			day: 'numeric',
+			year: 'numeric',
+		}).format(today);
+		for (const sign of SIGNS) {
+			const card = document.getElementById(sign.slug)!;
+			const reading = dailyReading(sign, today);
+			card.querySelector('[data-reading]')!.textContent = reading.note;
+			card.querySelector('[data-move]')!.textContent = reading.move;
+		}
+	};
+	update();
+	setInterval(update, 60_000);
+</script>

@@ -1,6 +1,3 @@
-/// Shows each `data-when` part of a scope that the state allows. Self-contained
-/// on purpose: pages inline its source so the first paint already has the
-/// right parts, and the island calls the same function after.
 export function applyScope(root: HTMLElement, state: Record<string, string>): void {
 	for (const [k, v] of Object.entries(state)) root.dataset[k] = v;
 	root.querySelectorAll<HTMLElement>('[data-when]').forEach((el) => {
@@ -16,8 +13,6 @@ export function applyScope(root: HTMLElement, state: Record<string, string>): vo
 	});
 }
 
-/// Inline source for a script placed right after a scope's root element.
-/// `body` and each helper must close over nothing: only their source travels.
 export function prepaint(body: (apply: typeof applyScope, root: HTMLElement, ...helpers: any[]) => void, ...helpers: Function[]): string {
 	const extra = helpers.map((h) => `, (${h.toString()})`).join('');
 	return `try { (${body.toString()})((${applyScope.toString()}), document.currentScript.previousElementSibling${extra}); } catch {}`;

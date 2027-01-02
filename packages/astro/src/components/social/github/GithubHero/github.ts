@@ -8,13 +8,8 @@ export interface Contributor {
 
 const GITHUB_API_URL = 'https://api.github.com/repos/kbve/kbve/contributors';
 const EXCLUDED_USERS = ['actions-user', 'github-actions[bot]'];
-// Enough headroom over any page's limit that the bots filtered out never
-// leave a page short.
 const FETCH_COUNT = 50;
 
-// Several pages render the hero in one build. Asking once keeps an
-// unauthenticated build under GitHub's 60/hour, and a refusal is reported
-// once rather than per page.
 let contributors: Promise<Contributor[] | null> | undefined;
 
 async function fetchContributors(): Promise<Contributor[] | null> {

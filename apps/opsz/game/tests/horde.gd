@@ -39,6 +39,17 @@ func _run() -> void:
 	await _frame()
 	if near >= size or eye.size <= near:
 		return _end("a trackpad does not zoom: %s, %s, %s" % [size, near, eye.size])
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	for body: Node3D in main.crowd.bodies.values():
+		if body.get_meta("kind") in main.crowd.FOES and not _by_a_bot(main.crowd, body):
+			click.position = eye.unproject_position(body.position + Vector3.UP * 0.6)
+			break
+	root.push_input(click, true)
+	if main.asking <= 0.0 or main.asked < 0:
+		return _end("a click on one of the horde does not strike")
+	main.asking = 0.0
 	var drawn := 0
 	var bare := 0
 	for body: Node3D in main.crowd.bodies.values():
@@ -78,6 +89,13 @@ func _run() -> void:
 		ahead = -ahead
 	print("%d of the horde drawn, %d of them skeletons, and one bit" % [drawn, bare])
 	_end("")
+
+
+func _by_a_bot(crowd: Node3D, body: Node3D) -> bool:
+	return crowd.bodies.values().any(
+		func(other: Node3D) -> bool:
+			return other.get_meta("kind") == "wild-bot" and other.position.distance_to(body.position) < 4.0
+	)
 
 
 func _frame() -> float:

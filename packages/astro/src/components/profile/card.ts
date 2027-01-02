@@ -10,7 +10,6 @@ import {
   type Profile,
 } from "./data";
 
-/** Who a card is for. A `platform` other than irc is a bridged name with no KBVE profile to look up. */
 export interface ProfileTarget {
   name: string;
   platform?: string;
@@ -25,11 +24,9 @@ export interface ProfileCardAction {
 
 export interface ProfileCardOptions {
   isSelf?: (name: string) => boolean;
-  /** The viewer's own avatar, for a self card whose profile has none. */
   selfAvatar?: () => string;
   color?: (name: string) => string;
   initial?: (name: string) => string;
-  /** Beyond "View full profile", which the card adds for a known profile. */
   actions?: (name: string, isSelf: boolean) => ProfileCardAction[];
 }
 
@@ -40,7 +37,6 @@ export interface ProfileCardView {
   profile: Profile | null;
   state: ProfileCardState;
   onRetry?: () => void;
-  /** The hover form: avatar, names and linked accounts on one small card. */
   compact?: boolean;
 }
 
@@ -127,7 +123,6 @@ const button = (a: ProfileCardAction) =>
         a.label,
       );
 
-/** The card itself: banner, avatar, names, then what the profile holds. */
 export function renderProfileCard(
   view: ProfileCardView,
   opts: ProfileCardOptions = {},
@@ -327,10 +322,6 @@ export function renderProfileCard(
   );
 }
 
-/**
- * The card as a dialog over the page, open while `$open` holds a target.
- * Looks the profile up as it opens and repaints as the answer lands.
- */
 export function mountProfileCard(
   host: HTMLElement,
   $open: ReadableAtom<ProfileTarget | null>,
@@ -378,8 +369,6 @@ export function mountProfileCard(
           ? "found"
           : "missing";
 
-    // state, not just known: JSON writes undefined (loading) and null
-    // (no such profile) alike, which left a missing name on the shimmer.
     const signature = JSON.stringify([
       target,
       state,

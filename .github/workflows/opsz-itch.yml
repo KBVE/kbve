@@ -1,0 +1,112 @@
+name: OPSZ to itch.io
+
+on:
+    push:
+        branches: [main]
+        paths: [apps/opsz/version.toml]
+    pull_request:
+        branches: [dev]
+        paths:
+            - .github/workflows/opsz-itch.yml
+            - apps/opsz/web.sh
+            - apps/opsz/game/export_presets.cfg
+            - apps/opsz/game/opsz.gdextension
+    workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+    group: opsz-itch-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    build:
+        name: Build for browsers
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
+        permissions:
+            contents: read
+        env:
+            NIGHTLY: nightly-2026-12-24
+            EMSDK_COMMIT: 35ff8a6d150541276abbc6bae512ca90bcfbe220
+            EMSCRIPTEN: 6.0.12
+            GODOT_RELEASE: https://github.com/godotengine/godot/releases/download/4.8-stable
+            GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+            TEMPLATES_SHA512: 1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Install Rust nightly
+              run: |
+                  rustup toolchain install "$NIGHTLY" --profile minimal \
+                      --component rust-src --target wasm32-unknown-emscripten
+            - name: Install Emscripten
+              run: |
+                  git init -q "$RUNNER_TEMP/emsdk"
+                  cd "$RUNNER_TEMP/emsdk"
+                  git fetch -q --depth 1 https://github.com/emscripten-core/emsdk.git "$EMSDK_COMMIT"
+                  git checkout -q FETCH_HEAD
+                  ./emsdk install "$EMSCRIPTEN"
+                  ./emsdk activate "$EMSCRIPTEN"
+                  echo "EMSDK=$PWD" >> "$GITHUB_ENV"
+                  echo "$PWD/upstream/emscripten" >> "$GITHUB_PATH"
+            - name: Install Godot and its web templates
+              run: |
+                  cd "$RUNNER_TEMP"
+                  curl -fsSL --retry 3 -o godot.zip "$GODOT_RELEASE/Godot_v4.8-stable_linux.x86_64.zip"
+                  curl -fsSL --retry 3 -o templates.tpz "$GODOT_RELEASE/Godot_v4.8-stable_export_templates.tpz"
+                  printf '%s  godot.zip\n%s  templates.tpz\n' "$GODOT_SHA512" "$TEMPLATES_SHA512" | sha512sum -c -
+                  unzip -q godot.zip -d godot
+                  templates="$HOME/.local/share/godot/export_templates/4.8.stable"
+                  mkdir -p "$templates"
+                  unzip -qj templates.tpz templates/version.txt 'templates/web_dlink_*' -d "$templates"
+                  rm godot.zip templates.tpz
+                  echo "GODOT=$PWD/godot/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
+            - name: Build and export
+              run: sh apps/opsz/web.sh
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: opsz-web
+                  path: apps/opsz/game/export/web
+                  if-no-files-found: error
+                  retention-days: 7
+
+    ship:
+        name: Ship to itch.io
+        needs: build
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.ref_protected
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            contents: read
+        env:
+            BUTLER: 15.32.0
+            BUTLER_SHA256: 2335971394ef6596f95ded0833e85ee28755e13761716ef4c91d6b11f69162f5
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+                  sparse-checkout: |
+                      tools/itch
+                      apps/opsz/version.toml
+                  sparse-checkout-cone-mode: false
+            - uses: actions/download-artifact@v4
+              with:
+                  name: opsz-web
+                  path: apps/opsz/web
+            - name: Install butler
+              run: |
+                  cd "$RUNNER_TEMP"
+                  curl -fsSL --retry 3 -o butler.zip "https://broth.itch.zone/butler/linux-amd64/$BUTLER/archive/default"
+                  echo "$BUTLER_SHA256  butler.zip" | sha256sum -c -
+                  unzip -q butler.zip -d butler
+                  chmod +x butler/butler
+                  echo "$PWD/butler" >> "$GITHUB_PATH"
+            - name: Push to itch.io
+              working-directory: apps/opsz
+              env:
+                  BUTLER_API_KEY: ${{ secrets.ITCH_API }}
+                  ITCH_TARGET: kbve/opsz:html5
+                  ITCH_DIST: web
+              run: bash ../../tools/itch/push.sh

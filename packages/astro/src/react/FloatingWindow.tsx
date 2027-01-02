@@ -13,9 +13,6 @@ import { useResizable, type Size } from '../hooks/useResizable';
 
 export type WindowLayer = 'panel' | 'modal';
 
-// Two bounded z bands: panels float beneath blocking overlays, modal windows
-// sit above panels. Click-to-front advances within a band and clamps at its
-// ceiling so the counter never climbs into the next band.
 const Z_BANDS: Record<WindowLayer, { base: number; ceil: number }> = {
 	panel: { base: 30, ceil: 799 },
 	modal: { base: 800, ceil: 1599 },
@@ -45,7 +42,6 @@ function savePersisted(key: string | undefined, value: Persisted): void {
 	try {
 		window.localStorage.setItem(key, JSON.stringify(value));
 	} catch {
-		/* storage full or blocked — position just won't persist */
 	}
 }
 
@@ -58,26 +54,16 @@ export interface FloatingWindowProps {
 	minHeight?: number;
 	draggable?: boolean;
 	resizable?: boolean;
-	/** Show a close button in the header and fire this when clicked. */
 	onClose?: () => void;
-	/** Extra header content rendered between the title and the close button. */
 	headerActions?: ReactNode;
-	/** Persist position + size under this localStorage key. */
 	storageKey?: string;
-	/** z-order band: `panel` floats under blocking overlays, `modal` above panels. */
 	layer?: WindowLayer;
-	/** Render into document.body instead of in place. */
 	portal?: boolean;
 	className?: string;
 	bodyClassName?: string;
 	style?: CSSProperties;
 }
 
-/**
- * Starlight-safe floating panel: drag by the title bar, resize from the
- * bottom-right grip, click to bring forward, optionally persist geometry. The
- * `.not-content` class is baked in so Starlight prose styles never leak in.
- */
 export function FloatingWindow({
 	title,
 	children,

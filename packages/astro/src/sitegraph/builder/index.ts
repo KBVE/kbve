@@ -17,15 +17,7 @@ export type {
 
 export interface BuildSiteGraphOptions {
 	extractors: Extractor[];
-	/**
-	 * Strips trailing `/index` and `.md`/`.mdx` from `entry.id` before using
-	 * it as the canonical slug. Override to customize slug derivation.
-	 */
 	slugifyId?: (id: string) => string;
-	/**
-	 * Falls back to a humanized slug when `entry.data.title` is missing.
-	 * Override to plug in a custom title resolver.
-	 */
 	titleOf?: (entry: SiteGraphEntry, slug: string) => string;
 }
 
@@ -39,16 +31,6 @@ const DEFAULT_TITLE = (entry: SiteGraphEntry, slug: string): string => {
 	return last.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 };
 
-/**
- * Builds a `SiteGraphData` adjacency map from a content collection.
- *
- * Two-pass:
- *   1. Run every extractor on each entry, merge into outgoing links + edges.
- *   2. Reverse the adjacency map to populate `backlinks` on each node.
- *
- * Extractors compose: links are deduplicated, edge maps merge with later
- * extractors winning on key collision.
- */
 export function buildSiteGraph(
 	entries: SiteGraphEntry[],
 	options: BuildSiteGraphOptions,

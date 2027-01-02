@@ -1,17 +1,3 @@
-/**
- * SharedWorker source for `/api/sitegraph.json`.
- *
- * Shipped as a string and instantiated via Blob URL so the package can be
- * consumed without bundler-specific worker plumbing. The worker keeps one
- * cached payload per endpoint; all connected ports get the same data.
- *
- * Protocol (port → worker):
- *   { type: 'get', endpoint: string, requestId: string }
- *
- * Replies (worker → port):
- *   { type: 'data', requestId, data }
- *   { type: 'error', requestId, message }
- */
 export const SITE_GRAPH_WORKER_SOURCE = String.raw`
 const cache = new Map();
 const pending = new Map();

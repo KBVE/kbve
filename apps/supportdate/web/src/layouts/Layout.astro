@@ -19,6 +19,8 @@ const signedInHere = Astro.url.pathname === '/account/';
 const onAccount = signedInHere || Astro.url.pathname === '/login/';
 const follows = !PRIVATE.some((path) => Astro.url.pathname.startsWith(path));
 const inArcade = Astro.url.pathname.startsWith('/arcade/');
+const inBlog = Astro.url.pathname.startsWith('/blog/');
+const inHoroscope = Astro.url.pathname.startsWith('/horoscope/');
 ---
 
 <!doctype html>
@@ -55,10 +57,20 @@ const inArcade = Astro.url.pathname.startsWith('/arcade/');
 					Arcade
 				</a>
 				<a href="/#dating">Dating</a>
+				<a href="/blog/" aria-current={inBlog ? 'page' : undefined}>
+					Blog
+				</a>
+				<a
+					href="/horoscope/"
+					aria-current={inHoroscope ? 'page' : undefined}>
+					Horoscope
+				</a>
 				<a
 					href={signedInHere ? '/account/' : '/login/'}
 					aria-current={onAccount ? 'page' : undefined}
-					data-account-link>{signedInHere ? 'Account' : 'Sign in'}</a>
+					data-account-link>
+					{signedInHere ? 'Account' : 'Sign in'}
+				</a>
 			</nav>
 		</header>
 		<main id="main" tabindex="-1"><slot /></main>
@@ -68,6 +80,8 @@ const inArcade = Astro.url.pathname.startsWith('/arcade/');
 				<div class="foot__line">
 					<nav class="foot__links" aria-label="Footer">
 						<a href="/arcade/">Arcade</a>
+						<a href="/blog/">Blog</a>
+						<a href="/horoscope/">Horoscope</a>
 						<a
 							href="https://kbve.com/legal/privacy/"
 							rel="privacy-policy">
@@ -85,6 +99,13 @@ const inArcade = Astro.url.pathname.startsWith('/arcade/');
 			</div>
 		</footer>
 		{follows && <FollowSession />}
-		{import.meta.env.PROD && <script is:inline>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>}
+		{
+			import.meta.env.PROD && (
+				<script
+					is:inline
+					set:html="if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));"
+				/>
+			)
+		}
 	</body>
 </html>

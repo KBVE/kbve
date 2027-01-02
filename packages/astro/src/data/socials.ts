@@ -1,8 +1,3 @@
-/**
- * Tag outbound `kbve.com/*` hrefs with UTM params so the analytics stack
- * can attribute traffic back to the surface that drove the click. Internal
- * hrefs (e.g. `/dashboard/`) and non-kbve externals are left alone.
- */
 export function withUtm(
 	href: string,
 	source: string,
@@ -18,18 +13,6 @@ export function withUtm(
 	if (campaign) url.searchParams.set('utm_campaign', campaign);
 	return url.toString();
 }
-
-/**
- * Single source of truth for KBVE outbound social links.
- *
- * Consumed by:
- *   - AstroFooter.astro bottom bar (badge icons + SocialTooltip popovers)
- *   - any future page that wants to render the canonical social rail
- *
- * Hrefs route through `kbve.com/*` even when KBVE owns both ends so the
- * link analytics pipeline can attribute traffic without per-platform
- * deep links rotting through the codebase.
- */
 
 export type Social = {
 	platform: string;

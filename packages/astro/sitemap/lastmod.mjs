@@ -18,11 +18,6 @@ function isShallow(repoRoot) {
 	return git(['rev-parse', '--is-shallow-repository'], repoRoot) === 'true';
 }
 
-/**
- * Last commit date per file, from a single `git log` walk over the app source.
- * Output is newest-first, so the first sighting of a path is its latest commit.
- * Keys are repo-root-relative POSIX paths, matching git's own output.
- */
 function commitDates(repoRoot, scopes) {
 	const dates = new Map();
 	const raw = git(
@@ -41,11 +36,6 @@ function commitDates(repoRoot, scopes) {
 	return dates;
 }
 
-/**
- * Dates from the working tree's own history, or why there are none: no git (an
- * image build), or a shallow clone, whose one synthetic commit would mark the
- * whole site as updated on every build.
- */
 function gitDates(appDir, srcDir, extraRoots) {
 	let repoRoot;
 	try {
@@ -66,16 +56,6 @@ function gitDates(appDir, srcDir, extraRoots) {
 	return { repoRoot, dates };
 }
 
-/**
- * Build a `serialize` hook for @astrojs/sitemap that stamps each URL with the
- * commit date of the file that produces it.
- *
- * Unknown URLs are left without a lastmod on purpose: a wrong date is a worse
- * recrawl signal than no date, and dynamic routes have no single source file.
- * A shallow clone is treated the same way: its one synthetic commit date would
- * otherwise mark the entire site as freshly updated on every build. Where git
- * cannot answer, SITEMAP_LASTMOD_FILE names the dates lastmod-export.sh wrote.
- */
 export function createSitemapLastmod(options = {}) {
 	const {
 		appDir,
@@ -100,9 +80,6 @@ export function createSitemapLastmod(options = {}) {
 		if (fromGit.dates) {
 			({ repoRoot, dates } = fromGit);
 		} else if (file) {
-			// Image builds see the tree without .git; CI exports the dates
-			// beside the source first (lastmod-export.sh), and the file sits
-			// at the repo root its keys are relative to.
 			repoRoot = path.dirname(path.resolve(file));
 			dates = new Map(Object.entries(JSON.parse(readFileSync(file, 'utf8'))));
 			source = path.basename(file);

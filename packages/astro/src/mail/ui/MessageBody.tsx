@@ -4,7 +4,6 @@ import { FileText, ImageOff, MoreHorizontal } from 'lucide-react';
 
 interface Props {
 	text: string | null;
-	/** The mail service's cut between the sender's words and the quote. */
 	replyText?: string | null;
 	html: string | null;
 	truncated?: boolean;
@@ -12,8 +11,6 @@ interface Props {
 
 const MAX_HEIGHT = 2400;
 
-/// Sanitize before the html ever reaches a document. The iframe below is the
-/// boundary that matters, but a bypass should have to beat both.
 function clean(html: string): string {
 	return DOMPurify.sanitize(html, {
 		FORBID_TAGS: [
@@ -36,8 +33,6 @@ function hasImages(html: string): boolean {
 	return /<img\b/i.test(html);
 }
 
-/// A whole document rather than a fragment: the CSP lives in its head, so it
-/// applies even if the sandbox attribute is ever lost.
 function srcdocFor(html: string, showImages: boolean): string {
 	const img = showImages ? 'https: data:' : "'none'";
 	return `<!doctype html>
@@ -67,9 +62,6 @@ function srcdocFor(html: string, showImages: boolean): string {
 }
 
 
-/// Where the sender's own words stop and the quoted chain begins. Gmail and
-/// friends prefix the quote with an attribution line and then '>' markers, so
-/// the first of those that is followed only by quote-ish lines is the seam.
 function splitQuoted(text: string): { body: string; quoted: string } {
 	const lines = text.split('\n');
 	const attribution = /^\s*(on .+wrote:|-{2,}\s*original message|from:\s)/i;
@@ -82,8 +74,6 @@ function splitQuoted(text: string): { body: string; quoted: string } {
 		const quoteish = meaningful.filter(
 			(l) => l.startsWith('>') || attribution.test(l),
 		);
-		// Require the tail to be mostly quote, so a stray '>' mid-message does
-		// not swallow everything the sender actually wrote.
 		if (meaningful.length > 0 && quoteish.length / meaningful.length >= 0.6) {
 			return {
 				body: lines.slice(0, i).join('\n').trimEnd(),
@@ -112,15 +102,9 @@ export function MessageBody({ text, replyText, html, truncated }: Props) {
 	);
 
 	const plain = text && text.trim() ? text : null;
-	// The decoded text reads in the app's own theme, so that is the default.
-	// The sheet of paper is a deliberate second view rather than the only one:
-	// mail HTML carries its own light-background colours and cannot simply be
-	// dropped onto a dark surface.
 	const showFrame = srcdoc !== null && (rich || plain === null);
 	const parts = useMemo(() => {
 		if (!plain) return { body: '', quoted: '' };
-		// The service's cut is the one agents read too, so prefer it; the local
-		// guess covers a response from a service that does not send one.
 		if (replyText && replyText !== plain && plain.startsWith(replyText)) {
 			return { body: replyText, quoted: plain.slice(replyText.length).trim() };
 		}

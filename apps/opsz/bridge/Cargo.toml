@@ -14,7 +14,8 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 opsz-figure = { path = "../figure" }
+opsz-server = { path = "../server", default-features = false }
 opsz-town = { path = "../town" }
 simgrid = { path = "../../../crates/simgrid", default-features = false }
-godot = { workspace = true }
+godot = { workspace = true, features = ["experimental-wasm", "lazy-function-tables"] }
 serde = { workspace = true }

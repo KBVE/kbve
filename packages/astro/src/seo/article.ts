@@ -4,8 +4,6 @@ import type {
 	Image,
 } from '@kbve/proto/article-schema';
 
-// Search reads OpinionNewsArticle and SatiricalArticle as their own kinds, so
-// satire is never offered up as a news result and an opinion never as reporting.
 export const ARTICLE_TYPE: Record<ArticleKindValue, string> = {
 	news: 'NewsArticle',
 	opinion: 'OpinionNewsArticle',
@@ -16,13 +14,11 @@ export const ARTICLE_TYPE: Record<ArticleKindValue, string> = {
 	journal: 'BlogPosting',
 };
 
-/** Where `cdn:` image addresses are served from; PUBLIC_KBVE_CDN moves it at build time. */
 export const KBVE_CDN = (
 	(globalThis as { process?: { env?: Record<string, string | undefined> } })
 		.process?.env?.PUBLIC_KBVE_CDN || 'https://cdn.kbve.com/assets'
 ).replace(/\/+$/, '');
 
-/** Resolves `cdn:site/photo.jpg` against KBVE_CDN; any other address is left alone. */
 export const cdnUrl = (src: string): string =>
 	src.startsWith('cdn:')
 		? `${KBVE_CDN}/${src.slice('cdn:'.length).replace(/^\/+/, '')}`
@@ -30,13 +26,9 @@ export const cdnUrl = (src: string): string =>
 
 const UNSPLASH_WIDTHS = [960, 1440, 1920, 2560];
 
-// An Unsplash id is the photo-... part of an images.unsplash.com address; the
-// short id on an unsplash.com/photos page only resolves through their API.
 const unsplash = (id: string, w: number) =>
 	`https://images.unsplash.com/${id}?w=${w}&q=70&auto=format&fit=crop`;
 
-// Wikimedia serves a thumb address at its own standard widths only; any other
-// width answers 400.
 const wikimediaThumb = /\/(\d+)px-/;
 const WIKIMEDIA_WIDTHS = [960, 1280, 1920];
 
@@ -77,7 +69,6 @@ export interface ArticleHead {
 	tags: string[];
 }
 
-/** The head tags an article page states, with its `seo:` overrides applied. */
 export function articleHead(
 	a: Article,
 	opts: { section?: string; tags?: string[] } = {},

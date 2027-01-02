@@ -48,9 +48,6 @@ describe('worker-client', () => {
 		const result = (await fetchViaWorker('/api/sitegraph.json')) as unknown as {
 			mockedFor: string;
 		};
-		// Endpoint must be resolved against window.location before crossing
-		// into the worker so the worker's `fetch()` doesn't have to resolve
-		// a relative URL against its own `blob:` origin.
 		expect(result.mockedFor).toMatch(/^https?:\/\//);
 		expect(result.mockedFor).toMatch(/\/api\/sitegraph\.json$/);
 

@@ -10,9 +10,9 @@ The desktop client ships twice, the same three builds each time:
 
 | Platform     | Depot   | Built by                        | Depot holds                                |
 | ------------ | ------- | ------------------------------- | ------------------------------------------ |
-| Windows x64  | 3791951 | CI `rareicon-game-dist-windows` | `rareicon.exe`, `steam_api64.dll`          |
-| Linux x86_64 | 3791952 | CI `rareicon-game-dist-linux`   | `rareicon`, `libsteam_api.so`              |
-| macOS arm64  | 3791953 | the Mac, `game-dist-macos`      | `rareicon.app` (with `libsteam_api.dylib`) |
+| Windows x64  | 3791951 | GitHub, `windows`               | `rareicon.exe`, `steam_api64.dll`          |
+| Linux x86_64 | 3791952 | GitHub, `linux`                 | `rareicon`, `libsteam_api.so`              |
+| macOS arm64  | 3791953 | GitHub, `macos`                 | `rareicon.app` (with `libsteam_api.dylib`) |
 
 Nothing else ships. The art (`pack`) and the locales are compiled into the
 binary. The Linux binary finds its library through an `$ORIGIN` rpath and asks
@@ -21,40 +21,47 @@ the C runtime statically and opens no console.
 
 ## Shipping a build
 
-GitLab does it. A push to `main` that bumps `apps/rareicon/game/version.toml`
-builds all three depots, Linux and Windows on the cluster and macOS on the Air,
-and `rareicon-steam-upload` sends them as one Steam build to 2238370 and to the
-demo. Any other change to the game offers the same jobs behind a click.
+GitHub does it, in `.github/workflows/rareicon-steam.yml`:
 
-With `STEAM_WEB_API_KEY` set, each build goes live on `default` through the
-Partner Web API's `SetAppBuildLive` (steamcmd may not set `default` itself);
-without it, the build is live nowhere until set by hand in *SteamPipe →
-Builds*. `STEAM_BRANCH` names another branch for one run. A Steam build is all its depots at once, so the
-upload waits for all three, and `upload.sh` refuses fewer unless
-`STEAM_PARTIAL=1`.
+1. A release to `main` that bumps `apps/rareicon/game/version.toml` builds all
+   three depots: Linux and Windows in our build image, macOS on GitHub's Mac.
+2. It waits for an approval in the `steam-prod` environment.
+3. `server-agrees.sh` asks the live server which protocol it speaks and stops the
+   upload if this build speaks another, because every player would be turned away.
+   Put the server live first, then run the failed job again.
+4. Both apps, 2238370 and the demo, get the build, and it goes live on `default`
+   through the Partner Web API (steamcmd may not set `default` itself).
 
-The upload needs two protected CI variables, and does not appear without them:
+Builds are kept for three days, so approve within that time or run it again. A
+Steam build is all its depots at once, so `upload.sh` refuses fewer than three
+unless `STEAM_PARTIAL=1`.
 
-| Variable             | Value                                                       |
-| -------------------- | ----------------------------------------------------------- |
-| `STEAM_BUILDER_USER` | `kbvesteam`                                                 |
-| `STEAM_CONFIG_VDF`   | base64 of a logged-in steamcmd's `config/config.vdf`, masked and hidden |
-| `STEAM_WEB_API_KEY`  | the publisher key, masked and hidden; optional, sets builds live |
+Run the workflow by hand on `main` to choose what happens to the builds: `nothing`
+only builds, `preview` logs in and has Steam check them without uploading, and
+`live` is a release, with its approval. A pull request that changes the workflow
+or these scripts builds all three and uploads nothing.
+
+The login is in the `steam-login` environment, which only `main` may use:
+
+| Secret                       | Value                                              |
+| ---------------------------- | -------------------------------------------------- |
+| `STEAM_LOGIN_ENV_USERNAME`   | the builder account                                |
+| `STEAM_LOGIN_ENV_CONFIG_VDF` | its saved login, set by `moon run steam:login`     |
+| `STEAM_LOGIN_ENV_WEB_API_KEY` | the publisher key, which sets a build live         |
 
 By hand, from the Mac:
 
 ```sh
-moon run rareicon:game-steam-fetch                # CI's linux + windows into dist/steam/
-moon run rareicon:game-dist-macos
-STEAM_APP_ID=2238370 STEAM_BUILDER_USER=kbvesteam moon run rareicon:game-steam-upload
+bash apps/rareicon/game/steam/fetch.sh <run id>   # a run's builds into dist/steam/
+STEAM_APP_ID=2238370 STEAM_BUILDER_USER=<account> moon run rareicon:game-steam-upload
 ```
 
 Windows also builds on the Mac (`game-dist-windows`, with cargo-xwin at the
 versions in `tools/xwin.sh`). Linux
 does not: `wayland-sys` needs a Linux sysroot to build against.
 
-`apps/rareicon/game/assets.pak` has to exist first: `moon run
-rareicon:game-assets` where the art is.
+`apps/rareicon/game/assets.pak` has to exist first: `art.sh` fetches the published
+one, and `moon run rareicon:game-assets` packs it where the art is.
 
 ## Logging in
 
@@ -64,8 +71,8 @@ moon run steam:login-check   # tests the login saved here, changes nothing
 ```
 
 It asks for the password and Steam Guard code only when this machine has no
-saved login, and puts that one account's login in `STEAM_CONFIG_VDF`. The login
-expires. CI's daily `steam-login-watch` job (`tools/steam/ci.yml`) logs in with
+saved login, and puts that one account's login in `STEAM_LOGIN_ENV_CONFIG_VDF`. The login
+expires. The daily `steam-login-watch` workflow logs in with
 it and turns red once Steam warns of the date, about nine days ahead; run
 `steam:login` then.
 

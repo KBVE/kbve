@@ -1,34 +1,15 @@
-/*
- * Chat shell styles for <AstroChatRoom />.
- *
- * Colors read Starlight's --sl-color-* vars so a Starlight site themes the
- * widget for free; every reference carries a fallback so a site without
- * Starlight still renders. Import once per page that mounts the room:
- *
- *   import '@kbve/astro/components/chat/chat.css';
- */
-
 @import '../profile/profile-card.css';
-
-/* ============================================================
- * Chat shell — full-bleed app layout for /chat
- * Themed via Starlight CSS vars so light/dark toggle just works.
- * ============================================================ */
 
 .kbve-chat {
 	--chat-rail-w: 248px;
 	--chat-users-w: 220px;
 	--chat-radius: 14px;
 	--chat-radius-sm: 8px;
-	/* Starlight's --sl-color-white is the strongest text tone, near-black in
-	   light theme; text on an accent or nick-colored fill stays white. */
 	--chat-on-accent: #ffffff;
 	--chat-shadow: 0 16px 48px -12px
 		color-mix(in srgb, var(--sl-color-black, #000000) 60%, transparent);
 	--chat-glow: 0 0 0 3px
 		color-mix(in srgb, var(--sl-color-accent, #6366f1) 22%, transparent);
-	/* Neutral surfaces lifted off the page by the text tone, so gold is left
-	   to mean something: focus, the active channel, a mention. */
 	--chat-elev-1: color-mix(
 		in srgb,
 		var(--sl-color-text, #e7e9ee) 3%,
@@ -71,7 +52,6 @@
 	box-sizing: border-box;
 }
 
-/* Topbar */
 .kbve-chat__topbar {
 	grid-area: topbar;
 	display: flex;
@@ -156,7 +136,6 @@
 	display: none;
 }
 
-/* Rail (channel list) */
 .kbve-chat__rail {
 	grid-area: rail;
 	display: flex;
@@ -346,7 +325,6 @@
 	box-shadow: var(--chat-glow);
 }
 
-/* Main column */
 .kbve-chat__main {
 	grid-area: main;
 	display: flex;
@@ -620,7 +598,6 @@
 	color: var(--chat-faint);
 }
 
-/* Composer */
 .kbve-chat__banner {
 	display: flex;
 	align-items: center;
@@ -772,7 +749,6 @@
 	cursor: not-allowed;
 }
 
-/* Users panel */
 .kbve-chat__users {
 	grid-area: users;
 	display: flex;
@@ -873,7 +849,6 @@
 }
 
 
-/* Status pill */
 .kbve-chat__status {
 	display: flex;
 	align-items: center;
@@ -950,7 +925,6 @@
 	background: color-mix(in srgb, #ef4444 22%, transparent);
 }
 
-/* Auth overlay */
 .kbve-chat__overlay {
 	position: absolute;
 	inset: 0;
@@ -974,11 +948,6 @@
 	text-align: center;
 }
 
-/*
- * The shell is in the HTML from the first byte; data-auth picks which of the
- * composer and the sign-in bar holds the bottom slot, so neither is swapped
- * in later and the room never moves under the reader.
- */
 .kbve-chat:not([data-auth='auth']) [data-auth-only],
 .kbve-chat:not([data-auth='anon']) [data-anon-only] {
 	display: none !important;
@@ -988,7 +957,6 @@
 	display: none !important;
 }
 
-/* Guests read the room; the sign-in sits where the composer would. */
 .kbve-chat__signin {
 	flex-shrink: 0;
 	padding: 0 20px 20px;
@@ -1028,8 +996,6 @@
 	white-space: nowrap;
 }
 
-/* The rails take their share of a wide screen: the column is narrow long
-   before the viewport is. */
 @container chat-main (max-width: 700px) {
 	.kbve-chat__signin {
 		padding: 0 12px 12px;
@@ -1118,7 +1084,6 @@
 		color-mix(in srgb, var(--sl-color-accent, #6366f1) 35%, transparent);
 }
 
-/* Spinner */
 .kbve-chat__spinner {
 	width: 32px;
 	height: 32px;
@@ -1134,7 +1099,6 @@
 	}
 }
 
-/* Message actions */
 .kbve-chat__msg-actions {
 	position: absolute;
 	top: -14px;
@@ -1186,7 +1150,6 @@
 	color: #22c55e;
 }
 
-/* Replies */
 .kbve-chat__msg--reply .kbve-chat__msg-gutter {
 	padding-top: 24px;
 }
@@ -1300,7 +1263,6 @@
 	color: var(--sl-color-text, #e7e9ee);
 }
 
-/* Typing */
 .kbve-chat__typing {
 	display: flex;
 	align-items: center;
@@ -1364,7 +1326,6 @@
 	}
 }
 
-/* Member roles */
 .kbve-chat__users-section + .kbve-chat__users-section {
 	margin-top: 12px;
 }
@@ -1394,7 +1355,6 @@
 	margin-left: 6px;
 }
 
-/* You */
 .kbve-chat__me {
 	display: flex;
 	align-items: center;
@@ -1464,7 +1424,6 @@
 	color: var(--chat-muted);
 }
 
-/* The rail's "you" panel stands in for the topbar avatar while the rail shows. */
 @media (min-width: 901px) {
 	.kbve-chat__topbar .kbve-chat__me-avatar {
 		display: none;
@@ -1478,7 +1437,6 @@
 	}
 }
 
-/* Collapse */
 .kbve-chat__rail-toggle[aria-expanded='true'],
 .kbve-chat__users-toggle[aria-expanded='true'] {
 	color: var(--sl-color-text, #e7e9ee);
@@ -1509,7 +1467,6 @@
 		border: none;
 	}
 
-	/* Content keeps its width while the column folds, rather than reflowing. */
 	.kbve-chat__users > * {
 		min-width: 219px;
 	}
@@ -1585,7 +1542,6 @@
 	}
 }
 
-/* Username claim */
 .kbve-chat__handle {
 	display: flex;
 	align-items: center;
@@ -1621,17 +1577,11 @@
 	color: #ef4444;
 }
 
-/* Connect, Disconnect and Reconnect share one width, so the topbar holds still. */
 .kbve-chat__btn[data-chat='status-btn'] {
 	min-width: 104px;
 	justify-content: center;
 }
 
-/*
- * Avatar slots are spans in the static shell and the image goes inside them,
- * so the slot sets the size and the image only fills it; without this a
- * provider's 128px+ avatar renders at its own size.
- */
 .kbve-chat__me-avatar,
 .kbve-chat__me-panel-avatar,
 .kbve-chat__composer-avatar,

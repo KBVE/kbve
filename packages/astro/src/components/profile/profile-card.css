@@ -1,11 +1,3 @@
-/*
- * One profile card for the site: chat opens it from a nick, the hover card
- * shows its compact form on /@name links. Inside chat it takes chat's
- * tokens; anywhere else it falls back to the site theme.
- *
- *   import '@kbve/astro/components/profile/profile-card.css';
- */
-
 .kbve-profile-card,
 .kbve-profile-card__backdrop {
   --profile-radius: var(--chat-radius, 14px);
@@ -487,7 +479,6 @@ a.kbve-profile-card__chip:hover {
   margin-top: 0.55rem;
 }
 
-/* The single node the hover card shows in beside a /@name link. */
 .kbve-profile-hover {
   position: fixed;
   z-index: 9999;

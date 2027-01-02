@@ -130,11 +130,8 @@ it('does not store a refresh that was answered before the sign-out', async () =>
 	const old = session('race', 30);
 	await store(old);
 
-	// The worker's last look at the store before it writes what it was given:
-	// auth-js checks there that nobody signed out, so the sign-out lands after.
 	const db = new Dexie('any');
 	db.version(1).stores({ kv: 'key' });
-	// Two up: Dexie gives each database a Table class of its own.
 	const table = Object.getPrototypeOf(Object.getPrototypeOf(db.table('kv')));
 	const get = table.get;
 	let answered = false;

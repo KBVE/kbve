@@ -171,3 +171,10 @@ tasks:
         options:
             cache: false
             runInCI: false
+
+    web:
+        command: 'sh web.sh'
+        toolchains: ['system']
+        options:
+            cache: false
+            runInCI: false

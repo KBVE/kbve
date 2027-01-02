@@ -4,10 +4,6 @@ interface SessionStorage {
 	removeItem(key: string): void | Promise<void>;
 }
 
-/**
- * Storage for a client a sign-out may abandon: once detached, a late answer
- * cannot write its old session back or delete the next one.
- */
 export function detachable(inner: SessionStorage) {
 	let attached = true;
 	return {

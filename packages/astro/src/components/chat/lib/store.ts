@@ -11,7 +11,6 @@ export interface ChatMessage {
 	platform?: string;
 	eventTag?: string;
 	payload?: Record<string, unknown>;
-	/** Ergo's id for the line, which a reply can point at. */
 	msgid?: string;
 	replyTo?: string;
 }
@@ -52,7 +51,6 @@ export const $nick = atom<string>('');
 export const $error = atom<string>('');
 export const $disconnect = atom<DisconnectInfo | null>(null);
 
-/** IRCv3 capabilities the server has acknowledged on the shared socket. */
 export const $caps = atom<ReadonlySet<string>>(new Set());
 
 export const WANTED_CAPS = [
@@ -64,11 +62,6 @@ export const WANTED_CAPS = [
 	'away-notify',
 ];
 
-/**
- * Members with no connection open. ergo keeps an account's client in its
- * channels after its last socket goes, so a phone the browser backgrounded
- * stays a member, marked away, instead of leaving.
- */
 export const $away = atom<ReadonlySet<string>>(new Set());
 
 function setAway(nick: string, away: boolean): void {
@@ -80,17 +73,12 @@ function setAway(nick: string, away: boolean): void {
 	$away.set(next);
 }
 
-/** Channel → nick → when that nick's typing notice lapses. */
 export const $typing = atom<Record<string, Record<string, number>>>({});
 
 const TYPING_ACTIVE_MS = 6000;
 
 const $messageStore = atom<Map<string, ChatMessage[]>>(new Map());
 
-/**
- * Ticks when a channel's list changes other than by an append -- history
- * merged in under it, or a reset -- so the feed rebuilds then and only then.
- */
 export const $feedReset = atom(0);
 
 export const $activeMessages = computed(
@@ -137,7 +125,6 @@ export function pushMessage(msg: ChatMessage): void {
 	}
 }
 
-/** Merges stored history under what has arrived live, by id and then time. */
 export function seedHistory(channel: string, history: ChatMessage[]): void {
 	if (history.length === 0) return;
 	const store = new Map($messageStore.get());
@@ -145,8 +132,6 @@ export function seedHistory(channel: string, history: ChatMessage[]): void {
 	const seen = new Set(
 		live.flatMap((m) => (m.msgid ? [m.id, m.msgid] : [m.id])),
 	);
-	// Lines kept before ergo's msgids reached the client are stored under the
-	// worker's frame id, so the server's copy of one only matches by content.
 	const sameLine = (a: ChatMessage, b: ChatMessage) =>
 		a.nick === b.nick &&
 		a.content === b.content &&
@@ -245,7 +230,6 @@ export interface IncomingHandlers {
 	onWelcome?: () => void;
 	onCaps?: (caps: ReadonlySet<string>) => void;
 	onSelfJoin?: (channel: string) => void;
-	/** NAMES has no away flag; WHO is how the list learns who is away. */
 	onNames?: (channel: string) => void;
 	onHistory?: (channel: string, messages: ChatMessage[]) => void;
 }
@@ -273,7 +257,6 @@ function updateChannels(
 	return touched;
 }
 
-/** The ws-worker's stamp on a frame, the same in every tab that receives it. */
 export interface FrameStamp {
 	id: string;
 	ts: number;
@@ -358,8 +341,6 @@ export function handleIncoming(
 			case 'PRIVMSG':
 			case 'NOTICE': {
 				const channel = parsed.params[0] ?? '';
-				// Ergo replays joins as HistServ lines; the live feed already
-				// shows joins for the session, and old ones are only noise.
 				if (batch && parsed.nick === HISTSERV) break;
 				const decoded = decodeIrcTrailing(
 					parsed.command,
@@ -431,8 +412,6 @@ export function handleIncoming(
 			}
 			case 'QUIT': {
 				const gone = parsed.nick;
-				// The quit reason is free text any client sets, and the gateway
-				// filters only chat lines, so it is not shown.
 				const left = updateChannels((ch) =>
 					ch.users.includes(gone)
 						? {

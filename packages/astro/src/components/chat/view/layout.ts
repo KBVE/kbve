@@ -55,8 +55,6 @@ export function mountLayout(root: HTMLElement): void {
 			return;
 		}
 		if (desktop.matches) return;
-		// A drawer covers the room on a phone: a tap outside it, or a channel
-		// picked inside it, means the reader is done with it.
 		if (
 			!target.closest('[data-panel]') ||
 			target.closest('.kbve-chat__channel-item')

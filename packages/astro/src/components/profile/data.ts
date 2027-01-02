@@ -5,7 +5,6 @@ export interface ProfileLink {
 	avatar_url?: string | null;
 }
 
-/** The public `/api/v1/profile/{username}` shape: no account ids or game state. */
 export interface Profile {
 	username: string;
 	connected_providers: string[];
@@ -24,14 +23,12 @@ export interface Profile {
 
 let apiBase = 'https://kbve.com';
 
-/** Origin serving /api/v1/profile and the /@name pages. */
 export function setProfileApiBase(base: string): void {
 	apiBase = base.replace(/\/+$/, '');
 }
 
 const USERNAME_RE = /^[a-zA-Z0-9_-]{3,63}$/;
 
-/** The profile service answers anything else with a 400; skip the round trip. */
 export function isProfileName(nick: string): boolean {
 	return USERNAME_RE.test(nick.trim());
 }
@@ -49,11 +46,9 @@ export function profileAvatar(p: Profile): string {
 	);
 }
 
-/** Inside this window a known profile is served without asking the service. */
 const FRESH_MS = 10 * 60 * 1000;
 const PREFETCH_CONCURRENCY = 4;
 
-/** Keyed by lowercased username; null means the service has no such user. */
 export const $profiles = map<Record<string, Profile | null>>({});
 
 export function profileKey(nick: string): string {
@@ -70,8 +65,6 @@ interface ProfileCache {
 	putChatProfile(username: string, profile: unknown | null): Promise<void>;
 }
 
-// droid's db-worker, once the host has booted it. Before that, or on a page
-// without it, profiles still load and simply are not kept past the page.
 function cache(): ProfileCache | null {
 	return ((window as any).kbve?.api as ProfileCache | undefined) ?? null;
 }
@@ -119,11 +112,6 @@ async function readCache(key: string): Promise<CachedProfile | null> {
 	}
 }
 
-/**
- * Resolves as soon as any answer is known -- memory, then IndexedDB, then the
- * service -- and refreshes a stale one in the background, which lands in
- * $profiles for whoever is subscribed.
- */
 export function loadProfile(nick: string): Promise<Profile | null> {
 	const key = profileKey(nick);
 	if (!isProfileName(key)) return Promise.resolve(null);
@@ -164,7 +152,6 @@ function pump(): void {
 	}
 }
 
-/** For lists: a few lookups at a time, and none for a name already known. */
 export function prefetchProfiles(nicks: string[]): void {
 	for (const nick of nicks) {
 		const key = profileKey(nick);

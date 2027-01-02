@@ -31,50 +31,20 @@ export interface SiteGraphProps {
 	width?: number;
 	height?: number;
 	endpoint?: string;
-	/**
-	 * Maps relationship key (from `node.edges`) to stroke color. Lets each
-	 * consuming site theme its own taxonomy without forking the component.
-	 */
 	edgeColors?: Record<string, string>;
-	/**
-	 * Returns a domain-specific tag for a slug. Used to style nodes (color,
-	 * radius) + cluster nodes by tag in the simulation.
-	 */
 	tagOf?: (slug: string) => string | null;
-	/**
-	 * Maps a tag returned by `tagOf` to fill/stroke colors + radius. Falls
-	 * back to default theming when missing.
-	 */
 	tagStyles?: Record<
 		string,
 		{ fill: string; stroke: string; radius: number }
 	>;
-	/**
-	 * Optional SVG `stroke-dasharray` keyed by relationship. Layered on top
-	 * of `edgeColors` so color-blind users have a redundant signal for
-	 * relationship type. Example: `{ downgrade: '4 2', upgrade: '0' }`.
-	 */
 	edgeDashes?: Record<string, string>;
-	/**
-	 * Human-readable labels for relationships, used in the cluster legend
-	 * + tooltips. Falls back to the relationship key itself.
-	 */
 	edgeLabels?: Record<string, string>;
-	/**
-	 * Pretty labels for tags in the cluster legend. Falls back to the tag
-	 * key itself.
-	 */
 	tagLabels?: Record<string, string>;
-	/** Fixed-size mode (no ResizeObserver). Defaults to `false` (responsive). */
 	fixedSize?: boolean;
-	/** Min/max depth allowed in the depth selector. Defaults to 1..3. */
 	minDepth?: number;
 	maxDepth?: number;
-	/** Hide the inline controls bar (depth, search, fullscreen). */
 	hideControls?: boolean;
-	/** Render in fullscreen-modal mode. Internal — passed by FullscreenSiteGraph. */
 	isFullscreen?: boolean;
-	/** Notifies the host when the user toggles fullscreen. */
 	onFullscreenChange?: (next: boolean) => void;
 }
 
@@ -102,7 +72,6 @@ export function SiteGraph({
 	const searchInputRef = useRef<HTMLInputElement>(null);
 
 	const [pinnedId, setPinnedId] = useState<string | null>(null);
-	// Depth seeds from (in order): URL `sg-depth` → localStorage → prop default.
 	const [depth, setDepth] = useState(() => {
 		const urlDepth = readUrlState().depth;
 		if (urlDepth !== null && urlDepth >= minDepth && urlDepth <= maxDepth) {
@@ -111,13 +80,9 @@ export function SiteGraph({
 		return loadStoredDepth(depthProp, minDepth, maxDepth);
 	});
 	const [search, setSearch] = useState(() => readUrlState().q ?? '');
-	// Keep the input responsive while the expensive per-node filter/label
-	// recompute (and on big graphs, the reconcile of every node) lags a frame
-	// behind keystrokes instead of blocking them.
 	const deferredSearch = useDeferredValue(search);
 	const reducedMotion = useMemo(prefersReducedMotion, []);
 
-	// Responsive sizing — ResizeObserver on the container.
 	const [size, setSize] = useState({ width: widthProp, height: heightProp });
 	useEffect(() => {
 		if (fixedSize) {
@@ -146,8 +111,6 @@ export function SiteGraph({
 	const width = size.width;
 	const height = size.height;
 
-	// Graph fetch + memoized neighborhood/adjacency/distinct sets for the
-	// current slug + depth. Recomputes only on data/slug/depth change.
 	const {
 		graphData,
 		error,
@@ -159,15 +122,8 @@ export function SiteGraph({
 		distinctRelationships,
 	} = useNeighborhood(currentSlug, depth, tagOf, endpoint);
 
-	// The SVG only renders once there's a neighborhood (loading/empty/error
-	// states return earlier), so gesture listeners must (re)attach when this
-	// flips true — otherwise they bind to a not-yet-mounted svg and never fire.
 	const graphReady = nodes.length > 0;
 
-	// Pan + pinch/wheel zoom, driven through refs + an imperative transform
-	// writer so gestures never re-render the node/link tree. Zoom is broadcast
-	// via `subscribeZoom` (no React state) so only the zoom bar + imperative
-	// label-reveal follow it — the node/link tree never reconciles on zoom.
 	const {
 		groupRef,
 		zoomRef,
@@ -179,8 +135,6 @@ export function SiteGraph({
 		handleResetZoom,
 	} = usePanZoom(svgRef, width, height, graphReady);
 
-	// Set true once a node pointer-drag passes the move threshold, so the
-	// trailing click doesn't navigate.
 	const draggedRef = useRef(false);
 
 	const tipId = useRef('');
@@ -200,31 +154,22 @@ export function SiteGraph({
 
 	const hideTooltip = useCallback(() => hideTip(tipId.current), []);
 
-	// Hover-dim painted imperatively from the base styling the render writes to
-	// `data-*` attrs — hovering a node re-renders nothing. The painter also owns
-	// zoom-driven label decluttering (reads `zoomRef`).
 	const { hoveredIdRef, applyHover } = useHoverPaint(
 		svgRef,
 		adjacency,
 		zoomRef,
 	);
 
-	// Zoom no longer lives in React state, so repaint labels imperatively when
-	// the committed zoom crosses the reveal threshold during a gesture.
 	useEffect(
 		() => subscribeZoom(() => applyHover(hoveredIdRef.current)),
 		[subscribeZoom, applyHover, hoveredIdRef],
 	);
 
-	// Persist depth to localStorage and reflect depth + search in the URL so
-	// users can share/refresh into the same view.
 	useEffect(() => {
 		persistDepth(depth);
 		writeUrlState({ depth, q: search });
 	}, [depth, search]);
 
-	// d3-force layout — ticks straight to the DOM, gated on visibility +
-	// on-screen, hard-stopped on SPA swap. Returns the live sim for dragging.
 	const simulationRef = useGraphSimulation(
 		svgRef,
 		containerRef,
@@ -236,9 +181,6 @@ export function SiteGraph({
 		reducedMotion,
 	);
 
-	// Node drag — pin the node's simulation position while dragging by
-	// setting fx/fy, and release with `simulation.alphaTarget` ramping back
-	// down so the rest of the graph re-settles.
 	const dragNode = useCallback(
 		(node: GraphNode) => (e: React.PointerEvent) => {
 			e.stopPropagation();
@@ -251,7 +193,6 @@ export function SiteGraph({
 			try {
 				el.setPointerCapture(e.pointerId);
 			} catch {
-				// Safari may throw mid-teardown; the drag still works without it.
 			}
 
 			const rect = svg.getBoundingClientRect();
@@ -292,7 +233,6 @@ export function SiteGraph({
 				try {
 					el.releasePointerCapture(ev.pointerId);
 				} catch {
-					// Capture may already be released; ignore.
 				}
 				el.removeEventListener('pointermove', onMove);
 				el.removeEventListener('pointerup', onUp);
@@ -307,15 +247,12 @@ export function SiteGraph({
 
 	const handleNodeClick = useCallback(
 		(slug: string, e: React.MouseEvent) => {
-			// Suppress the navigation that a drag's trailing click would
-			// otherwise trigger.
 			if (draggedRef.current) {
 				draggedRef.current = false;
 				return;
 			}
 			if (slug === currentSlug) return;
 			const url = `/${slug}/`;
-			// Match anchor-tag conventions: ctrl/meta/middle-click → new tab.
 			if (e.ctrlKey || e.metaKey || e.button === 1) {
 				window.open(url, '_blank', 'noopener');
 				return;
@@ -325,8 +262,6 @@ export function SiteGraph({
 		[currentSlug],
 	);
 
-	// Keyboard shortcuts (only fire when the pointer is over the graph or it's
-	// in fullscreen, so we don't hijack typing in unrelated parts of the page).
 	useEffect(() => {
 		const handler = (e: KeyboardEvent) => {
 			const inText =
@@ -376,7 +311,6 @@ export function SiteGraph({
 		hoveredIdRef,
 	]);
 
-	// Background tap on the SVG dismisses any pinned tooltip (touch only).
 	useEffect(() => {
 		const svg = svgRef.current;
 		if (!svg) return;
@@ -522,8 +456,6 @@ export function SiteGraph({
 				}}>
 				<g ref={groupRef}>
 					{links.map((l, i) => {
-						// Base stroke-opacity (no hover); the hover overlay
-						// dims non-incident edges imperatively via `data-*`.
 						const opacity = l.relationship ? 0.6 : 0.4;
 						const dash = l.relationship
 							? edgeDashes?.[l.relationship]
@@ -559,9 +491,6 @@ export function SiteGraph({
 						const radius = node.isCurrent
 							? baseRadius
 							: radiusForDegree(node.degree, baseRadius);
-						// Base (no-hover) visuals. The hover overlay swaps these
-						// imperatively via the `data-*` attrs below — see
-						// useHoverPaint — so hovering re-renders nothing.
 						const baseFill = node.isCurrent
 							? 'var(--sl-color-accent)'
 							: (tagStyle?.fill ?? 'var(--sl-color-white)');
@@ -575,10 +504,6 @@ export function SiteGraph({
 						const filterPass = matchesSearch(node);
 						const opacity = filterPass ? 1 : 0.05;
 
-						// Static label-visibility base: current node, search
-						// matches, and degree-≥5 hubs always show. The zoom
-						// threshold + hovered-node reveals are layered on
-						// imperatively (useHoverPaint) so zoom never re-renders.
 						const labelBase =
 							node.isCurrent ||
 							(!!deferredSearch && filterPass) ||

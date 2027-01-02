@@ -1,8 +1,3 @@
-// Lean UI subpath: pure-React primitives and overlays with ZERO @kbve/droid
-// dependency, so consumers (an embed or a Discord Activity) don't
-// drag the droid SharedWorker infrastructure into their bundle. The Discord
-// iframe sandbox has no SharedWorkers anyway — this path is main-thread only.
-
 export { NotContent } from './react/NotContent';
 export type { NotContentProps } from './react/NotContent';
 export { FloatingWindow } from './react/FloatingWindow';

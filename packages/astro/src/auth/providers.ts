@@ -1,4 +1,3 @@
-/** Every sign-in provider the auth server offers; a site renders from this list. */
 export const PROVIDERS = {
 	google: { label: 'Google', background: '#ffffff', foreground: '#1f1f1f', edge: '#747775' },
 	github: { label: 'GitHub', background: '#24292e', foreground: '#ffffff' },

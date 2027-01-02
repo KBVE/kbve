@@ -16,8 +16,9 @@ categories = ["game-development", "game-engines", "network-programming"]
 crate-type = ["rlib"]
 
 [features]
-default = ["supabase-auth"]
-supabase-auth = ["dep:jsonwebtoken"]
+default = ["server", "supabase-auth"]
+server = ["dep:axum", "dep:dashmap", "dep:futures-util", "tokio/net", "tokio/rt-multi-thread"]
+supabase-auth = ["server", "dep:async-trait", "dep:jsonwebtoken"]
 
 [dependencies]
 serde = { workspace = true, features = ["derive"] }
@@ -25,12 +26,12 @@ serde_json = { workspace = true }
 postcard = { workspace = true, features = ["use-std"] }
 bevy = { workspace = true, features = ["bevy_state"] }
 bevy_spells = { version = "0.1.0", path = "../bevy_spells" }
-axum = { workspace = true, features = ["ws"] }
-tokio = { workspace = true, features = ["default", "rt-multi-thread", "macros", "sync", "time", "net"] }
-futures-util = { workspace = true, features = ["std"] }
-dashmap = { workspace = true }
+axum = { workspace = true, features = ["ws"], optional = true }
+tokio = { workspace = true, features = ["macros", "rt", "sync", "time"] }
+futures-util = { workspace = true, features = ["std"], optional = true }
+dashmap = { workspace = true, optional = true }
 ulid = { workspace = true, features = ["std"] }
-async-trait = { workspace = true }
+async-trait = { workspace = true, optional = true }
 jsonwebtoken = { workspace = true, optional = true }
 tracing = { workspace = true }
 sha2 = { workspace = true }
