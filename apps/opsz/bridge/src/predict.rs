@@ -36,6 +36,7 @@ pub struct Predictor {
     waiting: VecDeque<(u32, Wish)>,
     owed: f64,
     corrections: u32,
+    floor: i32,
 }
 
 impl Predictor {
@@ -48,13 +49,14 @@ impl Predictor {
     }
 
     fn step(&mut self, wish: Wish) -> Option<Input> {
+        let floor = self.floor;
         let body = self.body.as_mut()?;
         self.was = *body;
         // At rest nothing is sent, which lets the server work off what it has queued.
         if wish.still() && body.speed() == 0.0 {
             return None;
         }
-        advance(body, wish);
+        advance(body, wish, floor);
         self.seq += 1;
         self.waiting.push_back((self.seq, wish));
         if self.waiting.len() > KEPT {
@@ -70,11 +72,15 @@ impl Predictor {
     }
 
     /// The server's word on where the player was after step `ack`.
-    pub fn settle(&mut self, truth: FloatBody, ack: u32) {
+    pub fn settle(&mut self, truth: FloatBody, ack: u32, floor: i32) {
+        if self.floor != floor {
+            self.transition(truth, floor);
+            return;
+        }
         self.waiting.retain(|(seq, _)| *seq > ack);
         let mut now = truth;
         for (_, wish) in &self.waiting {
-            advance(&mut now, *wish);
+            advance(&mut now, *wish, floor);
         }
         match &mut self.body {
             Some(body) if (body.x - now.x).hypot(body.y - now.y) <= SLACK => {}
@@ -87,6 +93,18 @@ impl Predictor {
                 self.body = Some(now);
             }
         }
+    }
+
+    pub fn transition(&mut self, at: FloatBody, floor: i32) {
+        self.floor = floor;
+        self.body = Some(at);
+        self.was = at;
+        self.waiting.clear();
+        self.owed = 0.0;
+    }
+
+    pub fn floor(&self) -> i32 {
+        self.floor
     }
 
     /// Where to draw the player, between the last two steps.
@@ -104,7 +122,7 @@ impl Predictor {
     }
 }
 
-fn advance(body: &mut FloatBody, wish: Wish) {
+fn advance(body: &mut FloatBody, wish: Wish, floor: i32) {
     let (x, y) = intent_from_axes(wish.x, wish.y);
     let speed = if wish.run { RUN_SPEED } else { WALK_SPEED };
     step_float(
@@ -114,7 +132,7 @@ fn advance(body: &mut FloatBody, wish: Wish) {
         speed,
         MOVE_ACCEL,
         MOVE_FRICTION,
-        &opsz_town::blocked,
+        &|x, y| opsz_town::blocked_floor(floor, x, y),
         (TICK * 1000.0) as f32,
     );
 }
@@ -131,7 +149,7 @@ mod tests {
 
     fn placed() -> Predictor {
         let mut p = Predictor::default();
-        p.settle(FloatBody::at(20.0, 15.0), 0);
+        p.settle(FloatBody::at(20.0, 15.0), 0, 0);
         p
     }
 
@@ -142,8 +160,8 @@ mod tests {
         for tick in 1..=40u32 {
             assert_eq!(p.go(TICK, EAST).len(), 1);
             if tick > 3 {
-                advance(&mut server, EAST);
-                p.settle(server, tick - 3);
+                advance(&mut server, EAST, 0);
+                p.settle(server, tick - 3, 0);
             }
         }
         assert_eq!(p.corrections(), 0);
@@ -154,7 +172,7 @@ mod tests {
     fn a_wrong_guess_is_put_right() {
         let mut p = placed();
         p.go(TICK, EAST);
-        p.settle(FloatBody::at(5.0, 15.0), 1);
+        p.settle(FloatBody::at(5.0, 15.0), 1, 0);
         assert_eq!(p.corrections(), 1);
         assert!(p.body.unwrap().x < 6.0);
     }
@@ -175,5 +193,16 @@ mod tests {
             p.go(TICK, EAST);
         }
         assert!(p.place().unwrap().0 < opsz_town::WIDTH as f32);
+    }
+
+    #[test]
+    fn a_stair_changes_the_floor_and_its_collision() {
+        let mut p = placed();
+        p.transition(FloatBody::at(37.0, 5.0), 1);
+        for _ in 0..100 {
+            p.go(TICK, EAST);
+        }
+        assert_eq!(p.floor(), 1);
+        assert!(p.place().unwrap().0 < 39.0);
     }
 }

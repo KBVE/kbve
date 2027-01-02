@@ -25,6 +25,7 @@ var view := 7.0
 var asked := -1
 var asked_at := Vector3.INF
 var asking := 0.0
+var last_floor := 0
 
 @onready var link: TownLink = $Link
 @onready var town: Node3D = $Town
@@ -85,6 +86,10 @@ func _process(dt: float) -> void:
 	# Nobody runs through a blow, or they would be past whom they strike before it lands.
 	link.steer(keys.rotated(-TURN), Input.is_physical_key_pressed(KEY_SHIFT) and not crowd.striking())
 	var foot := link.foot()
+	var floor := link.floor()
+	if floor != last_floor:
+		last_floor = floor
+		hud.note("Upstairs" if floor > 0 else "Basement" if floor < 0 else "Ground floor")
 	_strike_when_rested(dt)
 	crowd.show_all(link.others(), foot, dt)
 	_look(foot)
@@ -146,7 +151,7 @@ func _look(foot: Vector3) -> void:
 
 
 func _click(at: Vector2) -> void:
-	var ground: Variant = Plane(Vector3.UP, 0.6).intersects_ray(
+	var ground: Variant = Plane(Vector3.UP, link.foot().y + 0.6).intersects_ray(
 		eye.project_ray_origin(at), eye.project_ray_normal(at)
 	)
 	if ground == null:
