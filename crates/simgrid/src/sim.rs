@@ -19,10 +19,10 @@ use crate::float_move::FloatBody;
 use crate::grid::{
     FloatMove, Floor, GridPos, MoveSpeed, MoveTarget, StairGrace, Stairs, WalkableMap,
 };
-use crate::net::Roster;
 use crate::pets::{PetBank, PetRoster, PetSnapshot};
 use crate::proto::{self, Dir, Input, ServerEvent, Tile};
 use crate::rng::hash3;
+use crate::roster::Roster;
 use crate::shop::{PendingShop, ShopInput};
 use crate::trade::{PendingTrades, TradeInput};
 

@@ -39,9 +39,29 @@ moon run opsz:test opsz:lint opsz:format
 moon run opsz:smoke                      # both clients, a duel and the horde, no window
 ```
 
+`moon run opsz:play -- --alone` needs no server: the town runs inside the game, for
+one player. `server/src/solo.rs` has it, and the browser build always plays so.
+
 `OPSZ_ADDR`, `OPSZ_SEED` and `OPSZ_ZOMBIES` set the server up. It lets anyone in
 by name, so it refuses an address others can reach unless `SUPABASE_JWT_SECRET`
 is set. The client cannot sign in yet.
+
+## In a browser
+
+```bash
+moon run opsz:web                        # game/export/web, to zip for itch.io
+```
+
+`.github/workflows/opsz-itch.yml` does that and ships it to kbve.itch.io/opsz when a
+release brings a new version in `version.toml` to `main`, or when it is started by
+hand on `main`.
+
+It needs `nightly-2026-12-24` with `rust-src` and `wasm32-unknown-emscripten`,
+Emscripten 6.0.12 on `PATH`, and Godot 4.8's `web_dlink` export templates. The page
+has to send the headers for SharedArrayBuffer, which is a setting on itch.io.
+
+It stops if `pieces.bin` or `gaits.bin` is there: neither is cleared for a public
+build. So build it in a worktree made with `GIT_LFS_SKIP_SMUDGE=1`.
 
 ## Rules
 
@@ -147,7 +167,7 @@ The skeleton decides where every joint is, and the art what there is between the
 - Duels between players; experience, evolution and a choice of active bot.
   `simgrid` has the parts, and `apps/arpg/server` shows their use.
 - The server does not limit how often a player strikes; the client does.
-- Anything kept between runs of the server, pictures for the bots, sound, and an export.
+- Anything kept between runs of the server, pictures for the bots, sound, and a desktop export.
 
 ## Next
 
