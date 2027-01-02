@@ -5,6 +5,7 @@ use simgrid::{KindRegistry, NpcDb, Outbound, SimConfig, SimSet, WalkableMap};
 use crate::{bots, duel, horde, noise};
 
 pub const ZOMBIE: &str = "zombie";
+pub const SKELETON: &str = "skeleton";
 pub const BOT: &str = "bot";
 pub const WILD_BOT: &str = "wild-bot";
 /// How far a blow is allowed to have gone. The game's own is `STRIKES` in `crowd.gd`, and the
@@ -13,7 +14,7 @@ const REACH: f32 = 2.2;
 
 pub fn registry() -> KindRegistry {
     let mut reg = KindRegistry::new();
-    for npc in [ZOMBIE, BOT, WILD_BOT] {
+    for npc in [ZOMBIE, BOT, WILD_BOT, SKELETON] {
         reg.register_npc(npc);
     }
     reg

@@ -1,0 +1,8 @@
+CREDITS
+
+Skeleton
+  "Skeleton Rig" by CreativeMachine, https://sketchfab.com/CreativeMachine
+  https://sketchfab.com/3d-models/skeleton-rig-ee87f94159cf4767b1977659db3fb7aa
+  Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changed: refitted to this game's own bones, its spine thinned, its eyes and nose
+  closed, its hands closed, its faces made fewer, and its textures left out.
