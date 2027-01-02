@@ -27,7 +27,7 @@ const TOOL = new RegExp(
     [
         String.raw`^\/\*\s*(?:wgsl|glsl|html|css|sql|graphql)\s*\*\/`,
         String.raw`\b(?:eslint|oxlint|prettier|biome|stylelint|shellcheck|actionlint|yamllint|hadolint|gdlint|sqlfluff|ruff|mypy|pyright|pylint)\b`,
-        String.raw`@ts-|@vite|@vitest-|^\/\/\/ <reference|webpackChunk|[#@]__PURE__|istanbul|[cv]8 ignore|@jsx|sourceMappingURL|@preserve`,
+        String.raw`@ts-|@vite|@vitest-|^\/\/\/ <reference|webpackChunk|[#@]__PURE__|istanbul|[cv]8 ignore|@jsx|^\/\*\*\s*@type\b|sourceMappingURL|@preserve`,
         String.raw`SPDX|copyright|@license|\$schema`,
         String.raw`^# (?:noqa|type:|fmt:|pragma|renovate:|syntax=|yaml-language-server|-\*-|\/\/\/ )`,
         String.raw`^-- (?:migrate:|name: )|^\/\/ (?:@generated|rustfmt)|SAFETY:|# Safety`,
