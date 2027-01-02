@@ -4,8 +4,6 @@ use rand_chacha::ChaCha8Rng;
 use crate::proto_bridge;
 use crate::types::*;
 
-// ── Room templates ─────────────────────────────────────────────────
-
 struct RoomTemplate {
     name: &'static str,
     description: &'static str,
@@ -231,8 +229,6 @@ pub fn starting_inventory() -> GameInventory {
     inv_from_pairs(&[("potion", 2), ("bandage", 1), ("bomb", 1)])
 }
 
-// ── Gear registry (proto-driven) ────────────────────────────────────
-
 /// All gear definitions, loaded from the proto item database.
 pub fn gear_registry() -> &'static [GearDef] {
     super::proto_bridge::gear_registry()
@@ -247,8 +243,6 @@ pub fn find_gear(id: &str) -> Option<&'static GearDef> {
 pub fn is_rare_or_above(id: &str) -> bool {
     super::proto_bridge::is_rare_or_above(id)
 }
-
-// ── Loot tables ────────────────────────────────────────────────────
 
 struct LootEntry {
     item_id: &'static str,
@@ -467,8 +461,6 @@ pub fn roll_loot(table_id: &str) -> Option<&'static str> {
     None
 }
 
-// ── Gear loot tables ───────────────────────────────────────────────
-
 struct GearLootEntry {
     gear_id: &'static str,
     weight: u32,
@@ -630,8 +622,6 @@ pub fn roll_gear_loot(table_id: &str) -> Option<&'static str> {
     None
 }
 
-// ── Enemy spawning ──────────────────────────────────────────────────
-
 /// Spawn an enemy scaled to the current room index.
 /// Picks randomly from the proto NPC database, filtered by level.
 pub fn spawn_enemy(room_index: u32) -> EnemyState {
@@ -667,8 +657,6 @@ pub fn spawn_enemy(room_index: u32) -> EnemyState {
     let npc = pool[rng.random_range(0..pool.len())];
     proto_bridge::proto_to_enemy_state(npc)
 }
-
-// ── Flavor text system ──────────────────────────────────────────────
 
 /// Pick a random entry from a slice.
 fn pick<'a>(rng: &mut impl rand::Rng, pool: &[&'a str]) -> &'a str {
@@ -1478,7 +1466,6 @@ pub fn flavor_emotional_reaction(
     }
 
     if hp_percent <= 0.15 {
-        // Near death
         let msg = match personality {
             Personality::Aggressive => {
                 let pool: &[&str] = &[
@@ -1560,7 +1547,6 @@ pub fn flavor_emotional_reaction(
         };
         Some(msg.replace("{name}", name))
     } else if hp_percent <= 0.40 {
-        // Wounded
         let msg = match personality {
             Personality::Aggressive => {
                 let pool: &[&str] = &[
@@ -1798,8 +1784,6 @@ pub fn spawn_enemies(room_index: u32) -> Vec<EnemyState> {
     }
 }
 
-// ── XP tables ───────────────────────────────────────────────────────
-
 /// XP awarded for defeating an enemy of the given level.
 pub fn xp_for_enemy(level: u8) -> u32 {
     match level {
@@ -1821,8 +1805,6 @@ pub fn xp_to_level(level: u8) -> u32 {
     }
 }
 
-// ── Class starting stats ────────────────────────────────────────────
-
 /// Returns (max_hp, armor, base_damage_bonus, crit_chance, gold) for the class.
 pub fn class_starting_stats(class: &ClassType) -> (i32, i32, i32, f32, i32) {
     match class {
@@ -1831,8 +1813,6 @@ pub fn class_starting_stats(class: &ClassType) -> (i32, i32, i32, f32, i32) {
         ClassType::Cleric => (55, 6, 0, 0.10, 5),
     }
 }
-
-// ── Room generation ─────────────────────────────────────────────────
 
 /// Weighted random room type. Boss guaranteed every 7th room, room 0 always Combat.
 /// (Legacy linear room gen — kept for test helpers.)
@@ -1962,15 +1942,12 @@ pub fn generate_hallway_room(index: u32) -> RoomState {
     }
 }
 
-// ── Merchant stock ──────────────────────────────────────────────────
-
 /// Generate 3 random items for sale, priced by rarity + room depth.
 pub fn generate_merchant_stock(room_index: u32) -> Vec<MerchantOffer> {
     let mut rng = crate::dice::rng();
     let all_items = item_registry();
     let mut indices: Vec<usize> = (0..all_items.len()).collect();
 
-    // Fisher-Yates shuffle
     for i in (1..indices.len()).rev() {
         let j = rng.random_range(0..=i);
         indices.swap(i, j);
@@ -2050,8 +2027,6 @@ pub fn sell_price_for_gear(gear_id: &str) -> Option<i32> {
         base / 2
     })
 }
-
-// ── Story events ────────────────────────────────────────────────────
 
 /// Generate a random story event for a Story room.
 pub fn generate_story_event() -> StoryEvent {
@@ -2192,7 +2167,6 @@ pub fn resolve_story_choice(
     choice_idx: usize,
     class: &ClassType,
 ) -> StoryOutcome {
-    // Match outcomes by prompt + choice index
     match (event_prompt, choice_idx) {
         ("A mirror whispers your name...", 0) => StoryOutcome {
             log_message: "The mirror grants you clarity. You feel stronger.".to_owned(),
@@ -2252,7 +2226,6 @@ pub fn resolve_story_choice(
             item_gain: None,
             effect_gain: None,
         },
-        // ── Event 5: Sealed door ──────────────────────────────────────
         (p, 0) if p.starts_with("A sealed door") => match class {
             ClassType::Rogue => StoryOutcome {
                 log_message: "Your nimble fingers make quick work of the ancient lock. Gold gleams inside!".to_owned(),
@@ -2301,7 +2274,6 @@ pub fn resolve_story_choice(
                 effect_gain: None,
             },
         },
-        // ── Event 6: Dying adventurer ─────────────────────────────────
         (p, 0) if p.starts_with("A dying adventurer") => match class {
             ClassType::Cleric => StoryOutcome {
                 log_message: "Your healing touch saves the adventurer. They bless you with divine protection.".to_owned(),
@@ -2350,7 +2322,6 @@ pub fn resolve_story_choice(
                 effect_gain: None,
             },
         },
-        // ── Event 7: Narrow bridge ────────────────────────────────────
         (p, 0) if p.starts_with("A narrow bridge") => match class {
             ClassType::Rogue => StoryOutcome {
                 log_message: "Your light feet carry you safely across the bridge.".to_owned(),
@@ -2381,7 +2352,6 @@ pub fn resolve_story_choice(
             item_gain: None,
             effect_gain: None,
         },
-        // ── Event 8: Hidden shrine ────────────────────────────────────
         (p, 0) if p.starts_with("You discover a hidden shrine") => match class {
             ClassType::Warrior => StoryOutcome {
                 log_message: "The shrine empowers your blade with divine fury.".to_owned(),
@@ -2412,7 +2382,6 @@ pub fn resolve_story_choice(
             item_gain: None,
             effect_gain: None,
         },
-        // ── Event 9: Ghost merchant ───────────────────────────────────
         (p, 0) if p.starts_with("A translucent merchant ghost") => StoryOutcome {
             log_message: "The ghost accepts your gold and wraps you in spectral armor.".to_owned(),
             hp_change: 0,
@@ -2437,8 +2406,6 @@ pub fn resolve_story_choice(
     }
 }
 
-// ── Map generation ──────────────────────────────────────────────────
-
 /// Create a deterministic RNG for a specific tile position.
 fn tile_rng(seed: u64, pos: &MapPos) -> ChaCha8Rng {
     let hash = seed ^ ((pos.x as u64) << 32 | (pos.y as u16 as u64));
@@ -2450,7 +2417,6 @@ fn generate_exits(rng: &mut impl RngExt) -> Vec<Direction> {
     let all = Direction::all();
     let count = rng.random_range(2..=4usize);
     let mut exits: Vec<Direction> = all.to_vec();
-    // Shuffle and take `count`
     for i in (1..exits.len()).rev() {
         let j = rng.random_range(0..=i);
         exits.swap(i, j);
@@ -2466,12 +2432,10 @@ fn tile_type_for_position(
     boss_positions: &[MapPos],
     rng: &mut impl RngExt,
 ) -> RoomType {
-    // Origin is always city
     if pos.x == 0 && pos.y == 0 {
         return RoomType::UndergroundCity;
     }
 
-    // Boss positions
     if boss_positions.contains(pos) {
         return RoomType::Boss;
     }
@@ -2479,7 +2443,6 @@ fn tile_type_for_position(
     // Weight table (same probabilities as linear system)
     let roll: f32 = rng.random();
     if depth <= 1 {
-        // Near city: mostly safe rooms
         if roll < 0.40 {
             RoomType::Combat
         } else if roll < 0.55 {
@@ -2494,7 +2457,6 @@ fn tile_type_for_position(
             RoomType::Story
         }
     } else {
-        // Deeper: standard distribution
         if roll < 0.35 {
             RoomType::Combat
         } else if roll < 0.50 {
@@ -2524,7 +2486,6 @@ fn compute_boss_positions(seed: u64) -> Vec<MapPos> {
         // Pick a random position at this Manhattan distance
         let x = rng.random_range(0..=depth as i16);
         let y = (depth as i16) - x;
-        // Randomize sign
         let x = if rng.random_bool(0.5) { x } else { -x };
         let y = if rng.random_bool(0.5) { y } else { -y };
         positions.push(MapPos::new(x, y));
@@ -2601,7 +2562,6 @@ pub fn generate_initial_map(session_id: &uuid::Uuid) -> MapState {
     };
     tiles.insert(origin, origin_tile);
 
-    // Reveal the 4 adjacent tiles
     for &dir in Direction::all() {
         let neighbor = origin.neighbor(dir);
         let mut tile = generate_tile_at(seed, &neighbor, &boss_positions);
@@ -2928,14 +2888,12 @@ mod tests {
 
     #[test]
     fn spawn_enemies_test() {
-        // Early rooms: always 1
         for _ in 0..20 {
             let enemies = spawn_enemies(0);
             assert_eq!(enemies.len(), 1);
             assert_eq!(enemies[0].index, 0);
         }
 
-        // Boss rooms: always 1
         for _ in 0..20 {
             let enemies = spawn_enemies(6);
             assert_eq!(enemies.len(), 1);
@@ -3007,7 +2965,6 @@ mod tests {
 
     #[test]
     fn room_zero_is_combat() {
-        // Room 0 should always be Combat
         for _ in 0..20 {
             assert_eq!(generate_room(0).room_type, RoomType::Combat);
         }
@@ -3117,7 +3074,6 @@ mod tests {
             "bandage sell price should be positive"
         );
 
-        // Unknown item should return None
         let unknown_price = sell_price_for_item("nonexistent");
         assert!(
             unknown_price.is_none(),
@@ -3135,7 +3091,6 @@ mod tests {
             "rusty_sword sell price should be positive"
         );
 
-        // Unknown gear should return None
         let unknown_price = sell_price_for_gear("nonexistent");
         assert!(
             unknown_price.is_none(),
@@ -3204,7 +3159,6 @@ mod tests {
         let (kind, _, _) = outcome.effect_gain.unwrap();
         assert_eq!(kind, EffectKind::Shielded);
 
-        // Unknown event falls through to default
         let outcome = resolve_story_choice("completely unknown prompt", 0, &ClassType::Warrior);
         assert_eq!(outcome.hp_change, 0);
         assert_eq!(outcome.gold_change, 0);
@@ -3214,7 +3168,6 @@ mod tests {
     #[test]
     fn test_merchant_stock_prices_positive() {
         let stock = generate_merchant_stock(3);
-        // All prices must be positive
         for offer in &stock {
             assert!(
                 offer.price > 0,
@@ -3252,7 +3205,6 @@ mod tests {
 
     #[test]
     fn test_spawn_enemies_scaling() {
-        // Collect level ranges from multiple spawns
         let mut min_level_room0 = u8::MAX;
         let mut max_level_room0 = 0u8;
         let mut min_level_room3 = u8::MAX;
@@ -3297,8 +3249,6 @@ mod tests {
         );
     }
 
-    // ── Map generation tests ─────────────────────────────────────
-
     #[test]
     fn origin_hub_varies_by_seed_but_is_stable_per_session() {
         let mut names = std::collections::HashSet::new();
@@ -3338,7 +3288,6 @@ mod tests {
         assert!(origin_tile.cleared);
         assert_eq!(origin_tile.exits.len(), 4);
 
-        // All 4 neighbors must be revealed
         for &dir in Direction::all() {
             let neighbor = origin.neighbor(dir);
             assert!(
@@ -3433,8 +3382,6 @@ mod tests {
             );
         }
     }
-
-    // ── New gear item validation tests ─────────────────────────────
 
     #[test]
     fn new_gear_items_all_exist() {
@@ -3547,8 +3494,6 @@ mod tests {
         assert!(legendary >= 3, "should have at least 3 Legendary gear");
     }
 
-    // ── is_rare_or_above tests ──────────────────────────────────────
-
     #[test]
     fn is_rare_or_above_common_items() {
         assert!(!is_rare_or_above("potion"), "potion is Common");
@@ -3584,8 +3529,6 @@ mod tests {
     fn is_rare_or_above_unknown_id() {
         assert!(!is_rare_or_above("nonexistent_item"));
     }
-
-    // ── Flavor text tests ───────────────────────────────────────────
 
     #[test]
     fn flavor_attack_contains_name_and_damage() {

@@ -237,19 +237,14 @@ mod tests {
     #[test]
     fn refuses_what_it_does_not_understand() {
         for stem in [
-            // Not a farmer base sheet.
             "fchr_14head_hat_00a",
-            // Digits and slot disagree.
             "fbas_13head_hat_00a",
-            // No such slot.
             "fbas_14wing_hat_00a",
             // Layer past the end of the stack.
             "fbas_16over_thing_00a",
-            // No such ramp letter.
             "fbas_14head_hat_00z",
             // An ID 5 that is not the one upstream documents.
             "fbas_14head_hat_00a_q",
-            // Truncated.
             "fbas_14head_hat",
             "fbas",
         ] {
