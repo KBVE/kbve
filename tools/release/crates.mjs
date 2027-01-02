@@ -1,26 +1,34 @@
 #!/usr/bin/env node
 import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const isPrivate = (pkg) => pkg.publish?.length === 0;
-const needs = (pkg) => pkg.dependencies.filter((d) => d.path && d.kind !== 'dev').map((d) => d.name);
+export const parseList = (text) => text.split('\n').map((l) => l.trim()).filter(Boolean);
 
-export function plan(packages) {
+const workspaceDeps = (pkg) => [...new Set(pkg.dependencies.filter((d) => d.path && d.kind !== 'dev').map((d) => d.name))];
+
+export function problems(list, packages) {
     const byName = new Map(packages.map((p) => [p.name, p]));
-    const held = new Map();
-    const open = packages.filter((p) => !isPrivate(p));
-    for (let grew = true; grew; ) {
-        grew = false;
-        for (const pkg of open) {
-            if (held.has(pkg.name)) continue;
-            const blocker = needs(pkg).find((n) => held.has(n) || !byName.has(n) || isPrivate(byName.get(n)));
-            if (!blocker) continue;
-            held.set(pkg.name, blocker);
-            grew = true;
-        }
-    }
-    return { ready: open.filter((p) => !held.has(p.name)), held };
+    return list.flatMap((name, i) => {
+        const pkg = byName.get(name);
+        if (!pkg) return [`${name} is not in the workspace`];
+        if (pkg.publish?.length === 0) return [`${name} says publish = false`];
+        return workspaceDeps(pkg)
+            .filter((d) => !list.slice(0, i).includes(d))
+            .map((d) => `${name} needs ${d}, which has to come before it in the list`);
+    });
+}
+
+export function statuses(list, packages, out) {
+    const byName = new Map(packages.map((p) => [p.name, p]));
+    const isOut = (name) => out.get(name).includes(byName.get(name).version);
+    return list.map((name) => {
+        const pkg = byName.get(name);
+        const waits = workspaceDeps(pkg).filter((d) => !isOut(d));
+        const state = isOut(name) ? 'out' : waits.length ? 'waiting' : 'ready';
+        return { name, version: pkg.version, last: out.get(name).at(-1), state, waits };
+    });
 }
 
 export function indexPath(name) {
@@ -42,26 +50,30 @@ async function published(name) {
 }
 
 async function main(args) {
-    const unknown = args.find((a) => !['--verify', '--publish'].includes(a));
-    if (unknown) throw new Error(`unknown argument ${unknown}; use --verify or --publish`);
+    const [mode, name, ...rest] = args;
+    if (args.length && (!['--verify', '--publish'].includes(mode) || !name || rest.length)) {
+        throw new Error('usage: crates.mjs [--verify CRATE | --publish CRATE]');
+    }
+    const list = parseList(readFileSync(new URL('crates.txt', import.meta.url), 'utf8'));
+    if (name && !list.includes(name)) throw new Error(`${name} is not in tools/release/crates.txt`);
     const metadata = execFileSync('cargo', ['metadata', '--format-version', '1', '--no-deps', '--locked'], {
         encoding: 'utf8',
         maxBuffer: 256 * 1024 * 1024,
     });
-    const { ready, held } = plan(JSON.parse(metadata).packages);
-    const out = await Promise.all(ready.map((p) => published(p.name)));
-    const fresh = ready.filter((p, i) => !out[i].includes(p.version));
-
-    for (const [name, blocker] of held) console.log(`held back  ${name}: needs ${blocker}, which is not published`);
-    ready.forEach((p, i) => {
-        if (!fresh.includes(p)) console.log(`out        ${p.name} ${p.version}`);
-        else console.log(`to publish ${p.name} ${p.version} (${out[i].at(-1) ? `last ${out[i].at(-1)}` : 'first release'})`);
-    });
-    if (!fresh.length) return console.log('nothing to publish');
-    if (!args.length) return;
-
-    const command = args.includes('--publish') ? ['publish', '--no-verify'] : ['publish', '--dry-run'];
-    const { status } = spawnSync('cargo', [...command, '--locked', ...fresh.flatMap((p) => ['-p', p.name])], { stdio: 'inherit' });
+    const { packages } = JSON.parse(metadata);
+    const wrong = problems(list, packages);
+    if (wrong.length) throw new Error(wrong.join('\n'));
+    const out = new Map(await Promise.all(list.map(async (n) => [n, await published(n)])));
+    const rows = statuses(list, packages, out);
+    for (const r of rows) {
+        const why = r.state === 'waiting' ? `, for ${r.waits.join(' and ')}` : '';
+        console.log(`${r.state.padEnd(8)} ${r.name} ${r.version} (on crates.io: ${r.last ?? 'never'}${why})`);
+    }
+    if (!name) return;
+    const row = rows.find((r) => r.name === name);
+    if (row.state !== 'ready') throw new Error(`${name} ${row.version} is ${row.state}, so it cannot be published now`);
+    const command = mode === '--publish' ? ['publish', '--no-verify'] : ['publish', '--dry-run'];
+    const { status } = spawnSync('cargo', [...command, '--locked', '-p', name], { stdio: 'inherit' });
     process.exitCode = status ?? 1;
 }
 
