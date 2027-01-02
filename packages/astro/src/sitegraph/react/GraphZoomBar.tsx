@@ -8,10 +8,6 @@ interface GraphZoomBarProps {
 	onSliderChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-/**
- * Bottom zoom bar: reset-to-100% button + zoom slider. Subscribes to zoom
- * itself so a gesture re-renders only this bar — never the node/link tree.
- */
 export const GraphZoomBar = memo(function GraphZoomBar({
 	zoomRef,
 	subscribeZoom,

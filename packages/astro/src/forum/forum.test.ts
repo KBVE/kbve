@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { plain, shorten, threadPost } from './index';
 
-// What services/forum/src/publish.rs refuses in a thread's text.
 const REFUSED = ['![', ']:', '][', '](', '<', '\\', '://'];
 
 test('nothing the forum refuses is left in the words', () => {

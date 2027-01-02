@@ -77,7 +77,6 @@ export type {
 
 export { DiscordIcon, GitHubIcon, GoogleIcon, TwitchIcon, PROVIDER_ICONS } from './icons';
 
-// State stores (pass-through from @kbve/droid)
 export {
 	$auth,
 	setAuth,
@@ -99,7 +98,6 @@ export {
 } from '@kbve/droid';
 export type { AuthTone, AuthState } from '@kbve/droid';
 
-// Types (pass-through from @kbve/droid)
 export type {
 	ToastPayload,
 	ToastSeverity,
@@ -119,11 +117,9 @@ export {
 export { CanvasOverlay } from './react/CanvasOverlay';
 export type { CanvasOverlayProps } from './react/CanvasOverlay';
 
-// Overlay manager (pass-through from @kbve/droid)
 export { OverlayManager } from '@kbve/droid';
 export type { RenderPath } from '@kbve/droid';
 
-// Gateway (pass-through from @kbve/droid)
 export { SupabaseGateway } from '@kbve/droid';
 
 export { cn } from './utils/cn';
@@ -160,11 +156,9 @@ export {
 	SiteGraphLoader,
 } from './sitegraph';
 
-// Agents dashboard (logic via @kbve/droid, render here)
 export * from './agents';
 export * from './dashboard';
 
-// Agents core pass-through from @kbve/droid
 export { createAgents } from '@kbve/droid';
 export type {
 	AgentsApi,

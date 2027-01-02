@@ -4,7 +4,6 @@ export type Child = Node | string | number | null | undefined | false;
 
 type Props = Record<string, unknown> | null | undefined;
 
-/** One element, its props and children; no diffing, no component model. */
 export function h<K extends keyof HTMLElementTagNameMap>(
 	tag: K,
 	props?: Props,
@@ -41,12 +40,6 @@ export function append(node: Node, children: Child[]): void {
 	}
 }
 
-/**
- * Brings `parent`'s children in line with `items`, keyed by `data-key`. A
- * surviving node is reused and moved only when out of place, so a list that
- * gains one row costs one insertion rather than a rebuild. `create` builds a
- * row's structure; `update` paints it, for new and surviving rows alike.
- */
 export function keyed<T>(
 	parent: Element,
 	items: readonly T[],
@@ -76,10 +69,6 @@ export function keyed<T>(
 	for (const stale of existing.values()) stale.remove();
 }
 
-/**
- * Runs `render` now and again whenever any store changes, at most once per
- * frame: a burst of IRC lines that touches three stores paints once.
- */
 export function watch(
 	stores: readonly ReadableAtom<unknown>[],
 	render: () => void,
@@ -106,7 +95,6 @@ export function text(node: Node, value: string): void {
 	if (node.textContent !== value) node.textContent = value;
 }
 
-/** A nick's avatar: the image when one is known, else its coloured initial. */
 export function paintAvatar(
 	node: HTMLElement,
 	nick: string,

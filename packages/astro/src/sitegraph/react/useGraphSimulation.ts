@@ -17,13 +17,6 @@ import {
 	curvedEdgePath,
 } from './graph-core';
 
-/**
- * Runs the d3-force layout for the current neighborhood and writes node/link
- * positions straight to the DOM on each tick (cached element lists, no React
- * re-render). The simulation only ticks while the tab is visible AND the graph
- * is on screen; it is hard-stopped on SPA swap / page hide so no rAF loop
- * survives an unmount. Returns the live simulation ref for node dragging.
- */
 export function useGraphSimulation(
 	svgRef: RefObject<SVGSVGElement | null>,
 	containerRef: RefObject<HTMLDivElement | null>,
@@ -41,8 +34,6 @@ export function useGraphSimulation(
 
 		const svg = svgRef.current;
 
-		// Group nodes by tag for cluster forces — pulls same-tag nodes toward
-		// the same anchor so users can spot domain clusters at a glance.
 		const tagAnchors = new Map<string, { x: number; y: number }>();
 		const distinctTags = [
 			...new Set(nodes.map((n) => n.tag).filter((t): t is string => !!t)),
@@ -91,10 +82,6 @@ export function useGraphSimulation(
 
 		simulationRef.current = simulation;
 
-		// Cache the element lists once. React rendered the nodes/links before
-		// this effect runs, and the effect re-runs whenever nodes/links change,
-		// so a per-tick querySelectorAll (hundreds of nodes × 60fps on a phone)
-		// is pure waste. Snapshot here, index into it on tick.
 		const linkEls = svg.querySelectorAll<SVGPathElement>('.sg-link');
 		const nodeEls = svg.querySelectorAll<SVGGElement>('.sg-node');
 
@@ -119,9 +106,6 @@ export function useGraphSimulation(
 			}
 		});
 
-		// Battery/CPU: only let the layout tick when the tab is visible AND the
-		// graph is actually on screen. The sidebar graph is frequently scrolled
-		// out of view or backgrounded on mobile — no reason to keep simulating.
 		let docVisible =
 			typeof document === 'undefined' ? true : !document.hidden;
 		let inView = true;
@@ -148,9 +132,6 @@ export function useGraphSimulation(
 			io.observe(container);
 		}
 
-		// Belt-and-suspenders: if a future Astro/React change ever fails to fire
-		// the island's unmount (which runs this cleanup), still halt the
-		// simulation on SPA swap / page hide so a stale rAF loop can't survive.
 		const killOnSwap = () => simulation.stop();
 		document.addEventListener('astro:before-swap', killOnSwap, {
 			once: true,

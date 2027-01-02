@@ -15,7 +15,6 @@ export type PopoverPlacement = 'top' | 'bottom' | 'left' | 'right';
 export interface PopoverProps {
 	open: boolean;
 	onClose?: () => void;
-	/** Element the popover anchors to. */
 	anchorRef: RefObject<HTMLElement | null>;
 	placement?: PopoverPlacement;
 	offset?: number;
@@ -23,12 +22,6 @@ export interface PopoverProps {
 	className?: string;
 }
 
-/**
- * Interactive anchored popover: positions next to an element, clamps to the
- * viewport, and dismisses on outside-click or Escape. Starlight-safe
- * (`.not-content`), portal rendered. Unlike the tooltip this is for
- * click-driven content (menus, pickers), not hover hints.
- */
 export function Popover({
 	open,
 	onClose,

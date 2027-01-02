@@ -1,11 +1,3 @@
-/**
- * llms.txt and llms-full.txt (https://llmstxt.org/) for every KBVE site.
- *
- * Pure renderers: each site gathers its own docs collection and spec at build
- * time and hands plain data in, so kbve.com and herbmail.com share one format
- * and nothing here depends on `astro:content`.
- */
-
 export interface LlmsLink {
 	title: string;
 	url: string;
@@ -15,7 +7,6 @@ export interface LlmsLink {
 export interface LlmsSection {
 	heading: string;
 	links: LlmsLink[];
-	/** Entries past `limit` collapse into one line pointing here. */
 	limit?: number;
 	moreUrl?: string;
 }
@@ -117,7 +108,6 @@ export function renderLlmsFull(doc: LlmsFull): string {
 	return header.join('\n') + blocks.join('');
 }
 
-/** One docs page as plain Markdown, for agents that fetch `<page>.md`. */
 export function renderMarkdownPage(page: { title: string; description?: string; url: string; body: string }): string {
 	const head = [`# ${page.title}`, ''];
 	if (page.description) head.push(`> ${page.description}`, '');
@@ -147,10 +137,6 @@ interface OpenApiOperation {
 	tags?: string[];
 }
 
-/**
- * Paths × methods of an OpenAPI spec, grouped by first tag. `order` puts
- * known tags first; the rest follow alphabetically.
- */
 export function openApiGroups(
 	spec: { paths?: Record<string, unknown> },
 	opts: { order?: string[]; titles?: Record<string, string> } = {},

@@ -33,7 +33,6 @@ export interface SeoSiteConfig {
 	description?: string;
 	alternateName?: string | string[];
 	legalName?: string;
-	/** WebSite-level alternate names — the strongest Google site-name signal. */
 	siteAlternateName?: string | string[];
 	foundingDate?: string;
 	email?: string;
@@ -57,12 +56,7 @@ export interface PageInput {
 	faq?: FaqEntry[];
 	software?: Omit<SoftwareSourceCodeInput, 'url'>;
 	extra?: SchemaNode[];
-	/**
-	 * An article's frontmatter. When given, the page is that article: its
-	 * kind, bylines, image, dates, sources and FAQ fill whatever above is unset.
-	 */
 	article?: Article;
-	/** The article's section, as the site names it (a topic, Opinion, Satire). */
 	section?: string;
 }
 
@@ -161,7 +155,6 @@ export const createSeo = (config: SeoSiteConfig): Seo => {
 					datePublished: a.published.toISOString(),
 					dateModified: (a.updated ?? a.published).toISOString(),
 					keywords: i.keywords ?? a.topics,
-					// A byline in the site's own name is the organisation, not a person.
 					authors: a.authors?.map((b) =>
 						b.name === config.name
 							? ref(orgNode)

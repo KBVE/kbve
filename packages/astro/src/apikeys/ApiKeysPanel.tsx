@@ -9,11 +9,6 @@ import {
 } from './client';
 import { describeRpcError } from '../rpcErrors';
 
-/**
- * Create, list and revoke KBVE API keys. Unstyled on purpose: class names
- * are `kbve-keys__*` and each site styles them in its own voice. Renders
- * nothing until the database has keys, so a site can ship it first.
- */
 export function ApiKeysPanel({
 	client,
 	scopes = API_KEY_SCOPES.filter((s) => !s.staff).map((s) => s.scope),
@@ -22,13 +17,9 @@ export function ApiKeysPanel({
 	className,
 }: {
 	client: ApiKeysClient;
-	/** Which scopes this site offers. */
 	scopes?: ApiKeyScope[];
 	defaultScopes?: ApiKeyScope[];
-	/** Shown above the panel, and only when keys exist, so a site's card
-	 * title never sits over nothing. */
 	header?: ReactNode;
-	/** Extra classes on the root, e.g. to make the panel a site's card. */
 	className?: string;
 }) {
 	const [keys, setKeys] = useState<ApiKey[] | null>(null);

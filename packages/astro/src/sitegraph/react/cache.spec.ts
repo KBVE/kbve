@@ -89,8 +89,6 @@ describe('fetchSiteGraph', () => {
 	it('falls back to direct fetch when the worker rejects', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		onTestFinished(() => warn.mockRestore());
-		// Wire a "worker" port that responds with an error to every request,
-		// the same shape the real SharedWorker posts on its error path.
 		const port = {
 			postMessage: vi.fn(function (
 				this: void,
@@ -116,7 +114,6 @@ describe('fetchSiteGraph', () => {
 		>;
 		const result = await fetchSiteGraph();
 		expect(result).toEqual(sample);
-		// Fallback path called the global fetch exactly once.
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 		expect(warn).toHaveBeenCalledExactlyOnceWith(
 			'[sitegraph] worker fetch failed, falling back to direct fetch:',

@@ -33,8 +33,6 @@ export function mountBanner(root: HTMLElement, wsUrl: string): void {
 				btn.disabled = false;
 				return;
 			}
-			// Only after a connection was lost: the first connect is shown by the
-			// composer's placeholder, not a bar that would push the room up.
 			const visible =
 				$authState.get() === 'auth' && status !== 'connected' && !!info;
 			show(banner, visible);
@@ -59,9 +57,6 @@ export function mountBanner(root: HTMLElement, wsUrl: string): void {
 		},
 	);
 
-	// Coming back to the tab is the signal the reader is no longer idle. The
-	// worker does not retry an idle close itself: it cannot tell whether
-	// anyone is still watching.
 	const onVisible = () => {
 		if (document.visibilityState !== 'visible') return;
 		const gaveUp =

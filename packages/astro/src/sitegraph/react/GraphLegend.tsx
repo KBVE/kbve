@@ -10,7 +10,6 @@ interface GraphLegendProps {
 	edgeLabels?: Record<string, string>;
 }
 
-/** Cluster legend: tag swatches + relationship line styles below the SVG. */
 export const GraphLegend = memo(function GraphLegend({
 	distinctTags,
 	distinctRelationships,

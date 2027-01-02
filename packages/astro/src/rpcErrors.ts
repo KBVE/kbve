@@ -1,8 +1,3 @@
-/**
- * Words for a PostgREST / Postgres error from a KBVE account RPC, so a panel
- * says what went wrong and what to do rather than "Could not …". The code is
- * kept in brackets so a report can quote it.
- */
 export function describeRpcError(err: unknown, action: string): string {
 	const e = (err ?? {}) as { code?: string; message?: string };
 	const code = e.code ?? '';

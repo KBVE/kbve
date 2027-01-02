@@ -6,21 +6,10 @@ const HL_STROKE = 'var(--sl-color-accent-high)';
 const HL_TEXT = 'var(--sl-color-white)';
 
 export interface HoverPaint {
-	/** Live hovered node id — never state, so hovering re-renders nothing. */
 	hoveredIdRef: RefObject<string | null>;
-	/** Paint base + hover overlay onto the cached SVG els. null clears hover. */
 	applyHover: (hoverId: string | null) => void;
 }
 
-/**
- * Hover-dim without React re-renders. The render writes each node/link's BASE
- * visual into `data-*` attributes; this painter overlays the hover highlight
- * (neighbor emphasis, dimming, label reveal) by mutating those elements
- * directly on mouse-enter/leave — the analog of the imperative pan transform.
- *
- * A `useLayoutEffect` re-applies the current hover after every React render so
- * a base repaint (search/zoom/data change) can't drop the overlay.
- */
 export function useHoverPaint(
 	svgRef: RefObject<SVGSVGElement | null>,
 	adjacency: Map<string, Set<string>>,
@@ -33,9 +22,6 @@ export function useHoverPaint(
 			const svg = svgRef.current;
 			if (!svg) return;
 
-			// Zoom drives label decluttering imperatively (the render no longer
-			// depends on zoom), so reveal every label once zoomed past the
-			// threshold even when it isn't part of the static label-base set.
 			const zoomReveal = (zoomRef.current ?? 1) >= ZOOM_LABEL_THRESHOLD;
 
 			let set: Set<string> | null = null;
@@ -99,7 +85,6 @@ export function useHoverPaint(
 		[svgRef, adjacency, zoomRef],
 	);
 
-	// Re-apply hover after every render so a base repaint can't drop the overlay.
 	useLayoutEffect(() => {
 		applyHover(hoveredIdRef.current);
 	});

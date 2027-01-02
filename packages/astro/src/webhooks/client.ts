@@ -1,9 +1,3 @@
-/**
- * KBVE webhooks, managed through the events schema's session functions
- * (docs/plans/kbve-webhooks). Like the API keys client, a site calls them
- * through the droid SupabaseGateway it already runs.
- */
-
 export type WebhookEvent =
 	| 'mail.message.received'
 	| 'mail.message.sent'
@@ -23,14 +17,11 @@ export interface Webhook {
 	types: (WebhookEvent | '*')[];
 	active: boolean;
 	failures: number;
-	/** Null when the last attempt got no HTTP response, as well as before the first. */
 	last_status: number | null;
-	/** When an attempt last finished; null until one has. */
 	last_at: string | null;
 	created_at: string;
 }
 
-/** One event sent, or due to be sent, to an endpoint. `ping` is a test event. */
 export interface WebhookDelivery {
 	id: string;
 	event_id: string;
@@ -42,7 +33,6 @@ export interface WebhookDelivery {
 	response_status: number | null;
 }
 
-/** Returned once, at creation: the only time the signing secret is visible. */
 export interface NewWebhook extends Webhook {
 	secret: string;
 }
@@ -56,7 +46,6 @@ export class WebhooksUnavailable extends Error {
 	}
 }
 
-/** Nothing to manage: no events schema yet (PGRST202), or no session (28000). */
 function missing(err: unknown): boolean {
 	const e = err as { code?: string; message?: string } | null;
 	return e?.code === 'PGRST202' || e?.code === '28000' || /could not find the function/i.test(e?.message ?? '');

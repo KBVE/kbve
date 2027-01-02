@@ -1,7 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { isOutage, readConfirmSite, type ConfirmSite } from './confirmLink';
 
-/** Ours carries an unspent hash; GoTrue's default mail, already spent, a session. */
 export type ResetLink =
 	| { tokenHash: string }
 	| { accessToken: string; refreshToken: string };
@@ -32,11 +31,6 @@ type ResetAuth = Pick<
 	'verifyOtp' | 'setSession' | 'updateUser' | 'signOut'
 >;
 
-/**
- * Spends the link and sets the password in one go. Give it a client of its own
- * that persists nothing, so the session already in the browser is not replaced.
- * A refused password keeps the opened link, which cannot be opened again.
- */
 export function createReset(auth: ResetAuth, link: ResetLink) {
 	let opened = false;
 	return async (password: string): Promise<ResetResult> => {
@@ -60,7 +54,6 @@ export function createReset(auth: ResetAuth, link: ResetLink) {
 			if (error.code === 'same_password') return 'same';
 			return isOutage(error) ? 'offline' : 'failed';
 		}
-		// GoTrue ended the other sessions with the password change; this ends ours.
 		await auth.signOut({ scope: 'global' }).catch(() => {});
 		return 'done';
 	};

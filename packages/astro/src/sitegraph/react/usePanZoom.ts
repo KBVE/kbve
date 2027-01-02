@@ -8,31 +8,16 @@ import {
 import { MIN_ZOOM, MAX_ZOOM, ZOOM_SENSITIVITY } from './graph-core';
 
 export interface PanZoom {
-	/** Attach to the `<g>` wrapping all nodes/links. */
 	groupRef: RefObject<SVGGElement | null>;
-	/** Live pan/zoom (imperative source of truth, no re-render on change). */
 	zoomRef: RefObject<number>;
 	panXRef: RefObject<number>;
 	panYRef: RefObject<number>;
-	/** True while a pointer is over the SVG — gates keyboard shortcuts. */
 	isPointerOverSvg: RefObject<boolean>;
-	/**
-	 * Subscribe to committed-zoom changes (rAF-throttled during gestures). Lets
-	 * the slider + imperative label-reveal follow zoom WITHOUT re-rendering the
-	 * node/link tree. Returns an unsubscribe fn.
-	 */
 	subscribeZoom: (cb: (zoom: number) => void) => () => void;
 	handleSliderChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 	handleResetZoom: () => void;
 }
 
-/**
- * Pan + pinch/wheel zoom for the SiteGraph SVG, driven entirely through refs
- * and a single imperative transform writer — high-frequency gestures never
- * re-render the node/link tree. Zoom is never committed to React state: it
- * lives in `zoomRef` and is broadcast through `subscribeZoom` (rAF-throttled),
- * so only the tiny zoom bar + imperative label-reveal react to it.
- */
 export function usePanZoom(
 	svgRef: RefObject<SVGSVGElement | null>,
 	width: number,
@@ -59,7 +44,6 @@ export function usePanZoom(
 		};
 	}, []);
 
-	// Active background pointers, keyed by pointerId. 1 → pan, 2 → pinch-zoom.
 	const bgPointers = useRef(new Map<number, { x: number; y: number }>());
 	const panStart = useRef<{
 		startX: number;
@@ -81,7 +65,6 @@ export function usePanZoom(
 		);
 	}, [width, height]);
 
-	// Re-apply after any React render so reconciliation can't reset it.
 	useLayoutEffect(() => {
 		writeTransform();
 	});
@@ -102,7 +85,6 @@ export function usePanZoom(
 		[],
 	);
 
-	// Wheel zoom (anchored at the cursor) + pointer-over tracking.
 	useEffect(() => {
 		const svg = svgRef.current;
 		if (!svg) return;
@@ -148,9 +130,6 @@ export function usePanZoom(
 		};
 	}, [svgRef, ready, writeTransform, commitZoom]);
 
-	// Unified Pointer Events for background pan + pinch-zoom. One code path for
-	// mouse, touch, and pen. 1 active pointer pans, 2 pinch-zoom. Pointers that
-	// start inside a node are claimed by the node drag (it stops propagation).
 	useEffect(() => {
 		const svg = svgRef.current;
 		if (!svg) return;
@@ -176,7 +155,6 @@ export function usePanZoom(
 			try {
 				svg.setPointerCapture(e.pointerId);
 			} catch {
-				// Safari can throw if the element is detaching; ignore.
 			}
 			bgPointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 			if (bgPointers.current.size === 1) {
@@ -218,7 +196,6 @@ export function usePanZoom(
 			try {
 				svg.releasePointerCapture(e.pointerId);
 			} catch {
-				// Capture may already be gone; ignore.
 			}
 			if (bgPointers.current.size < 2) pinchStart.current = null;
 			if (bgPointers.current.size === 1) {

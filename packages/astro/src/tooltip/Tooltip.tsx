@@ -41,7 +41,6 @@ export function Tooltip({
 	const timer = useRef(0);
 	const [id, setId] = useState<string | null>(null);
 	const active = useStore($activeTooltip);
-	// Another tip took the page's one element; this portal must leave it.
 	const shown = id !== null && active === id;
 
 	const open = () => {
@@ -58,8 +57,6 @@ export function Tooltip({
 		setId(null);
 	};
 
-	// The portal fills the body after showTip measured an empty tip, and
-	// content can change while open ("Copied!").
 	useEffect(() => {
 		if (shown && trigger.current) positionTip(trigger.current, side);
 	}, [shown, content, side]);
@@ -90,18 +87,14 @@ export function Tooltip({
 }
 
 export interface TipCardsProps {
-	/** The links or cells that open a card. */
 	selector: string;
-	/** A container to listen on; the document when absent or not on the page. */
 	root?: string;
-	/** Styles the tip shell for these cards. */
 	className?: string;
 	side?: Side;
 	follow?: BindOptions['follow'];
 	children: (target: HTMLElement) => ReactNode;
 }
 
-/** Rich hover cards for every `selector` match, drawn in the page's one tip. */
 export function TipCards({
 	selector,
 	root,
@@ -122,7 +115,6 @@ export function TipCards({
 		);
 	}, [selector, root, className, side, follow]);
 
-	// Cards fill in after they open (a manifest fetch); keep them on screen.
 	useEffect(() => {
 		if (target) repositionTip();
 	});
@@ -130,11 +122,6 @@ export function TipCards({
 	return target ? createPortal(children(target), tipBody()) : null;
 }
 
-/**
- * Holds the page's tip at `at` while it is set, for readouts a component
- * drives itself (a chart's hovered point). Returns the element to portal
- * the content into, or null while the tip is elsewhere or closed.
- */
 export function useTipAt(
 	at: Target | null,
 	side: Side = 'right',

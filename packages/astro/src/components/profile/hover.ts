@@ -1,11 +1,6 @@
 import { renderProfileCard, type ProfileCardOptions } from "./card";
 import { loadProfile } from "./data";
 
-/**
- * The username in a profile href, relative (`/@name`) or absolute
- * (`https://kbve.com/@name/tab?x`); null for any other link or a name outside
- * `[A-Za-z0-9_-]`.
- */
 export function parseUsernameFromHref(
   href: string | null | undefined,
 ): string | null {
@@ -20,19 +15,12 @@ export function parseUsernameFromHref(
 
 export interface ProfileHoverOptions extends ProfileCardOptions {
   nodeId?: string;
-  /** Hover intent before showing (ms). */
   openDelay?: number;
-  /** Grace before hiding (ms). */
   closeDelay?: number;
 }
 
 const DEFAULT_NODE_ID = "kbve-profile-hover";
 
-/**
- * The compact profile card beside any `/@name` link on the page, on hover or
- * focus. One node serves every link through delegated listeners; a link with
- * `data-no-profile-hover` is left alone. Idempotent per document.
- */
 export function initProfileHover(opts: ProfileHoverOptions = {}): void {
   if (typeof document === "undefined") return;
 

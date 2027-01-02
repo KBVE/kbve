@@ -7,13 +7,10 @@ export type DrawerSide = 'left' | 'right' | 'top' | 'bottom';
 export interface DrawerProps {
 	open: boolean;
 	onClose?: () => void;
-	/** Edge the drawer slides in from. Defaults to `right`. */
 	side?: DrawerSide;
-	/** Width (left/right) or height (top/bottom) of the panel. */
 	size?: number | string;
 	title?: ReactNode;
 	children?: ReactNode;
-	/** Dim + blur behind the panel. Defaults to true. */
 	backdrop?: boolean;
 	closeOnBackdrop?: boolean;
 	closeOnEsc?: boolean;
@@ -35,11 +32,6 @@ function hiddenTransform(side: DrawerSide): string {
 	}
 }
 
-/**
- * Edge-anchored sliding panel. Starlight-safe (`.not-content` baked in), portal
- * rendered, with backdrop + Escape dismissal. Sits in the modal z-band so it
- * covers floating panels.
- */
 export function Drawer({
 	open,
 	onClose,

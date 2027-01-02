@@ -13,7 +13,6 @@ function frontmatter(file) {
 	}
 }
 
-/** The lines nested under a top-level `key:`, dedented to their own top level. */
 function nested(yaml, key) {
 	const lines = yaml.split(/\r?\n/);
 	const at = lines.findIndex((line) => new RegExp(`^${key}:\\s*$`).test(line));
@@ -27,7 +26,6 @@ function nested(yaml, key) {
 		.join('\n');
 }
 
-/** What a page says of its own indexing, directly or in an article's `seo:`. */
 function declared(file) {
 	const yaml = frontmatter(file);
 	const seo = nested(nested(yaml, 'article'), 'seo');
@@ -38,19 +36,6 @@ function declared(file) {
 	};
 }
 
-/**
- * Build a `filter` hook for @astrojs/sitemap that drops URLs whose page
- * declares a different canonical, or `noindex: true`.
- *
- * A page that points `rel=canonical` at another URL has already said it is not
- * the version to index; listing it in the sitemap asks for the opposite and
- * spends crawl budget re-discovering a duplicate. Pages stay reachable through
- * ordinary links either way — this only changes what is advertised.
- *
- * Only same-origin canonicals that resolve to a known route are treated as
- * self-referencing; anything unparseable leaves the URL in the sitemap, since
- * dropping a page is the more damaging way to be wrong.
- */
 export function createCanonicalFilter(options = {}) {
 	const {
 		appDir,

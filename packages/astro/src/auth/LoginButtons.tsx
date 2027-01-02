@@ -5,19 +5,6 @@ import { ALL_PROVIDERS, PROVIDERS, type OAuthProvider } from './providers';
 import { onReturn } from './onReturn';
 import { PROVIDER_ICONS } from '../icons';
 
-/**
- * The OAuth sign-in buttons, once.
- *
- * astro-chuckrpg, astro-rareicon and a third site each forked this
- * component from the same commit and then diverged only in a class prefix, so
- * enabling Twitch on the auth server reached the sites that share code
- * (astro-memes, irc-web) and missed all three forks.
- *
- * Styling stays with the site: `classPrefix` builds the BEM-ish names the
- * forks already had, and `classes` replaces them outright for a site that
- * styles with utilities instead.
- */
-
 export type LoginButtonClasses = {
 	container?: string;
 	button?: string;
@@ -26,19 +13,10 @@ export type LoginButtonClasses = {
 };
 
 export type LoginButtonsProps = {
-	/** The site's bridge; the component never constructs one. */
 	bridge: Pick<AuthBridge, 'signInWithOAuth'>;
-	/** Which providers to offer, in order. */
 	providers?: OAuthProvider[];
-	/** Builds `<prefix>-auth-btn` and friends. */
 	classPrefix?: string;
-	/** Wins over `classPrefix` where set. */
 	classes?: LoginButtonClasses;
-	/**
-	 * Replaces the icon entirely. A site can swap it for a spinner
-	 * while the redirect is in flight, which is behaviour a class name cannot
-	 * express.
-	 */
 	renderIcon?: (provider: OAuthProvider, isPending: boolean) => ReactNode;
 	label?: (provider: OAuthProvider) => string;
 	pendingLabel?: (provider: OAuthProvider) => string;
@@ -74,7 +52,6 @@ export function LoginButtons({
 			setPending(provider);
 			await bridge.signInWithOAuth(provider);
 		} catch (error) {
-			// The redirect never happened, so the button has to come back.
 			setPending(null);
 			if (onError) onError(provider, error);
 			else console.error(`${provider} sign-in error:`, error);

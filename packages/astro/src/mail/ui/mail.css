@@ -1,13 +1,5 @@
 @import './tokens.css';
 
-/* The inbox every KBVE site renders. Every value comes from the token contract
-   in tokens.css: a site restyles it by setting those, never by editing this. */
-/* Hallmark · shape: app screen · genre: editorial · theme: Ink (as landing.css) · redesign: full · scope: app
- * screen: the thread ledger beside the open conversation, the reply docked at its foot · states: loading, empty, error, full, failed send
- * signature: the ruled thread ledger, each row's state in an Ink tag (Replied, Failed) · modes: light+dark · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: S, a two-pane mail client is a familiar shape on purpose; the ledger rules and state tags carry Ink so it reads as herbmail and nothing else */
-/* Hallmark · dismissed 70 · "Sent to" prints only after sendMail resolves, a real POST to /mail/send */
-
 .main-pane:has(.hm-app) .content-panel { padding: 0; border: 0; }
 .main-pane:has(.hm-app) .sl-container { max-width: none; margin-inline: 0; }
 .main-pane:has(.hm-app) .content-panel:first-child {
@@ -45,7 +37,6 @@
 @media (max-width: 49.99rem) {
 	.hm-inbox:not([data-detail='none']) .hm-list { display: none; }
 	.hm-inbox[data-detail='none'] .hm-detail { display: none; }
-	/* A new mailbox has nothing to list, so the welcome takes the screen under the toolbar. */
 	.hm-inbox[data-detail='none'][data-list='empty'] .hm-shell { grid-template-rows: auto minmax(0, 1fr); }
 	.hm-inbox[data-detail='none'][data-list='empty'] .hm-detail { display: flex; }
 	.hm-inbox[data-list='empty'] .hm-list .hm-empty { display: none; }
@@ -292,7 +283,6 @@
 .hm-turn.is-out { padding-left: var(--space-md); box-shadow: inset 2px 0 0 var(--color-ink); }
 .hm-turn:last-child { border-bottom: 0; }
 .hm-turn-head {
-	/* A turn cut by the pane's top edge still says whose it is. */
 	position: sticky;
 	top: var(--hm-head-h, 0px);
 	z-index: 1;

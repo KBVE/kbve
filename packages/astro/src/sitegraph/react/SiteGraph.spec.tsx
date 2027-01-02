@@ -110,11 +110,9 @@ describe('SiteGraph', () => {
 				`.sg-link[data-source="${s}"][data-target="${t}"]`,
 			)!;
 
-		// Base state: every filtered-in node at full opacity.
 		expect(nodeOf('b').style.opacity).toBe('1');
 		expect(nodeOf('c').style.opacity).toBe('1');
 
-		// Hover b → set = {b, a}. c is non-adjacent → dims; b highlights.
 		fireEvent.mouseEnter(nodeOf('b'));
 		expect(nodeOf('a').style.opacity).toBe('1');
 		expect(nodeOf('c').style.opacity).toBe('0.18');
@@ -123,11 +121,9 @@ describe('SiteGraph', () => {
 				.querySelector('.sg-node-circle')!
 				.getAttribute('fill'),
 		).toBe('var(--sl-color-accent)');
-		// Edge a→b stays lit (both incident); a→c dims.
 		expect(linkOf('a', 'b').getAttribute('stroke-opacity')).toBe('0.4');
 		expect(linkOf('a', 'c').getAttribute('stroke-opacity')).toBe('0.08');
 
-		// Leave → base restored.
 		fireEvent.mouseLeave(nodeOf('b'));
 		expect(nodeOf('c').style.opacity).toBe('1');
 		expect(

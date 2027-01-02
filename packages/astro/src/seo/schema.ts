@@ -24,7 +24,6 @@ export interface OrgInput {
 	contactType?: string;
 	brand?: string;
 	sameAs?: string[];
-	/** Absolute URLs of the pages that set these out; news publishers are read by them. */
 	policies?: OrgPolicies;
 }
 
@@ -296,7 +295,6 @@ export const videoGame = (i: VideoGameInput): SchemaNode => ({
 
 export interface ArticleInput {
 	url: string;
-	/** NewsArticle, OpinionNewsArticle, SatiricalArticle, BlogPosting... Default Article. */
 	type?: string;
 	headline: string;
 	description?: string;
@@ -305,7 +303,6 @@ export interface ArticleInput {
 	dateModified?: string;
 	keywords?: string[];
 	author?: SchemaNode | string;
-	/** Written out in full rather than referenced: a byline has no node of its own. */
 	authors?: SchemaNode[];
 	publisher?: SchemaNode | string;
 	isPartOf?: SchemaNode | string;

@@ -1,15 +1,3 @@
-/**
- * Typed client for services/mail, the one mail API every surface shares.
- *
- * It takes a token getter rather than a session: each site builds its own
- * AuthBridge in its own lib/supa.ts, so there is no singleton here to import.
- *
- * Paths are relative on purpose. The gateway sends /mail to mail-service from
- * each site's own HTTPRoute, which keeps the browser same-origin -- the bearer
- * never crosses an origin and no CORS allowlist has to learn about a new site
- * before that site can read a mailbox.
- */
-
 import type {
 	Attachment,
 	InboxRow,
@@ -31,7 +19,6 @@ export type {
 	Thread,
 	ThreadRow,
 };
-/** @deprecated kbve.mail.v1 names: Mailbox, Message, Thread. */
 export type MailboxStats = Mailbox;
 export type MessageDetail = Message;
 export type ThreadDetail = Thread;
@@ -55,17 +42,11 @@ export class MailError extends Error {
 }
 
 export interface MailClientOptions {
-	/** Resolves the current access token, or null when signed out. */
 	getToken: () => Promise<string | null>;
-	/** Overridable for tests; the default is the same-origin gateway path. */
 	base?: string;
 	fetch?: typeof fetch;
 }
 
-/**
- * The public mail routes, in one list that every site's docs, llms.txt and
- * landing pages read, so a route described anywhere is described the same.
- */
 export const MAIL_ENDPOINTS = [
 	{ method: 'GET', path: '/mail/me', summary: 'Your address and message counts' },
 	{
@@ -131,8 +112,6 @@ export function createMailClient(options: MailClientOptions) {
 
 	async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 		const token = await options.getToken();
-		// Distinguished from the API's own 401 so a caller can tell "sign in"
-		// from "your session expired mid-request".
 		if (!token) throw new MailError(401, 'signed_out');
 
 		const headers = new Headers(init.headers);
@@ -151,8 +130,6 @@ export function createMailClient(options: MailClientOptions) {
 				const body = (await res.json()) as { error?: string };
 				if (body?.error) reason = body.error;
 			} catch {
-				// A non-JSON body is what a gateway error looks like; the
-				// status is the only thing worth reporting then.
 			}
 			throw new MailError(res.status, reason);
 		}
@@ -185,12 +162,6 @@ export function createMailClient(options: MailClientOptions) {
 
 export type MailClient = ReturnType<typeof createMailClient>;
 
-/**
- * The API's `error` strings, in words a reader can act on.
- *
- * `not_a_reply` is the one worth knowing: the mailbox only lets you write to
- * someone who has written to you first, so it is a rule rather than a fault.
- */
 export function describeMailError(err: unknown): string {
 	if (!(err instanceof MailError)) return 'Could not send. Try again.';
 	switch (err.reason) {

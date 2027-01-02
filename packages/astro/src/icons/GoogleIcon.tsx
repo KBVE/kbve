@@ -1,6 +1,5 @@
 import type { SVGProps } from 'react';
 
-// Google's sign-in mark must keep its four colours; it is never drawn in currentColor.
 export default function GoogleIcon(props: SVGProps<SVGSVGElement>) {
 	return (
 		<svg viewBox="0 0 48 48" width="20" height="20" {...props}>

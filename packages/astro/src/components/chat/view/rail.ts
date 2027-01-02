@@ -81,8 +81,6 @@ export function mountRail(root: HTMLElement): void {
 	const joinForm = q<HTMLFormElement>(root, 'join-form');
 	const joinInput = q<HTMLInputElement>(root, 'join-input');
 
-	// Before the socket has joined anything the room still shows the default
-	// channel's history, so the rail names it rather than nothing.
 	watch([$channelList, $activeChannel], () => {
 		const active = $activeChannel.get();
 		const joined = $channelList.get();
