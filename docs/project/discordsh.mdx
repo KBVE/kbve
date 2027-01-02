@@ -196,8 +196,8 @@ moon run discordsh:build            # astro build --root web
 moon run discordsh:check            # astro check
 moon run discordsh:e2e              # Playwright against web/
 moon run discordsh:server-dev       # the axum serving web/dist on 4321
-moon run discordsh:web-server-test
-moon run discordsh:bot-check
+moon run discordsh:test             # cargo test on that axum
+moon run discordsh-bot:lint         # clippy on the bot
 ```
 
 </BentoProse>

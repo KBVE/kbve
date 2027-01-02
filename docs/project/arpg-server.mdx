@@ -146,7 +146,7 @@ apps/arpg/server/
 
 <BentoProse id="protocol" eyebrow="Sim core & wire" heading="Protocol, z-floors & authority">
 
-**Run locally** — `moon run arpg-server:dev` (`cargo run -p arpg-server`; with no auth configured it accepts any token). `moon run arpg-server:check` and `moon run arpg-server:clippy` are the checks. **Image** — the `arpg-server` job in `apps/arpg/server/ci.yml` runs `cargo test -p arpg-server`, then builds with `buildctl` and pushes `ghcr.io/kbve/kbve/arpg-server`; the deploy job opens a merge request that repoints `fleet.yaml`. Default listen `0.0.0.0:7979` (`ARPG_SERVER_ADDR`); world seed `ARPG_SERVER_SEED` (default `0xC0FFEE`); `ARPG_UDP_ADDR` turns on the UDP fast lane (7977 in the Fleet).
+**Run locally** — `moon run arpg-server:dev` (`cargo run -p arpg-server`; with no auth configured it accepts any token). `moon run arpg-server:lint` and `moon run arpg-server:test` are the checks. **Image** — the `arpg-server` job in `apps/arpg/server/ci.yml` runs `cargo test -p arpg-server`, then builds with `buildctl` and pushes `ghcr.io/kbve/kbve/arpg-server`; the deploy job opens a merge request that repoints `fleet.yaml`. Default listen `0.0.0.0:7979` (`ARPG_SERVER_ADDR`); world seed `ARPG_SERVER_SEED` (default `0xC0FFEE`); `ARPG_UDP_ADDR` turns on the UDP fast lane (7977 in the Fleet).
 
 ### Sim core
 

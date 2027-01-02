@@ -34,4 +34,4 @@ server the rules are in its Rust simulation (ChuckRPG's is
 
 ## Tests
 
-    GODOT=<the 4.8 binary> moon run ecs:test
+    GODOT=<the 4.8 binary> moon run godot-ecs:test-engine

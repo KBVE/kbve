@@ -73,7 +73,7 @@ JWT: ES256 by GoTrue's JWKS, or HS256 by the `JWT_SECRET` env var. Any other `al
 
 ```bash
 # Build Docker image
-moon run edge:containerx
+moon run edge:image
 
 # Run the unit tests (no container)
 moon run edge:test

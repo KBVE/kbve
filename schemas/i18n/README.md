@@ -21,7 +21,6 @@ locales/
 
 | Surface          | How it reads this                                                                                        |
 | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| godot-friendslop | `moon run godot-friendslop:i18n-sync` copies `locales/` into `assets/i18n/`, read by the `I18n` autoload |
 | rareicon         | `game.rareicon.json` is embedded with `include_str!` and read through `crates/kbve-i18n`; `build.rs` turns its keys into constants |
 | rentearth        | `game.rentearth.json` (the menus) is embedded by `build.rs`, which turns its keys into constants, and read through `crates/kbve-i18n`; `moon run rentearth:fonts` cuts the Japanese face to what it says |
 | chuckrpg         | `game.chuckrpg.json` is bundled by Vite and read through `apps/chuckrpg/game/src/words.ts`, whose keys are typed from English; `words.test.ts` holds the code and the catalog to each other |
@@ -29,14 +28,7 @@ locales/
 | rareicon web     | `/play` imports `web.rareicon.json` when Astro builds (`src/lib/play-words.ts`): English in the markup, every offered locale as JSON for the loader to swap in |
 | TypeScript       | not wired yet — `desktop` still has its own `src/i18n/en.json`                                      |
 
-Friendslop and desktop have not migrated to this workspace yet, so
-rareicon is the only surface reading these catalogs today. Theirs are migrated
-ahead of them because a catalog that arrives with the app that needs it
-arrives as a copy, and then there are two.
-
-Godot only packs files that live under its own project directory, which is why
-the game gets a synced copy rather than a path reference. The copy is committed
-so an export never depends on the sync having been run.
+`game.friendslop.json` is kept from Friendslop, which is retired; nothing reads it.
 
 A rareicon locale is offered -- to `?lang=`, the saved pick, the browser's
 preference and the picker on `/play` -- once it has a `game.rareicon.json`.

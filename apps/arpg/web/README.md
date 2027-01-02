@@ -16,23 +16,21 @@ All three ship from this app — `arpg.kbve.com` is the single CDN source:
    `vite build --mode discord` → `dist/discord/arpg/arpg.js`, served
    same-origin and loaded relatively.
 
-`npm run build` (nx `arpg:build`) emits all three in order.
+`moon run arpg-web:build` emits all three in order.
 
 ## Assets (Git LFS)
 
 Art lives in this app's `public/assets/arcade/arpg/` (characters / environment /
 ui / `ground.png`) and is Git LFS-tracked — see `.gitattributes` (~line 74) and
 the nested `.lfsconfig`. Served via vite `publicDir`. Don't fork or duplicate
-the PNGs/tilesets; the LFS pointers are the source of truth. The `arpg:web-build`
-target pulls them first: `./kbve.sh -lfs arpg pull --include='…/arpg/**'`.
+the PNGs/tilesets; the LFS pointers are the source of truth. Fetch them before a
+build: `./kbve.sh -lfs arpg pull`.
 
 ## Local dev
 
 ```sh
-moon run arpg:dev        # full stack: arpg-server (:7979) + this web (:5402),
-                           # docker compose, auto-down on exit
-moon run arpg:web-dev    # just this client, against a server you run separately
-moon run arpg:compose-up # arpg-server only (no web)
+moon run arpg-server:dev # the game server, on :7979
+moon run arpg-web:dev    # this client, against that server
 ```
 
 Auth: runs the real Supabase login; the session JWT is verified by `arpg-server`
@@ -42,7 +40,7 @@ irc-gateway).
 
 ## Production (arpg.kbve.com)
 
-Deployed. Image `kbve/arpg-web` (nx `arpg:container-web`), manifests in
+Deployed. Image `ghcr.io/kbve/kbve/arpg-web`, manifests in
 `kube/agones/arpg/manifests/` — `web-deployment.yaml` (static serve),
 `game-service.yaml` + `game-httproute.yaml` (`/ws` → game server :7979, `/` →
 this app), `game-certificate.yaml`, and the Agones `fleet.yaml` /

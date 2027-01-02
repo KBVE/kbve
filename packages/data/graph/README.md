@@ -49,7 +49,6 @@ the explorer cannot link to its documentation.
 
 ```bash
 moon run graphify-wrapper:build-tiered   # overview.json + dir/, needs: uv tool install graphifyy
-moon run astro-kbve:sync-graph           # refresh the site's served copies
 ```
 
 The scientific stack is pinned inside the script (networkx/numpy/scipy, seed

@@ -70,12 +70,12 @@ flowchart LR
 ```bash
 moon run jobboard:build          # astro build -> astro/dist
 moon run jobboard:dev            # astro dev :5401, proxies /api -> :5400
-moon run jobboard:site-check     # astro check
+moon run jobboard:check          # astro check
 moon run jobboard:typecheck      # tsc over web/src
 moon run jobboard:test           # vitest
 moon run jobboard:server-dev     # the axum on :5400, serving astro/dist from disk
 moon run jobboard:server-test
-moon run jobboard:server-clippy
+moon run jobboard:lint           # clippy on the axum
 ```
 
 ## Data
