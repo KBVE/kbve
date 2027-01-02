@@ -28,8 +28,6 @@ spec:
                 kbve.com/config-revision: 2026-07-16-log-warn
         spec:
             serviceAccountName: chuckrpg
-            imagePullSecrets:
-                - name: gitlab-registry
             automountServiceAccountToken: false
             terminationGracePeriodSeconds: 30
             securityContext:
@@ -41,7 +39,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: chuckrpg
-                  image: registry.gitlab.com/kbve/workspace/chuckrpg-web:0.6.35
+                  image: ghcr.io/kbve/kbve/chuckrpg-web:0.6.35
                   imagePullPolicy: IfNotPresent
                   ports:
                       - name: http
