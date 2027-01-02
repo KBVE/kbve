@@ -63,6 +63,8 @@ spec:
                         app: rareicon-server
                         app.kubernetes.io/part-of: rareicon
                 spec:
+                    imagePullSecrets:
+                        - name: gitlab-registry
                     securityContext:
                         runAsNonRoot: true
                         runAsUser: 10001
