@@ -12,8 +12,8 @@ tasks:
         toolchains: ['node']
         inputs:
             - '*.mjs'
-            - 'crates.txt'
-            - '/.github/workflows/publish-crates.yml'
+            - '*.txt'
+            - '/.github/workflows/publish-*.yml'
 
     # What has shipped and what is waiting. Informational, so deliberately not
     # `lint`: nothing here is a failure, and a release that has not happened yet
