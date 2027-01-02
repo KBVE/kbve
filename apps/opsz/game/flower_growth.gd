@@ -41,6 +41,7 @@ static func make(kind: int) -> Mesh:
 
 static func _head(draw: SurfaceTool, center: Vector3, kind: int, count: int, radius: float) -> void:
 	var color := PETALS[kind]
+	var bend := smoothstep(0.04, 0.38, center.y)
 	for petal in count:
 		var angle := TAU * petal / count + kind * 0.3
 		var out := Vector3(cos(angle), 0, sin(angle))
@@ -49,12 +50,12 @@ static func _head(draw: SurfaceTool, center: Vector3, kind: int, count: int, rad
 		var left := center + out * radius * 0.72 + aside * radius * 0.23 + Vector3.UP * 0.015
 		var right := center + out * radius * 0.72 - aside * radius * 0.23 + Vector3.UP * 0.015
 		var tip := center + out * radius + Vector3.UP * 0.025
-		_tri(draw, root, left, tip, color)
-		_tri(draw, root, tip, right, color)
-		_tri(draw, center, center + out * 0.02, center + out.rotated(Vector3.UP, TAU / count) * 0.02, Color(0.72, 0.49, 0.065) if kind == 0 else Color(0.28, 0.13, 0.045))
+		_tri(draw, root, left, tip, color, bend)
+		_tri(draw, root, tip, right, color, bend)
+		_tri(draw, center, center + out * 0.02, center + out.rotated(Vector3.UP, TAU / count) * 0.02, Color(0.72, 0.49, 0.065) if kind == 0 else Color(0.28, 0.13, 0.045), bend)
 
 
-static func _tri(draw: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, color: Color) -> void:
+static func _tri(draw: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, color: Color, bend: float = 0.0) -> void:
 	for point: Vector3 in [a, b, c]:
-		draw.set_color(color)
+		draw.set_color(Color(color.r, color.g, color.b, bend))
 		draw.add_vertex(point)
