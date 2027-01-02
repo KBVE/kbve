@@ -38,7 +38,7 @@ spec:
                             type: RuntimeDefault
                     containers:
                         - name: build
-                          image: ghcr.io/kbve/kbve/graph:0.1.14
+                          image: ghcr.io/kbve/kbve/graph:0.1.15
                           env:
                               # moon gives its offline probe 750ms and fails the build on
                               # one slow connect; false skips the probe, and a real
