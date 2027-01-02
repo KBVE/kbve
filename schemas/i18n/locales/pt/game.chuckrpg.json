@@ -844,6 +844,7 @@
 		"wake_spoilt": "O cristal se apaga, e a cinza com ele",
 		"wakes": "{{item}} desperta",
 		"put_right": "O servidor corrigiu os seus pertences",
+		"dropped": "O servidor já não sabia do que você fez por último: você continua com o que ele tem",
 		"too_much_lies": "Havia coisas suas demais pelo chão: as de menor valor se perderam",
 		"fish_giant": "{{what}}! Na estalagem ninguém vai acreditar"
 	},

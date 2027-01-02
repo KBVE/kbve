@@ -827,6 +827,7 @@
 		"wake_spoilt": "The crystal goes dark, and the ash with it",
 		"wakes": "{{item}} wakes",
 		"put_right": "Your belongings were put right by the server",
+		"dropped": "The server no longer knew of what you did last: you go on from what it has",
 		"too_much_lies": "Too much of yours lay about: the least of it is gone",
 		"fish_giant": "{{what}}! Nobody at the inn will believe it"
 	},

@@ -844,6 +844,7 @@
 		"wake_spoilt": "El cristal se apaga, y la ceniza con él",
 		"wakes": "{{item}} despierta",
 		"put_right": "El servidor ha corregido tus pertenencias",
+		"dropped": "El servidor ya no sabía lo último que hiciste: sigues con lo que él tiene",
 		"too_much_lies": "Había demasiadas cosas tuyas por el suelo: lo de menos valor se ha perdido",
 		"fish_giant": "¡{{what}}! En la posada nadie lo va a creer"
 	},

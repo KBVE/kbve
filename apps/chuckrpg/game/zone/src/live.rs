@@ -1709,6 +1709,10 @@ pub(crate) mod tests {
             of.get(item).copied().unwrap_or(0)
         }
 
+        pub fn count(&self, item: &str) -> u32 {
+            self.has("", item)
+        }
+
         fn filled(&self) -> bool {
             locked(&self.held.0.state).sheet.bags.is_some()
         }
@@ -2217,6 +2221,31 @@ pub(crate) mod tests {
             of(pack),
             of(ally)
         )
+    }
+
+    #[tokio::test]
+    async fn the_first_answer_names_every_page_it_knows_and_has_the_sheet_last() {
+        let (path, saves, live) = live("names");
+        saves.put("a", 0, 0, Does::Save("{}")).unwrap();
+        let most = crate::sheet::PAGES as u32;
+        for page in 1..=most + 9 {
+            let (mut ann, mut own) = plays(&live, 0, page).await;
+            assert_eq!(ann.answer(), Goes::On);
+            let mut named = Vec::new();
+            while let Ok(frame) = own.try_recv() {
+                let told = ZoneServerMessage::decode(frame).unwrap().message;
+                let Some(zone_server_message::Message::Own(own)) = told else {
+                    panic!()
+                };
+                named.push((own.page, own.sheet.is_some()));
+            }
+            assert_eq!(named.pop(), Some((page, true)));
+            let all: Vec<_> = (page.saturating_sub(most) + 1..page)
+                .map(|p| (p, false))
+                .collect();
+            assert_eq!(named, all);
+        }
+        std::fs::remove_file(path).unwrap();
     }
 
     #[tokio::test]

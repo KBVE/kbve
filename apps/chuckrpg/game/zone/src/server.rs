@@ -223,6 +223,13 @@ impl Seated {
         let closed = self.tells.as_ref().is_some_and(mpsc::Sender::is_closed);
         closed && self.plays.is_some()
     }
+
+    fn deafens(&mut self) {
+        if !self.gone() {
+            // With its end of the channel gone, the socket closes.
+            (self.plays, self.tells) = (None, None);
+        }
+    }
 }
 
 #[derive(Default)]
@@ -530,8 +537,10 @@ async fn run_ticks(
                     inbox.replaced = true;
                     (seat.plays, seat.tells) = (None, None);
                 }
-                // With its end of the channel gone, the socket closes.
-                Goes::Deaf => (seat.plays, seat.tells) = (None, None),
+                Goes::Deaf => {
+                    drop(inbox);
+                    seat.deafens();
+                }
             }
         }
         if !(said.is_empty() && trades.idle()) {
@@ -920,6 +929,7 @@ mod tests {
 
     use super::*;
     use crate::hub::tests::SHUT_IN;
+    use crate::live::tests::{held, live};
     use crate::saves::Does;
 
     async fn join(events: &mpsc::Sender<Event>, account: &str) -> (Arc<Mutex<Inbox>>, PlayerId) {
@@ -933,6 +943,49 @@ mod tests {
         let join = Event::Join(holder, Box::default(), inbox.clone(), None, tells, reply);
         events.send(join).await.ok().unwrap();
         (inbox, seat.await.unwrap().unwrap().0)
+    }
+
+    #[tokio::test]
+    async fn who_goes_in_the_middle_of_a_tick_has_their_last_deed_weighed_as_they_leave() {
+        for (name, closes) in [("closed", true), ("slow", false)] {
+            let (path, _, live) = live(name);
+            let taken = live.take("a", 0, 1).await.unwrap();
+            let character = held(&live.find(&("a".into(), 0)).unwrap());
+            let (tells, own) = mpsc::channel(1);
+            let mut seat = Seated {
+                inbox: Arc::default(),
+                account: "a".into(),
+                changed: 0,
+                plays: Some(Plays::new(taken, 1, tells.clone())),
+                tells: Some(tells),
+                keeps: true,
+            };
+            assert!(!seat.gone());
+            if closes {
+                drop(own);
+            } else {
+                let full = seat.tells.as_ref().unwrap().try_send(Bytes::new());
+                assert!(full.is_ok());
+            }
+            assert_eq!(seat.plays.as_mut().unwrap().answer(), Goes::Deaf);
+            seat.deafens();
+            assert_eq!((seat.gone(), seat.plays.is_some()), (closes, closes));
+            let change = ZoneChange {
+                r#ref: "log".into(),
+                by: 2,
+            };
+            let deed = ZoneDeed {
+                seq: 1,
+                kind: ZoneDeedKind::Found.into(),
+                changes: vec![change],
+                ..ZoneDeed::default()
+            };
+            seat.inbox.lock().unwrap().deeds.push_back((0, deed));
+            let much = seat.ends(&Hub::default(), 1, &mut Tally::default());
+            let logs = Plays::new(character, 2, mpsc::channel(1).0).count("log");
+            assert_eq!((much, logs), if closes { (2, 2) } else { (0, 0) });
+            std::fs::remove_file(path).unwrap();
+        }
     }
 
     #[test]
