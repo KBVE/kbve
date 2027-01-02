@@ -201,3 +201,22 @@ tasks:
         options:
             cache: false
             runFromWorkspaceRoot: true
+
+    sync-openapi:
+        command: 'node packages/data/codegen/gen-openapi-types.mjs'
+        toolchains: ['node']
+        options:
+            cache: false
+            runFromWorkspaceRoot: true
+
+    check:
+        command: 'node packages/data/codegen/gen-openapi-types.mjs --check'
+        toolchains: ['node']
+        inputs:
+            - 'gen-openapi-types.mjs'
+            - '/apps/kbve/web/src/data/openapi.json'
+            - '/packages/core/src/api/schema.ts'
+            - '/packages/devops/src/lib/client/kbve/openapi-types.ts'
+            - '/pnpm-lock.yaml'
+        options:
+            runFromWorkspaceRoot: true

@@ -26,7 +26,7 @@ next: false
 jsonld:
     faq:
         - question: What is the @kbve/devops library?
-          answer: A TypeScript helper library for CI and for talking to the KBVE API. It carries the typed openapi-fetch client kbve.com calls axum-kbve through, the ArgoCD summary shapes the dashboard reads, the CI project registry, GitHub Actions and issue helpers, and input sanitization.
+          answer: A TypeScript helper library for CI and for talking to the KBVE API. It carries the typed openapi-fetch client kbve.com calls its API through, the ArgoCD summary shapes the dashboard reads, the CI project registry, GitHub Actions and issue helpers, and input sanitization.
         - question: Does @kbve/devops still generate Zod schemas from protobuf?
           answer: No. The proto-to-zod generator moved to packages/proto-zod, and the CI and forum schemas are imported from @kbve/proto rather than vendored here. Only the ArgoCD and telemetry schemas stay committed as generated files in this package.
         - question: Why are ./argocd and ./client separate exports?
@@ -53,7 +53,7 @@ bento:
             are exported on their own, so a browser bundle that needs the API
             client does not have to prove jsdom is unreachable.
         points:
-            - <strong>Client</strong> — <code>createKbveClient</code>, <code>withBearerAuth</code>, <code>unwrap</code> over types generated from the axum-kbve OpenAPI document.
+            - <strong>Client</strong> — <code>createKbveClient</code>, <code>withBearerAuth</code>, <code>unwrap</code> over types generated from the kbve.com OpenAPI document.
             - <strong>Schemas</strong> — CI and forum schemas come from <code>@kbve/proto</code>, not a vendored copy.
     stats:
         - { label: Language, value: TypeScript, icon: code }
@@ -63,7 +63,7 @@ bento:
     features:
         - title: KBVE API client
           icon: server
-          body: createKbveClient and kbveApi wrap openapi-fetch over the OpenAPI types axum-kbve emits, with bearer-token auth, KbveApiError and unwrap.
+          body: createKbveClient and kbveApi wrap openapi-fetch over the types generated from the kbve.com API spec, with bearer-token auth, KbveApiError and unwrap.
         - title: ArgoCD schemas
           icon: package
           body: Zod schemas for ArgoCD applications, health and sync status, and the AppSummary shape the dashboard reads.
