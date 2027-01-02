@@ -29,7 +29,6 @@ fn determine_planning_agent(
         return Ok(requested_agent.clone());
     }
 
-    // Otherwise, use first enabled agent
     enabled_agents.first().cloned().ok_or_else(|| {
         "No agents enabled. Enable at least one agent (claude, aider, etc.) in DevOps settings."
             .to_string()
@@ -81,7 +80,6 @@ pub async fn plan_from_markdown(
     // Step 1: Determine which agent to use
     let agent_type = determine_planning_agent(&config, &enabled_agents)?;
 
-    // Step 2: Read the markdown file
     let plan_content = std::fs::read_to_string(&config.plan_file_path)
         .map_err(|e| format!("Failed to read plan file: {}", e))?;
 
@@ -143,7 +141,6 @@ Return ONLY valid JSON in this exact structure (no markdown, no explanation):
     // Step 4: Spawn planning agent to analyze the plan
     let agent_output = spawn_planning_agent(&planning_prompt, &agent_type).await?;
 
-    // Step 4: Parse agent's JSON output
     let plan_structure = parse_agent_output(&agent_output)?;
 
     // Step 5: Convert to Epic and SubIssue configurations
@@ -185,7 +182,6 @@ Return ONLY valid JSON in this exact structure (no markdown, no explanation):
     )
     .await?;
 
-    // Step 8: Generate summary
     let summary = format!(
         "Created Epic #{} '{}' with {} sub-issues using {} agent",
         epic.epic_number,
@@ -282,7 +278,6 @@ fn parse_agent_output(output: &str) -> Result<PlanStructure, String> {
         output.trim()
     };
 
-    // Parse JSON
     serde_json::from_str::<PlanStructure>(json_str).map_err(|e| {
         format!(
             "Failed to parse agent output as JSON: {}\n\nOutput was:\n{}",

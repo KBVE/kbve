@@ -70,20 +70,17 @@ fn check_command(name: &str, version_args: &[&str]) -> (bool, Option<String>, Op
         return (false, None, None);
     };
 
-    // Get version
     let version_result = Command::new(name).args(version_args).output();
 
     let version = match version_result {
         Ok(output) if output.status.success() => {
             let stdout = String::from_utf8_lossy(&output.stdout);
             let stderr = String::from_utf8_lossy(&output.stderr);
-            // Some tools output to stderr
             let output_str = if stdout.trim().is_empty() {
                 stderr.to_string()
             } else {
                 stdout.to_string()
             };
-            // Extract first line and clean up
             output_str.lines().next().map(|s| s.trim().to_string())
         }
         _ => None,
@@ -126,7 +123,6 @@ fn check_gh_auth() -> (bool, Option<String>) {
     match run_command_with_timeout("gh", &["auth", "status"], 5) {
         Some((success, _)) => {
             if success {
-                // Get the authenticated username
                 if let Some((_, stdout)) =
                     run_command_with_timeout("gh", &["api", "user", "-q", ".login"], 3)
                 {
@@ -155,7 +151,6 @@ fn check_gh() -> DependencyStatus {
             .map(|s| s.trim_end_matches(',').to_string())
     });
 
-    // Check authentication status if installed
     let (authenticated, auth_user) = if installed {
         let (is_auth, user) = check_gh_auth();
         (Some(is_auth), user)
@@ -177,7 +172,6 @@ fn check_gh() -> DependencyStatus {
 
 fn check_glab() -> DependencyStatus {
     let (installed, version, path) = check_command("glab", &["--version"]);
-    // "glab 1.120.0 (78790114c)"
     let version = version.and_then(|v| v.split_whitespace().nth(1).map(str::to_string));
     let (authenticated, auth_user) = if installed {
         let (tx, rx) = std::sync::mpsc::channel();
@@ -268,7 +262,6 @@ fn check_claude() -> DependencyStatus {
     // Version output format may vary, just use the first line
     let version = version.map(|v| v.trim().to_string());
 
-    // Check authentication status if installed
     let (authenticated, auth_user) = if installed {
         let (is_auth, user) = check_claude_auth();
         (Some(is_auth), user)
@@ -292,7 +285,6 @@ fn check_claude() -> DependencyStatus {
 fn check_aider() -> DependencyStatus {
     let (installed, version, path) = check_command("aider", &["--version"]);
 
-    // Parse version from aider output
     let version = version.map(|v| v.trim().to_string());
 
     DependencyStatus {
@@ -329,7 +321,6 @@ fn check_gemini() -> DependencyStatus {
 fn check_ollama() -> DependencyStatus {
     let (installed, version, path) = check_command("ollama", &["--version"]);
 
-    // Parse version from ollama output
     let version = version.and_then(|v| {
         v.split_whitespace()
             .find(|s| {
@@ -390,7 +381,6 @@ fn check_docker() -> DependencyStatus {
             .map(|s| s.trim_end_matches(',').to_string())
     });
 
-    // Check if Docker daemon is running
     let daemon_running = installed && docker_client::succeeds(&["info"]);
 
     DependencyStatus {
@@ -440,7 +430,6 @@ pub fn check_all_dependencies() -> DevOpsDependencies {
             })
         });
 
-    // Build list of available agents
     let mut available_agents = Vec::new();
     if claude.installed {
         available_agents.push("claude".to_string());

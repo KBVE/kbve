@@ -136,7 +136,6 @@ fn run_conversation_loop(
     is_running: Arc<AtomicBool>,
     is_processing: Arc<AtomicBool>,
 ) -> Result<(), String> {
-    // Get VAD model path
     let vad_path = vad_model::get_best_vad_model_path(&app_handle)
         .map_err(|e| format!("VAD model not available: {}", e))?;
 
@@ -146,12 +145,10 @@ fn run_conversation_loop(
     // More sensitive settings for conversation: less prefill, quicker response
     let vad = SmoothedVad::new(Box::new(silero), 10, 10, 2);
 
-    // Create audio recorder
     let mut recorder = AudioRecorder::new()
         .map_err(|e| format!("Failed to create recorder: {}", e))?
         .with_vad(Box::new(vad));
 
-    // Get selected microphone
     let settings = get_settings(&app_handle);
     let selected_device = settings.selected_microphone.as_ref().and_then(|name| {
         list_input_devices()
@@ -161,7 +158,6 @@ fn run_conversation_loop(
             .map(|d| d.device)
     });
 
-    // Open the recorder
     recorder
         .open(selected_device)
         .map_err(|e| format!("Failed to open recorder: {}", e))?;
@@ -172,11 +168,9 @@ fn run_conversation_loop(
     let mut last_speech_time = Instant::now();
     let mut collected_samples: Vec<f32> = Vec::new();
 
-    // Emit initial listening state
     let _ = app_handle.emit("onichan-conversation-state", "listening");
 
     while is_running.load(Ordering::Relaxed) {
-        // Check if onichan is still active
         if !onichan_manager.is_active() {
             debug!("Onichan disabled, stopping conversation loop");
             break;
@@ -184,7 +178,6 @@ fn run_conversation_loop(
 
         match state {
             ConversationState::Listening => {
-                // Start recording to detect speech
                 if recorder.start().is_err() {
                     thread::sleep(Duration::from_millis(100));
                     continue;
@@ -195,7 +188,6 @@ fn run_conversation_loop(
 
                 if let Ok(samples) = recorder.peek() {
                     if !samples.is_empty() {
-                        // VAD detected speech, transition to collecting
                         info!("Speech detected, collecting...");
                         state = ConversationState::CollectingSpeech;
                         last_speech_time = Instant::now();
@@ -222,7 +214,6 @@ fn run_conversation_loop(
                     // Get the silence threshold from settings (allows user to adjust)
                     let silence_threshold_ms = get_settings(&app_handle).onichan_silence_threshold;
                     if silence_duration.as_millis() >= silence_threshold_ms as u128 {
-                        // Silence detected - stop recording and process
                         if collected_samples.len() >= MIN_AUDIO_SAMPLES {
                             info!(
                                 "Silence detected after {:.1}s, processing {} samples",
@@ -230,7 +221,6 @@ fn run_conversation_loop(
                                 collected_samples.len()
                             );
 
-                            // Stop and get final samples
                             if let Ok(final_samples) = recorder.stop() {
                                 collected_samples = final_samples;
                             }
@@ -239,7 +229,6 @@ fn run_conversation_loop(
                             is_processing.store(true, Ordering::Relaxed);
                             let _ = app_handle.emit("onichan-conversation-state", "processing");
                         } else {
-                            // Too short, reset to listening
                             debug!("Speech too short, ignoring");
                             let _ = recorder.stop();
                             collected_samples.clear();
@@ -250,7 +239,6 @@ fn run_conversation_loop(
             }
 
             ConversationState::Processing => {
-                // Process the collected speech
                 let result = caught::run("Speech processing", || {
                     process_speech(
                         &app_handle,
@@ -264,7 +252,6 @@ fn run_conversation_loop(
                     warn!("Speech processing failed: {}", e);
                 }
 
-                // Reset state
                 collected_samples.clear();
                 is_processing.store(false, Ordering::Relaxed);
                 state = ConversationState::Listening;
@@ -276,7 +263,6 @@ fn run_conversation_loop(
         }
     }
 
-    // Cleanup
     let _ = recorder.stop();
     let _ = recorder.close();
     info!("Conversation loop stopped");
@@ -290,7 +276,6 @@ fn process_speech(
     onichan_manager: &OnichanManager,
     samples: &[f32],
 ) -> Result<(), String> {
-    // Transcribe
     let _ = app_handle.emit("onichan-conversation-state", "transcribing");
     let text = transcription_manager
         .transcribe(samples.to_vec())
@@ -302,7 +287,6 @@ fn process_speech(
 
     info!("Transcribed {} bytes", text.len());
 
-    // Emit the transcription for UI
     let _ = app_handle.emit("onichan-user-speech", text.clone());
 
     // Process with LLM (need to use tokio runtime)
@@ -316,7 +300,6 @@ fn process_speech(
 
     let response = rt.block_on(async { onichan_manager.process_input(text).await })?;
 
-    // Speak the response
     let _ = app_handle.emit("onichan-conversation-state", "speaking");
     rt.block_on(async { onichan_manager.speak(&response).await })?;
 

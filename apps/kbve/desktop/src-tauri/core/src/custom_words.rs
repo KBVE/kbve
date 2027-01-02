@@ -47,7 +47,6 @@ pub fn apply_custom_words(text: &str, custom_words: &[String], threshold: f64) -
         let mut best_score = f64::MAX;
 
         for (i, custom_word_lower) in custom_words_lower.iter().enumerate() {
-            // `soundex` panics on an empty word.
             if custom_word_lower.is_empty() {
                 continue;
             }
@@ -58,7 +57,6 @@ pub fn apply_custom_words(text: &str, custom_words: &[String], threshold: f64) -
                 continue;
             }
 
-            // Calculate Levenshtein distance (normalized by length)
             let levenshtein_dist = levenshtein(&cleaned_word, custom_word_lower);
             let max_len = word_len.max(custom_len) as f64;
             let levenshtein_score = if max_len > 0.0 {
@@ -67,7 +65,6 @@ pub fn apply_custom_words(text: &str, custom_words: &[String], threshold: f64) -
                 1.0
             };
 
-            // Calculate phonetic similarity using Soundex
             let phonetic_match = soundex(&cleaned_word, custom_word_lower);
 
             // Combine scores: favor phonetic matches, but also consider string similarity
@@ -88,7 +85,6 @@ pub fn apply_custom_words(text: &str, custom_words: &[String], threshold: f64) -
             // Preserve the original case pattern as much as possible
             let corrected = preserve_case_pattern(word, replacement);
 
-            // Preserve punctuation from original word
             let (prefix, suffix) = extract_punctuation(word);
             corrected_words.push(format!("{}{}{}", prefix, corrected, suffix));
         } else {

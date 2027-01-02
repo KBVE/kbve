@@ -172,7 +172,6 @@ fn main() {
     let runtime = tokio::runtime::Runtime::new().expect("Failed to create tokio runtime");
     let mut state = LlmState::new();
 
-    // Signal ready
     send(&Response::Ok {
         message: "mistral.rs sidecar ready".to_string(),
     });

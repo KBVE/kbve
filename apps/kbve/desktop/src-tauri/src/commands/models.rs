@@ -71,7 +71,6 @@ pub async fn set_active_model(
         .await
         .map_err(|e| e.to_string())?;
 
-    // Update settings
     let mut settings = get_settings(&app_handle);
     settings.selected_model = model_id.clone();
     write_settings(&app_handle, settings);

@@ -77,10 +77,8 @@ pub struct PrDetectionResult {
 /// 6. Posts metadata comment to GitHub
 /// 7. Adds "agent-assigned" label
 pub async fn spawn_agent_from_issue(config: SpawnAgentConfig) -> Result<AgentSpawnResult, String> {
-    // Parse issue reference
     let (repo, issue_number) = parse_issue_ref(&config.issue_ref)?;
 
-    // Fetch issue from GitHub
     let issue = forge::get_issue_async(&repo, issue_number).await?;
 
     // Extract agent type from issue body or use override
@@ -103,7 +101,6 @@ pub async fn spawn_agent_from_issue(config: SpawnAgentConfig) -> Result<AgentSpa
         .or_else(|| extract_work_repo(issue_body))
         .unwrap_or_else(|| repo.clone());
 
-    // Generate session name
     let session_name = config
         .session_name
         .unwrap_or_else(|| format!("handy-agent-{}", issue_number));
@@ -113,7 +110,6 @@ pub async fn spawn_agent_from_issue(config: SpawnAgentConfig) -> Result<AgentSpa
     // In the future, we may want to clone work_repo if it's different from tracking repo
     let repo_path = std::env::current_dir().map_err(|e| e.to_string())?;
 
-    // Create worktree (blocking operation)
     let branch_name = format!("issue-{}", issue_number);
     let repo_path_str = repo_path.to_string_lossy().to_string();
     let worktree_result = tokio::task::spawn_blocking({
@@ -130,7 +126,6 @@ pub async fn spawn_agent_from_issue(config: SpawnAgentConfig) -> Result<AgentSpa
 
     let worktree_path = worktree_result.path.clone();
 
-    // Build metadata
     let machine_id = get_machine_id()?;
     let metadata = tmux::AgentMetadata {
         session: session_name.clone(),
@@ -164,14 +159,12 @@ pub async fn spawn_agent_from_issue(config: SpawnAgentConfig) -> Result<AgentSpa
     .map_err(|e| format!("Task join error: {}", e))?
     .map_err(|e| format!("Failed to start agent in session: {}", e))?;
 
-    // Post metadata comment to GitHub
     let comment_body = format_agent_metadata_comment(&metadata, &issue.title, epic_ref.as_deref());
     // The agent runs from here on, so what fails on the issue does not fail the start.
     if let Err(e) = forge::add_issue_comment_async(&repo, issue_number, &comment_body).await {
         log::warn!("{session_name} not noted on #{issue_number}: {e}");
     }
 
-    // Add "agent-assigned" label
     let label = ["agent-assigned".to_string()];
     if let Err(e) = forge::add_labels_async(&repo, issue_number, &label).await {
         log::warn!("labels of #{issue_number} not set: {e}");
@@ -222,12 +215,10 @@ pub async fn complete_agent_work(
 
     let (repo, issue_number) = parse_issue_ref(&issue_ref)?;
 
-    // Get issue details
     let issue = forge::get_issue_async(&repo, issue_number).await?;
 
     let branch_name = branch_in(&worktree_path, issue_number).await;
 
-    // Push branch (blocking operation)
     tokio::task::spawn_blocking({
         let worktree_path = worktree_path.clone();
         let branch_name = branch_name.clone();
@@ -237,7 +228,6 @@ pub async fn complete_agent_work(
     .map_err(|e| format!("Task join error: {}", e))?
     .map_err(|e| format!("Failed to push branch: {}", e))?;
 
-    // Create PR
     let pr_title = pr_title.unwrap_or_else(|| issue.title.clone());
     let pr_body = format_pr_body(&issue.title, issue_number, &metadata);
 
@@ -245,12 +235,10 @@ pub async fn complete_agent_work(
         .await
         .map_err(|e| format!("Failed to create PR: {}", e))?;
 
-    // Add labels to PR
     forge::add_pr_labels_async(&repo, &pr_url, vec!["agent-created".to_string()])
         .await
         .ok(); // Non-critical, continue even if fails
 
-    // Comment on issue
     let completion_comment = format!(
         "✅ **Work Complete**\n\nPR created: {}\n\nAgent `{}` has finished implementation.",
         pr_url, session
@@ -297,7 +285,6 @@ pub async fn detect_pr_for_agent(session: &str) -> Result<Option<PrDetectionResu
     .map_err(|e| format!("Task join error: {}", e))?
     .map_err(|e| format!("Failed to get session metadata: {}", e))?;
 
-    // Get issue reference from metadata
     let issue_ref = metadata
         .issue_ref
         .as_ref()
@@ -527,7 +514,6 @@ pub async fn spawn_support_worker(
 ) -> Result<SupportWorkerResult, String> {
     let session_name = format!("handy-support-{}-{}", config.task_type, config.issue_number);
 
-    // Get machine ID
     let machine_id = get_machine_id()?;
 
     // Build metadata for the support worker session
@@ -556,7 +542,6 @@ pub async fn spawn_support_worker(
     // Pass sandboxed flag so we can add --dangerously-skip-permissions in sandbox
     let inner_command = build_support_worker_command(&config, config.sandboxed)?;
 
-    // Create tmux session
     tokio::task::spawn_blocking({
         let session_name = session_name.clone();
         let metadata = metadata.clone();
@@ -697,14 +682,11 @@ Start by viewing the PR and attempting the merge.""#,
                 auto_flag, pr_number, config.repo, config.repo
             ))
         }
-        _ => {
-            // Generic task - let Claude handle it
-            Ok(format!(
-                r#"claude{} "{}""#,
-                auto_flag,
-                config.task.replace('"', "\\\"")
-            ))
-        }
+        _ => Ok(format!(
+            r#"claude{} "{}""#,
+            auto_flag,
+            config.task.replace('"', "\\\"")
+        )),
     }
 }
 
@@ -759,12 +741,10 @@ fn build_sandboxed_support_worker_command(
     docker_args.push("-e GH_TOKEN".to_string());
     docker_args.push("-e GITHUB_TOKEN".to_string());
 
-    // Add context env vars
     docker_args.push(format!("-e HANDY_ISSUE_REF={}#{}", repo, issue_number));
     docker_args.push("-e HANDY_AGENT_TYPE=support-worker".to_string());
     docker_args.push(format!("-e HANDY_CONTAINER_NAME={}", container_name));
 
-    // Add image
     docker_args.push(image.to_string());
     docker_args.push("sh -c".to_string());
 

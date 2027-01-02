@@ -47,7 +47,6 @@ impl FrameResampler {
             src = &src[take..];
 
             if self.in_buf.len() == self.chunk_in {
-                // let start = std::time::Instant::now();
                 if let Ok(out) = self
                     .resampler
                     .as_mut()
@@ -64,7 +63,6 @@ impl FrameResampler {
     }
 
     pub fn finish(&mut self, mut emit: impl FnMut(&[f32])) {
-        // Process any remaining input samples
         if let Some(ref mut resampler) = self.resampler {
             if !self.in_buf.is_empty() {
                 // Pad with zeros to reach chunk size

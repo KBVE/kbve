@@ -101,16 +101,13 @@ impl TtsState {
             return Err(format!("Model config file does not exist: {}", config_path));
         }
 
-        // Don't reload if same model
         if self.model_path.as_deref() == Some(model_path) && self.synth.is_some() {
             return Ok(());
         }
 
-        // Unload existing model first
         self.synth = None;
         self.model_path = None;
 
-        // Load the Piper model from config
         let model = piper_rs::from_config_path(path)
             .map_err(|e| format!("Failed to load Piper model config: {}", e))?;
 
@@ -143,7 +140,6 @@ impl TtsState {
         volume: f32,
     ) -> Result<(), String> {
         let samples = self.synthesize_samples(text)?;
-        // Play the audio
         self.play_audio(&samples, self.sample_rate, output_device, volume)
     }
 
@@ -154,7 +150,6 @@ impl TtsState {
             .as_ref()
             .ok_or_else(|| "No TTS model loaded".to_string())?;
 
-        // Synthesize audio using parallel synthesis
         let audio_results = synth
             .synthesize_parallel(text.to_string(), None)
             .map_err(|e| format!("Failed to synthesize: {}", e))?;
@@ -173,13 +168,11 @@ impl TtsState {
     fn synthesize(&self, text: &str) -> Result<(String, u32), String> {
         let samples = self.synthesize_samples(text)?;
 
-        // Convert f32 samples to bytes
         let bytes: Vec<u8> = samples
             .iter()
             .flat_map(|&s| s.to_le_bytes())
             .collect();
 
-        // Encode as base64
         let audio_base64 = BASE64.encode(&bytes);
 
         Ok((audio_base64, self.sample_rate))
@@ -194,7 +187,6 @@ impl TtsState {
     ) -> Result<(), String> {
         // Get the output stream for the specified device or default
         let (_stream, stream_handle) = if let Some(device_name) = output_device {
-            // Try to find the specified device
             let host = cpal::default_host();
             let device = host
                 .output_devices()
@@ -222,18 +214,15 @@ impl TtsState {
                 .map_err(|e| format!("Failed to open default device: {}", e))?
         };
 
-        // Create a sink for playback
         let sink = Sink::try_new(&stream_handle)
             .map_err(|e| format!("Failed to create sink: {}", e))?;
 
-        // Set volume
         sink.set_volume(volume);
 
         // Create a source from the samples using rodio's SamplesBuffer
         // Piper outputs mono audio at the specified sample rate
         let buf = SamplesBuffer::new(1, sample_rate, samples.to_vec());
 
-        // Play and wait for completion
         sink.append(buf);
         sink.sleep_until_end();
 
@@ -270,7 +259,6 @@ fn main() {
 
     let mut state = TtsState::new();
 
-    // Signal ready
     send_response(&Response::Ok {
         message: "TTS sidecar ready".to_string(),
     });

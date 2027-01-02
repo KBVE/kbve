@@ -58,19 +58,16 @@ impl VoiceActivityDetector for SmoothedVad {
                     self.hangover_counter = self.hangover_frames;
                     self.onset_counter = 0; // Reset for next time
 
-                    // Collect prefill + current frame
                     self.temp_out.clear();
                     for buf in &self.frame_buffer {
                         self.temp_out.extend(buf);
                     }
                     Ok(VadFrame::Speech(&self.temp_out))
                 } else {
-                    // Not enough frames yet, still silence
                     Ok(VadFrame::Noise)
                 }
             }
 
-            // Ongoing Speech
             (true, true) => {
                 self.hangover_counter = self.hangover_frames;
                 Ok(VadFrame::Speech(frame))
@@ -87,7 +84,6 @@ impl VoiceActivityDetector for SmoothedVad {
                 }
             }
 
-            // Silence or broken onset sequence
             (false, false) => {
                 self.onset_counter = 0; // Reset onset counter on silence
                 Ok(VadFrame::Noise)

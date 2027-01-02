@@ -264,7 +264,6 @@ mod sheet {
                     Some(s) => Ok(WebSession::Done { url: s.to_string() }),
                     None => Err("sign-in returned an empty url".into()),
                 },
-                // ASWebAuthenticationSessionErrorCodeCanceledLogin
                 (None, Some(e)) if e.code() == 1 => Ok(WebSession::Cancelled),
                 (None, Some(e)) => Err(e.localizedDescription().to_string()),
                 (None, None) => Ok(WebSession::Cancelled),
