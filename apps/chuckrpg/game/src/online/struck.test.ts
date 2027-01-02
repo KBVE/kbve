@@ -56,7 +56,7 @@ function page(from: Save | readonly Some[]) {
 	else pack.holds((from as readonly Some[]).map(heldOf));
 	if (!save) for (const { carried, worn } of BAGS.map((name) => laidOut(pack.kept, name))) for (const { grid } of [carried, ...worn.map((w) => w.pack)]) grid.placed = [];
 	const life = new Life();
-	const game = { pack, life, menu: null, map: null, book: null, awake: true, realm: { in: false }, keys: new Set(), aims: {}, hands: {}, blocking: false, photo: null, stage: { canvas: { width: 640, height: 480 } }, feet: {}, me: {}, lairs: [], warren: { start: {}, keep: () => ({}) }, outside: true, seed: 1, energy: {}, mana: {}, quick: [], tipped: { arrows: 0 }, skills: { xp: {} }, found: [], walked: {}, trod: {}, pins: {}, lies: { dungeon: { dropped: [], drops: { items: structuredClone(save?.drops ?? []) } }, valley: { dropped: [], drops: { items: [] } } } } as unknown as Game;
+	const game = { pack, life, menu: null, map: null, book: null, awake: true, realm: { in: false }, keys: new Set(), aims: {}, hands: {}, blocking: false, photo: null, stage: { canvas: { width: 640, height: 480 } }, feet: {}, me: {}, lairs: [], warren: { start: {}, keep: () => ({}) }, outside: true, seed: 1, energy: { bolster() {} }, mana: { bolster() {} }, quick: [], tipped: { arrows: 0 }, skills: new Skills(), found: [], walked: {}, trod: {}, pins: {}, lies: { dungeon: { dropped: [], drops: { items: structuredClone(save?.drops ?? []), lain: () => 0 } }, valley: { dropped: [], drops: { items: [], lain: () => 0 } } } } as unknown as Game;
 	Object.assign(game, { keeps: [(to: Save) => void to.drops.push(...structuredClone(game.lies.dungeon.drops.items))] });
 	const corpse = new Pack({ grids: { pack: { width: 5, height: 4, placed: [] } }, worn: { by_slot: {} } });
 	tally.strays = () => strays(game, [corpse]);
@@ -212,7 +212,7 @@ describe('a trade whose end is not heard', () => {
 		const p = page(had);
 		p.agrees(gives, gets);
 		p.hears('done', 2, gives, gets);
-		expect(saved().deal).toEqual({ table: 2, gave: gives, got: gets, done: true });
+		expect(saved().deal).toEqual({ table: 2, gave: gives, got: gets, name: 'Bo', done: true });
 		const due = [print(3), print(4)];
 		// Even a sheet that does not say what the things are like.
 		const next = loads(sheet(due));
@@ -225,6 +225,33 @@ describe('a trade whose end is not heard', () => {
 		q.sheet(sheet(due));
 		expect([piles(q.pack), saved().deal]).toEqual([written(due), undefined]);
 	});
+
+	const told: Record<string, [now: Sheet, has: Some[]]> = {
+		'that it was struck': [sheet([plain, coins], [[2, [edged], [coins]]]), [plain, coins]],
+		'of no trade': [{ ...sheet([plain, edged]), deals: [] }, [plain, edged]],
+		'of another, by a zone that was started anew': [sheet([plain, edged], [[1, [], []]]), [plain, edged]],
+		'nothing of trades, by an older zone': [sheet([plain, edged]), [plain, edged]],
+	};
+	for (const [what, [now, has]] of Object.entries(told))
+		it.each(['on the same page', 'on the next', 'on the one after that'])(`is out of reach from the yes until a sheet tells ${what}, %s`, (on) => {
+			let p = page([plain, edged]);
+			p.agrees([edged], [coins]);
+			tally.tells = null;
+			p.barter.parts();
+			for (let i = ['on the same page', 'on the next', 'on the one after that'].indexOf(on); i > 0; i--) {
+				p.stores();
+				p = page(saved());
+				tally.tells = null;
+			}
+			p.frame(9);
+			const free = () => written(p.pack.grid.placed.map(({ item }) => ({ ref: item.item_ref as Ref, count: item.count, ...own(item) })));
+			expect([free(), piles(p.pack), p.pack.news.filter((one) => !one.startsWith('You ask'))]).toEqual([[pile(plain)], written([plain, edged]), ['What you agreed to give Bo stays aside until it is settled']]);
+			expect(lays(() => [p.pack.take(STARTS), p.pack.take(STARTS)]), 'the other one is free').toEqual([true, false]);
+			p.pack.holds([heldOf(plain)]);
+			tally.tells = () => {};
+			p.sheet(now);
+			expect([p.pack.offered, tally.dealt, free()]).toEqual([null, null, written(has)]);
+		});
 
 	it('is in no save once it is off', () => {
 		for (const off of [(p: Page) => p.hears('ended'), (p: Page) => p.hears('open', 3, [edged], []), (p: Page) => p.hears('no_room', 2, [edged], [coins])]) {
@@ -434,7 +461,7 @@ describe('what was agreed to and is elsewhere by the time it is known to be anot
 							p.barter.parts();
 						}
 						if (wears) {
-							const { item } = p.pack.grid.placed.find(({ item }) => pile({ ref: item.item_ref as Ref, count: 1, ...own(item) }) === pile(one))!;
+							const { item } = [p.pack, p.pack.offered!].flatMap(({ grid }) => grid.placed).find(({ item }) => pile({ ref: item.item_ref as Ref, count: 1, ...own(item) }) === pile(one))!;
 							item.wear += 7;
 							is = { ...one, wear: item.wear };
 						}

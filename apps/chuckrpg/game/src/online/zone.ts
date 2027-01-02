@@ -3,7 +3,7 @@ export interface Zone {
 	join(name: string, token: string, x: number, y: number, z: number, below: boolean, worn: string[], held: string, allies: string[]): Uint8Array;
 	/** No slot is below 0. */
 	plays(slot: number, page: number): void;
-	deed(page: number, seq: number, kind: number, by: string, refs: string[], changes: Int32Array, skills: string[], xp: Uint32Array, from: string, to: string, heap: string): Uint8Array;
+	deed(page: number, seq: number, kind: number, by: string, refs: string[], changes: Int32Array, skills: string[], xp: Uint32Array, from: string, to: string, heap: string, piles: string): Uint8Array;
 	/** What the zone understands, by `KNOWS`: 0 until it says so. */
 	knows(): number;
 	vitals(health: number, energy: number, mana: number): Uint8Array;
@@ -41,8 +41,8 @@ export interface Zone {
 	strike(creature: number, harm: number, shakes: boolean): Uint8Array;
 }
 
-/** What this page tells the zone: from 1, where the things it moves are from; from 2, bags and shelves; from 3, the ground; from 4, veins past what is baked; from 5, trade between players. */
-export const KNOWS = 5;
+/** What this page tells the zone: from 1, where the things it moves are from; from 2, bags and shelves; from 3, the ground; from 4, veins past what is baked; from 5, trade between players; from 6, what each pile is called; from 7, that who is far off is told of once a second. */
+export const KNOWS = 7;
 
 /** How many ticks a second the zone goes by. */
 export const HZ = 30;

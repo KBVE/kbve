@@ -2,17 +2,15 @@ import { Color, Group, Mesh, Raycaster, Vector3, type BufferGeometry, type Scene
 import { WOLF, claim } from '../claims';
 import { asked, calm, crafts, free, gives, learns, recipes, spends, stows, teaches, trade } from '../craft';
 import { craftOf } from '../jewels';
-import { SKINNED } from '../belongings';
 import { part as piece } from '../figures';
 import { Struck, type Game, type System } from '../game';
 import { INKED, box, inkAt, inks, part } from '../gear';
 import { DAMP, Flensing, PARTS, PULL, STROKES, Scraping, Stitching, TUFTS, Tanning } from '../hide';
 import { surface } from '../psx';
 import { offers, salvaged } from '../salvage';
-import { npcdb, type HeldItem } from '../rows';
+import type { HeldItem } from '../rows';
 import { nameFor } from '../pack';
 import { Menu, entry, fixes, mends } from '../tatters';
-import { toggle } from '../menu';
 import { Shards } from '../shards';
 import { action, type Action } from '../skill';
 import { BOARDS, TOOLS, along, bench, cut, damp, lacing, on, rack, seam, sheet, table, tuft, type Board } from '../tannery';
@@ -20,7 +18,7 @@ import { ground } from '../valley';
 import { Wolf } from '../wolf';
 import { gloss, words, type Word } from '../words';
 import { Handwork } from './handwork';
-import { pelt } from './wolves';
+import { pelt, ruins, skins } from './wolves';
 
 /** How near a board the player has to be to work at it, how far off they leave it, in metres, and how near the middle of the view, as a cosine. */
 export const NEAR = 1.8;
@@ -174,7 +172,7 @@ export function leather(game: Game, scene: Scene): System {
 	function flay(e: number): void {
 		const wolf = Struck[e];
 		if (!(wolf instanceof Wolf)) return;
-		if (skinned.has(wolf)) return opens(e);
+		if (skinned.has(wolf)) return skins(game, e);
 		// One that fell to the player alone was never the zone's.
 		if (!mine.has(wolf) && (wolf.no !== null || game.apart)) {
 			if (waits.has(wolf)) return;
@@ -197,8 +195,6 @@ export function leather(game: Game, scene: Scene): System {
 		left.delete(e);
 		hand.begin('knife', wolf.middle.setY(wolf.at.y + 0.3));
 	}
-
-	const opens = (e: number) => toggle(game, { pack: pelt(game, e), name: gloss(npcdb['timber-wolf'].name), e, dead: true });
 
 	function leave(): void {
 		if (!job || job.leaving) return;
@@ -223,9 +219,9 @@ export function leather(game: Game, scene: Scene): System {
 		if (!job.board) {
 			const wolf = Struck[job.e];
 			if (wolf) skinned.add(wolf);
-			const on = pelt(game, job.e);
-			if (work.spoiled) {
-				for (const ref of SKINNED) if (ref === 'wolf-pelt') on.take(ref);
+			if (!work.spoiled) pelt(game, job.e);
+			else {
+				ruins(game, job.e);
 				pack.news.push(words('leather.spoiled_hide'));
 			}
 		} else if ('mends' in job && job.mends) {
@@ -450,7 +446,7 @@ export function leather(game: Game, scene: Scene): System {
 			const e = board ? null : job.e;
 			job = null;
 			// What else it has on it is there to be taken once its skin is off.
-			if (e !== null && (work.finished || work.spoiled) && Struck[e] && game.life.dead === null && !game.menu) opens(e);
+			if (e !== null && (work.finished || work.spoiled) && Struck[e] && game.life.dead === null && !game.menu) skins(game, e);
 		}
 		show();
 		trades.out = job !== null;

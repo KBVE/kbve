@@ -20,6 +20,7 @@ class Zone {
 	at = 0;
 	puts: string[] = [];
 	houses: Diff = { taken: {}, placed: {} };
+	private piles: Held['piles'] = new Map();
 	constructor(private readonly counts: (save: Save) => Sheet) {}
 
 	readonly fetch = async (url: string, { method = 'GET', body }: { method?: string; body?: string } = {}): Promise<Response> => {
@@ -52,10 +53,12 @@ class Zone {
 		const ask = from?.kind === 'shelf' && 'take' in from ? { house: from.id, take: from.take } : to?.kind === 'shelf' && 'put' in to ? { house: to.id, put: { ...to.put, ref: ref as Ref } } : null;
 		if (ask && !allows(this.houses, ask)) return true;
 		const held = new Held(have, bags);
+		held.piles = this.piles;
 		if (ask && 'take' in ask) held.shelves.set(`${ask.house} ${ask.take}`, ref);
 		expect(held.weighs(deed), JSON.stringify(deed)).toBeNull();
 		if (ask) apply(this.houses, ask);
-		[this.sheet!.have, this.sheet!.bags] = [held.have, held.bags];
+		[this.sheet!.have, this.sheet!.bags, this.piles] = [held.have, held.bags, held.piles];
+		if (deed.lain || deed.gone || deed.again) this.sheet!.piles = held.sheet.piles;
 		for (const [skill, by] of learnt) skills[skill] = (skills[skill] ?? 0) + by;
 		return false;
 	}
@@ -158,6 +161,31 @@ describe('a page that is left', () => {
 		const two = await browser.page(zone);
 		two.line();
 		expect([has(two, 'diamond'), has(two, 'potion'), held(two.bag(), 'diamond'), held(two.bag(), 'potion')]).toEqual([1, 0, 0, 1]);
+	});
+
+	it('has said by its last save what is no more of what lay there', async () => {
+		const { browser, zone } = await begun(['arrow', 3]);
+		const one = await browser.page(zone);
+		let lie: Some[] = [];
+		const pile = one.tally.calls();
+		one.tally.strays = () => lie.map((some) => ({ pile, from: true, some, frees: () => {}, be: () => void (lie = []) }));
+		one.lays(() => {
+			one.pack.take('arrow' as Ref);
+			lie = [{ ref: 'arrow' as Ref, count: 1 }];
+		}, pile);
+		one.line();
+		vi.setSystemTime(DAWN + 60_000);
+		one.saving.now();
+		await one.sent();
+		expect(zone.sheet!.piles).toHaveLength(1);
+		lie = [];
+		one.saving.now();
+		const two = await browser.page(zone);
+		const relays = vi.spyOn(two.tally, 'relays');
+		two.line(Infinity, true);
+		two.line();
+		expect([zone.sheet!.piles, has(two, 'arrow')]).toEqual([[], 2]);
+		expect(relays).not.toHaveBeenCalled();
 	});
 
 	it('goes on from where they last stood, or the dead from where they come back, with all else as it is', async () => {

@@ -1,17 +1,26 @@
 import { Vector3 } from 'three';
 import { dice, type Spot } from './dungeon';
-import { ARROW, PHOTO, type Ref, type Some } from './pack';
+import { ARROW, BROKEN, PHOTO, type Ref, type Some } from './pack';
 import { PRINTS } from './polaroid';
 import type { Thing } from './lying';
-import type { Place } from './tally';
+import { tally, type Place } from './tally';
 import { under, type Footing } from './walker';
 import type { Prop } from './props';
 
-/** How many may lie about. Past it, the oldest go. */
+/** How many may lie about. Past it, the oldest go of what does not stay. */
 export const MOST = 60;
 /** How near something comes to whoever walks by, and how near it is taken, in metres. */
 const DRAWN = 1.5;
 const TAKEN = 0.45;
+/** For how long something lies there, as `LIES_MS` in zone/src/heaps.rs, and the last of that, in which it sinks away, in seconds. */
+export const LIES = 30 * 60;
+export const SINKS = 2;
+/** What stays for good, as `STAYS` there: nobody can have a second one for the same horse, and a bounty without its ring is never paid nor off the list. */
+export const STAYS: ReadonlySet<Ref> = new Set<Ref>(['horse-deed', 'outlaws-ring']);
+/** Whether it has no end, as an arrow by itself has none, whether it stuck there or was thrown down. */
+const endless = ({ ref, count = 1 }: { ref: Ref; count?: number }): boolean => STAYS.has(ref) || (count === 1 && (ref === ARROW || ref === BROKEN));
+/** Whether what has lain there for so many seconds is there no more. */
+export const expired = (of: { ref: Ref; count?: number }, lain = 0): boolean => lain >= LIES && !endless(of);
 /** How long it is left alone, so that it is seen to fall first. */
 const SETTLES = 0.6;
 /** How high it hangs over the floor. */
@@ -70,6 +79,9 @@ export type Origin = Place & { by?: string };
 /** Has things be from a place, if the zone knows of that. */
 export const out = (from: Place | null, all: readonly Some[], by?: string): (Some & { from?: Origin })[] => all.map((some) => ({ ...some, ...(from && { from: { kind: from.kind, id: from.id, ...(by && { by }) } }) }));
 
+/** What is on one of the dead: of the `pile` where the player put it there, and else from that one. */
+export const off = (from: Place | null, pile: string | undefined, all: readonly Some[]): ReturnType<typeof out> => tally.parted(pile, all).flatMap((one) => (one.pile ? [one] : out(from, [one])));
+
 export interface Item {
 	ref: Ref;
 	/** How many of them it is. */
@@ -88,6 +100,8 @@ export interface Item {
 	at: Vector3;
 	speed: Vector3;
 	age: number;
+	/** Since when by `Drops.clock` it counts how long it lies there. */
+	since: number;
 	lying: boolean;
 	/** Left alone until whoever threw it down, or had no room for it, has gone from it. */
 	left: boolean;
@@ -106,13 +120,20 @@ export const pieces = (all: readonly Some[]): Some[] =>
 export class Drops {
 	readonly items: Item[] = [];
 
-	constructor(private readonly level: Pick<Footing, 'collide' | 'ground'>) {}
+	/** `clock` goes on, in seconds, with whichever of those that share it is played in. */
+	constructor(
+		private readonly level: Pick<Footing, 'collide' | 'ground'>,
+		readonly clock = { now: 0 },
+	) {}
 
-	/** Lets things fall every way, or throws them `toward` one, in metres a second. */
-	spill(at: Spot, high: number, what: readonly (Some & { from?: Origin; pile?: string })[], toward?: Spot): void {
-		for (const { ref, count, print, wear, sigil, from, pile } of what)
-			for (let i = 0; i < count; i++) this.fling(at, high, { ref, count: 1, print, wear, sigil, from, pile }, toward);
+	/** Lets things fall every way, or throws them `toward` one, in metres a second. What is of no place that the zone knows is a pile of the player's. Returns what falls. */
+	spill(at: Spot, high: number, what: readonly (Some & { from?: Origin; pile?: string })[], toward?: Spot): Item[] {
+		const fell = tally.falls(what.filter(({ from, pile }) => !from && !pile));
+		const all: Item[] = [];
+		for (const { ref, count, print, wear, sigil, from, pile = from ? undefined : fell } of what)
+			for (let i = 0; i < count; i++) this.fling(at, high, { ref, count: 1, print, wear, sigil, from, pile }, toward, all);
 		this.trims();
+		return all;
 	}
 
 	/** Throws each of these as one, however many it is, and as `things` has them for the zone, or as a `pile` of the player's own. */
@@ -121,32 +142,28 @@ export class Drops {
 		this.trims();
 	}
 
-	private fling(at: Spot, high: number, what: Pick<Item, 'ref' | 'count' | 'print' | 'wear' | 'sigil' | 'from' | 'of' | 'pile'>, toward?: Spot): void {
+	private fling(at: Spot, high: number, what: Pick<Item, 'ref' | 'count' | 'print' | 'wear' | 'sigil' | 'from' | 'of' | 'pile'>, toward?: Spot, all: Item[] = []): void {
 		const [a, fast] = [Math.random() * Math.PI * 2, (0.4 + Math.random() * 1.1) * (toward ? 0.25 : 1)];
-		this.items.push({ ...what, at: new Vector3(at.x, high, at.z), speed: new Vector3(Math.cos(a) * fast + (toward?.x ?? 0), 1.5 + Math.random() * 1.5, Math.sin(a) * fast + (toward?.z ?? 0)), age: 0, lying: false, left: !!toward });
+		const item: Item = { ...what, at: new Vector3(at.x, high, at.z), speed: new Vector3(Math.cos(a) * fast + (toward?.x ?? 0), 1.5 + Math.random() * 1.5, Math.sin(a) * fast + (toward?.z ?? 0)), age: 0, since: this.clock.now, lying: false, left: !!toward };
+		this.items.push(item);
+		all.push(item);
 	}
 
-	/** The zone sees to how much there is of what it has. */
+	/** The zone sees to how much there is of what it has, and what it has no more sinks by itself. */
 	private trims(): void {
-		let over = this.items.filter(({ of }) => !of).length - MOST;
-		for (let i = 0; over > 0; ) {
-			if (this.items[i].of) i++;
-			else {
-				this.items.splice(i, 1);
-				over--;
-			}
-		}
+		const all = this.items.filter(({ of, barred, ref }) => !of && !barred && !STAYS.has(ref));
+		for (const item of all.slice(0, Math.max(0, all.length - MOST))) this.take(item);
 	}
 
 	/** Has what the zone tells of lie where that is. */
 	show(of: Thing, { x, y, z }: { x: number; y: number; z: number }, how: Pick<Item, 'left' | 'barred'>): void {
 		const { ref, count, print, wear, sigil } = of;
-		this.items.push({ ref, count, print, wear, sigil, of, at: new Vector3(x, y + HANGS, z), speed: new Vector3(), age: 0, lying: false, ...how });
+		this.items.push({ ref, count, print, wear, sigil, of, at: new Vector3(x, y + HANGS, z), speed: new Vector3(), age: 0, since: this.clock.now, lying: false, ...how });
 	}
 
-	/** Has one lie where it was, on the floor under that. */
-	lay(ref: Ref, at: Spot & { y?: number }, print?: number, wear?: number, sigil?: Ref, from?: Origin, count = 1, pile?: string): void {
-		this.items.push({ ref, count, print, wear, sigil, from, pile, at: new Vector3(at.x, under(this.level, at) + 0.3, at.z), speed: new Vector3(), age: 0, lying: false, left: false });
+	/** Has one lie where it was, on the floor under that, where it has been for `lain` seconds. */
+	lay(ref: Ref, at: Spot & { y?: number }, print?: number, wear?: number, sigil?: Ref, from?: Origin, count = 1, pile?: string, lain = 0): void {
+		this.items.push({ ref, count, print, wear, sigil, from, pile, at: new Vector3(at.x, under(this.level, at) + 0.3, at.z), speed: new Vector3(), age: 0, since: this.clock.now - lain, lying: false, left: false });
 	}
 
 	/** Takes one away. Returns whether it was still there. */
@@ -154,6 +171,20 @@ export class Drops {
 		const n = this.items.indexOf(item);
 		if (n >= 0) this.items.splice(n, 1);
 		return n >= 0;
+	}
+
+	/** Has one that is there no more sink away, for nobody to take. */
+	sinks(item: Item): void {
+		Object.assign(item, { of: undefined, barred: true, since: this.clock.now - LIES + SINKS });
+	}
+
+	/** For how long it has lain there, in seconds. */
+	lain = ({ since }: Item): number => this.clock.now - since;
+
+	/** How far it has sunk away, 0 to 1. The zone says when what it has goes. */
+	sunk(item: Item): number {
+		if (item.of || (endless(item) && !item.barred)) return 0;
+		return Math.min(1, Math.max(0, (this.lain(item) - LIES) / SINKS + 1));
 	}
 
 	/** What it lay on may be gone. */
@@ -164,12 +195,20 @@ export class Drops {
 	/** Moves everything, and returns what `who` has now picked up: each thing they came upon that `takes` says they have room for. */
 	update(dt: number, who: { x: number; y: number; z: number }, takes: (ref: Ref, print: number | undefined, wear: number | undefined, sigil: Ref | undefined, from: Origin | undefined, item: Item) => boolean = () => true): Ref[] {
 		const taken: Ref[] = [];
+		let over = false;
+		this.clock.now += dt;
 		for (const item of this.items) {
 			const { at, speed } = item;
 			item.age += dt;
 			const far = Math.hypot(who.x - at.x, who.z - at.z);
 			const level = Math.abs(at.y - who.y) < 1.2;
 			if (far > DRAWN) item.left = false;
+			// Before they can take it: its time may have run out while they were elsewhere.
+			if (this.sunk(item) === 1) {
+				item.age = Infinity;
+				over = true;
+				continue;
+			}
 			if (item.age > SETTLES && far < DRAWN && level && !item.left && !item.barred) {
 				if (far < TAKEN) {
 					if (!takes(item.ref, item.print, item.wear, item.sigil, item.from, item)) {
@@ -184,6 +223,8 @@ export class Drops {
 				at.x += (who.x - at.x) * pull;
 				at.z += (who.z - at.z) * pull;
 				item.lying = false;
+				// Nor does it sink from under their hand.
+				item.since = Math.max(item.since, this.clock.now - LIES + SINKS);
 			}
 			if (item.lying) continue;
 			speed.y -= 9.8 * dt;
@@ -197,7 +238,7 @@ export class Drops {
 				item.lying = true;
 			} else speed.set(speed.x * 0.5, -speed.y * 0.4, speed.z * 0.5);
 		}
-		if (taken.length) this.items.splice(0, Infinity, ...this.items.filter((i) => i.age < Infinity));
+		if (taken.length || over) this.items.splice(0, Infinity, ...this.items.filter((i) => i.age < Infinity));
 		return taken;
 	}
 }

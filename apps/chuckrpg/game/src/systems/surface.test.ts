@@ -9,11 +9,16 @@ import { Body, Enemy, In, Side, type Game } from '../game';
 import { furnished, goods } from '../household';
 import PLANS from '../houses.json';
 import { Drops } from '../loot';
+import { Lying } from '../lying';
 import { Own } from '../online/own';
+import { Pack } from '../pack';
 import { Place } from '../place';
 import { surface as paints } from '../psx';
 import { high } from '../save';
 import { body } from '../skeleton.fixture';
+import { Skills } from '../skill';
+import { strays } from '../strays';
+import { PAGE, tally } from '../tally';
 import { HAMLET, floor, footing, founded, ground, settled, type Stand } from '../valley';
 import { Walker } from '../walker';
 import { Warren } from '../warren';
@@ -132,9 +137,33 @@ it('one who was upstairs begins there with who goes with them, and what lay ther
 	};
 	plays();
 
+	// A page that hears of a pile up there before the floor is known, is gone, and hears of it again on the next.
+	const bread = { ref: 'bread' as const, count: 3 };
+	const hears = (drops: object[] = []) => {
+		const { game } = begun(loft, drops);
+		const pack = new Pack();
+		tally.strays = () => strays({ aside: undefined, lies: game.lies, pack }, []);
+		tally.opens({ pack, skills: new Skills() });
+		new Lying(game);
+		tally.hears({ page: PAGE, ack: 0, refused: [], kept: 0, kept_ms: 1, sheet: { have: {}, skills: {}, piles: [{ page: 7, number: 1, items: [{ item: 'bread', count: 3 }] }] } });
+		tally.tidies();
+		const save = { outside: { drops: [] as object[] } };
+		for (const keeps of game.keeps) keeps(save as never);
+		expect(save.outside.drops).toEqual([{ ...bread, pile: '7.1', at: loft }]);
+		expect([game.lies.valley.drops.items, tally.owes()]).toEqual([[], []]);
+		return { game, drops: JSON.parse(JSON.stringify(save.outside.drops)) as object[] };
+	};
+	const late = [hears(), hears(hears().drops)].map(({ game }) => game.lies.valley);
+
 	HAMLET.forEach(({ house }, i) => founded(i, furnished(JSON.parse(readFileSync(new URL(`../stands/${house}.json`, import.meta.url), 'utf8')) as Stand, goods(PLANS[house as keyof typeof PLANS]))));
 	expect(settled({ x, z })).toBe(true);
 	const up = footing.ground({ x, z }, 0, floor(INN) + 3.6);
+	for (const { drops, relays } of late) {
+		relays!([]);
+		for (let t = 0; t < 120; t++) drops.update(1 / 60, new Vector3(0, -99, 0));
+		expect(drops.items.map(({ ref, count, pile }) => [ref, count, pile])).toEqual([['bread', 3, '7.1']]);
+		expect(Math.abs(drops.items[0].at.y - up)).toBeLessThan(0.5);
+	}
 	arrives(stays);
 	expect([stays.feet.y, high(stays), stays.due]).toEqual([up, up, null]);
 	const held = ({ feet, due }: Game, near: number[]) => {

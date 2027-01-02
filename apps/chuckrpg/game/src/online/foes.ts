@@ -4,17 +4,22 @@ import { Body, Carries, Enemy, Folk, Hunts, In, Side, Struck, here, those, type 
 import type { Foe } from '../foe';
 import { COMES, GOES, LEAVES, SIGHT, type Dweller } from '../haunts';
 import { NAMES, WHOLE } from '../limbs';
-import type { Pack, Ref } from '../pack';
+import { ARROW, BOW, own, type Pack, type Some } from '../pack';
+import { put, scraps, strip, theirs } from '../leavings';
+import type { Item } from '../loot';
+import { draws } from '../piles';
 import { has, lost } from '../sever';
 import { COMES as DRAWN } from '../swing';
 import { NOCKED } from '../foe';
 import { raid, raids } from '../raid';
 import { rival } from '../rival';
-import { arm, dwells, home, remove, send } from '../systems/foes';
+import { arm, clothe, dwells, home, remove, send, shuts } from '../systems/foes';
 import { SHARED } from '../save';
+import { foe as source } from '../sources';
 import { COLD } from '../sorcery';
-import { bare } from '../systems/spoils';
-import { tally } from '../tally';
+import { strays } from '../strays';
+import { bare, carried } from '../systems/spoils';
+import { loses, tally } from '../tally';
 import { words } from '../words';
 import { Fellow } from './fellow';
 import { LORD, Lord, hallOf } from './lord';
@@ -117,8 +122,12 @@ export class Foes {
 	private readonly here = new Map<number, Known>();
 	/** What was taken from each, as far as what lies on it here goes. */
 	private readonly had = new Map<string, Map<string, number>>();
-	/** What lay on the one that is being searched when last looked at. */
-	private open: { id: string; pack: Pack; left: Map<string, number> } | null = null;
+	/** What the zone had told was taken from each as the line went. */
+	private readonly was = new Map<string, Map<string, number>>();
+	/** What the one that is being searched had of their own when last looked at. */
+	private open: { id: string; pack: Pack; left: Some[] } | null = null;
+	/** What the player had of each, off which pack that came, and what of it fell. */
+	private readonly got = new Map<string, { some: Some[]; pack: Pack | null; fell: Item[] }>();
 	private now = 0;
 	private real = 0;
 	private owed = 0;
@@ -168,7 +177,7 @@ export class Foes {
 			const [id, kind, by] = line.split('\t');
 			const [x, y, z, yaw, pitch, blows, step, guarding, shots, drawn, torch, under] = Array.from({ length: FIELDS }, (_, k) => all[i * FIELDS + k]);
 			if (!!under !== below) return;
-			const seen: Seen = { x, y, z, yaw, pitch, air: false, riding: false, blows, step, guarding: false, sheathed: !guarding, shots, drawn, act: 0, acts: 0, hurts: 0, dead: false, below, string: 0, tugs: false, spell: 0, minion: false };
+			const seen: Seen = { x, y, z, yaw, pitch, air: false, riding: false, blows, step, guarding: false, sheathed: !guarding, shots, drawn, act: 0, acts: 0, hurts: 0, dead: false, below, string: 0, tugs: false, spell: 0, minion: false, whole: true };
 			const whose = Number(by) === me ? 'own' : Number(by) ? 'other' : null;
 			if (kind === KIND) return void folk.push({ id, seen, by: whose });
 			if (kind === LORD) return void lords.push({ id, seen, by: whose });
@@ -192,11 +201,12 @@ export class Foes {
 		// The zone knows nothing of a dungeon that is the player's own.
 		const shared = this.game.seed === SHARED;
 		if (all.some((n) => n.what === 'anew')) {
+			this.parts();
 			this.fates.clear();
 			this.maimed.clear();
 			this.lord.anew();
 			this.tracks.clear();
-			this.had.clear();
+			for (const e of this.searched().values()) if (this.open?.pack !== Carries[e]) shuts(this.game, e);
 			if (shared) this.game.haunts?.forget();
 			for (const e of this.here.keys()) this.lose(e);
 		}
@@ -215,6 +225,7 @@ export class Foes {
 			else if (n.what === 'forgotten') {
 				this.fates.delete(n.foe);
 				this.had.delete(n.foe);
+				this.got.delete(n.foe);
 				tally.renews('foe', n.foe);
 				this.game.haunts?.rise(n.foe);
 				const e = raids(n.foe) ? this.find(n.foe) : undefined;
@@ -227,8 +238,54 @@ export class Foes {
 				this.fated(n.foe);
 			} else if (n.what === 'late') this.late(n.foe, n.ref, n.count);
 		}
+		if (all.some((n) => n.what === 'anew')) tally.gone = (id) => (shared ? this.fates.get(id)?.taken : undefined);
 		if (shared && all.some((n) => n.what === 'anew')) tally.anew(new Set(this.fates.keys()));
-		if (all.some((n) => n.what === 'anew')) for (const e of this.all()) if (!this.agrees(e) || (raids(home(e)) && !this.fates.has(home(e)))) this.drops(e);
+		if (!all.some((n) => n.what === 'anew')) return;
+		for (const e of this.all())
+			if (!this.agrees(e) || (raids(home(e)) && !this.fates.has(home(e)))) {
+				for (const of of [this.had, this.got]) of.delete(home(e));
+				this.drops(e);
+			}
+		const lie = this.searched();
+		for (const id of [...this.had.keys()]) {
+			const e = lie.get(id);
+			if (e !== undefined && In[e] !== here(this.game)) continue;
+			const told = this.repeats(id);
+			this.was.delete(id);
+			if (told || e !== undefined) continue;
+			this.had.delete(id);
+			this.got.delete(id);
+		}
+	}
+
+	/** The dead who lie here and were looked at, by their id. */
+	private searched(): Map<string, number> {
+		return new Map([...those(this.game, 'dungeon'), ...those(this.game, 'valley')].filter((e) => Side[e] === 'foe' && Enemy[e].fallen && Carries[e]).map((e) => [home(e), e]));
+	}
+
+	/** Tells again of what the player took that the zone had not heard of as the line went, or has it go back where others were before them since. Returns whether there was any. */
+	private repeats(id: string): boolean {
+		const [had, fate, was] = [this.had.get(id), this.fates.get(id), this.was.get(id)];
+		// Whose character the zone keeps has a deed tell of what is off those it knows.
+		if (!had || !fate || (tally.tells && source(this.game.seed, id))) return false;
+		let told = false;
+		for (const [ref, count] of [...had]) {
+			const [before, taken] = [was?.get(ref) ?? 0, fate.taken.get(ref) ?? 0];
+			const mine = this.got.get(id)?.some.reduce((n, s) => n + (s.ref === ref ? s.count : 0), 0) ?? 0;
+			const n = Math.min(count - before, mine);
+			if (taken < before) had.set(ref, taken);
+			else if (n > 0 && taken - before < n) {
+				told = true;
+				if (taken === before) this.send(this.zone.search(id, ref, n, taken));
+				else this.late(id, ref, n);
+			}
+		}
+		return told;
+	}
+
+	/** Keeps what the zone had told of those who were searched, for when the line is there again. */
+	private parts(): void {
+		for (const id of this.had.keys()) if (this.fates.has(id)) this.was.set(id, this.fates.get(id)!.taken);
 	}
 
 	/** Has one here no more. */
@@ -289,6 +346,8 @@ export class Foes {
 		});
 		if (foe.fallen) this.lose(e);
 		if (Carries[e]) this.strips(id, Carries[e], e);
+		// Nobody looked here yet, but the bow and arrows show.
+		else if (foe.fallen && game.host && [BOW, ARROW].some((ref) => fate.taken.has(ref))) carried(game, e);
 	}
 
 	/** Takes from what lies on one what others have had of it. */
@@ -297,12 +356,16 @@ export class Foes {
 		this.had.set(id, had);
 		let took = false;
 		for (const [ref, count] of this.fates.get(id)?.taken ?? []) {
-			for (let n = had.get(ref) ?? 0; n < count; n++) took = pack.take(ref) || took;
+			took = strip(pack, ref, Math.max(0, count - (had.get(ref) ?? 0))) > 0 || took;
 			had.set(ref, Math.max(count, had.get(ref) ?? 0));
 		}
 		if (!took) return;
 		if (e !== undefined) bare(this.game, e);
-		if (this.open?.pack === pack) this.open.left = counted(pack);
+		this.looks(pack);
+	}
+
+	private looks(pack: Pack): void {
+		if (this.open?.pack === pack) this.open.left = theirs(pack);
 	}
 
 	/** Tells of what a wolf has lost here. */
@@ -313,46 +376,99 @@ export class Foes {
 
 	/** One is searched. */
 	opens(e: number, pack: Pack): void {
-		this.open = { id: home(e), pack, left: counted(pack) };
+		this.open = { id: home(e), pack, left: theirs(pack) };
 	}
 
-	/** Tells of what the player has taken since last looked at. */
+	/** Tells of what the player has taken of the dead one's own since last looked at. */
 	took(): void {
 		if (!this.open) return;
 		const { id, left, pack } = this.open;
-		const now = counted(pack);
+		const now = theirs(pack);
+		this.open.left = now.map((some) => ({ ...some }));
+		this.gets(id, left.map((some) => ({ ...some, count: some.count - draws(now, some, some.count, true) })).filter(({ count }) => count)).pack = pack;
+	}
+
+	/** Some of what one of the dead had falls where the player is: `own` is what nobody was told of yet. */
+	spills(id: string, fell: readonly Item[], own: readonly Some[] = []): void {
+		this.gets(id, own).fell.push(...fell);
+		if (this.open?.id === id) this.open = null;
+	}
+
+	private gets(id: string, some: readonly Some[]) {
+		const got = this.got.get(id) ?? { some: [], pack: null, fell: [] };
+		this.got.set(id, got);
 		const had = this.had.get(id) ?? new Map<string, number>();
 		this.had.set(id, had);
-		for (const [ref, was] of left) {
-			const count = was - (now.get(ref) ?? 0);
-			if (count <= 0) continue;
-			const before = had.get(ref) ?? 0;
+		got.some.push(...some);
+		for (const ref of new Set(some.map((s) => s.ref))) {
+			const [before, count] = [had.get(ref) ?? 0, some.reduce((n, s) => n + (s.ref === ref ? s.count : 0), 0)];
 			this.send(this.zone.search(id, ref, count, before));
 			had.set(ref, before + count);
 		}
-		this.open.left = now;
+		return got;
 	}
 
-	/** Someone else was before the player: what they took goes back. */
+	/** Takes back up to all of what the player had of one: what fell and lies there first, then what whoever got up has on, and else what is just like it. */
+	private loses(id: string, got: { some: Some[]; pack: Pack | null; fell: Item[] }, one: Some, on: Pack | undefined): number {
+		const { game } = this;
+		let left = one.count;
+		const lies = Object.values(game.lies).map(({ drops }) => drops);
+		// What whoever got up had on falls anew as they do, and is told apart by whom it is from.
+		for (const item of new Set([...got.fell, ...lies.flatMap(({ items }) => items.filter(({ from }) => from?.kind === 'foe' && from.id === id))]))
+			if (left >= item.count && draws([{ ref: item.ref, count: 1, ...own(item) }], one, 1, true) && lies.some((drops) => drops.take(item))) left -= item.count;
+		const off = (pack: Pack, count: number) => {
+			const n = scraps(pack, { ...one, count });
+			left -= n;
+			const e = Carries.indexOf(pack);
+			// A wolf has a body and nothing on it that shows.
+			if (n && Body[e] && Enemy[e]) clothe(game, Body[e], Enemy[e], pack);
+		};
+		if (left && got.pack && got.pack !== on && (game.hauled.has(got.pack) || Carries.includes(got.pack))) off(got.pack, left);
+		left -= loses(game.pack, one.ref, left, one).reduce((n, { count }) => n + count, 0);
+		// The player may have put it back, or on another, or laid it down since.
+		for (const pack of new Set([on, ...Carries, ...game.hauled])) if (pack && left) off(pack, draws(put(pack), one, left, true));
+		for (const stray of left ? strays(game, []) : []) {
+			const n = stray.from ? 0 : draws([{ ...stray.some }], one, left, true);
+			if (n) stray.be(n < stray.some.count ? { ...stray.some, count: stray.some.count - n } : null);
+			left -= n;
+		}
+		return one.count - left;
+	}
+
+	/** Someone else was before the player: what they took goes back, and nothing of the player's own. */
 	private late(id: string, ref: string, count: number): void {
 		const { pack } = this.game;
 		const had = this.had.get(id);
-		had?.set(ref, Math.max(0, (had.get(ref) ?? 0) - count));
-		let left = count;
-		if (pack.hand?.item.item_ref === ref) {
-			const held = Math.min(left, pack.hand.item.count);
-			left -= held;
-			pack.hand.item.count -= held;
-			if (!pack.hand.item.count) pack.hand = null;
-		}
-		while (left > 0 && pack.take(ref)) left--;
-		pack.news.push(words('news.late'));
+		const before = Math.max(0, (had?.get(ref) ?? 0) - count);
+		had?.set(ref, before);
 		const e = this.find(id);
-		if (e === undefined || !Carries[e]) return;
-		Carries[e].add(ref as Ref, count - left);
-		Carries[e].news.length = 0;
-		if (this.open?.pack === Carries[e]) this.open.left = counted(Carries[e]);
-		this.strips(id, Carries[e], e);
+		const on = e === undefined ? undefined : Carries[e];
+		const got = this.got.get(id);
+		const [back, again]: Some[][] = [[], []];
+		// Off one who has got up nothing can be taken anew, so what nobody else had stays with the player.
+		const theirs = (this.fates.get(id)?.taken.get(ref) ?? 0) - before;
+		const keeps = on || theirs <= 0 ? 0 : Math.max(0, count - theirs);
+		let left = count;
+		for (const some of got?.some.filter((s) => s.ref === ref).reverse() ?? []) {
+			const n = Math.min(left, some.count);
+			back.push({ ...some, count: this.loses(id, got!, { ...some, count: Math.min(n, Math.max(0, left - keeps)) }, on) });
+			[some.count, left] = [some.count - n, left - n];
+			if (left < keeps) again.push({ ...some, count: Math.min(n, keeps - left) });
+		}
+		if (got) got.some = got.some.filter((s) => s.count);
+		if (again.length) {
+			had?.set(ref, before + theirs);
+			this.gets(id, again);
+		}
+		pack.news.push(words('news.late'));
+		if (e === undefined || !on) return;
+		for (const some of back) {
+			const n = some.count - on.add(some.ref, some.count, some.print, some.wear, some.sigil);
+			if (n) on.theirs?.push({ ...some, count: n });
+		}
+		on.news.length = 0;
+		this.looks(on);
+		this.strips(id, on, e);
 	}
 
 	/** Whether another page moves one, so that it neither thinks nor strikes here. */
@@ -485,16 +601,13 @@ export class Foes {
 		this.frights.clear();
 		this.lord.parts();
 		this.here.clear();
+		this.parts();
 		this.fates.clear();
 		this.maimed.clear();
 		this.tracks.clear();
+		// Only a bag the zone was told of: the line is tried again and again.
+		if (this.open) shuts(this.game, Carries.indexOf(this.open.pack));
 		this.open = null;
 		this.led = false;
 	}
 }
-
-const counted = (pack: Pack): Map<string, number> => {
-	const all = new Map<string, number>();
-	for (const { item } of pack.grid.placed) all.set(item.item_ref, (all.get(item.item_ref) ?? 0) + item.count);
-	return all;
-};

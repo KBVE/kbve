@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { controls, halted, KEY, leaving, outdated, paused, Picker, places, spot } from './screens';
+import { controls, halted, KEY, leaving, outdated, parted, paused, Picker, places, spot } from './screens';
 import { KEYS } from './ui';
 import { LONGEST, named, type Save } from './save';
 import { home as front, ago, erasing, games, changing, fetching, likely, naming, stands, suits, unreached } from './title';
 import { joining } from './account';
 import { USUAL, preferences } from './settings';
+import { paper } from './faces.fixture';
+
+globalThis.document = paper() as Document;
 
 const now = 1e12;
 const held = { version: 1, seed: 1, when: now - 7200e3, at: { x: 5, z: 5 }, kept: { grids: {} }, allies: [{}, {}] } as unknown as Save;
@@ -107,19 +110,28 @@ describe('the first screen', () => {
 		expect(stands(both, now, false), 'the zone has yet to write what was done').toBe('Saved in this browser just now');
 		expect(stands(both, now, true)).toBe('Saved to your account just now');
 		expect(stands({ ...both, line: false }, now)).toBe('No line to the server: what you do is kept here until it is back');
-		expect(stands({ ...both, line: false, stale: true }, now)).toBe('Playing offline: load the page again to play online');
+		expect(stands({ ...both, line: false, stale: true }, now)).toBe('ChuckRPG has been updated');
 		expect([paused('Zoë', 'x').note, paused(null, 'x').note]).toEqual(['Signed in as Zoë  ·  x', 'x']);
 	});
 
 	it('of a game that may not go on here has no way back into it', () => {
 		expect(halted('elsewhere').rows.map((r) => r.does)).toEqual(['here', 'quit']);
+		expect(halted('both').rows.map((r) => r.does)).toEqual(['mine', 'theirs', 'quit']);
 		expect(halted('out').rows.map((r) => r.does)).toEqual(['quit']);
 		expect([new Picker(halted('elsewhere')).key('Escape'), new Picker(halted('out')).key('Escape')]).toEqual([null, null]);
 	});
 
-	it('of a page of another release can load it again, or play on', () => {
-		expect(outdated().rows.map((r) => r.does)).toEqual(['again', 'resume']);
-		expect(new Picker(outdated()).key('Escape')).toBe('back');
+	it('of a game that waits for the zone leads to the title and nowhere else, and says so once it takes long', () => {
+		const all = (['joins', 'rejoins', 'long', 'full'] as const).map((why) => parted(why));
+		for (const screen of all) expect([screen.rows.map((r) => r.does), new Picker(screen).key('Escape')]).toEqual([['leave'], null]);
+		expect(all.map((s) => s.heading)).toEqual(['Connecting…', 'Connecting again…', 'The server cannot be reached', 'The valley is full']);
+		expect(all[2].note).toMatch(/^Nothing is lost/);
+		expect(parted('old')).toEqual(outdated());
+	});
+
+	it('of a page of another release can load it again, and is not played on', () => {
+		expect(outdated().rows.map((r) => r.does)).toEqual(['again', 'leave']);
+		expect(new Picker(outdated()).key('Escape')).toBeNull();
 		const does = (stale: boolean) => paused(null, undefined, stale).rows.map((r) => r.does);
 		expect([does(false), does(true)]).toEqual([['resume', 'settings', 'leave'], ['resume', 'again', 'settings', 'leave']]);
 	});
@@ -135,7 +147,7 @@ describe('the first screen', () => {
 
 describe('a screen', () => {
 	it('fits in the smallest picture there is, with no line over another', () => {
-		for (const screen of [front(), front({ name: null }), front({ name: 'Zoë' }), home, { ...home, note: 'x' }, joining(), changing(1, held), naming(0, 'M'.repeat(16), true), fetching(), unreached(), preferences(USUAL), controls(), paused(), paused('Zoë'), halted('elsewhere'), halted('out'), leaving(), erasing(1, held, now)])
+		for (const screen of [front(), front({ name: null }), front({ name: 'Zoë' }), home, { ...home, note: 'x' }, joining(), changing(1, held), naming(0, 'M'.repeat(16), true), fetching(), unreached(), preferences(USUAL), controls(), paused(), paused('Zoë'), halted('elsewhere'), halted('both'), halted('out'), parted('joins'), parted('long'), parted('full'), outdated(), leaving(), erasing(1, held, now)])
 			for (const [w, h] of [[640, 360], [480, 360], [960, 540]]) {
 				const { heading, rows } = places(screen, w, h);
 				expect(heading).toBeGreaterThan(20);

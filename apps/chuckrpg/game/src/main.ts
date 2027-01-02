@@ -7,7 +7,7 @@ import { lush } from './lush';
 import { scene as shared } from './psx';
 import { stones } from './room';
 import { below, keep, owned, read, SHARED, write, type Save } from './save';
-import { autosave, held, kept, lost, owing, sends } from './roster';
+import { asks, autosave, begins, held, kept, lost, owing, pends, sends } from './roster';
 import { Stage } from './stage';
 import { whenMissing } from './missing';
 import { strays } from './strays';
@@ -130,6 +130,9 @@ const boss = new URLSearchParams(location.search).has('boss');
 await fetchLetters(language());
 const title = boss ? null : new Title(stage.canvas);
 const { save: had } = title?.going ?? { save: null };
+const made = had ? { played: had.played, told: had.told, when: had.when } : undefined;
+/** How long the title waits for the zone, in milliseconds. After that the game stands still for it. */
+const SEAT = 5000;
 const anew = () => Math.floor(Math.random() * 2 ** 32);
 /** All who play online are in one dungeon. */
 const common = !boss && joins();
@@ -252,18 +255,30 @@ game.called = game.slot === null ? undefined : first ? title?.called : read(game
 if (first && write({ ...first, ...(game.called && { name: game.called }), when: Date.now() }, game.slot)) sends(game.slot!, true);
 // It is counted before it is thrown down.
 game.pack.thrown.push(...(save?.over ?? []));
-tally.strays = () => strays(game, Carries);
+tally.strays = () => strays(game, [...Carries, ...game.hauled]);
 if (held(game)) {
 	tally.opens(game, first ? [] : owing(game.slot!), save?.drawn, save ?? {});
 	tally.due.begins(save?.leaves);
 }
-const saving = autosave(game);
+const saving = autosave(game, made);
+kept.again = () => {
+	history.replaceState({ slot: game.slot }, '');
+	location.reload();
+};
+if (title && common && held(game))
+	for (let [from, at] = [performance.now(), performance.now()]; !begins() && (asks() || performance.now() - from < SEAT); await breath()) {
+		const now = performance.now();
+		others.pass(Math.min(0.05, (now - at) / 1000));
+		at = now;
+	}
 input(game, saving);
 // Only one who is signed in can, and the title is where one signs in.
 if (title) chat.start();
 if (title) look();
 title?.close();
 game.awake = !boss;
+// What was told of while the seat was waited for.
+kept.changed();
 let last = performance.now();
 stage.renderer.setAnimationLoop((now) => {
 	const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
@@ -271,12 +286,12 @@ stage.renderer.setAnimationLoop((now) => {
 	const from = performance.now();
 	if (!kept.halted) others.pass(dt);
 	// All stands still while the pack, the map or the book is open.
-	frame(game.menu === null && game.map === null && game.book === null && !kept.halted ? dt : 0, now / 1000);
+	frame(game.menu === null && game.map === null && game.book === null && !kept.halted && !pends() ? dt : 0, now / 1000);
 	if (!kept.halted) {
 		// What this frame did is told before the next can take them elsewhere.
 		tally.tick(dt);
 		others.tell();
-		saving.tick();
+		if (!pends()) saving.tick();
 	}
 	hud.count(now, performance.now() - from);
 });

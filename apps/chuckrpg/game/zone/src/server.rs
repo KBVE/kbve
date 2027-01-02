@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering::Relaxed};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -24,14 +24,17 @@ use psx_sim::zone::TICK_HZ;
 use psx_sim::{PlayerId, ground};
 use tokio::net::TcpListener;
 use tokio::sync::{Semaphore, broadcast, mpsc, oneshot, watch};
+use tokio::task::JoinHandle;
 use tokio::time::{MissedTickBehavior, interval, sleep, timeout, timeout_at};
 
 use crate::account::{Accounts, Holder, cleaned};
 use crate::bucket::Bucket;
 use crate::characters::{self, ANYONE, Desk};
+use crate::guard::Guard;
 use crate::hub::{Hub, KNOWS, SEATS, refusal};
 use crate::live::{Goes, Held, KINDS, Live, OWNS, PLACES, Plays, Tally, locked, placed};
 use crate::saves::{MAX_SAVE, SLOTS, Saves, now_ms};
+use crate::sight::Frames;
 use crate::sources::{self, REASONS, Shared as Sources};
 use crate::trades::Trades;
 
@@ -63,6 +66,10 @@ const STRUCK: usize = 4;
 const DEEDS: usize = 512;
 const DEED_BYTES: usize = 64 << 10;
 const WEIGHED: usize = 8;
+/// How many lines all but the first of those may bring them to. What the first has beyond it is taken off the next ticks.
+const LINES: usize = 128;
+/// How many deeds and lines of those who leave may be weighed before the next one waits for the next tick.
+const LEFT: usize = 1024;
 /// What a client may have waiting of a trade, and how much of it is heard a tick.
 const TRADES: usize = 8;
 const TRADED: usize = 2;
@@ -112,21 +119,50 @@ struct Inbox {
     /// With how long each was on the wire, and all of them.
     deeds: VecDeque<(usize, ZoneDeed)>,
     deed_bytes: usize,
+    /// Lines weighed that the next ticks have yet to make up for.
+    over: usize,
     vitals: Option<ZoneVitals>,
     trades: VecDeque<ZoneTrade>,
     /// Whether its account has a newer socket.
     replaced: bool,
 }
 
+/// How much there is to weigh of a deed.
+fn lines(deed: &ZoneDeed) -> usize {
+    let piled: usize = deed.piles.iter().map(|p| 1 + p.items.len()).sum();
+    let heaped = deed.heap.as_ref().map_or(0, |h| h.items.len());
+    deed.changes.len() + deed.learnt.len() + piled + heaped
+}
+
 impl Inbox {
-    fn deeds(&mut self, most: usize) -> Vec<ZoneDeed> {
-        let few = self.deeds.len().min(most);
-        let mut taken = Vec::with_capacity(few);
-        for (long, deed) in self.deeds.drain(..few) {
+    /// What is weighed in this tick.
+    fn deeds(&mut self, most: usize, most_lines: usize) -> Vec<ZoneDeed> {
+        let mut taken = Vec::new();
+        if self.over > 0 {
+            self.over = self.over.saturating_sub(most_lines);
+            return taken;
+        }
+        let mut all = 0usize;
+        while taken.len() < most
+            && let Some((_, next)) = self.deeds.front()
+        {
+            let more = all.saturating_add(lines(next));
+            if more > most_lines && !taken.is_empty() {
+                break;
+            }
+            all = more;
+            let (long, deed) = self.deeds.pop_front().expect("there is one");
             self.deed_bytes -= long;
             taken.push(deed);
         }
+        self.over = all.saturating_sub(most_lines);
         taken
+    }
+
+    /// All there are, of one who leaves.
+    fn rest(&mut self) -> Vec<ZoneDeed> {
+        self.deed_bytes = 0;
+        self.deeds.drain(..).map(|(_, deed)| deed).collect()
     }
 
     /// Only the last of several offers counts, and nothing said before leaving does.
@@ -168,13 +204,24 @@ struct Seated {
 
 impl Seated {
     /// Does what is left of its player's to their character, before it is let go.
-    fn ends(&mut self, hub: &Hub, id: PlayerId, tally: &mut Tally) {
-        if let Some(plays) = &mut self.plays {
-            let mut inbox = self.inbox.lock().unwrap();
-            let afoot = hub.afoot(id);
-            plays.weigh(inbox.deeds(usize::MAX), &afoot, tally);
-            plays.is(inbox.vitals.take(), afoot.place);
-        }
+    /// Returns how much there was of it.
+    fn ends(&mut self, hub: &Hub, id: PlayerId, tally: &mut Tally) -> usize {
+        let Some(plays) = &mut self.plays else {
+            return 0;
+        };
+        let mut inbox = self.inbox.lock().unwrap();
+        let afoot = hub.afoot(id);
+        let deeds = inbox.rest();
+        let much = deeds.iter().map(|d| 1 + lines(d)).sum();
+        plays.weigh(deeds, &afoot, tally);
+        plays.is(inbox.vitals.take(), afoot.place);
+        much
+    }
+
+    /// Whether its socket has closed, and what it has still said is weighed as it leaves.
+    fn gone(&self) -> bool {
+        let closed = self.tells.as_ref().is_some_and(mpsc::Sender::is_closed);
+        closed && self.plays.is_some()
     }
 }
 
@@ -184,6 +231,8 @@ struct Told {
     sockets: AtomicUsize,
     addresses: Mutex<HashMap<IpAddr, usize>>,
     tick: AtomicU64,
+    /// Whether the zone is told to stop.
+    stops: AtomicBool,
     /// The dearest tick since the last scrape, and all of them, in microseconds.
     worst_us: AtomicU64,
     spent_us: AtomicU64,
@@ -193,6 +242,8 @@ struct Told {
     deeds: [AtomicU64; KINDS],
     refused: [AtomicU64; KINDS],
     unmoved: [[AtomicU64; REASONS.len()]; PLACES],
+    /// As `Guard` has them: the worth found, how many again, and the worth of those.
+    found: [AtomicU64; 3],
 }
 
 fn tells<const N: usize>(told: &[AtomicU64; N], now: &[u64; N]) {
@@ -202,7 +253,7 @@ fn tells<const N: usize>(told: &[AtomicU64; N], now: &[u64; N]) {
 #[derive(Clone)]
 struct Shared {
     events: mpsc::Sender<Event>,
-    snapshots: broadcast::Sender<Bytes>,
+    snapshots: broadcast::Sender<Arc<Frames>>,
     news: broadcast::Sender<Bytes>,
     told: Arc<Told>,
     accounts: Option<Accounts>,
@@ -282,19 +333,7 @@ pub async fn serve(
         ended = &mut ticker => Err(anyhow::anyhow!("the tick task ended: {:?}", ended.err())),
     };
     if let Some(live) = live {
-        live.stop();
-        if !ticker.is_finished() {
-            // A socket closes as its seat is let go of, which is not to be before all is written.
-            let seats = timeout(CLOSES, async {
-                let _ = events.send(Event::Stop).await;
-                (&mut ticker).await
-            })
-            .await;
-            live.last(LAST).await;
-            drop(seats);
-        } else {
-            live.last(LAST).await;
-        }
+        stops(&live, &told, &events, &mut ticker).await;
     }
     if let Some(writes) = writes {
         writes.abort();
@@ -309,6 +348,28 @@ pub async fn serve(
     ended
 }
 
+/// Has all that was said weighed and written.
+async fn stops(
+    live: &Arc<Live>,
+    told: &Told,
+    events: &mpsc::Sender<Event>,
+    ticker: &mut JoinHandle<Vec<Seated>>,
+) {
+    live.stop();
+    if ticker.is_finished() {
+        return live.last(LAST).await;
+    }
+    told.stops.store(true, Relaxed);
+    // A socket closes as its seat is let go of, which is not to be before all is written.
+    let seats = timeout(CLOSES, async {
+        let _ = events.send(Event::Stop).await;
+        ticker.await
+    })
+    .await;
+    live.last(LAST).await;
+    drop(seats);
+}
+
 /// When the valley's first day began, in seconds since 1970: 2026-12-01.
 const DAWN: u64 = 1_796_083_200;
 
@@ -321,7 +382,7 @@ fn ticks_by(now: SystemTime) -> u64 {
 
 async fn run_ticks(
     mut events: mpsc::Receiver<Event>,
-    snapshots: broadcast::Sender<Bytes>,
+    snapshots: broadcast::Sender<Arc<Frames>>,
     news: broadcast::Sender<Bytes>,
     told: Arc<Told>,
     sources: Arc<Mutex<Sources>>,
@@ -337,12 +398,15 @@ async fn run_ticks(
     clock.set_missed_tick_behavior(MissedTickBehavior::Skip);
     let mut seated: BTreeMap<PlayerId, Seated> = BTreeMap::new();
     let mut tally = Tally::default();
+    tally.guard = Guard::from_env();
     let mut trades = Trades::default();
     loop {
         clock.tick().await;
         let began = Instant::now();
-        // Who comes when there is no more time for it is first in the next tick.
+        let mut left = 0;
+        // Who comes or leaves when there is no more time for it is first in the next tick, but a stop waits for nobody.
         while !hub.busy()
+            && (left < LEFT || told.stops.load(Relaxed))
             && let Ok(event) = events.try_recv()
         {
             match event {
@@ -353,7 +417,7 @@ async fn run_ticks(
                     if let Some(id) = had.map(|(&id, _)| id) {
                         let mut old = seated.remove(&id).unwrap();
                         old.inbox.lock().unwrap().replaced = true;
-                        old.ends(&hub, id, &mut tally);
+                        left += old.ends(&hub, id, &mut tally);
                         hub.leave(id);
                     }
                     let whose = held.as_ref().map(|h| h.whose().clone());
@@ -383,7 +447,7 @@ async fn run_ticks(
                 }
                 Event::Leave(id) => {
                     if let Some(mut seat) = seated.remove(&id) {
-                        seat.ends(&hub, id, &mut tally);
+                        left += seat.ends(&hub, id, &mut tally);
                     }
                     hub.leave(id);
                 }
@@ -398,6 +462,9 @@ async fn run_ticks(
         let tick = hub.tick_number();
         let mut said = Vec::new();
         for (&id, seat) in &mut seated {
+            if seat.gone() {
+                continue;
+            }
             let mut inbox = seat.inbox.lock().unwrap();
             for input in inbox.inputs.drain(..) {
                 hub.input(id, &input);
@@ -453,7 +520,7 @@ async fn run_ticks(
             };
             let afoot = hub.afoot(id);
             let few = if plays.waits() { 0 } else { WEIGHED };
-            plays.weigh(inbox.deeds(few), &afoot, &mut tally);
+            plays.weigh(inbox.deeds(few, LINES), &afoot, &mut tally);
             plays.is(inbox.vitals.take(), afoot.place);
             let traded = inbox.traded(plays.waits());
             said.extend(traded.into_iter().map(|t| (id, t)));
@@ -470,6 +537,7 @@ async fn run_ticks(
         if !(said.is_empty() && trades.idle()) {
             let (beside, now) = (|a, b| hub.beside(a, b), now_ms());
             let mut players = (seated.iter_mut())
+                .filter(|(_, seat)| !seat.gone())
                 .filter_map(|(&id, seat)| Some((id, seat.plays.as_mut()?)))
                 .collect();
             for (id, said) in said {
@@ -477,13 +545,16 @@ async fn run_ticks(
             }
             trades.tends(&mut players, beside, now);
         }
+        tally.guard.tends(now_ms());
+        let guard = &tally.guard;
+        tells(&told.found, &[guard.worth, guard.again, guard.again_worth]);
         tells(&told.deeds, &tally.deeds);
         tells(&told.refused, &tally.refused);
         for (told, now) in told.unmoved.iter().zip(&tally.unmoved) {
             tells(told, now);
         }
-        if let Some(frame) = hub.tick() {
-            let _ = snapshots.send(frame);
+        if let Some(frames) = hub.tick() {
+            let _ = snapshots.send(Arc::new(frames));
         }
         if let Some(frame) = hub.news() {
             let _ = news.send(frame);
@@ -521,6 +592,7 @@ fn short(kind: Option<&str>) -> String {
 async fn metrics(State(Shared { told, live, .. }): State<Shared>) -> impl IntoResponse {
     let (characters, unwritten) = live.as_ref().map_or((0, 0.0), |l| l.count());
     let deed = |k| ZoneDeedKind::try_from(k).ok().map(|k| k.as_str_name());
+    let found = ["found_worth", "found_again", "found_again_worth"];
     let mut deeds = counted("psx_zone_deeds_total", "kind", &told.deeds, deed)
         + &counted("psx_zone_deeds_refused_total", "kind", &told.refused, deed)
         + "# TYPE psx_zone_moves_refused_total counter\n";
@@ -534,6 +606,10 @@ async fn metrics(State(Shared { told, live, .. }): State<Shared>) -> impl IntoRe
                 n.load(Relaxed)
             );
         }
+    }
+    for (name, n) in found.iter().zip(&told.found) {
+        let (name, n) = (format!("psx_zone_{name}_total"), n.load(Relaxed));
+        deeds += &format!("# TYPE {name} counter\n{name} {n}\n");
     }
     format!(
         "# TYPE psx_zone_players gauge\npsx_zone_players {}\n\
@@ -686,14 +762,15 @@ async fn connection(mut socket: WebSocket, shared: Shared) {
     if shared.events.send(asked).await.is_err() {
         return;
     }
-    let (id, welcome) = match seat.await {
+    let seat = match seat.await {
         Ok(Some(seat)) => seat,
         Ok(None) => return turn_away(socket, ZoneRefusalKind::Full).await,
         Err(_) => return,
     };
+    let id = seat.0;
     let mut closing = shared.closing.clone();
     tokio::select! {
-        () = seated(socket, welcome, &mut snapshots, &mut news, own, keeps, &inbox) => {}
+        () = seated(seat, socket, &mut snapshots, &mut news, own, keeps, &inbox) => {}
         _ = closing.wait_for(|c| *c) => {}
     }
     let _ = shared.events.send(Event::Leave(id)).await;
@@ -709,9 +786,9 @@ async fn turn_away(mut socket: WebSocket, kind: ZoneRefusalKind) {
 
 /// Carries frames both ways until either side is done.
 async fn seated(
+    (id, welcome): (PlayerId, Bytes),
     socket: WebSocket,
-    welcome: Bytes,
-    snapshots: &mut broadcast::Receiver<Bytes>,
+    snapshots: &mut broadcast::Receiver<Arc<Frames>>,
     news: &mut broadcast::Receiver<Bytes>,
     mut own: mpsc::Receiver<Bytes>,
     keeps: bool,
@@ -732,7 +809,10 @@ async fn seated(
             frame = loop {
                 tokio::select! {
                     next = snapshots.recv() => match next {
-                        Ok(next) => break next,
+                        Ok(all) => match all.get(&id) {
+                            Some(own) => break own.clone(),
+                            None => continue,
+                        },
                         Err(broadcast::error::RecvError::Lagged(_)) => continue,
                         Err(broadcast::error::RecvError::Closed) => return,
                     },
@@ -832,11 +912,15 @@ async fn seated(
 
 #[cfg(test)]
 mod tests {
-    use kbve_proto::kbve::chuckrpg::v1::{ZoneServerMessage, zone_server_message};
+    use kbve_proto::kbve::chuckrpg::v1::{
+        ZoneChange, ZoneLoose, ZoneServerMessage, ZoneTable, ZoneTableStands, zone_server_message,
+    };
+    use kbve_proto::kbve::item::v1::HeldItem;
     use psx_sim::zone::{ROOM, SEEKS};
 
     use super::*;
     use crate::hub::tests::SHUT_IN;
+    use crate::saves::Does;
 
     async fn join(events: &mpsc::Sender<Event>, account: &str) -> (Arc<Mutex<Inbox>>, PlayerId) {
         let inbox = Arc::new(Mutex::new(Inbox::default()));
@@ -978,9 +1062,11 @@ mod tests {
         assert_eq!(signed.err(), Some(ZoneRefusalKind::Ground));
         assert!(admitted(&join, None, false).await.is_ok());
         join.page = 1;
-        for accounts in [Some(&accounts), None] {
+        for (knows, accounts) in [(0, Some(&accounts)), (0, None), (KNOWS - 1, None)] {
+            join.knows = knows;
             let old = admitted(&join, accounts, true).await;
             assert_eq!(old.err(), Some(ZoneRefusalKind::Ground));
+            assert!(admitted(&join, None, false).await.is_ok());
         }
         join.knows = KNOWS;
         assert!(admitted(&join, None, true).await.is_ok());
@@ -1001,6 +1087,346 @@ mod tests {
         held.clear();
         assert!(told.addresses.lock().unwrap().is_empty());
         assert_eq!(told.sockets.load(Relaxed), 0);
+    }
+
+    #[test]
+    fn a_tick_takes_few_deeds_and_of_long_ones_fewer_but_never_none() {
+        let mut inbox = Inbox::default();
+        let long = |lines: usize| ZoneDeed {
+            changes: vec![Default::default(); lines],
+            ..ZoneDeed::default()
+        };
+        for lines in [vec![2; 10], vec![LINES, 1, LINES - 1, 1, LINES * 2, 1]].concat() {
+            inbox.deeds.push_back((lines, long(lines)));
+            inbox.deed_bytes += lines;
+        }
+        let mut ticks = Vec::new();
+        while !inbox.deeds.is_empty() {
+            ticks.push(inbox.deeds(WEIGHED, LINES).len());
+        }
+        assert_eq!(ticks, [8, 2, 1, 2, 1, 1, 0, 1]);
+        assert_eq!(inbox.deed_bytes, 0);
+
+        for (lines, ticks) in [(257, 3), (256, 2), (128, 1), (2, 0)] {
+            for seq in [1, 2] {
+                let lines = if seq == 1 { lines } else { 2 };
+                inbox
+                    .deeds
+                    .push_back((lines, ZoneDeed { seq, ..long(lines) }));
+                inbox.deed_bytes += lines;
+            }
+            let first = inbox.deeds(WEIGHED, LINES);
+            let mut waits = 0;
+            while !inbox.deeds.is_empty() {
+                let left = inbox.deeds(WEIGHED, LINES);
+                assert!(left.iter().all(|d| d.seq == 2));
+                waits += 1;
+            }
+            assert_eq!((first[0].seq, waits), (1, ticks), "{lines}");
+        }
+
+        for lines in [LINES * 9, 1, 2] {
+            inbox.deeds.push_back((lines, long(lines)));
+            inbox.deed_bytes += lines;
+        }
+        assert_eq!(inbox.deeds(WEIGHED, LINES).len(), 1);
+        assert!(inbox.deeds(WEIGHED, LINES).is_empty());
+        assert_eq!((inbox.rest().len(), inbox.deed_bytes), (2, 0));
+    }
+
+    /// A zone with players whose characters it keeps, each with a full inbox.
+    struct Full {
+        told: Arc<Told>,
+        path: std::path::PathBuf,
+        live: Arc<Live>,
+        events: mpsc::Sender<Event>,
+        ends: tokio::task::JoinHandle<Vec<Seated>>,
+        seats: Vec<Seat>,
+    }
+
+    struct Seat {
+        inbox: Arc<Mutex<Inbox>>,
+        id: PlayerId,
+        own: mpsc::Receiver<Bytes>,
+    }
+
+    /// An odd number of them, so that one coin is laid down after all.
+    const SAID: u32 = 511;
+    const WITHIN: Duration = Duration::from_secs(20);
+    /// So many that the last of them waits for longer than an answer does.
+    const MANY: usize = 24;
+
+    impl Full {
+        async fn new(name: &str, players: usize) -> Self {
+            let (path, saves, live) = crate::live::tests::live(name);
+            let (events, rx) = mpsc::channel(64);
+            let (snapshots, news) = (broadcast::channel(8).0, broadcast::channel(8).0);
+            let told = Arc::new(Told::default());
+            let run = run_ticks(
+                rx,
+                snapshots,
+                news,
+                told.clone(),
+                Arc::default(),
+                Hub::default(),
+            );
+            let ends = tokio::spawn(run);
+            tokio::spawn(live.clone().writes());
+            let seats = Vec::new();
+            let mut all = Self {
+                told,
+                path,
+                live,
+                events,
+                ends,
+                seats,
+            };
+            for n in 0..players {
+                saves.put(&format!("p{n}"), 0, 0, Does::Save("{}")).unwrap();
+                let seat = all.joins(n, 1).await.await.unwrap();
+                all.seats.push(seat);
+            }
+            all
+        }
+
+        /// Says the join, and returns what waits for the seat.
+        async fn joins(&self, n: usize, page: u32) -> tokio::task::JoinHandle<Seat> {
+            let account = format!("p{n}");
+            let held = self.live.take(&account, 0, page).await.unwrap();
+            let inbox = Arc::new(Mutex::new(Inbox::default()));
+            let (reply, seat) = oneshot::channel();
+            let holder = Holder {
+                name: account.clone(),
+                account,
+            };
+            let (tells, own) = mpsc::channel(OWNS);
+            let join = Box::new(ZoneJoin {
+                page,
+                ..ZoneJoin::default()
+            });
+            let join = Event::Join(holder, join, inbox.clone(), Some(held), tells, reply);
+            self.events.send(join).await.ok().unwrap();
+            tokio::spawn(async move {
+                let id = seat.await.unwrap().unwrap().0;
+                Seat { inbox, id, own }
+            })
+        }
+
+        fn says_much(&self, n: usize) {
+            let mut inbox = self.seats[n].inbox.lock().unwrap();
+            for seq in 1..=SAID {
+                let (kind, by) = match seq % 2 {
+                    1 => (ZoneDeedKind::Laid, -1),
+                    _ => (ZoneDeedKind::Found, 1),
+                };
+                // Two that cancel each other, so that one who leaves fills a tick.
+                let change = |by| ZoneChange {
+                    r#ref: "coin".into(),
+                    by,
+                };
+                let deed = ZoneDeed {
+                    seq,
+                    kind: kind.into(),
+                    changes: [by, 1, -1].map(change).into(),
+                    ..ZoneDeed::default()
+                };
+                inbox.deeds.push_back((0, deed));
+            }
+        }
+
+        /// As a socket does that closes.
+        async fn leaves(&mut self, n: usize) {
+            self.seats[n].own.close();
+            self.events
+                .send(Event::Leave(self.seats[n].id))
+                .await
+                .ok()
+                .unwrap();
+        }
+
+        /// The coins of one on the disk, and the last deed of its first page.
+        fn kept(&self, n: usize) -> (u32, u32) {
+            let all = self.live.saves.all(&format!("p{n}")).unwrap();
+            let sheet = all[0].sheet.as_ref().unwrap();
+            (sheet.have["coin"], sheet.ack(1))
+        }
+
+        async fn stops(self, had: u32) {
+            let players = self.seats.len();
+            let Self {
+                told,
+                path,
+                live,
+                events,
+                mut ends,
+                seats,
+            } = self;
+            super::stops(&live, &told, &events, &mut ends).await;
+            for n in 0..players {
+                let all = live.saves.all(&format!("p{n}")).unwrap();
+                let sheet = all[0].sheet.as_ref().unwrap();
+                assert_eq!((sheet.have["coin"], sheet.ack(1)), (had - 1, SAID), "p{n}");
+            }
+            drop(seats);
+            std::fs::remove_file(path).unwrap();
+        }
+    }
+
+    async fn full(name: &str, players: usize) -> (Full, u32) {
+        let all = Full::new(name, players).await;
+        all.live.write().await.unwrap();
+        let had = all.kept(0).0;
+        (all, had)
+    }
+
+    async fn goes(name: &str, anew: bool) {
+        let (mut all, had) = full(name, MANY).await;
+        if !anew {
+            all.seats.iter_mut().for_each(|s| s.own.close());
+        }
+        (0..MANY).for_each(|n| all.says_much(n));
+        let mut again = Vec::new();
+        for n in 0..MANY {
+            if anew {
+                again.push(all.joins(n, 9).await);
+            } else {
+                all.leaves(n).await;
+            }
+        }
+        let heard = |s: &Seat| s.inbox.lock().unwrap().deeds.is_empty();
+        let (mut was, began) = (0, Instant::now());
+        while was < MANY {
+            assert!(began.elapsed() < WITHIN, "{was} are through");
+            tokio::time::sleep(Duration::from_millis(1)).await;
+            let now = all.seats.iter().filter(|s| heard(s)).count();
+            let some = |s: &&Seat| !heard(s) && s.inbox.lock().unwrap().deeds.len() < SAID as usize;
+            assert!(
+                anew || all.seats.iter().find(some).is_none(),
+                "each in its turn"
+            );
+            assert!(now <= was + 1, "{was} {now}");
+            if now != was {
+                // What is on the disk meanwhile is as it was after some deed, and not the end of it.
+                all.live.write().await.unwrap();
+                let (coins, ack) = all.kept(MANY - 1);
+                assert_eq!(coins, had - ack % 2);
+            }
+            was = now;
+        }
+        for seat in again {
+            seat.await.unwrap();
+        }
+        all.stops(had).await;
+    }
+
+    #[tokio::test]
+    async fn who_leaves_with_much_unsaid_goes_one_after_the_other_and_all_of_it_counts() {
+        goes("left-much", false).await;
+    }
+
+    #[tokio::test]
+    async fn who_joins_anew_with_much_unsaid_goes_one_after_the_other_as_well() {
+        goes("left-anew", true).await;
+    }
+
+    #[tokio::test]
+    async fn a_zone_that_stops_while_they_leave_weighs_all_of_it_first() {
+        // At one a tick they would take longer than a stop waits.
+        const MOST: usize = 40;
+        let (mut all, had) = full("left-stops", MOST).await;
+        (0..MOST).for_each(|n| all.says_much(n));
+        for n in 0..MOST - 2 {
+            all.leaves(n).await;
+        }
+        all.stops(had).await;
+    }
+
+    #[tokio::test]
+    async fn who_joins_again_has_a_sheet_with_all_that_was_said_before() {
+        for (name, page, leaves) in [("same", 1, true), ("next", 9, true), ("tab", 9, false)] {
+            let (mut all, had) = full(&format!("left-{name}"), 6).await;
+            (0..6).for_each(|n| all.says_much(n));
+            for n in 0..5 {
+                all.leaves(n).await;
+            }
+            if leaves {
+                all.leaves(5).await;
+            }
+            let mut again = all.joins(5, page).await.await.unwrap();
+            let sheet = loop {
+                let told = timeout(WITHIN, again.own.recv()).await.unwrap();
+                let told = ZoneServerMessage::decode(told.unwrap());
+                if let Some(zone_server_message::Message::Own(own)) = told.unwrap().message
+                    && let Some(sheet) = own.sheet
+                {
+                    break sheet;
+                }
+            };
+            let coins = sheet.have.iter().find(|h| h.r#ref == "coin").unwrap();
+            assert_eq!(coins.count, had - 1, "{name}");
+            all.stops(had).await;
+        }
+    }
+
+    #[tokio::test]
+    async fn a_yes_to_who_is_about_to_leave_strikes_nothing() {
+        use ZoneTradeDoes::{Accept, Agree, Ask, Offer};
+        let (mut all, had) = full("left-trade", 6).await;
+        let says = |seat: &Seat, does: ZoneTradeDoes, player: PlayerId, table: u32, coins: u32| {
+            let item = HeldItem {
+                item_ref: "coin".into(),
+                count: coins,
+                ..HeldItem::default()
+            };
+            let items = (coins > 0).then(|| ZoneLoose {
+                number: 1,
+                item: Some(item),
+                ..ZoneLoose::default()
+            });
+            let items = items.into_iter().collect();
+            let said = ZoneTrade {
+                does: does.into(),
+                player,
+                items,
+                table,
+            };
+            seat.inbox.lock().unwrap().trade(said);
+        };
+        async fn table(seat: &mut Seat, is: impl Fn(&ZoneTable) -> bool) -> ZoneTable {
+            loop {
+                let told = timeout(WITHIN, seat.own.recv()).await.unwrap();
+                let told = ZoneServerMessage::decode(told.unwrap());
+                if let Some(zone_server_message::Message::Table(t)) = told.unwrap().message
+                    && is(&t)
+                {
+                    return t;
+                }
+            }
+        }
+        let [ann, bob] = [5, 4];
+        let ids = [all.seats[ann].id, all.seats[bob].id];
+        says(&all.seats[ann], Ask, ids[1], 0, 0);
+        table(&mut all.seats[bob], |t| {
+            t.stands() == ZoneTableStands::Asked
+        })
+        .await;
+        says(&all.seats[bob], Accept, ids[0], 0, 0);
+        table(&mut all.seats[ann], |t| t.stands() == ZoneTableStands::Open).await;
+        says(&all.seats[ann], Offer, 0, 0, 5);
+        says(&all.seats[bob], Offer, 0, 0, 3);
+        let both = |t: &ZoneTable| !t.mine.is_empty() && !t.theirs.is_empty();
+        let at = table(&mut all.seats[bob], both).await.table;
+        says(&all.seats[ann], Agree, 0, at, 0);
+        table(&mut all.seats[bob], |t| t.they_agreed).await;
+        for n in [0, 1, 2, 3, ann] {
+            all.says_much(n);
+            all.leaves(n).await;
+        }
+        says(&all.seats[bob], Agree, 0, at, 0);
+        let end = table(&mut all.seats[bob], |t| t.stands() != ZoneTableStands::Open).await;
+        assert_eq!(end.stands(), ZoneTableStands::Ended);
+        all.says_much(bob);
+        all.stops(had).await;
     }
 
     #[test]

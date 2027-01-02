@@ -10,10 +10,11 @@ import { CELL, SLOTS, layout } from './menu';
 import { fits, size, type Ref, type Tip } from './pack';
 import { REACH, pointing, type Pointer } from './pointers';
 import { WIDE, texels, type Sign } from './signs';
-import { FINE, KEY, LINE, places, type Picker, type Rect } from './screens';
+import { FINE, KEY, LINE, NOTE, noted, places, type Picker, type Rect } from './screens';
 import { itemdb, spelldb } from './rows';
 import type { Gauge } from './craft';
 import { come, long, write } from './letters';
+import { broken } from './lines';
 import type { Spell } from './sorcery';
 import type { Place, Table } from './trade';
 import { LOW } from './wear';
@@ -217,22 +218,6 @@ const WINDS = ['north', 'east', 'south', 'west'] as const;
 function flesh(hurt: number, ally: boolean): string {
 	const [from, to] = [ally ? [110, 150, 215] : [200, 188, 160], [150, 22, 16]];
 	return `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * Math.min(1, hurt))).join()})`;
-}
-
-/** Where a text may be broken, and what stands between its parts: Japanese has no spaces, and no line of it begins with a mark. */
-export const parted = (text: string): [string[], string] =>
-	/[\u3040-\u30ff]/.test(text) ? [text.match(/[\w{}.,'-]+\s?|.[、。」』）！？…ーぁぃぅぇぉっゃゅょァィゥェォッャュョ]*/gu) ?? [], ''] : [text.split(' '), ' '];
-
-/** Words broken into lines no wider than `wide`. */
-export function broken(text: string, size: number, wide: number): string[] {
-	const lines = [''];
-	const [parts, space] = parted(text);
-	for (const word of parts) {
-		const longer = lines[lines.length - 1] ? `${lines[lines.length - 1]}${space}${word}` : word;
-		if (long(longer, size) <= wide || !lines[lines.length - 1]) lines[lines.length - 1] = longer;
-		else lines.push(word);
-	}
-	return lines;
 }
 
 /** The letters of choices, how far one is from the next, and how far apart the lines of one are; the second where the first is too high for the picture. */
@@ -815,7 +800,7 @@ export class Face {
 		const at = places(screen, width, height);
 		this.say(screen.heading, middle, at.heading, screen.home ? 52 : 30, LIT, 'middle');
 		if (screen.foot) this.say(screen.foot, width - 12, height - 10, 11, DIM, 'right');
-		if (screen.note) this.say(screen.note, middle, at.heading + 20, 12, BONE, 'middle');
+		if (screen.note) noted(screen.note, width).forEach((line, i) => this.say(line, middle, at.heading + 20 + i * NOTE.high, NOTE.size, BONE, 'middle'));
 		else rule(middle - 110, at.heading + 12, 220, this.paint);
 		if (screen.lines?.length) this.box(middle - 230, at.lines - 4, 460, screen.lines.length * LINE + 8, 'rgba(8,6,5,0.6)');
 		screen.lines?.forEach(({ name, by }, i) => {

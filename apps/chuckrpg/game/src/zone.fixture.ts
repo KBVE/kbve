@@ -1,5 +1,6 @@
 /** What the zone's half of the contract holds of a character: what they have, and each bag, to the limits that are baked for it. */
 import rules from '../zone/src/rules.json';
+import { STAYS } from './loot';
 import { ARROW, BROKEN, kind, size, type Some } from './pack';
 import { PAGE, type Deed, type Laying, type Own, type Sheet, type Where } from './tally';
 
@@ -47,6 +48,8 @@ interface Heap {
 	until: number;
 	young: boolean;
 }
+/** Whether something in it stays, so that it makes room for no other. */
+const stays = ({ items }: Heap) => [...items.values()].some(({ ref }) => STAYS.has(ref));
 const shot = (items: Iterable<Some>) => [...items].every(({ ref }) => ref === ARROW || ref === BROKEN);
 
 const grounds = ({ heap, from }: Deed): boolean => !!heap || from?.kind === 'lying';
@@ -64,7 +67,7 @@ export class Ground {
 		const theirs = [...this.heaps.values()].filter((h) => h.whose === of.whose && shot(h.items.values()) === arrows);
 		const [most, entries] = arrows ? GROUND.shot : GROUND.most;
 		while (theirs.length > most || theirs.reduce((n, { items }) => n + items.size, 0) > entries) {
-			const { id } = theirs.shift()!;
+			const [{ id }] = theirs.splice(theirs.findIndex((h) => !stays(h)), 1);
 			this.heaps.delete(id);
 			of.whose.lies.push(this.line(id, of.whose));
 		}
@@ -73,7 +76,8 @@ export class Ground {
 
 	/** All that lies there still. */
 	all(): Heap[] {
-		return [...this.heaps.values()].filter(({ items, until }) => items.size && until > this.now());
+		for (const { items, until } of this.heaps.values()) if (until <= this.now()) for (const [number, { ref }] of [...items]) if (!STAYS.has(ref)) items.delete(number);
+		return [...this.heaps.values()].filter(({ items }) => items.size);
 	}
 
 	/** As `ZoneClient.lies` has one for `who`. */
@@ -103,6 +107,8 @@ export class Held {
 	readonly acks = new Map<number, number>();
 	/** The trades that were struck. */
 	deals: Sheet['deals'];
+	/** What lies for them alone, by its name. */
+	piles = new Map<string, Some[]>();
 	/** What each house has where, by what is taken or put. */
 	readonly shelves = new Map<string, string>();
 	constructor(
@@ -114,7 +120,7 @@ export class Held {
 	}
 
 	get sheet(): Sheet {
-		return structuredClone({ have: this.have, bags: this.bags, skills: {}, pages: [...this.acks], ...(this.deals && { deals: this.deals }) });
+		return structuredClone({ have: this.have, bags: this.bags, skills: {}, pages: [...this.acks], ...(this.deals && { deals: this.deals }), piles: [...this.piles].map(([name, items]) => ({ page: Number(name.split('.')[0]), number: Number(name.split('.')[1]), items: items.map(({ ref, ...is }) => ({ item: ref, ...is })) })) });
 	}
 
 	/** Joins anew, and is told of all that lies there. */
@@ -158,20 +164,53 @@ export class Held {
 	}
 
 	/** Returns why a deed is refused, or null where it is done or was before. */
-	weighs({ page, seq, kind, changes, from, to, heap }: Deed): string | null {
+	weighs(deed: Deed): string | null {
+		const { page, seq, kind, changes, from, to, heap } = deed;
 		if (seq <= (this.acks.get(page) ?? 0)) {
 			const was = [...this.ground.heaps.values()].find((h) => h.whose === this && h.page === page && h.seq === seq);
 			if (heap) this.lies.push(this.ground.line(was?.id ?? 0, this, { page, seq }));
 			return null;
 		}
 		this.acks.set(page, seq);
+		const lay = structuredClone(this.piles);
 		const was = structuredClone([this.have, this.bags]) as [Counts, Record<string, Counts>];
-		const why = heap ? this.lays({ page, seq, kind, changes, from, to, heap }) : from?.kind === 'lying' ? this.takes(kind, changes, from, to) : this.does(kind, changes, from, to);
+		const why = heap ? this.lays({ page, seq, kind, changes, from, to, heap }) : from?.kind === 'lying' ? this.takes(kind, changes, from, to) : (this.does(kind, changes, from, to) ?? this.heaps(deed));
 		if (why) {
+			this.piles = lay;
 			this.have = was[0];
 			Object.assign(this.bags, was[1]);
 		}
 		return why;
+	}
+
+	/** As `Pile` of zone/src/sheet.rs. */
+	private heaps({ kind, changes, lain = [], again = [], gone = [] }: Deed): string | null {
+		if ((lain.length && kind !== 'laid') || (again.length && kind !== 'found') || (gone.length && (kind !== 'used' || changes.length))) return 'that is done with no pile';
+		const sum = (all: typeof lain, ref: string) => all.reduce((n, [, of, count]) => n + (of === ref ? count : 0), 0);
+		if (changes.some(([ref, by]) => sum(lain, ref) > Math.max(0, -by) || (again.length && sum(again, ref) !== by))) return 'not what is on the piles';
+		const alike = (a: Omit<Some, 'ref' | 'count'>, b: Omit<Some, 'ref' | 'count'>) => a.print === b.print && Math.round(a.wear ?? 0) === Math.round(b.wear ?? 0) && a.sigil === b.sigil;
+		for (const [name, ref, count, look = {}] of [...again, ...gone]) {
+			let left = count;
+			const has = this.piles.get(name) ?? [];
+			for (const is of [(s: Some) => s.ref === ref && alike(s, look), (s: Some) => s.ref === ref, (s: Some) => ref === BROKEN && s.ref === ARROW])
+				for (const some of has.filter(is)) {
+					const n = Math.min(left, some.count);
+					some.count -= n;
+					left -= n;
+				}
+			if (left) return 'not as much on that pile';
+			const rest = has.filter((s) => s.count);
+			if (rest.length) this.piles.set(name, rest);
+			else this.piles.delete(name);
+		}
+		for (const [name, ref, count, { wear, ...look } = {}] of lain) {
+			const has = this.piles.get(name) ?? [];
+			const some = { ref: ref as Some['ref'], count, ...look, ...(wear && { wear: Math.round(wear) }) };
+			const same = has.find((s) => s.ref === ref && alike(s, some));
+			if (same) same.count += count;
+			else this.piles.set(name, [...has, some]);
+		}
+		return [...this.piles.values()].flat().length > 384 ? 'too much lies about' : null;
 	}
 
 	private near(at: Laying['at'], below: boolean, [far, high]: number[]): boolean {
@@ -188,6 +227,8 @@ export class Held {
 		for (const { ref, count } of items) add(sums, ref, -count);
 		if (JSON.stringify(Object.entries(sums).sort()) !== JSON.stringify([...changes].sort())) return 'not what is given up';
 		if (!this.near(at, below, shot(items) ? GROUND.shoots : GROUND.lays)) return 'out of reach';
+		const stay = this.ground.all().filter((h) => h.whose === this && stays(h));
+		if (!shot(items) && (stay.length >= GROUND.most[0] || stay.reduce((n, h) => n + h.items.size, items.length) > GROUND.most[1])) return 'too much lies about';
 		const why = this.does('laid', changes);
 		if (why) return why;
 		const { id } = this.ground.lays({ whose: this, page, seq, at, below, young: this.young, items: new Map(items.map((some, i) => [i + 1, { ...some }])) });

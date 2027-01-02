@@ -8,6 +8,10 @@ export type Plays = { slot: number; page: number } | null;
 const WHY: Record<number, Refusal> = { [ZoneRefusalKind.sign_in]: 'sign_in', [ZoneRefusalKind.full]: 'full', [ZoneRefusalKind.ground]: 'old', [ZoneRefusalKind.elsewhere]: 'elsewhere' };
 /** How long it waits before it tries again: after one failure, at most, and when the zone was full, in milliseconds. */
 const [SOON, LATE, FULL] = [1000, 30_000, 20_000];
+/** The same for an account's character, whose player waits for it: sooner, and never much later. */
+const [HASTE, LEAST] = [250, 3000];
+/** How long the zone may be silent, and how long it may take to give a seat, before the line is taken for dead, in seconds. */
+const [SILENT, SEATS] = [3, 10];
 /** How often one who is signed in is turned away before that is believed: the zone may not have the keys yet. */
 const DOUBTS = 4;
 
@@ -44,6 +48,8 @@ export class Link {
 	/** How often the zone would not have them signed in since it last let them in. */
 	private refused = 0;
 	private seated = false;
+	/** For how long nothing was heard on a line that is there, in seconds. */
+	private silent = 0;
 	private plays: Plays = null;
 
 	constructor(
@@ -89,7 +95,25 @@ export class Link {
 	/** Tries again, later each time; the first time it is told of. */
 	private again(quiet = false): void {
 		if (!quiet && this.tries === 0) this.onnews('lost');
-		this.later(Math.min(LATE, SOON * 2 ** this.tries++));
+		const [soon, late] = this.plays && !quiet ? [HASTE, LEAST] : [SOON, LATE];
+		// All who are turned out by a release do not come back in the same moment.
+		this.later(Math.min(late, soon * 2 ** this.tries++) * (this.plays && !quiet ? 0.75 + Math.random() / 4 : 1));
+	}
+
+	/** Time goes by for whoever waits or plays: a line that nothing comes by is let go of. */
+	waits(dt: number): void {
+		if (!this.socket || !this.plays) return;
+		this.silent += dt;
+		if (this.silent > (this.seated ? SILENT : SEATS)) this.lost();
+	}
+
+	/** Tries at once, as there may be a network again. */
+	wakes(): void {
+		if (!this.wanted || this.seated) return;
+		clearTimeout(this.timer);
+		this.tries = 0;
+		if (this.socket) this.hang();
+		void this.open();
 	}
 
 	private later(wait: number): void {
@@ -106,6 +130,7 @@ export class Link {
 		const { name, token } = who;
 		this.signed = token !== '';
 		const socket = (this.socket = this.dial(this.server));
+		this.silent = 0;
 		socket.binaryType = 'arraybuffer';
 		socket.onopen = () => {
 			const { x, y, z, below, look } = asked();
@@ -123,6 +148,7 @@ export class Link {
 	}
 
 	private hear(frame: Uint8Array): void {
+		this.silent = 0;
 		const [what, much, tick] = this.zone.hear(frame);
 		if (what === 2) {
 			if (!this.seated) {

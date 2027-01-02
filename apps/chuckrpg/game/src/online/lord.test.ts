@@ -58,7 +58,7 @@ function pages(at: [Vector3, Vector3]) {
 			}
 			if (tick % EVERY || !zone.told) continue;
 			const [x, y, z, yaw, pitch, blows, step] = zone.told;
-			const seen = { x, y, z, yaw, pitch, blows, step, air: false, riding: false, guarding: false, sheathed: false, shots: 0, drawn: 0, act: 0, acts: 0, hurts: 0, dead: false, below: true, string: 0, tugs: false, spell: 0, minion: false };
+			const seen = { x, y, z, yaw, pitch, blows, step, air: false, riding: false, guarding: false, sheathed: false, shots: 0, drawn: 0, act: 0, acts: 0, hurts: 0, dead: false, below: true, string: 0, tugs: false, spell: 0, minion: false, whole: true };
 			all.forEach((p, me) => p.lord.hear(tick, zone.dead ? [] : [{ id: `beast ${HALL}`, seen, by: zone.by === null ? null : zone.by === me ? 'own' : 'other' }]));
 		}
 	};

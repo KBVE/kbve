@@ -339,11 +339,12 @@ export function surface(game: Game, lights: System): { whole: () => boolean; beg
 	game.lies.dungeon = { arrows, brands, dropped, drops, ground: floor, gore, spray, stains, struck };
 	const pools = new Stains(null, undefined, false, true);
 	const flies = new Spray(lands, pools);
-	const yard = (game.lies.valley = { arrows: arrows.elsewhere(footing), dropped: [], brands: brands.elsewhere(scene, footing), drops: new Drops(footing), ground: footing, gore: new Gore(scene, flies, footing), spray: flies, stains: pools, struck: lands });
+	const yard = (game.lies.valley = { arrows: arrows.elsewhere(footing), dropped: [], brands: brands.elsewhere(scene, footing), drops: new Drops(footing, drops.clock), ground: footing, gore: new Gore(scene, flies, footing), spray: flies, stains: pools, struck: lands });
 	pools.show(stage.renderer, feet);
 	scene.add(yard.arrows.mesh, pools.mesh, flies.mesh);
 	const lain = relays(yard, (at) => under(footing, at), settled, game.resumes?.outside?.drops);
-	game.lies.valley.lain = lain.left;
+	game.lies.valley.lain = lain.waits;
+	game.lies.valley.relays = lain.adds;
 	game.keeps.push(({ outside }) => void outside?.drops.push(...strewn(yard, true).map((one) => ({ ...one, from: undefined })), ...lain.left()));
 
 	let out = false;

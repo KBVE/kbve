@@ -19,6 +19,10 @@ use crate::sources::{NO_THING, SPENT};
 pub const LIES_MS: i64 = 30 * 60 * 1000;
 /// How long one is still known after that, as what was taken of it in time may be written late.
 pub const GRACE_MS: i64 = 60_000;
+/// What lies there for good, whatever becomes of the rest of its heap, as `STAYS` in src/loot.ts: no second one is to be had.
+pub const STAYS: [&str; 2] = ["horse-deed", "outlaws-ring"];
+/// Until when a heap lies there that has only such left.
+pub const FOREVER: i64 = i64::MAX;
 /// How many heaps one character may have lying about, with how many entries in them all, and how many more of arrows alone.
 type Most = (usize, usize);
 const MOST: Most = (60, 200);
@@ -26,8 +30,8 @@ const SHOT: Most = (96, 100);
 /// How many one account may lay or take from at once, and how many more each second.
 const BURST: f64 = 120.0;
 const PACE: f64 = 4.0;
-const ARROWS: [&str; 2] = ["arrow", "broken-arrow"];
-/// How many there may be in all, past which one goes for each that comes, and how many until that is written.
+pub const ARROWS: [&str; 2] = ["arrow", "broken-arrow"];
+/// How many there may be in all, past which one that may go goes for each that comes, and how many until that is written or where all stay.
 const ALL: usize = 20_000;
 const FULL: usize = 2 * ALL;
 /// How many entries one heap has at the most.
@@ -110,6 +114,10 @@ impl Loose {
         })
     }
 
+    fn stays(&self) -> bool {
+        STAYS.contains(&self.item.as_str())
+    }
+
     /// Whether it is as any other of its kind.
     pub fn plain(&self) -> bool {
         let (item, count) = (self.item.clone(), self.count);
@@ -158,6 +166,11 @@ impl Heap {
     fn shot(&self) -> bool {
         (self.items.values()).all(|l| ARROWS.contains(&l.item.as_str()))
     }
+
+    /// Whether something in it stays for good. Such a heap makes room for no other.
+    fn stays(&self) -> bool {
+        self.items.values().any(Loose::stays)
+    }
 }
 
 /// What a deed did to the ground, still to be written.
@@ -200,17 +213,26 @@ impl Lies {
         has.saturating_sub(self.owed.get(&number).copied().unwrap_or(0))
     }
 
-    fn seen(&self, whose: Option<&Key>, now_ms: i64) -> bool {
-        !self.goes
-            && self.heap.until_ms > now_ms
-            && (self.filed || Some(&self.heap.whose) == whose)
-            && self.heap.items.keys().any(|&n| self.left(n) > 0)
+    /// How many there are that have not lain there too long.
+    fn lasts(&self, number: u32, now_ms: i64) -> u32 {
+        let stays = || self.heap.items.get(&number).is_some_and(Loose::stays);
+        if self.heap.until_ms > now_ms || stays() {
+            self.left(number)
+        } else {
+            0
+        }
     }
 
-    fn wire(&self) -> ZoneHeap {
+    fn seen(&self, whose: Option<&Key>, now_ms: i64) -> bool {
+        !self.goes
+            && (self.filed || Some(&self.heap.whose) == whose)
+            && self.heap.items.keys().any(|&n| self.lasts(n, now_ms) > 0)
+    }
+
+    fn wire(&self, now_ms: i64) -> ZoneHeap {
         let [x, y, z] = self.heap.at;
         let items = self.heap.items.iter().filter_map(|(&number, l)| {
-            let count = self.left(number);
+            let count = self.lasts(number, now_ms);
             (count > 0).then(|| {
                 let left = Loose { count, ..l.clone() };
                 left.wire(number)
@@ -288,18 +310,29 @@ impl Heaps {
         self.paces.insert(account.into(), pace);
     }
 
-    /// The oldest in the file of the account that has most.
+    /// The oldest in the file that may go, of the account that has most of such.
     fn most(&self) -> Option<u64> {
-        let mut by: BTreeMap<&str, usize> = BTreeMap::new();
-        for ((account, _), of) in &self.by {
-            *by.entry(account).or_default() += of.len();
+        let may = |l: &Lies| l.filed && !l.goes && !l.old && !l.heap.stays();
+        let mut by: BTreeMap<&str, Vec<(i64, u64)>> = BTreeMap::new();
+        for (&id, l) in self.all.iter().filter(|(_, l)| may(l)) {
+            let of = by.entry(&l.heap.whose.0).or_default();
+            of.push((l.heap.until_ms, id));
         }
-        let (account, _) = by.into_iter().max_by_key(|(_, n)| *n)?;
-        let of = self.by.iter().filter(|((by, _), _)| by == account);
-        let of = of.flat_map(|(_, of)| of).map(|id| (id, &self.all[id]));
-        of.filter(|(_, l)| l.filed && !l.goes && !l.old)
-            .min_by_key(|(id, l)| (l.heap.until_ms, **id))
-            .map(|(id, _)| *id)
+        let of = by.into_values().max_by_key(Vec::len)?;
+        of.into_iter().min().map(|(_, id)| id)
+    }
+
+    /// Whether there is room for one that no other may push out, or for any beside those of `whose`.
+    fn holds(&self, whose: &Key, heap: &Heap) -> bool {
+        let of = self.by.get(whose).into_iter().flatten();
+        let stay = of.map(|id| &self.all[id]).filter(|l| l.heap.stays());
+        let (n, has) = stay.fold((1, heap.items.len()), |(n, has), l| {
+            (n + 1, has + l.heap.items.len())
+        });
+        let stays = || self.all.values().filter(|l| l.heap.stays()).count();
+        (heap.shot() || (n <= MOST.0 && has <= MOST.1))
+            && self.all.len() < FULL
+            && !(heap.stays() && self.all.len() >= ALL && stays() >= ALL)
     }
 
     /// Has one go to make room.
@@ -383,12 +416,24 @@ impl Heaps {
             .collect();
         for (id, was) in past {
             if was {
-                self.removes(id);
+                self.clears(id);
             } else {
                 self.all.get_mut(&id).unwrap().old = true;
                 self.changed(id);
             }
         }
+    }
+
+    /// Has only what stays be left of one, or nothing.
+    fn clears(&mut self, id: u64) {
+        let lies = self.all.get_mut(&id).unwrap();
+        lies.heap.items.retain(|_, l| l.stays());
+        if lies.heap.items.is_empty() {
+            return self.removes(id);
+        }
+        lies.owed.retain(|n, _| lies.heap.items.contains_key(n));
+        (lies.heap.until_ms, lies.old) = (FOREVER, false);
+        self.changed(id);
     }
 
     /// These are in the file; `owed` unless they were given back meanwhile.
@@ -522,7 +567,7 @@ impl Heaps {
         };
         let told = ZoneLies {
             id,
-            heap: Some(lies.wire()),
+            heap: Some(lies.wire(now_ms)),
             player_id,
             page,
             seq,
@@ -703,7 +748,7 @@ impl Ground<'_> {
         if !self.reach.near(now_ms, &heap.at, heap.below, reach) {
             return Err(FAR);
         }
-        if self.heaps.all.len() >= FULL {
+        if !self.heaps.holds(self.whose, &heap) {
             return Err("too much lies about");
         }
         Ok(heap)
@@ -722,13 +767,17 @@ impl Ground<'_> {
         let of = heaps.by[self.whose].iter().map(|id| (id, &heaps.all[id]));
         let mut of: Vec<_> = of
             .filter(|(i, l)| **i != id && l.heap.shot() == shot && l.seen(Some(self.whose), now_ms))
-            .map(|(&i, l)| (l.heap.until_ms, i, l.heap.items.len()))
+            .map(|(&i, l)| ((!l.heap.stays(), l.heap.until_ms), i, l.heap.items.len()))
             .collect();
+        // What stays is counted and never goes.
         of.sort_unstable();
         let (most, entries) = if shot { SHOT } else { MOST };
         let mut left = of.len() + 1;
         let mut has = heaps.all[&id].heap.items.len() + of.iter().map(|o| o.2).sum::<usize>();
-        for (_, heap, few) in of {
+        for ((goes, _), heap, few) in of {
+            if !goes {
+                continue;
+            }
             if left <= most && has <= entries {
                 break;
             }
@@ -769,7 +818,7 @@ impl Ground<'_> {
         if *item != loose.item {
             return Err(NO_THING);
         }
-        let left = lies.left(lying.number);
+        let left = lies.lasts(lying.number, now_ms);
         let count = u32::try_from(count).ok().filter(|c| *c <= left);
         Ok(Lift {
             young: lies.heap.young,
@@ -1185,6 +1234,135 @@ pub(crate) mod tests {
         assert_eq!(heaps.all.len(), 1);
         heaps.ages(old + GRACE_MS);
         assert!(heaps.all.is_empty() && heaps.by.is_empty());
+    }
+
+    #[test]
+    fn a_deed_stays_when_the_rest_of_its_heap_has_lain_there_too_long() {
+        let mut heaps = Heaps::default();
+        let laid = lays(&mut heaps, "ann", 1, 0.0, "log", NOW);
+        heaps.files(&laid, true);
+        let deed = heaps.all.get_mut(&1).unwrap().heap.items.get_mut(&1);
+        *deed.unwrap() = Loose {
+            item: STAYS[0].into(),
+            count: 1,
+            print: Some(2),
+            ..Loose::default()
+        };
+        let (mut ann, mut bob) = (
+            Sees::new(1, Some(key("ann"))),
+            Sees::new(2, Some(key("bob"))),
+        );
+        for sees in [&mut ann, &mut bob] {
+            let told = hears(sees, &heaps, 0.0, NOW);
+            assert_eq!(items(&told[0]), [(1, 1), (2, 3)]);
+        }
+        let old = NOW + LIES_MS;
+        assert!(takes(&mut heaps, "bob", 1, 1, old).is_none(), "a log");
+        // Both are told so, and once.
+        heaps.ages(old);
+        for sees in [&mut ann, &mut bob] {
+            let told = hears(sees, &heaps, 0.0, old);
+            assert_eq!(items(&told[0]), [(1, 1)]);
+        }
+        for ms in [old + GRACE_MS, old + GRACE_MS + 1, old + 99 * LIES_MS] {
+            heaps.ages(ms);
+            let lies = &heaps.all[&1];
+            assert_eq!((lies.heap.items.len(), lies.heap.until_ms), (1, FOREVER));
+            assert!(lies.seen(Some(&key("bob")), ms));
+        }
+        let last = heaps.all[&1].heap.items[&1].clone();
+        assert_eq!((last.item.as_str(), last.print), (STAYS[0], Some(2)));
+    }
+
+    /// Whether one of an item is laid by that deed.
+    fn may(heaps: &mut Heaps, by: &str, seq: u32, item: &str, ms: i64) -> bool {
+        let mut shifts = Vec::new();
+        let mut ground = Ground {
+            heaps,
+            whose: &key(by),
+            young: false,
+            player: 7,
+            reach: Reach::Been,
+            shifts: &mut shifts,
+            id: None,
+        };
+        let heap = told([0.0; 3], &[(item, 1)]);
+        let heap = ground.lay(&heap, (1, seq), &[(item, 1)].into(), ms);
+        let laid = heap.map(|heap| ground.lays(heap, ms)).is_ok();
+        heaps.files(&shifts, true);
+        laid
+    }
+
+    #[test]
+    fn deeds_and_rings_never_make_room_and_no_more_are_laid_than_other_heaps() {
+        let mut heaps = Heaps::default();
+        let most = MOST.0 as u32;
+        assert!(may(&mut heaps, "ann", 1, STAYS[0], NOW));
+        for n in 0..2 * most {
+            assert!(may(&mut heaps, "ann", 2 + n, "log", NOW + 1));
+        }
+        assert!(heaps.all.contains_key(&1) && heaps.all.len() == MOST.0);
+        // They push out all others, and one more is refused, as is anything else.
+        let mut ms = NOW;
+        for n in 1..2 * most {
+            ms += LIES_MS;
+            heaps.ages(ms);
+            let laid = may(&mut heaps, "ann", 900 + n, STAYS[(n % 2) as usize], ms);
+            assert_eq!(laid, n < most);
+        }
+        assert_eq!(
+            heaps.all.values().filter(|l| l.heap.stays()).count(),
+            MOST.0
+        );
+        assert!(!may(&mut heaps, "ann", 2000, "log", ms));
+        assert!(may(&mut heaps, "ann", 2001, "arrow", ms) && may(&mut heaps, "bob", 1, "log", ms));
+        // One is taken up, and there is room again.
+        let taken = Shift::Takes {
+            heap: 1,
+            number: 1,
+            count: 1,
+        };
+        heaps.files(&[taken], false);
+        assert!(may(&mut heaps, "ann", 2002, STAYS[0], ms));
+    }
+
+    #[test]
+    fn where_all_is_full_deeds_stay_and_the_rest_still_makes_room() {
+        // The account with most has nothing but deeds.
+        let deeds = ALL as u64 - 10;
+        let heap = |n: u64| Heap {
+            id: n + 1,
+            whose: (if n < deeds { "a" } else { "b" }.into(), (n % 4) as u8),
+            page: 1,
+            seq: 1,
+            at: [0.0; 3],
+            below: false,
+            until_ms: if n < deeds { NOW - 1 } else { NOW + LIES_MS },
+            young: false,
+            items: [(
+                1,
+                Loose {
+                    item: if n < deeds { STAYS[0] } else { "log" }.into(),
+                    count: 1,
+                    ..Loose::default()
+                },
+            )]
+            .into(),
+        };
+        let mut heaps = Heaps::of(1, (0..ALL as u64).map(heap).collect());
+        let stay = |heaps: &Heaps| heaps.all.values().filter(|l| l.heap.stays()).count();
+        for n in 0..30 {
+            assert!(may(&mut heaps, "ann", 1 + n, "log", NOW));
+            assert_eq!((heaps.all.len(), stay(&heaps)), (ALL, deeds as usize));
+        }
+        for n in 0..12 {
+            assert_eq!(may(&mut heaps, "bob", 1 + n, STAYS[1], NOW), n < 10);
+        }
+        assert_eq!(stay(&heaps), ALL);
+        for n in 0..5 {
+            assert!(may(&mut heaps, "cid", 1 + n, "log", NOW));
+            assert!(heaps.all.len() <= ALL + 1);
+        }
     }
 
     #[test]

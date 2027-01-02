@@ -131,10 +131,20 @@
 		"out": "Se ha cerrado tu sesión",
 		"out_note": "Lo que hiciste se guarda en este navegador hasta que vuelvas a iniciar sesión.",
 		"here": "Jugar aquí",
+		"both": "Se ha jugado en dos sitios",
+		"both_note": "También se jugó en otro sitio, y solo una de las dos partidas puede seguir. Lo que llevas y lo aprendido es igual en ambas; los encargos, el mapa y los caballos quizá no.",
+		"mine": "Seguir desde esta página",
+		"theirs": "Seguir desde la otra",
 		"again": "Recargar la página",
 		"outdated": "ChuckRPG se ha actualizado",
 		"outdated_note": "Recarga la página para jugar en línea. Antes se guarda tu partida.",
-		"alone": "Seguir sin conexión"
+		"joins": "Conectando…",
+		"rejoins": "Conectando de nuevo…",
+		"parted_note": "Hasta entonces todo está en pausa.",
+		"unreached": "No se puede acceder al servidor",
+		"unreached_note": "No se ha perdido nada. El juego lo sigue intentando y continuará solo.",
+		"full": "El valle está lleno",
+		"full_note": "El juego continúa en cuanto haya sitio."
 	},
 	"settings": {
 		"language": "Idioma",
@@ -163,7 +173,6 @@
 		"old": "Sin conexión: recarga la página para jugar en línea",
 		"missing": "Recarga la página: parte del juego no se puede mostrar",
 		"elsewhere": "Estás en línea desde otra página: esta sigue sin conexión y ya no guarda",
-		"kept": "Sin conexión: lo que hagas se guarda aquí hasta que vuelva el servidor",
 		"apart": "No se llega al valle: lo que es de todos se queda donde está",
 		"first": "Alguien más llegó primero"
 	},
@@ -834,6 +843,7 @@
 		"wake_spoilt": "El cristal se apaga, y la ceniza con él",
 		"wakes": "{{item}} despierta",
 		"put_right": "El servidor ha corregido tus pertenencias",
+		"too_much_lies": "Había demasiadas cosas tuyas por el suelo: lo de menos valor se ha perdido",
 		"fish_giant": "¡{{what}}! En la posada nadie lo va a creer"
 	},
 	"talk": {

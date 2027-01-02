@@ -7,8 +7,10 @@ import { Foe, GIRTH } from '../foe';
 import { here, Body, Bulk, Carries, Enemy, Hunts, bulks, In, Side, Struck, bodies, foes, those, type Game, type System } from '../game';
 import { GOES, Haunts, LEAVES, archer, quiverful, type Dweller } from '../haunts';
 import { heading } from '../heading';
-import { out } from '../loot';
-import { ARROW, BOW, STARTS, bonus, cuts, own, tint, type Pack, type Ref, type Some } from '../pack';
+import { put, scraps, theirs } from '../leavings';
+import { off } from '../loot';
+import { toggle } from '../menu';
+import { ARROW, BOW, Pack, STARTS, bonus, cuts, own, tint, type Ref, type Some } from '../pack';
 import { COMPANY, THRALL, arrayed, sworded } from '../ally';
 import { belongings, outfit } from '../belongings';
 import { POISE, TOUGH, rival } from '../rival';
@@ -171,8 +173,35 @@ function dweller(e: number): Dweller {
 }
 
 export function remove(game: Game, e: number): Dweller {
+	sheds(game, e, falls(e));
+	return goes(game, e);
+}
+
+/** Shuts the bag of a body that goes: what is in the hand stays the player's, and nothing is put there any more. */
+export function shuts(game: Game, e: number): void {
+	const other = game.menu?.with;
+	if (other?.dead && other.pack === Carries[e]) toggle(game);
+}
+
+/** Lays what the player put on a body where it lies, or `all` that is on it. */
+export function sheds(game: Game, e: number, all = false): void {
+	shuts(game, e);
+	const { at, middle } = Struck[e];
+	for (const some of all ? borne(e) : Carries[e] ? put(Carries[e]) : []) {
+		const { ref, print, wear, sigil } = some;
+		for (let n = scraps(Carries[e], some); n > 0; n--) game.lies[In[e]].drops.lay(ref, { x: middle.x, y: at.y, z: middle.z }, print, wear, sigil, undefined, 1, Carries[e].pile);
+	}
+}
+
+/** Has a body that another player got up have nothing any more that would fall: what the player put there lies there, and the rest is with whoever got it up. */
+export function yields(game: Game, e: number): void {
+	sheds(game, e);
+	addComponent(game.ecs, e, Carries);
+	Carries[e] = new Pack({ grids: { pack: { width: 1, height: 1, placed: [] } }, worn: { by_slot: {} } });
+}
+
+function goes(game: Game, e: number): Dweller {
 	const [foe, who] = [Enemy[e], dweller(e)];
-	if (falls(e)) for (const { ref, count, print, wear, sigil } of borne(e)) for (let i = 0; i < count; i++) game.lies[In[e]].drops.lay(ref, { x: foe.middle.x, y: foe.at.y, z: foe.middle.z }, print, wear, sigil, undefined, 1, Carries[e]?.pile);
 	for (const { gore } of Object.values(game.lies)) gore.forget(foe);
 	Body[e].dispose();
 	foe.dispose();
@@ -195,15 +224,36 @@ export const falls = (e: number): boolean => Side[e] === 'ally' && !called(e) &&
 /** All that is still to be had from a body. */
 const borne = (e: number): Some[] => (Carries[e]?.grid.placed ?? []).map(({ item }) => ({ ref: item.item_ref as Ref, count: item.count, ...own(item) }));
 
+/** The bow and arrows that are to be seen on a dead archer but had no room in their bag. */
+function lacking(e: number): Some[] {
+	const { arrows, bow } = Enemy[e].spoils;
+	return Carries[e] ? Carries[e].lacks.filter(({ ref }) => (ref === BOW ? bow : arrows)) : [...(bow ? [{ ref: BOW, count: 1 } as Some] : []), ...(arrows ? [{ ref: ARROW, count: arrows } as Some] : [])];
+}
+const strings = ({ ref }: Some): boolean => ref === BOW || ref === ARROW;
+/** Those of them that are the dead one's own. */
+const strung = (e: number): Some[] => [...(Carries[e] ? theirs(Carries[e]).filter(strings) : []), ...lacking(e)];
+
+/** The bow and arrows on a dead archer: of the pile of whoever put them there, or else of that one, if the zone knows them. */
+export function quivered({ warren }: Pick<Game, 'warren'>, e: number): ReturnType<typeof off> {
+	return off(laid(warren.seed, home(e)), Carries[e]?.pile, [...borne(e).filter(strings), ...lacking(e)]);
+}
+
 /** Takes away the dead who have got up, but for the bow and arrows they had. */
 export function clears(game: Game): void {
+	for (const e of game.claims) shuts(game, e);
 	for (const e of game.claims.splice(0)) {
 		if (!Enemy[e]) continue;
-		const { middle: at, spoils } = Enemy[e];
-		if (spoils.bow) game.drops.spill(at, at.y + 0.3, out(laid(game.warren.seed, home(e)), [{ ref: BOW, count: 1 }]));
-		for (let i = 0; i < spoils.arrows; i++) game.arrows.lay(at, false, Enemy[e].at.y);
+		const { middle: at } = Enemy[e];
+		const own = strung(e);
+		const fell = game.drops.spill(at, at.y + 0.3, quivered(game, e));
+		if (Side[e] === 'foe') game.host?.spills(home(e), fell, own);
+		// Whoever got up has the same things on them.
+		if (Carries[e]) {
+			for (const ref of [BOW, ARROW]) while (Carries[e].take(ref));
+			Carries[e].lacks = [];
+		}
 		const foe = Side[e] === 'foe';
-		const who = remove(game, e);
+		const who = goes(game, e);
 		if (foe) game.haunts?.leave(who, true);
 	}
 }
@@ -333,8 +383,7 @@ export function enemies(game: Game): System {
 			if (!fallen) continue;
 			const at = lain(e);
 			const { drops } = In[e] === 'valley' ? save.outside! : save;
-			if (spoils.bow) drops.push({ ref: BOW, at });
-			for (let i = 0; i < spoils.arrows; i++) drops.push({ ref: ARROW, at });
+			for (const { count, ...one } of quivered(game, e)) for (let i = 0; i < count; i++) drops.push({ ...one, at });
 		}
 	});
 

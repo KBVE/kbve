@@ -1,6 +1,6 @@
 use kbve_proto::kbve::chuckrpg::v1::{
     ZoneAlly, ZoneAllyLook, ZoneAsk, ZoneBlow, ZoneChange, ZoneDeed, ZoneFoe, ZoneHave, ZoneHeap,
-    ZoneLook, ZoneLoose, ZoneLying, ZoneMark, ZoneMarkKind, ZonePlace, ZonePose, ZonePut,
+    ZoneLook, ZoneLoose, ZoneLying, ZoneMark, ZoneMarkKind, ZonePile, ZonePlace, ZonePose, ZonePut,
     ZoneSearch, ZoneShelf, ZoneSkill, ZoneSource, ZoneStrike, ZoneTaken, ZoneTrade, ZoneVitals,
     zone_ask, zone_client_message, zone_place, zone_shelf, zone_thing,
 };
@@ -131,6 +131,23 @@ fn heap(line: &str) -> Option<ZoneHeap> {
     Some(read().unwrap_or_default())
 }
 
+/// `page.number>ref:count:wear:print:sigil;...` with `|` between. What cannot be read is a pile of nothing, which the zone refuses.
+fn piles(line: &str) -> Vec<ZonePile> {
+    let read = |pile: &str| {
+        let (name, items) = pile.split_once('>')?;
+        let (page, number) = name.split_once('.')?;
+        Some(ZonePile {
+            page: page.parse().ok()?,
+            number: number.parse().ok()?,
+            items: (items.split(';').enumerate())
+                .map(one)
+                .collect::<Option<_>>()?,
+        })
+    };
+    let all = line.split('|').filter(|p| !p.is_empty());
+    all.map(|p| read(p).unwrap_or_default()).collect()
+}
+
 /// As `one` reads it.
 fn loose(of: &ZoneLoose) -> String {
     let item = of.item.clone().unwrap_or_default();
@@ -158,7 +175,8 @@ fn seen(
     [yaw, pitch]: [f32; 2],
     [air, riding, below]: [bool; 3],
     pose: Option<ZonePose>,
-) -> [f64; 24] {
+) -> [f64; 25] {
+    let whole = pose.is_some();
     let (foot, pose) = (foot.unwrap_or_default(), pose.unwrap_or_default());
     [
         id.into(),
@@ -185,6 +203,7 @@ fn seen(
         u8::from(pose.tugs).into(),
         pose.spell.into(),
         u8::from(pose.minion).into(),
+        u8::from(whole).into(),
     ]
 }
 
@@ -239,7 +258,7 @@ impl ZoneClient {
         self.inner.plays = (u32::try_from(slot).ok(), page);
     }
 
-    /// `kind` is a `ZoneDeedKind`; `page` is 0 for the one that joined; `from` and `to` are as `place` reads them, and `laid` as `heap` does.
+    /// `kind` is a `ZoneDeedKind`; `page` is 0 for the one that joined; `from` and `to` are as `place` reads them, `laid` as `heap` does and `piled` as `piles` does.
     #[allow(clippy::too_many_arguments)]
     pub fn deed(
         &self,
@@ -254,6 +273,7 @@ impl ZoneClient {
         from: &str,
         to: &str,
         laid: &str,
+        piled: &str,
     ) -> Vec<u8> {
         framed(zone_client_message::Message::Deed(ZoneDeed {
             seq,
@@ -273,6 +293,7 @@ impl ZoneClient {
             from: place(from),
             to: place(to),
             heap: heap(laid),
+            piles: piles(piled),
         }))
     }
 
@@ -294,7 +315,8 @@ impl ZoneClient {
     /// their vitals and bags; tab between them, commas within, colons before
     /// numbers, and of the bags semicolons between and `=` after each name; then
     /// what they took off the ground, as `loose` has it; and last the trades that
-    /// were struck, oldest first, as `table>gave>got` with `|` between, both as `trade` has them.
+    /// were struck, oldest first, as `table>gave>got` with `|` between, both as `trade` has them,
+    /// and what lies for them alone as `piles` reads it.
     pub fn owns(&mut self) -> Vec<String> {
         fn list(all: impl Iterator<Item = String>) -> String {
             all.collect::<Vec<_>>().join(",")
@@ -323,10 +345,14 @@ impl ZoneClient {
                 let deals: Vec<_> = (sheet.deals.iter())
                     .map(|d| format!("{}>{}>{}", d.table, all(&d.gave), all(&d.got)))
                     .collect();
+                let piles: Vec<_> = (sheet.piles.iter())
+                    .map(|p| format!("{}.{}>{}", p.page, p.number, all(&p.items)))
+                    .collect();
                 format!(
-                    "{head}\t{have}\t{skills}\t{vitals}\t{}\t{taken}\t{}",
+                    "{head}\t{have}\t{skills}\t{vitals}\t{}\t{taken}\t{}\t{}",
                     bags.join(";"),
-                    deals.join("|")
+                    deals.join("|"),
+                    piles.join("|")
                 )
             })
             .collect()
@@ -584,7 +610,7 @@ impl ZoneClient {
     }
 
     /// `[id, 0, x, y, z, yaw, pitch, in the air, riding, blows, step, guarding,
-    /// sheathed, shots, drawn, act, acts, hurts, dead, below, string, tugs, spell, minion]` of each other player as the last
+    /// sheathed, shots, drawn, act, acts, hurts, dead, below, string, tugs, spell, minion, whole]` of each other player as the last
     /// snapshot had them, each followed by those who go with them, who have the number they
     /// go by and one more in the second place.
     pub fn others(&self) -> Vec<f64> {
@@ -602,7 +628,7 @@ impl ZoneClient {
                         a.foot,
                         [a.yaw, 0.0],
                         [false, a.riding, p.below],
-                        a.pose,
+                        Some(a.pose.unwrap_or_default()),
                     )
                 });
                 std::iter::once(own).chain(allies).flatten()
@@ -833,9 +859,30 @@ impl ZoneClient {
 mod tests {
     use super::*;
     use kbve_proto::kbve::chuckrpg::v1::{
-        ZoneBag, ZoneClientMessage, ZoneDeal, ZoneLies, ZoneOwn, ZoneSheet, ZoneTable,
+        ZoneBag, ZoneClientMessage, ZoneDeal, ZoneLies, ZoneOwn, ZonePlayer, ZoneServerMessage,
+        ZoneSheet, ZoneSnapshot, ZoneTable, zone_server_message,
     };
     use prost::Message;
+
+    #[test]
+    fn whoever_has_a_pose_is_whole_if_it_is_a_plain_one_and_whoever_has_none_is_a_dot() {
+        let player = |player_id, pose| ZonePlayer {
+            player_id,
+            foot: Some(Vec3F::default()),
+            pose,
+            ..Default::default()
+        };
+        let snapshot = ZoneSnapshot {
+            players: vec![player(2, Some(ZonePose::default())), player(3, None)],
+            ..Default::default()
+        };
+        let message = Some(zone_server_message::Message::Snapshot(snapshot));
+        let mut page = ZoneClient::default();
+        page.hear(&ZoneServerMessage { message }.encode_to_vec());
+        let others = page.others();
+        let whole: Vec<_> = others.chunks(25).map(|p| (p[0], p[24])).collect();
+        assert_eq!(whole, [(2.0, 1.0), (3.0, 0.0)]);
+    }
 
     fn sent(from: &str, to: &str) -> ZoneDeed {
         lays(from, to, "")
@@ -854,11 +901,29 @@ mod tests {
             from,
             to,
             laid,
+            "7.2>coin:2:0::;iron-sword:1:4:2:sigil-of-the-edge|7.3>",
         );
         match ZoneClientMessage::decode(&sent[..]).unwrap().message {
             Some(zone_client_message::Message::Deed(deed)) => deed,
             _ => panic!("that is no deed"),
         }
+    }
+
+    #[test]
+    fn a_deed_names_its_piles_and_one_that_cannot_be_read_is_of_nothing() {
+        let sword = held(2, "iron-sword", 4, Some(2), "sigil-of-the-edge");
+        let coins = held(1, "coin", 0, None, "");
+        let two = |mut l: ZoneLoose| {
+            l.item.as_mut().unwrap().count = 2;
+            l
+        };
+        let is = ZonePile {
+            page: 7,
+            number: 2,
+            items: vec![two(coins), sword],
+        };
+        assert_eq!(sent("", "").piles, [is, ZonePile::default()]);
+        assert_eq!(piles(""), []);
     }
 
     #[test]
@@ -1067,6 +1132,11 @@ mod tests {
                         got: vec![],
                     },
                 ],
+                piles: vec![ZonePile {
+                    page: 7,
+                    number: 2,
+                    items: vec![held(0, "coin", 0, None, ""), held(0, "arrow", 0, None, "")],
+                }],
                 ..Default::default()
             }),
             ..Default::default()
@@ -1078,8 +1148,8 @@ mod tests {
         assert_eq!(
             client.owns(),
             [
-                "5\t9\t\t0\t0\tcoin:3\t\t\tally 0=potion:2,arrow:7;saddle:0=\tiron-sword:1:4:2:sigil-of-the-edge,photograph:1:0:7:\t12>coin:1:0::;arrow:1:0::>iron-sword:1:4::sigil-of-the-edge|15>coin:1:0::>",
-                "0\t0\t\t0\t0\t\t\t\t\t\t"
+                "5\t9\t\t0\t0\tcoin:3\t\t\tally 0=potion:2,arrow:7;saddle:0=\tiron-sword:1:4:2:sigil-of-the-edge,photograph:1:0:7:\t12>coin:1:0::;arrow:1:0::>iron-sword:1:4::sigil-of-the-edge|15>coin:1:0::>\t7.2>coin:1:0::;arrow:1:0::",
+                "0\t0\t\t0\t0\t\t\t\t\t\t\t"
             ]
         );
     }

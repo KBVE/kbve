@@ -126,10 +126,20 @@
 		"out": "You are signed out",
 		"out_note": "What you did is kept in this browser until you sign in again.",
 		"here": "Play here instead",
+		"both": "This was played in two places",
+		"both_note": "It was played elsewhere too, and only one of the two can go on. What is carried and learnt is the same in both; bounties, map and horses may not be.",
+		"mine": "Go on from this page",
+		"theirs": "Go on from the other",
 		"again": "Load the page again",
 		"outdated": "ChuckRPG has been updated",
 		"outdated_note": "Load the page again to play online. Your game is saved first.",
-		"alone": "Play on offline"
+		"joins": "Connecting…",
+		"rejoins": "Connecting again…",
+		"parted_note": "Everything stands still until then.",
+		"unreached": "The server cannot be reached",
+		"unreached_note": "Nothing is lost. The game goes on trying, and goes on by itself.",
+		"full": "The valley is full",
+		"full_note": "The game goes on as soon as there is a place."
 	},
 	"settings": {
 		"language": "Language",
@@ -158,7 +168,6 @@
 		"old": "Playing offline: load the page again to play online",
 		"missing": "Load the page again: some of the game cannot be shown",
 		"elsewhere": "You are online from another page: this one plays offline and no longer saves",
-		"kept": "Playing offline: what you do is kept here until the server is back",
 		"apart": "The valley cannot be reached: what all share stays where it is",
 		"first": "Someone else was there first"
 	},
@@ -817,6 +826,7 @@
 		"wake_spoilt": "The crystal goes dark, and the ash with it",
 		"wakes": "{{item}} wakes",
 		"put_right": "Your belongings were put right by the server",
+		"too_much_lies": "Too much of yours lay about: the least of it is gone",
 		"fish_giant": "{{what}}! Nobody at the inn will believe it"
 	},
 	"talk": {

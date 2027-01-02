@@ -55,7 +55,7 @@ export function gatherable({ arrows, drops, ground, lying }: Game): { at: Vector
 			const floor = low(at);
 			return { at: floor, of, ...(at.y - floor.y > 0.6 && { hangs: at }) };
 		}),
-		...drops.items.filter((i) => i.lying && theirs(i) && !i.left && i.age > LEFT && GATHERS.includes(i.ref)).map((of) => ({ at: low(of.at), of })),
+		...drops.items.filter((i) => i.lying && !i.barred && theirs(i) && !i.left && i.age > LEFT && GATHERS.includes(i.ref)).map((of) => ({ at: low(of.at), of })),
 	];
 }
 
@@ -66,7 +66,7 @@ export const fits = (game: Game, e: number, of: Arrow | Item): boolean => Side[e
 
 export function gather(game: Game, e: number, of: Arrow | Item): void {
 	const ref = refOf(of);
-	const lies = 'ref' in of ? game.drops.items.includes(of) : game.arrows.list.includes(of);
+	const lies = 'ref' in of ? !of.barred && game.drops.items.includes(of) : game.arrows.list.includes(of);
 	if (!lies || !fits(game, e, of)) return;
 	const [from, { print, wear, sigil }] = 'ref' in of ? [of.from, of] : [undefined, {} as Item];
 	const adds = (count: number) => bagOf(game, e).add(ref, count, print, wear, sigil);

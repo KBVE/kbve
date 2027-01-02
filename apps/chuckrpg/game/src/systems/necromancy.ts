@@ -6,7 +6,7 @@ import { Enemy, Side, bodies, seen, type Game } from '../game';
 import { sworded } from '../ally';
 import { PORTRAIT, printed } from '../pack';
 import type { Heap } from '../props';
-import { THRALL, arm, home, muster, thrall } from './foes';
+import { THRALL, arm, home, muster, sheds, thrall } from './foes';
 import { words } from '../words';
 
 /** How much blood a skeleton drinks before it can be woken, in cubic metres. */
@@ -84,7 +84,10 @@ export function wake(game: Game, { id, at, e, heap }: Bones): void {
 		chambers.stir(heap.id);
 		heaped.mesh.name = heap.id;
 		heaped.mesh.material = soaked.look(heap.id) ?? heaped.mesh.material;
-	} else game.claims.push(e!);
+	} else {
+		sheds(game, e!);
+		game.claims.push(e!);
+	}
 	stage.world.add(heaped.mesh);
 	rising.set(THRALL, { made, heap: heaped, side: 'ally' });
 }

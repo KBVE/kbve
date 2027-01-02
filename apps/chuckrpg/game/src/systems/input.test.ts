@@ -99,22 +99,22 @@ describe('a page of another release', () => {
 		vi.stubGlobal('addEventListener', win.addEventListener.bind(win));
 	});
 	afterEach(() => {
-		kept.stale = kept.lacks = false;
+		kept.lacks = false;
+		kept.parts = null;
 		vi.unstubAllGlobals();
 	});
 
-	it('is saved and asked about once, and keeps what is open', () => {
+	it('is saved and stands still until it is loaded again, and keeps what is open', () => {
 		const { game } = open();
 		const shown: string[][] = [];
 		Object.assign(game.rest, { show: (s: Screen) => shown.push(s.rows.map((r) => r.does)) });
 		kept.changed();
 		expect([game.awake, shown]).toEqual([true, []]);
-		kept.stale = true;
+		kept.parts = 'old';
 		kept.changed();
-		expect([game.awake, game.menu === null, shown]).toEqual([false, false, [['again', 'resume']]]);
-		game.awake = true;
+		expect([game.awake, game.menu === null, shown]).toEqual([false, false, [['again', 'leave']]]);
 		kept.changed();
-		expect([game.awake, shown.length]).toEqual([true, 1]);
+		expect([game.awake, shown.length]).toEqual([false, 1]);
 	});
 
 	it('that lacks a file alone is not stopped, and can be loaded again from the menu', () => {
