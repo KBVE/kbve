@@ -40,12 +40,14 @@ case "$*" in
 esac
 """
 GH = """#!/bin/sh
-printf '%s\\n' "$@" > "$FAKE_OUT/gh.args"
-cat > "$FAKE_OUT/gh.stdin"
+case "$3" in
+    STEAM_LOGIN_ENV_CONFIG_VDF) printf '%s\\n' "$@" > "$FAKE_OUT/gh.args"; cat > "$FAKE_OUT/gh.stdin" ;;
+    *) cat > "$FAKE_OUT/$3" ;;
+esac
 if [ "${FAKE_GH_EXIT:-0}" = 0 ]; then echo "Set Actions secret"; else echo "HTTP 403: nope"; fi
 exit "${FAKE_GH_EXIT:-0}"
 """
-Run = namedtuple("Run", "code out gh_args gh_stdin calls trimmed")
+Run = namedtuple("Run", "code out gh_args gh_stdin calls trimmed username key")
 
 
 class Login(unittest.TestCase):
@@ -74,7 +76,7 @@ class Login(unittest.TestCase):
                 path = out / name
                 return path.read_text() if path.exists() else None
 
-            return Run(run.returncode, run.stdout + run.stderr, read("gh.args"), read("gh.stdin"), read("steamcmd.calls"), read("trimmed.vdf"))
+            return Run(run.returncode, run.stdout + run.stderr, read("gh.args"), read("gh.stdin"), read("steamcmd.calls"), read("trimmed.vdf"), read("STEAM_LOGIN_ENV_USERNAME"), read("STEAM_LOGIN_ENV_WEB_API_KEY"))
 
     def test_there_is_no_default_account(self):
         run = self.login(STEAM_SECRET_REPO="example/repo")
@@ -101,6 +103,22 @@ class Login(unittest.TestCase):
         self.assertNotIn("bystander", sent)
         self.assertNotIn(run.gh_stdin, run.out)
         self.assertIn("set on example/repo", run.out)
+
+    def test_the_account_goes_along_and_no_key_is_set_unasked(self):
+        run = self.login("builder", STEAM_SECRET_REPO="example/repo")
+        self.assertEqual((run.username, run.key), ("builder", None))
+
+    def test_a_publisher_key_is_set_and_not_printed(self):
+        run = self.login("builder", STEAM_SECRET_REPO="example/repo", STEAM_WEB_API_KEY="0123456789ABCDEF" * 2 + "\n")
+        self.assertEqual(run.code, 0, run.out)
+        self.assertEqual(run.key, "0123456789ABCDEF" * 2)
+        self.assertNotIn(run.key, run.out)
+
+    def test_what_is_no_publisher_key_is_refused_and_not_printed(self):
+        run = self.login("builder", STEAM_SECRET_REPO="example/repo", STEAM_WEB_API_KEY="not-a-key")
+        self.assertEqual(run.code, 1)
+        self.assertIsNone(run.key)
+        self.assertNotIn("not-a-key", run.out)
 
     def test_the_fixed_environment_can_be_explicitly_named(self):
         run = self.login("builder", STEAM_SECRET_REPO="example/repo", STEAM_SECRET_ENV="steam-login")
