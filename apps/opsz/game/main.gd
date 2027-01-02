@@ -87,8 +87,8 @@ func _process(dt: float) -> void:
 	var foot := link.foot()
 	_strike_when_rested(dt)
 	crowd.show_all(link.others(), foot, dt)
-	town.open_around(foot)
 	_look(foot)
+	town.open_around(foot, eye)
 	var left := link.health()
 	hud.health(Vector2i(mini(left.x + crowd.owed(), left.y), left.y))
 

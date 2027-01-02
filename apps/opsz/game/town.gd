@@ -187,11 +187,18 @@ func _boxes(at: Array, size: Vector3, color: Color, under: Node3D, material: Mat
 	return shown
 
 
-func open_around(foot: Vector3) -> void:
-	grove.fade_around(foot)
+func open_around(foot: Vector3, eye: Camera3D) -> void:
 	var at := Vector2i(roundi(foot.x), roundi(foot.z))
+	var room := AABB()
 	for house in houses:
 		var open: bool = house.lot.has_point(at) and TownMap.cell(at) == 3
 		house.roof.visible = not open
 		house.front.visible = not open
 		house.sill.visible = open
+		if open:
+			var lot: Rect2i = house.lot
+			room = AABB(
+				Vector3(lot.position.x + 0.5, 0, lot.position.y + 0.5),
+				Vector3(lot.size.x - 2, WALL + 1.4, lot.size.y - 2)
+			)
+	grove.fade_around(foot, room, eye)
