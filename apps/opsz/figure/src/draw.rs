@@ -9,10 +9,10 @@ use crate::actor::Trace;
 use crate::body;
 use crate::head::{self, Head};
 
-pub const WIDTH: usize = 304;
-pub const HEIGHT: usize = 280;
+pub const WIDTH: usize = 312;
+pub const HEIGHT: usize = 320;
 /// The pixel a body stands on.
-pub const FOOT: Vec2 = Vec2::new(152.0, 228.0);
+pub const FOOT: Vec2 = Vec2::new(156.0, 236.0);
 /// Pixels to a metre, at which the art is two pixels to each of its own. A tile is 144 across.
 pub const SCALE: f32 = 72.0 * SQRT_2;
 /// The camera's pitch below level. Two across to one up.
@@ -107,7 +107,7 @@ pub const COAT_BACK: Piece = piece(
     [918.0, 290.0],
     [914.0, 142.0],
 );
-/// Each limb's near piece, and then its far one.
+pub const SHOULDER: Piece = piece(Part::Coat, [0, 0], [0, 0], [0.0, 0.0], [0.0, 1.0]);
 pub const UPPERARM: [Piece; 2] = [
     piece(
         Part::Coat,
@@ -216,6 +216,7 @@ pub const SWORD: Piece = piece(
 pub struct Trunk {
     pub hips: Piece,
     pub coat: Piece,
+    pub neck: [f32; 2],
     /// The near shoulder and the far one, in the coat.
     pub shoulders: [[f32; 2]; 2],
     /// The near thigh and the far one, in the hips.
@@ -225,12 +226,14 @@ pub struct Trunk {
 pub const FRONT: Trunk = Trunk {
     hips: HIPS_FRONT,
     coat: COAT_FRONT,
+    neck: COAT_FRONT.tip,
     shoulders: [[250.0, 268.0], [146.0, 268.0]],
     thighs: [[234.0, 470.0], [180.0, 470.0]],
 };
 pub const SIDE: Trunk = Trunk {
     hips: HIPS_SIDE,
     coat: COAT_SIDE,
+    neck: [674.0, 138.0],
     shoulders: [[692.0, 172.0], [650.0, 168.0]],
     thighs: [[678.0, 380.0], [668.0, 380.0]],
 };
@@ -238,6 +241,7 @@ pub const SIDE: Trunk = Trunk {
 pub const BACK: Trunk = Trunk {
     hips: HIPS_FRONT,
     coat: COAT_BACK,
+    neck: COAT_BACK.tip,
     shoulders: [[872.0, 172.0], [966.0, 172.0]],
     thighs: [[180.0, 470.0], [234.0, 470.0]],
 };
@@ -362,10 +366,19 @@ pub struct Lay {
     pub bare: bool,
     /// Of a man, for what is under it is his.
     pub male: bool,
-    /// For a boot that is not seen from its side, where its toes are from its heel.
-    pub toes: Option<Vec2>,
+    pub foot: Option<[Vec2; 3]>,
+    pub shoulder: Option<Vec2>,
+    pub within: Option<[(Vec2, f32); 3]>,
     /// Of the right leg, which has a shadow from its own foot.
     pub right_leg: bool,
+}
+
+fn spans(round: [(Vec2, f32); 3], at: Vec2) -> bool {
+    (0..32).all(|i| {
+        let way = Vec2::from_angle(i as f32 * std::f32::consts::TAU / 32.0);
+        let most = round.map(|(to, r)| to.dot(way) + r);
+        at.dot(way) <= most.into_iter().fold(f32::MIN, f32::max)
+    })
 }
 
 impl Lay {
@@ -379,7 +392,9 @@ impl Lay {
             wide: 1.0,
             bare: false,
             male: false,
-            toes: None,
+            foot: None,
+            shoulder: None,
+            within: None,
             right_leg: false,
         }
     }
@@ -457,34 +472,66 @@ impl Cell {
         self.0[y * WIDTH + x] & !RIGHT_LEG
     }
 
-    /// Paints a boot by rule: a shaft, and a foot that goes from the heel to the toes.
-    fn boot(&mut self, lay: &Lay, toes: Vec2, dark: bool) {
-        let heel = lay.root + Vec2::new(0.0, 4.5);
-        let near = |at: Vec2, a: Vec2, b: Vec2| {
-            let way = b - a;
-            let t = (at - a).dot(way) / way.length_squared().max(0.01);
-            at.distance(a + way * t.clamp(0.0, 1.0))
+    fn shoulder(&mut self, lay: &Lay, to: Vec2) {
+        let color = match lay.bare {
+            true => Part::Arm as u8 * COLORS as u8 + 7,
+            false => Part::Coat as u8 * COLORS as u8 + 4,
         };
-        let (low, high) = (lay.root - 14.0, lay.root + 18.0);
+        let way = to - lay.root;
+        let (low, high) = (lay.root.min(to) - 5.0, lay.root.max(to) + 5.0);
         for y in low.y.max(0.0) as usize..(high.y.max(0.0) as usize).min(HEIGHT) {
             for x in low.x.max(0.0) as usize..(high.x.max(0.0) as usize).min(WIDTH) {
                 let at = Vec2::new(x as f32 + 0.5, y as f32 + 0.5);
-                let foot = near(at, heel, heel + toes);
-                if foot > 4.2 && near(at, lay.root, heel) > 3.4 {
-                    continue;
+                let along = (at - lay.root).dot(way) / way.length_squared().max(0.01);
+                if at.distance(lay.root + way * along.clamp(0.0, 1.0)) < 4.5 {
+                    self.0[y * WIDTH + x] = color;
                 }
-                let sole = at.y > heel.y + toes.y.max(0.0) + 2.0;
-                let color = if dark || sole { 1 } else { 2 };
-                self.0[y * WIDTH + x] = Part::Legs as u8 * COLORS as u8
-                    + color
-                    + if lay.right_leg { RIGHT_LEG } else { 0 };
+            }
+        }
+    }
+
+    fn foot(&mut self, lay: &Lay, on: [Vec2; 3], dark: bool) {
+        let [heel, ball, toes] = on.map(|at| lay.root + at);
+        let near = |at: Vec2, a: Vec2, b: Vec2| {
+            let way = b - a;
+            let t = (at - a).dot(way) / way.length_squared().max(0.01);
+            a + way * t.clamp(0.0, 1.0)
+        };
+        let all = [lay.root, heel, ball, toes];
+        let low = all.into_iter().fold(Vec2::INFINITY, Vec2::min) - 5.0;
+        let high = all.into_iter().fold(Vec2::NEG_INFINITY, Vec2::max) + 5.0;
+        let colors = match (lay.bare, dark) {
+            (false, true) => [1, 1],
+            (false, false) => [2, 1],
+            (true, true) => [7, 7],
+            (true, false) => [8, 7],
+        };
+        let part = if lay.bare { Part::Arm } else { Part::Legs } as u8 * COLORS as u8;
+        for y in low.y.max(0.0) as usize..(high.y.max(0.0) as usize).min(HEIGHT) {
+            for x in low.x.max(0.0) as usize..(high.x.max(0.0) as usize).min(WIDTH) {
+                let at = Vec2::new(x as f32 + 0.5, y as f32 + 0.5);
+                let sole =
+                    [(heel, ball, 3.2), (ball, toes, 2.9)].map(|(a, b, r)| (near(at, a, b), r));
+                let on_sole = sole.iter().find(|(to, r)| at.distance(*to) < *r);
+                let above = at.distance(near(at, lay.root, heel)) < 3.4
+                    || at.distance(near(at, lay.root, ball)) < 2.4;
+                let color = match on_sole {
+                    Some((to, _)) if at.y > to.y + 1.6 => colors[1],
+                    Some(_) => colors[0],
+                    None if above => colors[0],
+                    None => continue,
+                };
+                self.0[y * WIDTH + x] = part + color + if lay.right_leg { RIGHT_LEG } else { 0 };
             }
         }
     }
 
     pub fn lay(&mut self, piece: &Piece, lay: &Lay) {
-        if let Some(toes) = lay.toes {
-            return self.boot(lay, toes, piece.from == BOOT[1].from);
+        if let Some(on) = lay.foot {
+            return self.foot(lay, on, piece.from == BOOT[1].from);
+        }
+        if let Some(to) = lay.shoulder {
+            return self.shoulder(lay, lay.root + to);
         }
         let root = Vec2::from(piece.root);
         let bone = (Vec2::from(piece.tip) - root).normalize();
@@ -504,7 +551,11 @@ impl Cell {
         };
         for y in low.y as usize..(high.y as usize).min(HEIGHT) {
             for x in low.x as usize..(high.x as usize).min(WIDTH) {
-                let off = Vec2::new(x as f32 + 0.5, y as f32 + 0.5) - lay.root;
+                let on = Vec2::new(x as f32 + 0.5, y as f32 + 0.5);
+                if lay.within.is_some_and(|round| !spans(round, on)) {
+                    continue;
+                }
+                let off = on - lay.root;
                 let at = bone * (off.dot(lay.along) / lay.long)
                     + bone.perp() * (off.dot(lay.along.perp()) * over / lay.wide);
                 let at = root + at * STEP;

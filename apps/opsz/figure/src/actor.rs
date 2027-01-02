@@ -1151,7 +1151,7 @@ impl Actor {
         }
     }
 
-    fn stance(&self) -> Stance {
+    pub(crate) fn stance(&self) -> Stance {
         let yaw = self.yaw.unwrap_or(0.0);
         Stance {
             gaze: self.gaze.at,
