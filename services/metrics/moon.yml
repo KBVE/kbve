@@ -34,3 +34,12 @@ tasks:
         options:
             runFromWorkspaceRoot: true
             cache: false
+
+    github-token:
+        command: 'bash services/metrics/github-token.sh'
+        toolchains: ['system']
+        options:
+            runFromWorkspaceRoot: true
+            interactive: true
+            cache: false
+            runInCI: false
