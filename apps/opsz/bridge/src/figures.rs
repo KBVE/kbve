@@ -5,14 +5,47 @@ use opsz_figure::actor::Actor;
 use opsz_figure::looks::{Build, Look, SCHEMES, palette};
 use opsz_figure::{clips::Clip, draw};
 
+use crate::painters::{Painters, Picture, Sitting};
+
 /// Seconds between pictures of someone who moves, and of someone who only breathes.
 const BRISK: f32 = 1.0 / 60.0;
 const SLOW: f32 = 1.0 / 15.0;
+const HORDE: f32 = 1.0 / 30.0;
+const LOST: f32 = 1.0;
+
+struct Shown {
+    at: Vector3,
+    soles: Vector4,
+}
 
 struct Member {
+    id: u64,
     actor: Actor,
+    at: Vector3,
     stale: f32,
     seen: bool,
+    close: bool,
+    away: Option<(f32, Shown)>,
+    shown: Option<Shown>,
+}
+
+impl Member {
+    fn now(&self) -> Shown {
+        let [left, right] = self.actor.soles();
+        Shown {
+            at: self.at,
+            soles: Vector4::new(left.x, left.y, right.x, right.y),
+        }
+    }
+
+    fn late(&self) -> f32 {
+        let every = match (self.actor.moving(), self.actor.look) {
+            (false, _) => SLOW,
+            (true, Look::Operative) => BRISK,
+            (true, _) => HORDE,
+        };
+        self.stale / every
+    }
 }
 
 /// Everyone who is drawn: what each is doing, and a layer of one texture for each.
@@ -21,6 +54,8 @@ struct Member {
 pub struct Figures {
     cast: Vec<Option<Member>>,
     layers: Option<Gd<Texture2DArray>>,
+    painters: Option<Painters>,
+    entered: u64,
     base: Base<RefCounted>,
 }
 
@@ -58,6 +93,7 @@ impl Figures {
             }
             self.layers = Some(layers);
             self.cast.resize_with(Self::MOST as usize, || None);
+            self.painters = Some(Painters::hire());
         }
         self.layers.clone()
     }
@@ -69,10 +105,16 @@ impl Figures {
         let Some(at) = self.cast.iter().position(Option::is_none) else {
             return -1;
         };
+        self.entered += 1;
         self.cast[at] = Some(Member {
+            id: self.entered,
             actor: Actor::new(look, at as u32 * 31),
+            at: Vector3::ZERO,
             stale: f32::INFINITY,
             seen: true,
+            close: false,
+            away: None,
+            shown: None,
         });
         at as i32
     }
@@ -98,7 +140,11 @@ impl Figures {
     fn step(&mut self, layer: i32, dt: f32, at: Vector3, yaw: f32, seen: bool) {
         if let Some(Some(member)) = self.cast.get_mut(layer as usize) {
             member.actor.step(dt, [at.x, at.z].into(), yaw);
+            member.at = at;
             member.stale += dt;
+            if let Some((waited, _)) = &mut member.away {
+                *waited += dt;
+            }
             member.seen = seen;
         }
     }
@@ -138,16 +184,43 @@ impl Figures {
         }
     }
 
-    /// The ground under someone's left foot in their picture, and then under the right, from `foot`.
     #[func]
     fn soles(&self, layer: i32) -> Vector4 {
         match self.cast.get(layer as usize) {
-            Some(Some(member)) => {
-                let [left, right] = member.actor.soles();
-                Vector4::new(left.x, left.y, right.x, right.y)
-            }
+            Some(Some(member)) => match &member.shown {
+                Some(shown) if !member.close => shown.soles,
+                _ => member.now().soles,
+            },
             _ => Vector4::ZERO,
         }
+    }
+
+    #[func]
+    fn stood(&self, layer: i32) -> Vector3 {
+        match self.cast.get(layer as usize) {
+            Some(Some(member)) => match &member.shown {
+                Some(shown) if !member.close => shown.at,
+                _ => member.at,
+            },
+            _ => Vector3::ZERO,
+        }
+    }
+
+    #[func]
+    fn pictured(&self, layer: i32) -> bool {
+        matches!(self.cast.get(layer as usize), Some(Some(member)) if member.close || member.shown.is_some())
+    }
+
+    #[func]
+    fn keep_close(&mut self, layer: i32) {
+        if let Some(Some(member)) = self.cast.get_mut(layer as usize) {
+            member.close = true;
+        }
+    }
+
+    #[func]
+    fn painters_work(&self) -> bool {
+        self.painters.as_ref().is_some_and(Painters::proven)
     }
 
     /// Seconds until the blow someone is in lands.
@@ -172,30 +245,71 @@ impl Figures {
         Clip::Fall.seconds().max(Clip::Collapse.seconds())
     }
 
-    /// Draws up to `most` of those in sight whose picture is out of date, the most so first,
-    /// and says how many there were.
+    #[func]
+    fn collect(&mut self) {
+        let (Some(layers), Some(painters)) = (&mut self.layers, &mut self.painters) else {
+            return;
+        };
+        while let Some(Picture { layer, id, cell }) = painters.done() {
+            let Some(Some(member)) = self.cast.get_mut(layer) else {
+                continue;
+            };
+            let Some((_, shown)) = member.away.take_if(|_| member.id == id) else {
+                continue;
+            };
+            if let Some(image) = picture(&cell) {
+                layers.update_layer(&image, layer as i32);
+                member.shown = Some(shown);
+            }
+        }
+    }
+
     #[func]
     fn paint(&mut self, most: i32) -> i32 {
         let Some(layers) = &mut self.layers else {
             return 0;
         };
-        let mut due: Vec<(f32, usize)> = self
+        let proven = self.painters.as_ref().is_some_and(Painters::proven);
+        let mut due: Vec<(bool, f32, usize)> = self
             .cast
             .iter()
             .enumerate()
             .filter_map(|(i, member)| {
                 let member = member.as_ref().filter(|m| m.seen)?;
-                let late = member.stale / if member.actor.moving() { BRISK } else { SLOW };
-                (late >= 0.99).then_some((late, i))
+                let busy = member
+                    .away
+                    .as_ref()
+                    .is_some_and(|(waited, _)| *waited < LOST);
+                let late = member.late();
+                (late >= 0.99 && !(busy && proven)).then_some((member.close, late, i))
             })
             .collect();
-        due.sort_by(|a, b| b.0.total_cmp(&a.0));
-        for (_, i) in due.iter().take(most.max(0) as usize) {
-            if let Some(member) = &mut self.cast[*i] {
-                member.stale = 0.0;
-                if let Some(image) = picture(&member.actor.draw()) {
-                    layers.update_layer(&image, *i as i32);
+        due.sort_by(|a, b| b.0.cmp(&a.0).then(b.1.total_cmp(&a.1)));
+        for (close, _, i) in due.iter().take(most.max(0) as usize) {
+            let Some(member) = &mut self.cast[*i] else {
+                continue;
+            };
+            member.stale = 0.0;
+            let free = !close
+                && member
+                    .away
+                    .as_ref()
+                    .is_none_or(|(waited, _)| *waited >= LOST);
+            if free {
+                let sitting = Sitting {
+                    layer: *i,
+                    id: member.id,
+                    actor: member.actor.clone(),
+                };
+                let asked = self.painters.as_ref().is_some_and(|p| p.ask(sitting));
+                member.away = asked.then(|| (0.0, member.now()));
+                if asked && proven {
+                    continue;
                 }
+            }
+            if let Some(image) = picture(&member.actor.draw()) {
+                layers.update_layer(&image, *i as i32);
+                member.shown = Some(member.now());
             }
         }
         due.len() as i32

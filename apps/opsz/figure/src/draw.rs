@@ -8,7 +8,7 @@ use glam::{Quat, Vec2, Vec3};
 use crate::actor::Trace;
 use crate::body;
 use crate::head::{self, Head};
-use crate::light::{self, Light};
+use crate::light::{Lamp, Light};
 
 pub const WIDTH: usize = 360;
 pub const HEIGHT: usize = 336;
@@ -409,12 +409,22 @@ impl Fist {
     }
 }
 
-fn spans(round: [(Vec2, f32); 3], at: Vec2) -> bool {
-    (0..32).all(|i| {
-        let way = Vec2::from_angle(i as f32 * std::f32::consts::TAU / 32.0);
-        let most = round.map(|(to, r)| to.dot(way) + r);
-        at.dot(way) <= most.into_iter().fold(f32::MIN, f32::max)
-    })
+static WAYS: LazyLock<[Vec2; 32]> =
+    LazyLock::new(|| std::array::from_fn(|i| Vec2::from_angle(i as f32 * TAU / 32.0)));
+
+struct Hull([(Vec2, f32); 32]);
+
+impl Hull {
+    fn new(round: [(Vec2, f32); 3]) -> Self {
+        Self(WAYS.map(|way| {
+            let most = round.map(|(to, r)| to.dot(way) + r);
+            (way, most.into_iter().fold(f32::MIN, f32::max))
+        }))
+    }
+
+    fn holds(&self, at: Vec2) -> bool {
+        self.0.iter().all(|(way, most)| at.dot(*way) <= *most)
+    }
 }
 
 impl Lay {
@@ -511,7 +521,7 @@ impl Cell {
     }
 
     fn shoulder(&mut self, lay: &Lay, to: Vec2) {
-        let sun = light::sun();
+        let lamp = lay.light.map(Lamp::new);
         let color = match lay.bare {
             true => Part::Arm as u8 * COLORS as u8 + 8,
             false => Part::Coat as u8 * COLORS as u8 + 6,
@@ -523,20 +533,21 @@ impl Cell {
                 let at = Vec2::new(x as f32 + 0.5, y as f32 + 0.5);
                 let along = (at - lay.root).dot(way) / way.length_squared().max(0.01);
                 if at.distance(lay.root + way * along.clamp(0.0, 1.0)) < 4.5 {
-                    self.0[y * WIDTH + x] = lay.light.map_or(color, |l| l.falls(color, at, sun));
+                    self.0[y * WIDTH + x] = lamp.as_ref().map_or(color, |l| l.falls(color, at));
                 }
             }
         }
     }
 
-    fn fist(&mut self, fist: &Fist, lay: &Lay, sun: Vec3) {
+    fn fist(&mut self, fist: &Fist, lay: &Lay) {
+        let lamp = lay.light.map(Lamp::new);
         let (low, high) = (fist.at.min(lay.root) - 6.0, fist.at.max(lay.root) + 6.0);
         for y in low.y.max(0.0) as usize..(high.y.max(0.0) as usize).min(HEIGHT) {
             for x in low.x.max(0.0) as usize..(high.x.max(0.0) as usize).min(WIDTH) {
                 let on = Vec2::new(x as f32 + 0.5, y as f32 + 0.5);
                 if let Some(own) = fist.at(lay.root, on) {
                     let color = Part::Arm as u8 * COLORS as u8 + own;
-                    self.0[y * WIDTH + x] = lay.light.map_or(color, |l| l.falls(color, on, sun));
+                    self.0[y * WIDTH + x] = lamp.as_ref().map_or(color, |l| l.falls(color, on));
                 }
             }
         }
@@ -585,9 +596,8 @@ impl Cell {
         if let Some(to) = lay.shoulder {
             return self.shoulder(lay, lay.root + to);
         }
-        let sun = light::sun();
         if let Some(fist) = &lay.round {
-            return self.fist(fist, lay, sun);
+            return self.fist(fist, lay);
         }
         let root = Vec2::from(piece.root);
         let bone = (Vec2::from(piece.tip) - root).normalize();
@@ -600,17 +610,41 @@ impl Cell {
             }
         }
         let (low, high) = (low.floor().max(Vec2::ZERO), high.ceil().max(Vec2::ZERO));
+        let ends = [[0, 0], [1, 0], [1, 1], [0, 1]].map(|[x, y]: [usize; 2]| {
+            let x = [piece.from[0], piece.to[0]][x];
+            let y = [piece.from[1], piece.to[1]][y];
+            piece.place(lay, [f32::from(x), f32::from(y)])
+        });
+        let across = |y: f32| {
+            let (mut from, mut to) = (f32::INFINITY, f32::NEG_INFINITY);
+            for (a, b) in (0..4).map(|i| (ends[i], ends[(i + 1) % 4])) {
+                let (top, bottom) = (a.y.min(b.y) - 1.0, a.y.max(b.y) + 1.0);
+                if y < top || y > bottom {
+                    continue;
+                }
+                let at = |y: f32| match (b.y - a.y).abs() < 1e-3 {
+                    true => [a.x, b.x],
+                    false => [a.x + (b.x - a.x) * ((y - a.y) / (b.y - a.y)).clamp(0.0, 1.0); 2],
+                };
+                for x in [at(y - 1.0), at(y + 1.0)].into_iter().flatten() {
+                    (from, to) = (from.min(x - 2.0), to.max(x + 2.0));
+                }
+            }
+            (from, to)
+        };
         let art = match (lay.bare, lay.male) {
             (false, _) => &*ART,
             (true, false) => &*BARE,
             (true, true) => &*BARE_MALE,
         };
+        let lamp = lay.light.map(Lamp::new);
+        let hull = lay.within.map(Hull::new);
+        let holds = |on: Vec2| hull.as_ref().is_none_or(|hull| hull.holds(on));
         for y in low.y as usize..(high.y as usize).min(HEIGHT) {
-            for x in low.x as usize..(high.x as usize).min(WIDTH) {
+            let (from, to) = across(y as f32 + 0.5);
+            let (from, to) = (from.max(low.x), to.min(high.x));
+            for x in from as usize..(to.max(0.0) as usize).min(WIDTH) {
                 let on = Vec2::new(x as f32 + 0.5, y as f32 + 0.5);
-                if lay.within.is_some_and(|round| !spans(round, on)) {
-                    continue;
-                }
                 let off = on - lay.root;
                 let at = bone * (off.dot(lay.along) / lay.long)
                     + bone.perp() * (off.dot(lay.along.perp()) * over / lay.wide);
@@ -622,7 +656,7 @@ impl Cell {
                 if let (Some(head), true) = (&lay.head, inside) {
                     let corner = Vec2::new(piece.from[0].into(), piece.from[1].into());
                     let color = head.at(at - corner - head::MIDDLE);
-                    if color > 0 {
+                    if color > 0 && holds(on) {
                         self.0[y * WIDTH + x] = color;
                     }
                     continue;
@@ -636,7 +670,7 @@ impl Cell {
                     continue;
                 }
                 let color = art.colors[v * art.across + u];
-                if color == 0 {
+                if color == 0 || !holds(on) {
                     continue;
                 }
                 // What is bare has its part with it, for skin is the same wherever it is.
@@ -645,7 +679,7 @@ impl Cell {
                 } else {
                     piece.part as u8 * COLORS as u8 + color
                 };
-                let color = lay.light.map_or(color, |l| l.falls(color, on, sun));
+                let color = lamp.as_ref().map_or(color, |l| l.falls(color, on));
                 self.0[y * WIDTH + x] = color | if lay.right_leg { RIGHT_LEG } else { 0 };
             }
         }

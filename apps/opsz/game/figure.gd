@@ -155,9 +155,14 @@ func _process(dt: float) -> void:
 		var off := foe.position - position
 		if Vector2(off.x, off.z).length() > 0.05:
 			toward = atan2(off.x, off.z)
-	if eye:
-		skin.position = snap(position, eye.basis) - position + eye.basis.z * BEFORE
 	cast.step(layer, dt, position, toward if faces > 0.0 else yaw, seen)
+	var at := cast.stood(layer)
+	at.y = position.y
+	skin.visible = cast.pictured(layer)
+	shade.visible = skin.visible
+	shade.position = at - position
+	if eye:
+		skin.position = snap(at, eye.basis) - position + eye.basis.z * BEFORE
 	if seen:
 		shade.set_instance_shader_parameter("soles", cast.soles(layer))
 
