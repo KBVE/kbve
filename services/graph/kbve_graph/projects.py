@@ -180,7 +180,7 @@ def query_moon(repo: Path) -> list[dict]:
         cwd=repo,
         capture_output=True,
         text=True,
-        env={**os.environ, "MOON_COLOR": "0"},
+        env={**os.environ, "MOON_COLOR": "false"},
     )
     # capture_output swallows moon's diagnosis; in the CronJob it is the only
     # trace of why a build stopped (it was how `plugin::offline` hid).

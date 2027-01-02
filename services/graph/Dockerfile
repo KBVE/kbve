@@ -21,8 +21,8 @@ ARG DEBIAN_FRONTEND=noninteractive
 
 COPY --from=ghcr.io/astral-sh/uv:0.11.29 /uv /usr/local/bin/uv
 
-ARG MOON_VERSION=2.5.4
-ARG MOON_SHA256=baa6f0cda8fe9d7513ffebb2908cfd952888c66659b795da02a14ef2156eb5c7
+ARG MOON_VERSION=2.6.8
+ARG MOON_SHA256=230bbcf12204f8e265e9fba57abe3e292823fc294c338c81a76b87fd837144e9
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git ca-certificates cloc curl xz-utils \
     && curl -fsSL -o /tmp/moon.tar.xz "https://github.com/moonrepo/moon/releases/download/v${MOON_VERSION}/moon_cli-x86_64-unknown-linux-gnu.tar.xz" \
