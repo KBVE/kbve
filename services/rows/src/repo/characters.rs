@@ -315,6 +315,8 @@ impl<'a> CharsRepo<'a> {
         '', false, 0,
         NOW(), false, false";
 
+    /// Fails when no row was written: without the users row the insert does nothing and still
+    /// succeeds. The message names no ids, as the game client sees it.
     pub async fn create_character(
         &self,
         customer_guid: Uuid,
@@ -332,8 +334,6 @@ impl<'a> CharsRepo<'a> {
             Self::CHAR_DEFAULTS,
             Self::CHAR_ZEROS
         );
-        // INSERT..SELECT writes nothing when the users row is missing, and execute() still returns
-        // Ok -- which reported success:true on a complete no-op. Fail loudly instead.
         let done = sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(customer_guid)
             .bind(user_guid)
@@ -341,8 +341,6 @@ impl<'a> CharsRepo<'a> {
             .execute(self.0)
             .await?;
         if done.rows_affected() == 0 {
-            // Identifiers go to the log, not the response body -- this message is returned to the
-            // game client verbatim.
             tracing::warn!(
                 %customer_guid,
                 %user_guid,
@@ -357,6 +355,9 @@ impl<'a> CharsRepo<'a> {
     }
 
     /// Mirrors C# `CreateCharacterUsingDefaultCharacterValues`.
+    ///
+    /// Fails when no row was written, like `create_character`; a missing defaults row does that
+    /// too.
     pub async fn create_character_with_defaults(
         &self,
         customer_guid: Uuid,
@@ -376,8 +377,6 @@ impl<'a> CharsRepo<'a> {
             Self::CHAR_DEFAULTS,
             Self::CHAR_ZEROS
         );
-        // Same silent no-op as create_character, plus a second way to match nothing: no
-        // defaultcharactervalues row for this tenant / set name.
         let done = sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(customer_guid)
             .bind(user_guid)
@@ -386,7 +385,6 @@ impl<'a> CharsRepo<'a> {
             .execute(self.0)
             .await?;
         if done.rows_affected() == 0 {
-            // Same reasoning as create_character: no identifiers in the client-facing string.
             tracing::warn!(
                 %customer_guid,
                 %user_guid,

@@ -227,7 +227,6 @@ pub(crate) async fn add_or_update_custom_data(
 pub(crate) struct UpdateStatsDto {
     #[serde(alias = "charName", alias = "CharName")]
     character_name: String,
-    // C# OWS posts each stat as a top-level field; flatten captures them as a JSON map.
     #[serde(flatten)]
     stats: serde_json::Value,
 }

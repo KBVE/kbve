@@ -216,16 +216,8 @@ pub struct ZoneInstance {
     pub last_update_from_server: Option<NaiveDateTime>,
     #[sqlx(rename = "lastserveremptydate")]
     pub last_server_empty_date: Option<NaiveDateTime>,
-    // `default` so a `SELECT mi.*` against a DB that hasn't run the gameservername migration
-    // yet deserializes the absent column to `None` instead of erroring `ColumnNotFound` — which
-    // would otherwise break every ZoneInstance query (incl. the allocate/join routing hot path)
-    // if the rows image ships before the dbmate deploy runs.
     #[sqlx(rename = "gameservername", default)]
     pub game_server_name: Option<String>,
-    // Drain lifecycle (orthogonal to `status`). `default` so a `SELECT mi.*` against a DB that
-    // hasn't run the drain migration yet deserializes the absent columns to `None` rather than
-    // erroring `ColumnNotFound` (same posture as `gameservername`). `skip_serializing_if` keeps the
-    // UE REST/OpenAPI contract unchanged for un-drained instances (all-None → fields omitted).
     #[sqlx(rename = "drainstate", default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub drain_state: Option<i16>,
@@ -272,9 +264,6 @@ pub struct ReapRow {
     pub create_date: Option<NaiveDateTime>,
     #[sqlx(rename = "minutestoshutdownafterempty")]
     pub minutes_to_shutdown_after_empty: i32,
-    // Drain backstop inputs for `reap_decision`. `default` keeps deserialization safe if a row is
-    // ever mapped before the migration; note the reaper's candidate `SELECT` lists these columns
-    // explicitly, so the scan itself is migration-gated (see get_active_reap_candidates).
     #[sqlx(rename = "drainstate", default)]
     pub drain_state: Option<i16>,
     #[sqlx(rename = "draindeadline", default)]

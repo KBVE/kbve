@@ -55,6 +55,8 @@ impl<'a> UsersRepo<'a> {
     /// DEPRECATED: verifies a legacy OWS local password (bcrypt via pgcrypto, argon2 fallback, with
     /// transparent rehash). Supabase is now the auth source; this and the `passwordhash` column are
     /// kept for backwards compatibility and will be removed once legacy clients are migrated.
+    ///
+    /// Writes are limited to this tenant: the same email and `userguid` can exist in others.
     pub async fn login(&self, email: &str, password: &str) -> Result<LoginResult, RowsError> {
         let row: Option<(Uuid, Uuid)> = sqlx::query_as(
             "SELECT c.customerguid, u.userguid
@@ -81,9 +83,6 @@ impl<'a> UsersRepo<'a> {
                     };
                     let salt = SaltString::generate(&mut OsRng);
                     if let Ok(new_hash) = Argon2::default().hash_password(pw.as_bytes(), &salt) {
-                        // Scoped to the row we authenticated. `email` is only unique per
-                        // (customerguid, role), so an email-only UPDATE rewrites the hash for
-                        // every tenant that shares this address.
                         let _ = sqlx::query(
                             "UPDATE users SET passwordhash = $1
                              WHERE customerguid = $2 AND userguid = $3",
@@ -137,8 +136,6 @@ impl<'a> UsersRepo<'a> {
             }
         };
 
-        // Tenant-scoped: `userguid` is only unique per tenant now, so an unscoped purge would
-        // evict this account's live session in every OTHER tenant it belongs to.
         sqlx::query("DELETE FROM usersessions WHERE customerguid = $1 AND userguid = $2")
             .bind(customer_guid)
             .bind(user_guid)
@@ -163,8 +160,8 @@ impl<'a> UsersRepo<'a> {
         })
     }
 
+    /// The age is taken from the database clock, which wrote `logindate`.
     pub async fn get_session(&self, session_guid: Uuid) -> Result<Option<UserSession>, RowsError> {
-        // logindate has no zone, so its age is only right on the clock that wrote it.
         let session = sqlx::query_as::<_, UserSession>(
             "SELECT us.customerguid, u.userguid, us.usersessionguid,
                     us.logindate AS login_date,
@@ -252,8 +249,6 @@ impl<'a> UsersRepo<'a> {
         first_name: &str,
         last_name: &str,
     ) -> Result<Uuid, RowsError> {
-        // AK_User is per role and case-sensitive, so it alone lets a second row shadow an
-        // address that already has an account here; this path never proves the caller owns it.
         let user_guid = Uuid::new_v4();
         let inserted = sqlx::query(
             "INSERT INTO users (customerguid, userguid, email, passwordhash, firstname, lastname, role, createdate)
@@ -370,6 +365,9 @@ impl<'a> UsersRepo<'a> {
     /// re-keyed onto the Supabase UUID only for a verified email; its sessions are revoked and its
     /// password replaced, so whoever registered the legacy row keeps no way in. A random argon2
     /// hash satisfies the `passwordhash` NOT NULL constraint since auth happens against Supabase.
+    ///
+    /// The insert conflicts on `(customerguid, userguid)`. On `userguid` alone, an account in
+    /// another tenant swallowed it.
     pub async fn find_or_create_supabase_user(
         &self,
         customer_guid: Uuid,
@@ -439,8 +437,6 @@ impl<'a> UsersRepo<'a> {
             .fetch_all(&mut *tx)
             .await?;
 
-            // One statement, because characters' FK to users has no ON UPDATE CASCADE and is
-            // only checked once the statement ends.
             sqlx::query(
                 "WITH moved_chars AS (
                      UPDATE characters SET userguid = $1 WHERE customerguid = $2 AND userguid = $3 RETURNING 1
@@ -471,9 +467,6 @@ impl<'a> UsersRepo<'a> {
 
         let password_hash = unusable_password_hash()?;
 
-        // Conflict target must match the tenant-scoped PK on (customerguid, userguid). Targeting
-        // userguid alone silently swallowed the insert whenever the same Supabase account already
-        // existed under a different tenant, leaving this tenant with no users row at all.
         let inserted = match sqlx::query(
             "INSERT INTO users (customerguid, userguid, email, passwordhash, firstname, lastname, role, createdate)
              VALUES ($1, $2, $3, $4, $5, $6, 'Player', NOW())
@@ -490,7 +483,6 @@ impl<'a> UsersRepo<'a> {
         {
             Ok(done) => done.rows_affected(),
             Err(e) if is_unique_violation(&e) => {
-                // `tx` drops here and rolls back; a rollback failure must not mask the Conflict.
                 tracing::warn!(
                     email = %email,
                     user_guid = %supabase_uuid,
@@ -504,11 +496,6 @@ impl<'a> UsersRepo<'a> {
             Err(e) => return Err(e.into()),
         };
 
-        // The conflict target is the tenant-scoped PK, so a zero-row insert can only mean this
-        // tenant's (customerguid, userguid) row already exists -- which the advisory lock and the
-        // by_uuid SELECT above make unreachable in practice. It cannot be a row owned by another
-        // tenant: that was the pre-fix ON CONFLICT (userguid) failure mode.
-
         tx.commit().await?;
 
         if inserted > 0 {
@@ -519,15 +506,12 @@ impl<'a> UsersRepo<'a> {
         Ok(found(supabase_uuid))
     }
 
+    /// Replaces the user's session in this tenant only, as `userguid` can exist in others.
     pub async fn create_session(
         &self,
         customer_guid: Uuid,
         user_guid: Uuid,
     ) -> Result<Uuid, RowsError> {
-        // Replace any prior session for this user IN THIS TENANT in one round-trip: the CTE deletes
-        // the old rows, then the INSERT writes the fresh session. The delete must carry
-        // `customerguid` -- `userguid` is only unique per tenant, so an unscoped purge logs the
-        // account out of every other tenant it is provisioned into.
         let session_guid = Uuid::new_v4();
         sqlx::query(
             "WITH purged AS (

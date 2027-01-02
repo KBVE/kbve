@@ -6,6 +6,8 @@ use crate::repo::{CharsRepo, InstanceRepo};
 use uuid::Uuid;
 
 impl OWSService {
+    /// While admission is closed new joins are refused, travel is not. Both checks fail open:
+    /// refusing every login on a database blip is worse than a join slipping through a freeze.
     #[tracing::instrument(skip(self, caller), fields(%customer_guid, char_name, zone_name))]
     pub async fn get_server_to_connect_to(
         &self,
@@ -14,9 +16,6 @@ impl OWSService {
         char_name: &str,
         zone_name: &str,
     ) -> Result<JoinMapResult, RowsError> {
-        // Fetch the character row at most once: the owner check (players only) and last-zone
-        // resolution (`GETLASTZONENAME`/empty zone) both need it, so load it up front when either
-        // path will and reuse the result instead of re-querying.
         let needs_last_zone = zone_name.is_empty() || zone_name == "GETLASTZONENAME";
         let is_player = matches!(caller, AuthIdentity::Player(_));
         let character = if is_player || needs_last_zone {
@@ -33,35 +32,15 @@ impl OWSService {
 
         let resolved_zone = self.resolve_zone(char_name, zone_name, character.as_ref())?;
 
-        // Admission gate (Phase 2): pause *new* joins game-wide or per-tenant. Travel (a character
-        // already on an active instance) is meant to bypass the gate; only a genuinely new join is
-        // subject to it.
-        //
-        // NOTE (Phase 2 reality): nothing populates `charonmapinstance` on join yet (#13555), so
-        // `is_character_on_active_instance` is currently always false and the travel-bypass is inert
-        // — today a freeze blocks ALL new joins. That is safe for now because in-world zone-to-zone
-        // travel is not a live client flow yet (#13556); a freeze just means "no new logins". The
-        // bypass below is forward-compatible scaffolding that starts working once #13555 lands.
         let repo = InstanceRepo(&self.state.db);
-        // Travel detection FAILS OPEN: a read error (or no resolved character) must never strand a
-        // moving player. Key on the already-resolved CharacterID (F1).
         let is_travel = match character.as_ref() {
             Some(ch) => repo
                 .is_character_on_active_instance(customer_guid, ch.character_id)
                 .await
                 .unwrap_or(true),
-            None => false, // no character row → cannot be a travel → treat as a new join
+            None => false,
         };
         if !is_travel {
-            // Admission read FAILS OPEN for a new join (F6 — operator sign-off). This read hits the
-            // PRIMARY, and the gate exists to run under load — exactly when the primary is stressed
-            // and the read may time out. Failing CLOSED here would reject *every* new login game-wide
-            // on a transient DB blip even with NO freeze set, while piling the gate's own extra query
-            // onto the stressed primary — manufacturing the outage it exists to prevent. So on a read
-            // error we fail OPEN (allow the join) and log. Trade-off: during a real freeze a read
-            // failure lets a new join slip through — acceptable for a soft load-shed (not a hard
-            // security gate). A hard-pause variant and a valkey-cached read that could safely fail
-            // CLOSED are both deferred (see plan Holes).
             let open = match repo.get_admission_overrides(customer_guid).await {
                 Ok((tenant_ov, global_ov)) => {
                     let allow = crate::config::effective_accept_new_joins(
@@ -70,11 +49,6 @@ impl OWSService {
                         &global_ov,
                     );
                     if !allow {
-                        // An active freeze drops new logins silently otherwise — there is no metric
-                        // yet. Emit a server-side signal per blocked join (greppable/alertable) so an
-                        // operator can see the gate is doing work, and catch a freeze that was left
-                        // set after an incident. `scope` names what closed it: an explicit tenant or
-                        // global `false`, or the env baseline (`ROWS_ACCEPT_NEW_JOINS=false`).
                         let scope = if tenant_ov.accept_new_joins == Some(false) {
                             "tenant"
                         } else if global_ov.accept_new_joins == Some(false) {
@@ -102,11 +76,6 @@ impl OWSService {
             }
         }
 
-        // When annotation stamping is on, read the per-map empty timeout to stamp
-        // `empty-shutdown-minutes`. When off (default) pass 0 — the allocation path then skips this
-        // DB read and omits the annotation. Read `maps` directly: the first server of a zone is
-        // allocated before its `mapinstances` row exists. A DB error falls back to a conservative
-        // value (not the 1-min not-found default) so a blip can't trigger premature self-shutdown.
         let empty_shutdown_minutes = if self.state.config.reaper.stamp_empty_shutdown_annotation {
             let m = match InstanceRepo(&self.state.db)
                 .get_map_minutes_to_shutdown_after_empty(customer_guid, &resolved_zone)
@@ -122,11 +91,9 @@ impl OWSService {
                     crate::repo::FALLBACK_EMPTY_SHUTDOWN_MINUTES_ON_DB_ERROR
                 }
             };
-            // Floor by `min_empty_secs` so a map's aggressive 1-min default can't self-shutdown a
-            // server under a still-loading player.
             m.max(self.state.config.reaper.empty_shutdown_minutes_floor())
         } else {
-            0 // annotation stamping off: no DB read, no annotation (see allocate.rs)
+            0
         };
 
         let pipeline = AllocationPipeline::new(
@@ -142,7 +109,6 @@ impl OWSService {
                 let join = self
                     .allocate_and_track(pipeline, customer_guid, char_name, &resolved_zone)
                     .await?;
-                // Not inside the allocation: its cleanup would delete a server others may be on.
                 crate::agones::pipeline::server_or_retry(join)
             }
         }
@@ -228,8 +194,6 @@ impl OWSService {
         let pipeline = match pipeline.acquire_lock(&self.state.zone_spinup_locks) {
             Ok(p) => p,
             Err(_) => {
-                // Re-poll path only waits for an in-flight allocation to finish; it never
-                // allocates, so the annotation value is irrelevant here (0).
                 return AllocationPipeline::new(customer_guid, zone, &self.state.db, 0)
                     .poll_until_ready(char_name)
                     .await;
@@ -258,7 +222,6 @@ impl OWSService {
                     seed: 0,
                     biome: None,
                 };
-                // A notice only: the server already runs, and rows binds no queue for its id.
                 match mq.publish_spin_up(p.world_server_id(), &msg).await {
                     Ok(()) => {}
                     Err(e @ crate::mq::PublishError::Unroutable(_)) => {

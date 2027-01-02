@@ -68,7 +68,6 @@ pub mod proto {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    // rustls 0.23+ no longer auto-selects a provider; must install before any TLS (kube-rs, sqlx).
     rustls::crypto::ring::default_provider()
         .install_default()
         .expect("Failed to install rustls crypto provider");
@@ -116,11 +115,8 @@ async fn main() -> anyhow::Result<()> {
         None => pool.clone(),
     };
 
-    // Per-tenant service label so multiple ROWS deployments don't collide in Prometheus.
-    // Leaked once at startup; jedi's metrics API takes a &'static str.
     let metrics_service: &'static str =
         Box::leak(format!("rows-{}", cfg.tenant.slug).into_boxed_str());
-    // Installs the recorder; a metric set before this is lost.
     let (prom_layer, prom_handle) =
         jedi::entity::pipe_prometheus::build_metrics_layer(metrics_service);
 
@@ -133,11 +129,6 @@ async fn main() -> anyhow::Result<()> {
         "Agones initialization complete"
     );
 
-    // Env is resolved at container creation: a pod scheduled before the sealed secret unsealed
-    // (optional: true secretKeyRef) runs WITHOUT the token until its next restart. The
-    // fleet-restart trigger/clear fail closed (401 everyone), but the legacy RestartFleet gate is
-    // conditional — with no token it stays open to any caller holding the tenant GUID. Surface
-    // that state loudly so it's alertable instead of silent.
     if std::env::var("ROWS_FLEET_RESTART_TOKEN")
         .map(|v| v.is_empty())
         .unwrap_or(true)
@@ -166,7 +157,6 @@ async fn main() -> anyhow::Result<()> {
 
     let svc = Arc::new(service::OWSService::new(app_state.clone()));
 
-    // Crash-recovery: rebuild tracking map from live Agones allocations.
     if let Some(ref agones) = app_state.agones {
         match agones.reconcile_allocations().await {
             Ok(allocs) => {
@@ -191,7 +181,6 @@ async fn main() -> anyhow::Result<()> {
         info!("GameServer watcher spawned");
     }
 
-    // world_server_id=0 is a placeholder; real value comes from register_launcher.
     mq::spawn_consumer(&cfg.rabbitmq_url, 0, svc.clone()).await;
 
     let drain_grace_secs: u64 = std::env::var("ROWS_DRAIN_GRACE_SECS")
@@ -224,7 +213,6 @@ async fn main() -> anyhow::Result<()> {
         prom_handle,
     ));
 
-    // Swagger UI binds an internal-only port; deliberately not exposed via HTTPRoute/gateway.
     let docs_addr: SocketAddr = SocketAddr::new(cfg.http_addr.ip(), cfg.docs_port);
     let docs_app = axum::Router::new().merge(
         SwaggerUi::new("/swagger-ui").url("/api-docs/openapi.json", openapi::ApiDoc::openapi()),
@@ -243,14 +231,14 @@ async fn main() -> anyhow::Result<()> {
         .with_graceful_shutdown(shutdown_signal(shutdown_state.clone(), drain_grace_secs))
         .await?;
 
-    // In-flight requests have drained; release DB connections promptly so the incoming pod
-    // gets its connection headroom without waiting for TCP/idle timeouts.
     shutdown_state.db.close().await;
     shutdown_state.db_ro.close().await;
     info!("ROWS shutdown complete");
     Ok(())
 }
 
+/// Turns readiness off first, then waits out the grace period, so traffic stops before connections
+/// close.
 async fn shutdown_signal(state: std::sync::Arc<state::AppState>, grace_secs: u64) {
     let ctrl_c = async {
         tokio::signal::ctrl_c()
@@ -274,13 +262,11 @@ async fn shutdown_signal(state: std::sync::Arc<state::AppState>, grace_secs: u64
         _ = terminate => info!("Received SIGTERM, shutting down..."),
     }
 
-    // 1. Flip readiness to NotReady so k8s deregisters this pod from the Service endpoints.
     state
         .draining
         .store(true, std::sync::atomic::Ordering::SeqCst);
     info!("Draining: /ready now reports NotReady");
 
-    // 2. Fire the (stub) player notification.
     state
         .notifier
         .notify_players_shutdown(&drain::ShutdownNotice {
@@ -289,7 +275,6 @@ async fn shutdown_signal(state: std::sync::Arc<state::AppState>, grace_secs: u64
             grace_secs,
         });
 
-    // 3. Wait out the grace period so endpoint removal propagates and in-flight work settles.
     info!(
         grace_secs,
         "Draining: waiting grace period before graceful shutdown"

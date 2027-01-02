@@ -55,10 +55,6 @@ pub fn default_notifier() -> Arc<dyn ShutdownNotifier> {
     Arc::new(LoggingNotifier)
 }
 
-// ---------------------------------------------------------------------------
-// FUTURE: per-player connection registry + mpsc fan-out. Compiled but unused.
-// ---------------------------------------------------------------------------
-
 #[allow(dead_code)]
 pub type PlayerId = uuid::Uuid;
 
@@ -70,7 +66,7 @@ pub struct PlayerRegistry<C> {
 
 #[allow(dead_code)]
 impl<C> PlayerRegistry<C> {
-    #[allow(clippy::new_without_default)] // dead-coded scaffold; Default deferred with the impl
+    #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
             conns: dashmap::DashMap::new(),

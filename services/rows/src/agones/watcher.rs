@@ -74,8 +74,6 @@ async fn run_watcher(state: &AppState) -> WatcherExit {
         api,
         watcher::Config::default().labels(&format!("agones.dev/fleet={fleet}")),
     )
-    // A bare watcher re-dials the instant an error is yielded; with the api server
-    // down that logged 5.1M lines in 15 minutes.
     .default_backoff();
     tokio::pin!(stream);
 
@@ -124,7 +122,6 @@ async fn cleanup_shutdown_server(gs_name: &str, state: &AppState) {
     let customer_guid = state.config.customer_guid;
     let repo = InstanceRepo(&state.db);
 
-    // FK on mapinstances → worldservers forces this order.
     if let Err(e) = repo
         .deactivate_world_server_by_instance(customer_guid, instance_id)
         .await
