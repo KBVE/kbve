@@ -7,6 +7,9 @@ use crate::{bots, duel, horde, noise};
 pub const ZOMBIE: &str = "zombie";
 pub const BOT: &str = "bot";
 pub const WILD_BOT: &str = "wild-bot";
+/// How far a blow is allowed to have gone. The game's own is `STRIKES` in `crowd.gd`, and the
+/// rest is for what the two do not agree on, by the time a blow gets here, about where anyone is.
+const REACH: f32 = 2.2;
 
 pub fn registry() -> KindRegistry {
     let mut reg = KindRegistry::new();
@@ -19,6 +22,7 @@ pub fn registry() -> KindRegistry {
 pub fn config() -> SimConfig {
     SimConfig {
         player_attack: 7,
+        melee_reach: Some(REACH),
         spawn: start(),
         ..SimConfig::default()
     }

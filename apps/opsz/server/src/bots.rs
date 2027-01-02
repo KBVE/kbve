@@ -216,7 +216,9 @@ pub fn fight(
             .map(|(e, z, _)| (e, z.tile));
         let goal = match foe {
             Some((foe, at)) if at.chebyshev(here) <= 1 && world::sees(here, at) => {
-                if let Some(dir) = towards(here, at) {
+                if step.target.is_none()
+                    && let Some(dir) = towards(here, at)
+                {
                     pos.facing = dir.facing();
                 }
                 if clock.tick >= companion.hits

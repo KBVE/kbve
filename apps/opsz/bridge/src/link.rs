@@ -171,16 +171,19 @@ impl TownLink {
                     .iter()
                     .find(|p| p.slot == e.owner)
                     .map_or("", |p| p.kbve_username.as_str());
+                // Who steps from tile to tile is told of by the one they leave, and how far along.
+                let on = f32::from(e.sub) / 255.0;
+                let way = yaw(e.facing);
                 vdict! {
                     "id" => i64::from(e.eid.0),
                     "kind" => self.kinds.get(&e.kind).map_or("", String::as_str),
                     "name" => name,
                     "foot" => Vector3::new(
-                        proto::dequantize_pos(e.qx),
+                        proto::dequantize_pos(e.qx) + way.sin() * on,
                         0.0,
-                        proto::dequantize_pos(e.qy),
+                        proto::dequantize_pos(e.qy) + way.cos() * on,
                     ),
-                    "yaw" => yaw(e.facing),
+                    "yaw" => way,
                     "hp" => e.hp,
                     "max_hp" => e.max_hp,
                 }

@@ -594,26 +594,28 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
             ..part
         });
         let boot = Lay { toes, ..boot };
-        legs.push((depth, own, [upper, lower, boot], camera.see(p[foot])));
+        let joints = [camera.see(p[calf]), camera.see(p[foot])];
+        legs.push((depth, own, [upper, lower, boot], joints));
 
         // Whichever foot is down keeps its place on the ground, and the rest is hung from it.
-        let firm = (-30.0 * p[ball].y.max(0.0)).exp() + 1e-4;
+        let firm = (-30.0 * p[ball].y.max(0.0)).exp() + 0.3;
         let ankle = camera.see(p[ball] + sole.with_y(0.0)) - Vec2::Y * 7.0;
         slip += (ankle - boot.root) * firm;
         weight += firm;
     }
     let slip = slip / weight;
-    for (depth, own, [mut upper, mut lower, mut boot], ankle) in legs {
-        // The painted legs are not as long as the bones, so they are turned and drawn out from the
-        // hip until the boot is where its foot is. Or else it would slide as the body moves.
-        let (now, to) = (boot.root - upper.root, ankle - slip - upper.root);
-        let round = Vec2::from_angle(now.angle_to(to));
-        let long = (to.length() / now.length().max(1.0)).clamp(0.5, 1.4);
-        for part in [&mut upper, &mut lower] {
-            part.along = round.rotate(part.along);
-            part.long *= long;
-        }
+    for (depth, own, [mut upper, mut lower, mut boot], [knee, ankle]) in legs {
+        // The painted legs are not as long as the bones, so they are drawn out to where the knee is,
+        // and from there to the foot. Or else it would slide as the body moves.
+        let reach = |piece: &Piece, part: &mut Lay, to: Vec2| {
+            let way = to - part.root;
+            let long = (Vec2::from(piece.tip) - Vec2::from(piece.root)).length() / STEP;
+            part.along = way.normalize_or(part.along);
+            part.long = (way.length() / long).clamp(0.02, 1.8);
+        };
+        reach(&THIGH[own], &mut upper, knee - slip);
         lower.root = THIGH[own].place(&upper, THIGH[own].tip);
+        reach(&CALF[own], &mut lower, ankle - slip);
         boot.root = CALF[own].place(&lower, CALF[own].tip);
         pieces.push((depth, THIGH[own], upper));
         pieces.push((depth + 0.01, CALF[own], lower));

@@ -132,7 +132,10 @@ pub fn hunt(
         if let Some((who, at)) = prey {
             zombie.seeks = Some(at);
             if at.chebyshev(here) <= 1 {
-                if let Some(dir) = towards(here, at) {
+                // Who is still on their way faces that way, for the game to know where between tiles they are.
+                if step.target.is_none()
+                    && let Some(dir) = towards(here, at)
+                {
                     pos.facing = dir.facing();
                 }
                 if clock.tick >= zombie.bites

@@ -1,5 +1,12 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
+render_mode unshaded, cull_front, shadows_disabled, depth_draw_never, depth_test_disabled, fog_disabled;
+stencil_mode read, compare_not_equal, 1;
+
+// Drawn over all the room a shadow may take up, and falls on whatever is seen there.
+uniform sampler2D seen : hint_depth_texture, filter_nearest, repeat_disable;
+// The way the light goes, and pixels of the picture to a metre of height and of width.
+uniform vec3 sun;
+uniform vec2 metre;
 
 // The shape of whoever casts it, from the same layer as their picture.
 uniform sampler2DArray layers : filter_nearest, repeat_disable;
@@ -46,10 +53,31 @@ float there(vec2 along, vec2 sole, bool right) {
 	return it < 0.5 || (it > 76.5 && it < 79.5) ? 0.0 : 1.0;
 }
 
+varying flat vec3 stand;
+
+void vertex() {
+	stand = NODE_POSITION_WORLD;
+}
+
 void fragment() {
+	vec4 view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(seen, SCREEN_UV).r, 1.0);
+	vec3 at = (INV_VIEW_MATRIX * vec4(view.xyz / view.w, 1.0)).xyz;
+	vec3 facing = cross(dFdy(at), dFdx(at));
+	facing *= sign(dot(facing, INV_VIEW_MATRIX[2].xyz));
+	vec2 off = at.xz - stand.xz;
+	vec2 away = sun.xz / -sun.y;
+	// The light does not come to what is turned from it, and who stands beyond a thing does not shade it.
+	if (dot(facing, sun) >= 0.0 || (at.y > 0.2 && dot(off, away) < 0.0)) {
+		discard;
+	}
+	// Where the light would go on to if it came down to the ground.
+	off += away * at.y;
 	// How far along the light from the middle of them this is, as the height it is the shadow of,
 	// and how far across it.
-	vec2 along = vec2(foot.y - UV.y * cell.y, UV.x * cell.x - foot.x);
+	vec2 along = vec2(dot(off, away) / dot(away, away), dot(off, normalize(vec2(-away.y, away.x)))) * metre;
+	if (along.x > foot.y + 4.0 || along.x < foot.y - cell.y - 4.0 || abs(along.y) > cell.x) {
+		discard;
+	}
 	// Sharp at the feet, and softer and fainter the further off what casts it is.
 	float high = clamp(along.x / foot.y, 0.0, 1.0);
 	float soft = mix(0.4, 4.0, high);
@@ -61,5 +89,5 @@ void fragment() {
 		}
 	}
 	ALBEDO = color;
-	ALPHA = sum / 25.0 * dark * mix(1.0, 0.6, high) * much;
+	ALPHA = sum / 25.0 * dark * mix(1.0, 0.6, high) * much * smoothstep(-0.3, 0.0, stand.y);
 }
