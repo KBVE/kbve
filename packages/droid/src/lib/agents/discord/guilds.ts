@@ -49,7 +49,6 @@ export function makeGuilds(ctx: AgentsCtx, api: AgentsApi) {
 				try {
 					config.clearDiscordProviderToken();
 				} catch {
-					/* non-fatal */
 				}
 				store.$guildsError.set(
 					'Discord session expired — guild list may be stale. Sign in with Discord to refresh.',

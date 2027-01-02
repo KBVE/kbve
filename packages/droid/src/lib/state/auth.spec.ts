@@ -11,7 +11,6 @@ import {
 
 beforeEach(() => {
 	resetAuth();
-	// resetAuth sets tone to 'anon', restore to default 'loading' for clean tests
 	$auth.set({
 		tone: 'loading',
 		name: '',

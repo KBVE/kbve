@@ -1,5 +1,3 @@
-// supabase-js hands back PostgrestError as a plain object, not an Error, so
-// String() of it reached the page as "[object Object]" with its code gone.
 export function describeError(err: unknown): { error: string; code?: string } {
 	if (err && typeof err === 'object') {
 		const e = err as { message?: unknown; code?: unknown };

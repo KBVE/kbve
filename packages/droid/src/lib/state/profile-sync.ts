@@ -27,12 +27,7 @@ export interface ProfileSyncOptions {
 	apiBase: string;
 	supabaseUrl: string;
 	supabaseAnonKey: string;
-	/** Provide a way to subscribe to auth events from the SharedWorker / gateway. */
 	subscribeAuth: (handler: (event: AuthEventLike) => void) => () => void;
-	/**
-	 * Optional override for the recurring fallback cadence. Defaults to
-	 * 15 minutes. Pass `0` to disable.
-	 */
 	fallbackIntervalMs?: number;
 }
 
@@ -121,22 +116,6 @@ function isStaffStale(): boolean {
 	return Date.now() - entry.cached_at > STAFF_CACHE_TTL_MS;
 }
 
-/**
- * Install a profile + staff_permissions sync coordinator. Returns a
- * dispose function that tears down listeners and the fallback timer.
- *
- * Refresh triggers:
- *   - auth events from the SharedWorker (token refresh, sign-in)
- *   - `document.visibilitychange` (only if at least one cache is stale)
- *   - `window.focus`            (only if at least one cache is stale)
- *   - fallback `setInterval` every `fallbackIntervalMs` (default 15m)
- *
- * Each refresh is debounced (250ms) and reentrancy-guarded; a refresh
- * in flight is reused rather than queued.
- *
- * Idempotent — calling twice tears down the previous coordinator first
- * so callers can re-run safely.
- */
 export function installProfileSync(opts: ProfileSyncOptions): () => void {
 	disposeProfileSync();
 
@@ -199,13 +178,11 @@ export function disposeProfileSync(): void {
 		try {
 			dispose();
 		} catch {
-			/* best effort */
 		}
 	}
 	state.disposers.length = 0;
 }
 
-/** Trigger an immediate refresh if a sync coordinator is installed. */
 export async function refreshProfileSyncNow(): Promise<void> {
 	if (!active) return;
 	await refreshProfileAndStaff(active);

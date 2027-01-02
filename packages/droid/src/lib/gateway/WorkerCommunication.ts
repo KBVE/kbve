@@ -1,19 +1,5 @@
-// Unified communication layer for all workers (SharedWorker, WebWorker, main thread)
-// Uses BroadcastChannel for real-time events
-
 import type { BroadcastEvent } from './types';
 
-/**
- * WorkerCommunication: Unified communication layer for workers
- *
- * Features:
- * - BroadcastChannel for real-time events
- * - Works in SharedWorker, WebWorker, and main thread
- *
- * Note: This layer does NOT open IndexedDB. The SharedWorker is the single
- * writer to the auth database (sb-auth-v2). All other contexts receive
- * auth state via BroadcastChannel or postMessage.
- */
 export class WorkerCommunication {
 	private bc: BroadcastChannel | null = null;
 	private listeners = new Map<string, Set<(payload: unknown) => void>>();
@@ -39,9 +25,6 @@ export class WorkerCommunication {
 		}
 	}
 
-	/**
-	 * Broadcast an event to all workers and tabs
-	 */
 	broadcast(event: BroadcastEvent) {
 		if (this.bc) {
 			try {
@@ -56,9 +39,6 @@ export class WorkerCommunication {
 		this.emit(event.type, event.data ?? event);
 	}
 
-	/**
-	 * Subscribe to events (local and broadcast)
-	 */
 	on(event: string, callback: (payload: unknown) => void): () => void {
 		if (!this.listeners.has(event)) {
 			this.listeners.set(event, new Set());
@@ -92,16 +72,10 @@ export class WorkerCommunication {
 		}
 	}
 
-	/**
-	 * Check if BroadcastChannel is available
-	 */
 	hasBroadcastChannel(): boolean {
 		return this.bc !== null;
 	}
 
-	/**
-	 * Close connections
-	 */
 	close() {
 		if (this.bc) {
 			this.bc.close();
@@ -111,9 +85,6 @@ export class WorkerCommunication {
 	}
 }
 
-/**
- * Create a singleton instance for use across workers
- */
 let _instance: WorkerCommunication | null = null;
 
 export function getWorkerCommunication(

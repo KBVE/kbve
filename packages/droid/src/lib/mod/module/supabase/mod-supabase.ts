@@ -37,9 +37,6 @@ export const mod = {
 	async configure(url: string, key: string) {
 		if (!initialized) {
 			const createClient = await this.loadSupabaseClient();
-			// `detectSessionInUrl` off: AuthBridge owns the OAuth callback, and
-			// its PKCE verifier lives in IndexedDB where this client cannot read
-			// it. Left on, this one spends the single-use code and fails.
 			supabase = createClient(url, key, {
 				auth: { detectSessionInUrl: false },
 			});

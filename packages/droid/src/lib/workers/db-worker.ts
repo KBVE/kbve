@@ -40,7 +40,6 @@ const db = new AppDexie();
 
 export interface ChatProfileRow {
 	username: string;
-	/** null records that the profile service has no such user. */
 	profile: unknown | null;
 	fetched_at: number;
 }
@@ -58,8 +57,6 @@ export interface ChatMessageRow {
 	replyTo?: string;
 }
 
-// Chat keeps its own database: a schema change on AppStorage closes it under
-// every tab still running the previous worker, auth tokens included.
 class ChatDexie extends Dexie {
 	profiles!: Table<ChatProfileRow>;
 	messages!: Table<ChatMessageRow>;
@@ -94,7 +91,6 @@ async function trimChatChannel(channel: string) {
 	await chatDb.messages.bulkDelete(oldest);
 }
 
-// Every frame lands here, heartbeats included; unbounded, it grew forever.
 const WS_MESSAGES_KEEP = 2000;
 const WS_TRIM_EVERY = 200;
 let wsSinceTrim = 0;
@@ -106,9 +102,6 @@ async function trimWsMessages() {
 	await db.ws_messages.bulkDelete(oldest);
 }
 
-// --- ws-worker → db-worker direct pipeline ---
-// Listen for WebSocket messages from the ws-worker via BroadcastChannel.
-// This keeps the main thread out of the data storage path entirely.
 if (typeof BroadcastChannel !== 'undefined') {
 	const wsChannel = new BroadcastChannel('kbve_ws_data');
 	wsChannel.onmessage = (e: MessageEvent) => {
@@ -147,16 +140,8 @@ function renderHtmlForServer(server: DiscordServer): string {
 	`.trim();
 }
 
-// --- Comlink-Safe API ---
 const storageAPI = {
-	// WebSocket
-
 	async storeWsMessage(key: string, buffer: ArrayBuffer) {
-		// Store raw bytes — format-agnostic so the ws-worker can carry
-		// any protocol (IRC text, FlatBuffers, Protobuf, etc.).
-		// Uint8Array is natively supported by IndexedDB and safe for
-		// Dexie's BroadcastChannel multi-tab sync (no DataCloneError).
-		// Consumers decode on read using the appropriate deserializer.
 		await db.ws_messages.put({ key, message: new Uint8Array(buffer) });
 	},
 
@@ -179,7 +164,6 @@ const storageAPI = {
 		await db.ws_messages.clear();
 	},
 
-	// I18n
 	async getTranslation(key: string) {
 		return (await db.i18n.get(key))?.value ?? null;
 	},
@@ -223,13 +207,11 @@ const storageAPI = {
 		}
 		const data = await res.json();
 
-		// The JSON should be a Record<string, DiscordServer>
 		const servers: DiscordServer[] = Object.values(data);
 		await storageAPI.putServers(servers);
 		await storageAPI.syncHtmlFromServers();
 	},
 
-	// HTML PreRender
 	async syncHtmlFromServers() {
 		const allServers = await db.servers.toArray();
 		const existingHtmlKeys = await db.htmlservers
@@ -256,7 +238,6 @@ const storageAPI = {
 		}
 	},
 
-	// Settings
 	async dbSet(id: string, value: unknown) {
 		await db.settings.put({ id, value });
 	},
@@ -273,7 +254,6 @@ const storageAPI = {
 		await db.settings.clear();
 	},
 
-	// Meta
 	async setVersion(version: string) {
 		await db.meta.put({ key: 'version', value: version });
 	},
@@ -287,7 +267,6 @@ const storageAPI = {
 		return (await db.meta.get('db_seeded'))?.value === true;
 	},
 
-	// Servers
 	async putServers(servers: DiscordServer[]) {
 		await db.servers.bulkPut(servers);
 	},
@@ -295,7 +274,6 @@ const storageAPI = {
 		return await db.servers.toArray();
 	},
 
-	// HTML servers
 	async putHtmlCards(data: { key: string; value: string }[]) {
 		await db.htmlservers.bulkPut(data);
 	},
@@ -303,7 +281,6 @@ const storageAPI = {
 		return (await db.htmlservers.get(key))?.value ?? null;
 	},
 
-	// Tags
 	async putTags(tags: DiscordTag[]) {
 		await db.tags.bulkPut(tags);
 	},
@@ -311,7 +288,6 @@ const storageAPI = {
 		return await db.tags.toArray();
 	},
 
-	// Profiles
 	async putProfiles(profiles: Profile[]) {
 		await db.profiles.bulkPut(profiles);
 	},
@@ -319,7 +295,6 @@ const storageAPI = {
 		return await db.profiles.toArray();
 	},
 
-	// Chat profiles
 	async getChatProfile(username: string): Promise<ChatProfileRow | null> {
 		return (await chatDb.profiles.get(username)) ?? null;
 	},
@@ -333,7 +308,6 @@ const storageAPI = {
 			.delete();
 	},
 
-	// Chat messages
 	async putChatMessages(rows: ChatMessageRow[]) {
 		if (rows.length === 0) return;
 		await chatDb.messages.bulkPut(rows);
@@ -351,7 +325,6 @@ const storageAPI = {
 		return newest.reverse();
 	},
 
-	// Auth Tokens (IDB-backed auth storage)
 	async setAuthToken(key: string, value: string, expiresAt?: number) {
 		await db.auth_tokens.put({ key, value, expires_at: expiresAt });
 	},

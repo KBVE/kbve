@@ -37,14 +37,12 @@ export type CanvasDrawMode = 'static' | 'animated' | 'dynamic';
 
 const uiRenderer = new CanvasUIRenderer();
 
-// Listen for theme changes from main thread
 try {
 	const bc = new BroadcastChannel('kbve_theme');
 	bc.onmessage = () => {
 		void uiRenderer.refreshTheme();
 	};
 } catch {
-	// BroadcastChannel unavailable in this context
 }
 
 const CanvasManager = {
@@ -154,8 +152,6 @@ const CanvasManager = {
 		this.bindings.delete(panelId);
 		console.log(`[CanvasWorker] Unbound canvas for panel ${panelId}`);
 	},
-
-	// ── UI Overlay Canvas ──
 
 	async bindUICanvas(
 		canvas: OffscreenCanvas,

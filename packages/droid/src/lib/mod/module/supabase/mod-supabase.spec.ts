@@ -13,7 +13,6 @@ describe('mod-supabase', () => {
 
 	it('should accept init context', () => {
 		mod.init({ test: true });
-		// init stores context internally — no throw = success
 	});
 
 	it('should reject queries before configure', async () => {

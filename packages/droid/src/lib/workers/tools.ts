@@ -27,7 +27,6 @@ export function renderVNode(vnode: VirtualNode): HTMLElement {
 				try {
 					el.setAttribute(key, String(value));
 				} catch {
-					//
 				}
 			}
 		}
@@ -36,16 +35,6 @@ export function renderVNode(vnode: VirtualNode): HTMLElement {
 	if (vnode.style) {
 		Object.assign(el.style, vnode.style);
 	}
-
-	// if (vnode.children) {
-	// 	for (const child of vnode.children) {
-	// 		el.appendChild(
-	// 			typeof child === 'string'
-	// 				? document.createTextNode(child)
-	// 				: renderVNode(child),
-	// 		);
-	// 	}
-	// }
 
 	if (vnode.children) {
 		for (const child of vnode.children) {

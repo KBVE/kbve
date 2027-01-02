@@ -9,7 +9,6 @@ function current(): DroidStorage | null {
 	return (kbve?.api as DroidStorage | undefined) ?? null;
 }
 
-/** The db-worker remote once droid() has booted, or null if it has not within `timeoutMs`. */
 export function droidStorage(timeoutMs = 10_000): Promise<DroidStorage | null> {
 	const ready = current();
 	if (ready || typeof window === 'undefined') return Promise.resolve(ready);

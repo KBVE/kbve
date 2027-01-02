@@ -14,10 +14,6 @@ const THEME_VARS = [
 	'black',
 ] as const;
 
-/**
- * Read resolved CSS custom property values from the document root
- * and persist them to Dexie so workers can access theme colors.
- */
 export async function syncThemeToDexie(
 	api: Remote<LocalStorageAPI>,
 ): Promise<void> {
@@ -35,23 +31,15 @@ export async function syncThemeToDexie(
 	}
 }
 
-/**
- * Broadcast a theme-sync event so workers re-read colors from Dexie.
- */
 export function broadcastThemeChange(): void {
 	try {
 		const bc = new BroadcastChannel('kbve_theme');
 		bc.postMessage({ type: 'theme-sync', timestamp: Date.now() });
 		bc.close();
 	} catch {
-		// BroadcastChannel not available — workers won't get live updates
 	}
 }
 
-/**
- * Observe theme attribute changes and auto-sync.
- * Call once from main() after Dexie is initialized.
- */
 export function observeThemeChanges(api: Remote<LocalStorageAPI>): void {
 	const observer = new MutationObserver(async (mutations) => {
 		for (const mutation of mutations) {
@@ -70,6 +58,5 @@ export function observeThemeChanges(api: Remote<LocalStorageAPI>): void {
 		attributeFilter: ['data-theme'],
 	});
 
-	// Initial sync
 	void syncThemeToDexie(api);
 }

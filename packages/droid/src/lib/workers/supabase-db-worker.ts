@@ -1,11 +1,8 @@
 /// <reference lib="webworker" />
-// Database worker for Supabase operations (used in worker pool)
-// Uses in-memory storage — the SharedWorker is the single auth writer to IndexedDB.
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { describeError } from './describe-error';
 
-/** The caller's access token, sent with every data request; null is anon. */
 type Authed = { token?: string | null };
 
 type WorkerMessage =
@@ -69,16 +66,8 @@ declare const self: DedicatedWorkerGlobalScope;
 
 let client: SupabaseClient | null = null;
 
-// The pool never holds a session of its own: the SharedWorker owns it, and
-// the strategy sends its current access token with each request. Without
-// this every rpc and from.* ran as anon, whoever was signed in.
 let sessionToken: string | null = null;
 
-/**
- * In-memory storage for DB workers.
- * DB workers only need the access token to make authenticated API calls.
- * The SharedWorker is the single writer to IndexedDB (sb-auth-v2).
- */
 const memoryStore = new Map<string, string>();
 const memoryStorage = {
 	async getItem(key: string): Promise<string | null> {
@@ -94,8 +83,6 @@ const memoryStorage = {
 
 console.log('[DB Worker] Initializing...');
 
-// Dedicated workers receive `event.origin === ''` from their owning page;
-// reject anything else to satisfy CodeQL js/missing-origin-check.
 function isAllowedOrigin(event: MessageEvent): boolean {
 	return event.origin === '' || event.origin === self.location.origin;
 }
@@ -132,8 +119,6 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
 						persistSession: false,
 						detectSessionInUrl: false,
 					},
-					// With accessToken set, supabase-js asks it for the bearer on
-					// every request and falls back to the anon key when it is null.
 					accessToken: async () => sessionToken,
 				});
 
@@ -233,8 +218,6 @@ function respond(
 		| { ok: true; data?: unknown }
 		| { ok: false; error: string; code?: string },
 ) {
-	// JSON round-trip strips non-cloneable SDK internals (functions, circular
-	// refs) that would cause DataCloneError in postMessage.
 	let safe: typeof response;
 	try {
 		safe = JSON.parse(JSON.stringify(response));
