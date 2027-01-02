@@ -6,6 +6,7 @@ use glam::{Quat, Vec2, Vec3};
 
 use crate::draw::*;
 use crate::head::{HAIR_LIT, HEART, Head, MIDDLE};
+use crate::light::{self, Light, in_view};
 use crate::rig::{ARMS, Bone, LEGS, Pose};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -191,6 +192,9 @@ pub fn palette() -> Vec<u8> {
                         .map_or(ART[11], |(_, rgb)| *rgb);
                     rgb = [blade, lighter(blade, 2), lighter(blade, 1)][color - AIR as usize];
                 }
+                if i == Part::Gear as usize && color == HANDLE {
+                    rgb = lighter(rgb, 3);
+                }
                 // Hair in the light is that of its own colour.
                 if i == Part::Head as usize && color == HAIR_LIT as usize {
                     let hair = part
@@ -344,6 +348,9 @@ impl Build {
 
 const FLATTER: f32 = 0.3;
 const SLOPE: f32 = 0.015;
+const RIBS: Vec2 = Vec2::new(0.15, 0.1);
+const SLEEVE: f32 = 0.06;
+const WRIST: f32 = 0.032;
 
 impl Build {
     fn fit(&self, mut pose: Pose, camera: &Camera, flatter: f32) -> Pose {
@@ -416,6 +423,8 @@ pub struct Stance {
     pub wear: Wear,
     pub build: Build,
     pub view: View,
+    pub hips: View,
+    pub chest: f32,
     pub tread: Tread,
 }
 
@@ -474,6 +483,8 @@ impl Stance {
             },
             build: Build::FEMALE,
             view: View::after(None, yaw),
+            hips: View::after(None, yaw),
+            chest: 0.0,
             tread: Tread::after(None, yaw),
         }
     }
@@ -489,6 +500,7 @@ const THIGH_TOP: f32 = 4.5;
 const KNEE: f32 = 7.0;
 const UPRIGHT_COAT: f32 = 0.85;
 const FIST: f32 = 1.3;
+const HANDLE: usize = 2;
 
 struct Body<'a> {
     camera: &'a Camera,
@@ -657,11 +669,13 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
         wear,
         build,
         view,
+        hips: below,
+        chest,
         tread,
     } = stance;
     let camera = Camera::new(*yaw);
     let p = &stance.bones();
-    let turned = camera.facing.abs();
+    let turned = Camera::new(*yaw + *chest).facing.abs();
     let (trunk, over) = (view.trunk(), view.over);
     let behind = view.side == Side::Back;
     let wide = view.wide(turned);
@@ -678,12 +692,16 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
     let middle = (p[ThighL] + p[ThighR]) / 2.0;
     let mid = camera.depth(middle);
     let spine = aim(&camera, middle, p[Neck], 0.5);
-    let hips = lay(
-        camera.see(middle),
-        ((spine.0 * 3.0 + Vec2::NEG_Y).normalize_or(spine.0), 1.0),
-        wear.trousers,
-    );
-    let waist = trunk.hips.place(&hips, trunk.hips.tip);
+    let pants = below.trunk().hips;
+    let hips = Lay {
+        over: below.over,
+        ..lay(
+            camera.see(middle),
+            ((spine.0 * 3.0 + Vec2::NEG_Y).normalize_or(spine.0), 1.0),
+            wear.trousers,
+        )
+    };
+    let waist = pants.place(&hips, pants.tip);
     let bent = smooth((UPRIGHT_COAT - spine.1) / 0.25);
     let neck = camera
         .see(p[Neck])
@@ -695,19 +713,50 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
         .dot(camera.right)
         .abs();
     let seen = (across * HIPS.x).hypot((1.0 - across * across).sqrt() * HIPS.y);
-    let pelvis = seen * SCALE * STEP / f32::from(trunk.hips.to[0] - trunk.hips.from[0]);
+    let pelvis = seen * SCALE * STEP / f32::from(pants.to[0] - pants.from[0]);
     let joint = |thigh: Bone| (camera.see(p[thigh]), HAUNCH * SCALE);
     let hips = Lay {
         within: Some([(waist, seen * SCALE * WAIST), joint(ThighL), joint(ThighR)]),
         ..broad(hips, pelvis)
     };
     let away = camera.depth(p[Pelvis]) - camera.depth(p[Spine5]) > 0.16;
-    pieces.push((mid + if away { 0.095 } else { 0.04 }, trunk.hips, hips));
+    pieces.push((mid + if away { 0.095 } else { 0.04 }, pants, hips));
     let reach = |over: Vec2| over.dot(coat.along.perp()).abs();
     let apart = reach(camera.see(p[UpperarmL]) - camera.see(p[UpperarmR]));
     let [one, other] = trunk.shoulders.map(|at| trunk.coat.place(&coat, at));
     let wide = (wide * build.chest).max((apart / reach(one - other).max(1.0)).min(1.5) * bent);
-    pieces.push((mid + 0.09, trunk.coat, broad(coat, wide)));
+    let seen = |at: Vec3| in_view(&camera, at);
+    let limbs = ARMS.map(|[_, a, b, c]| {
+        [
+            [seen(deep[a]), seen(deep[b])],
+            [seen(deep[b]), seen(deep[c])],
+        ]
+    });
+    let trunk_ends = [seen(deep[Pelvis]), seen(deep[Neck])];
+    let [[a, b], [c, d]] = limbs;
+    let coat = broad(coat, wide);
+    let [from, to] = [trunk.coat.from, trunk.coat.to].map(|at| at.map(f32::from));
+    let middle_of_coat = (from[0] + to[0]) / 2.0;
+    let on_coat = |down: f32, depth: f32| {
+        let at = trunk.coat.place(&coat, [middle_of_coat, down]) - FOOT;
+        Vec3::new(at.x, -at.y, depth * SCALE) / SCALE
+    };
+    let chest_light = Light {
+        ends: [
+            on_coat(to[1], trunk_ends[0].z),
+            on_coat(from[1], trunk_ends[1].z),
+        ],
+        half: (to[0] - from[0]) / 2.0 / STEP * coat.wide / SCALE,
+        deep: RIBS.y,
+        casts: [a, b, c, d].map(light::arm),
+        even: false,
+        flat: true,
+    };
+    let coat = Lay {
+        light: Some(chest_light),
+        ..coat
+    };
+    pieces.push((mid + 0.09, trunk.coat, coat));
 
     let [ahead, crown] = [Face, Crown].map(|to| (p[to] - p[Head]).normalize_or(Vec3::Y));
     let heart = p[Head] + crown * HEART.y + ahead * HEART.z;
@@ -750,6 +799,34 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
             long: FIST,
             ..broad(wrist, build.arms)
         };
+        let on_limb = |ends: [Vec3; 2], half: f32| {
+            Some(Light {
+                ends,
+                half,
+                deep: half,
+                casts: [Some((trunk_ends, RIBS.y)), None, None, None],
+                even: far == 1,
+                flat: false,
+            })
+        };
+        let drawn = [upper, lower, hand].map(|bone| {
+            in_view(&camera, p[bone])
+                .truncate()
+                .extend(camera.depth(deep[bone]))
+        });
+        let past = drawn[2] + (drawn[2] - drawn[1]) * 0.3;
+        let sleeve = Lay {
+            light: on_limb([drawn[0], drawn[1]], SLEEVE),
+            ..sleeve
+        };
+        let fore = Lay {
+            light: on_limb([drawn[1], drawn[2]], WRIST),
+            ..fore
+        };
+        let wrist = Lay {
+            light: on_limb([drawn[2], past], WRIST),
+            ..wrist
+        };
         let arm = [upper, lower, hand].map(|bone| deep[bone]);
         let [over, fold] = body.layers(arm, mid + 0.09, head_at);
         let between = |what: f32| (over > what) != (fold > what);
@@ -761,11 +838,13 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
         let chest = camera.see(p[Neck].lerp(p[Spine5], 0.35));
         let joint = Lay {
             shoulder: Some(shoulder - chest),
+            light: Some(chest_light),
             ..lay(chest, (Vec2::Y, 1.0), wear.coat)
         };
         pieces.push((mid + 0.085, SHOULDER, joint));
         pieces.push((fold, FOREARM[far], fore));
         let mut grasp = fold + 0.001;
+        let mut round = None;
         pieces.push((over, UPPERARM[far], sleeve));
         if let Some(blade) = blade {
             let grip = wrist.root.lerp(HAND[far].place(&wrist, HAND[far].tip), 0.6);
@@ -787,11 +866,16 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
                 }
             };
             pieces.push((order, SWORD, lay(grip, blade, true)));
-            if body.passes([hilt, hilt])[0].is_none() {
+            round = Some(Fist {
+                at: grip,
+                along: blade.0,
+                long: blade.1,
+            });
+            if body.passes([hilt, hilt])[0].is_none_or(|much| much > 0.0) {
                 grasp = grasp.max(order + 0.0005);
             }
         }
-        pieces.push((grasp, HAND[far], wrist));
+        pieces.push((grasp, HAND[far], Lay { round, ..wrist }));
     }
 
     for (i, [thigh, calf, foot, ball]) in LEGS.into_iter().enumerate() {

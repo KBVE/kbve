@@ -116,7 +116,7 @@ fn part(stance: &Stance, (_, piece, lay): &(f32, Piece, Lay)) -> usize {
     if piece.from == trunk.coat.from || lay.shoulder.is_some() {
         return 0;
     }
-    if piece.from == trunk.hips.from {
+    if piece.from == stance.hips.trunk().hips.from {
         return 1;
     }
     let limbs = [&UPPERARM, &FOREARM, &HAND, &THIGH, &CALF, &BOOT];

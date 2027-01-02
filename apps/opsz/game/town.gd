@@ -150,6 +150,9 @@ func _entry(lot: Rect2i, home: Node3D, front: Node3D) -> void:
 				Vector3(x + 0.46, 1.08, outside)
 			], Vector3(0.09, 2.16, 0.13), trim, facade)
 			_boxes([Vector3(x, 2.2, outside)], Vector3(1.02, 0.13, 0.15), trim, facade)
+			if side > 0.0:
+				_boxes([Vector3(x, WALL / 2.0, y + 0.3)], Vector3(1.0, WALL, 0.08), Color(0.3, 0.2, 0.14), front)
+				_boxes([Vector3(x + 0.3, 1.05, y + 0.36)], Vector3(0.07, 0.07, 0.06), Color(0.75, 0.62, 0.35), front)
 			_boxes(
 				[Vector3(x, 2.39, outside + side * 0.24)],
 				Vector3(1.3, 0.11, 0.68), Color(0.26, 0.29, 0.29), facade
@@ -192,18 +195,3 @@ func open_around(foot: Vector3) -> void:
 		house.roof.visible = not open
 		house.front.visible = not open
 		house.sill.visible = open
-
-
-func hides_player(foot: Vector3, from: Vector3) -> bool:
-	var at := Vector2i(roundi(foot.x), roundi(foot.z))
-	for house in houses:
-		if house.lot.has_point(at):
-			continue
-		var lot: Rect2i = house.lot
-		var walls := AABB(
-			Vector3(lot.position.x - 0.5, 0, lot.position.y - 0.5),
-			Vector3(lot.size.x, WALL + 1.4, lot.size.y)
-		)
-		if walls.intersects_segment(from, foot + Vector3.UP):
-			return true
-	return false

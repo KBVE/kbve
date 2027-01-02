@@ -117,7 +117,17 @@ The skeleton decides where every joint is, and the art what there is between the
   zooming changes, and the camera and figures keep to their grid.
 - A foot stays where it is put until the body is too far from it, and then steps.
   `Actor::tread` says where.
+- `light.rs` lights the jacket and arms from the sun of the ground shadows: a side
+  turned from it is dark, the body shades an arm behind it, and an arm shades the
+  jacket as it goes over. The art has one arm dark, which would change arms as she turns.
+- A hand that holds something is a fist, drawn by rule around the handle (`Fist`), and
+  not the open hand of the art. The blade is carried across the palm, 30 to 60 degrees
+  from the forearm.
+- Where something stands before the player, `hidden.gdshader` shows their outline over it,
+  from the same picture. Of others there is none.
 - There are three views, front, side and back, turned over for the other way.
+  The jacket and arms have the view the ribs face, and the hips their own.
+  Where the sword arm goes beyond its clip, `Actor::follow` bends the back with it.
 - `bake/clips.py` takes the motion out of Quaternius's Universal Animation
   Libraries (CC0). The 21 bones have the names and parents of Unreal's Manny, so
   other clips made for those names can be baked too.

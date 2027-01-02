@@ -14,7 +14,6 @@ const STRIKE_REACH := 1.7
 const REMEMBERED := 0.35
 const TALK_REACH := 2.9
 const CLICK_REACH := 1.2
-const OCCLUDED: Shader = preload("res://occluded_player.gdshader")
 
 var server := "ws://127.0.0.1:7985/ws"
 var alone := OS.has_feature("web")
@@ -26,7 +25,6 @@ var view := 7.0
 var asked := -1
 var asked_at := Vector3.INF
 var asking := 0.0
-var marker: MeshInstance3D
 
 @onready var link: TownLink = $Link
 @onready var town: Node3D = $Town
@@ -36,16 +34,6 @@ var marker: MeshInstance3D
 
 
 func _ready() -> void:
-	var plane := QuadMesh.new()
-	plane.size = Vector2(0.9, 1.45)
-	var glow := ShaderMaterial.new()
-	glow.shader = OCCLUDED
-	marker = MeshInstance3D.new()
-	marker.mesh = plane
-	marker.material_override = glow
-	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	marker.visible = false
-	add_child(marker)
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--server="):
 			server = arg.trim_prefix("--server=")
@@ -82,7 +70,6 @@ func _parted(why: String, again: bool) -> void:
 	hud.say(why)
 	hud.close_duel()
 	crowd.clear()
-	marker.visible = false
 	if again:
 		get_tree().create_timer(AGAIN).timeout.connect(_join)
 
@@ -102,10 +89,6 @@ func _process(dt: float) -> void:
 	crowd.show_all(link.others(), foot, dt)
 	town.open_around(foot)
 	_look(foot)
-	marker.visible = town.hides_player(foot, eye.global_position)
-	if marker.visible:
-		marker.position = foot + Vector3.UP * 0.95
-		marker.look_at(eye.global_position, Vector3.UP)
 	var left := link.health()
 	hud.health(Vector2i(mini(left.x + crowd.owed(), left.y), left.y))
 
