@@ -49,7 +49,7 @@ jobs:
               if: vars.RELEASE_AUTO_APPROVE == 'true'
               uses: actions/create-github-app-token@v3
               with:
-                  client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+                  app-id: ${{ vars.RELEASE_APP_ID }}
                   private-key: ${{ secrets.RELEASE_APP_KEY }}
                   permission-pull-requests: write
             - if: vars.RELEASE_AUTO_APPROVE == 'true'
