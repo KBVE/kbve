@@ -11,7 +11,8 @@ const run = {
 };
 const pr = {
     number: 17915, state: 'OPEN', isDraft: false, reviewDecision: 'APPROVED',
-    autoMergeRequest: { enabledAt: '2027-01-01T23:10:26Z' },
+    // GitHub clears autoMergeRequest once the PR enters the merge queue.
+    autoMergeRequest: null,
     headRefName: `release/dev-${sha}`, headRefOid: sha,
 };
 const entry = { state: 'AWAITING_CHECKS', position: 1, enqueuedAt: '2027-01-01T23:13:23Z' };
