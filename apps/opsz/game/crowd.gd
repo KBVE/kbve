@@ -44,6 +44,7 @@ var dark := Figure.shadow_for(cast)
 func show_all(others: Array, foot: Vector3, dt: float) -> void:
 	if not me:
 		me = _body("player", "", 0)
+		me.show_hidden(Figure.hidden_for(cast))
 		me.position = foot
 		was = foot
 	if foot.distance_to(was) > 0.005:

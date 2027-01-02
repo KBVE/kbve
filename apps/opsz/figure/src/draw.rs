@@ -8,6 +8,7 @@ use glam::{Quat, Vec2, Vec3};
 use crate::actor::Trace;
 use crate::body;
 use crate::head::{self, Head};
+use crate::light::{self, Light};
 
 pub const WIDTH: usize = 360;
 pub const HEIGHT: usize = 336;
@@ -208,8 +209,8 @@ pub const BOOT: [Piece; 2] = [
 pub const SWORD: Piece = piece(
     Part::Gear,
     [438, 701],
-    [750, 717],
-    [714.0, 709.0],
+    [742, 717],
+    [721.0, 709.0],
     [442.0, 709.0],
 );
 
@@ -267,6 +268,11 @@ static ART: LazyLock<Art> =
     LazyLock::new(|| Art::read(PIECES).unwrap_or_else(|| Art::paint(body::plain)));
 static BARE: LazyLock<Art> = LazyLock::new(|| Art::paint(body::bare));
 static BARE_MALE: LazyLock<Art> = LazyLock::new(|| Art::paint(body::bare_male));
+
+#[cfg(test)]
+pub(crate) fn painted() -> bool {
+    Art::read(PIECES).is_some()
+}
 
 impl Art {
     const ACROSS: usize = 586;
@@ -372,6 +378,35 @@ pub struct Lay {
     pub within: Option<[(Vec2, f32); 3]>,
     /// Of the right leg, which has a shadow from its own foot.
     pub right_leg: bool,
+    pub light: Option<Light>,
+    pub round: Option<Fist>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Fist {
+    pub at: Vec2,
+    pub along: Vec2,
+    pub long: f32,
+}
+
+impl Fist {
+    const HALF: Vec2 = Vec2::new(4.0, 3.2);
+    const PALM: f32 = 2.6;
+
+    fn at(&self, wrist: Vec2, on: Vec2) -> Option<u8> {
+        let out = (self.at - wrist).reject_from(self.along);
+        let out = out.normalize_or(self.along.perp());
+        let off = on - self.at;
+        let (by, far) = (off.dot(self.along), off.dot(out));
+        let half = Vec2::new((Self::HALF.x * self.long).max(Self::HALF.y), Self::HALF.y);
+        let fingers = (Vec2::new(by, far) / half).abs().powf(3.0).element_sum() < 1.0;
+        if fingers {
+            return Some(if far > half.y - 1.6 { 7 } else { 8 });
+        }
+        let way = self.at - wrist;
+        let t = ((on - wrist).dot(way) / way.length_squared().max(1.0)).clamp(0.0, 1.0);
+        (on.distance(wrist + way * t) < Self::PALM).then_some(8)
+    }
 }
 
 fn spans(round: [(Vec2, f32); 3], at: Vec2) -> bool {
@@ -397,6 +432,8 @@ impl Lay {
             shoulder: None,
             within: None,
             right_leg: false,
+            light: None,
+            round: None,
         }
     }
 
@@ -474,9 +511,10 @@ impl Cell {
     }
 
     fn shoulder(&mut self, lay: &Lay, to: Vec2) {
+        let sun = light::sun();
         let color = match lay.bare {
-            true => Part::Arm as u8 * COLORS as u8 + 7,
-            false => Part::Coat as u8 * COLORS as u8 + 4,
+            true => Part::Arm as u8 * COLORS as u8 + 8,
+            false => Part::Coat as u8 * COLORS as u8 + 6,
         };
         let way = to - lay.root;
         let (low, high) = (lay.root.min(to) - 5.0, lay.root.max(to) + 5.0);
@@ -485,7 +523,20 @@ impl Cell {
                 let at = Vec2::new(x as f32 + 0.5, y as f32 + 0.5);
                 let along = (at - lay.root).dot(way) / way.length_squared().max(0.01);
                 if at.distance(lay.root + way * along.clamp(0.0, 1.0)) < 4.5 {
-                    self.0[y * WIDTH + x] = color;
+                    self.0[y * WIDTH + x] = lay.light.map_or(color, |l| l.falls(color, at, sun));
+                }
+            }
+        }
+    }
+
+    fn fist(&mut self, fist: &Fist, lay: &Lay, sun: Vec3) {
+        let (low, high) = (fist.at.min(lay.root) - 6.0, fist.at.max(lay.root) + 6.0);
+        for y in low.y.max(0.0) as usize..(high.y.max(0.0) as usize).min(HEIGHT) {
+            for x in low.x.max(0.0) as usize..(high.x.max(0.0) as usize).min(WIDTH) {
+                let on = Vec2::new(x as f32 + 0.5, y as f32 + 0.5);
+                if let Some(own) = fist.at(lay.root, on) {
+                    let color = Part::Arm as u8 * COLORS as u8 + own;
+                    self.0[y * WIDTH + x] = lay.light.map_or(color, |l| l.falls(color, on, sun));
                 }
             }
         }
@@ -533,6 +584,10 @@ impl Cell {
         }
         if let Some(to) = lay.shoulder {
             return self.shoulder(lay, lay.root + to);
+        }
+        let sun = light::sun();
+        if let Some(fist) = &lay.round {
+            return self.fist(fist, lay, sun);
         }
         let root = Vec2::from(piece.root);
         let bone = (Vec2::from(piece.tip) - root).normalize();
@@ -590,6 +645,7 @@ impl Cell {
                 } else {
                     piece.part as u8 * COLORS as u8 + color
                 };
+                let color = lay.light.map_or(color, |l| l.falls(color, on, sun));
                 self.0[y * WIDTH + x] = color | if lay.right_leg { RIGHT_LEG } else { 0 };
             }
         }

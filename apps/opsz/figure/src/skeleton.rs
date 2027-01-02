@@ -4,11 +4,11 @@ use glam::{Mat3, Quat, Vec2, Vec3};
 
 use crate::draw::{COLORS, Camera, Cell, HEIGHT, Lay, Part, RIGHT_LEG, SWORD, WIDTH};
 use crate::head::EYE;
+use crate::light::SUN;
 use crate::looks::{BLADE, Stance, aim};
 use crate::rig::{BONES, Bone, Pose};
 
 const TENTH_OF_A_MILLIMETRE: f32 = 1e-4;
-const SUN: Vec3 = Vec3::new(-0.3164, 0.7513, 0.5792);
 const LIT: [f32; 3] = [-0.1, 0.35, 0.75];
 const EDGE: f32 = 0.05;
 const DARK: u8 = 1;
