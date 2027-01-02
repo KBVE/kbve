@@ -66,7 +66,8 @@ numeric() { [[ "$2" =~ ^[0-9]+$ ]] || die "$1 is unset or not a number"; }
 numeric STEAM_APP_ID "${STEAM_APP_ID:-}"
 
 version=$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' "$root/apps/rareicon/game/version.toml")
-sha=${CI_COMMIT_SHORT_SHA:-$(git -C "$root" rev-parse --short HEAD 2>/dev/null || true)}
+sha=${GITHUB_SHA:-$(git -C "$root" rev-parse HEAD 2>/dev/null || true)}
+sha=${sha:0:9}
 desc="rareicon $version${sha:+ $sha} (${platforms[*]})"
 preview=0
 [ "${STEAM_PREVIEW:-0}" = 1 ] && preview=1
@@ -165,6 +166,11 @@ log="$dist/output/steamcmd.log"
     +login "$STEAM_BUILDER_USER" \
     +run_app_build "$vdf/app_build.vdf" \
     +quit | tee "$log"
+
+if [ "$preview" = 1 ]; then
+    echo "==> app $STEAM_APP_ID: preview only, nothing was uploaded"
+    exit 0
+fi
 
 build=$(grep -o 'BuildID [0-9]*' "$log" | tail -n 1 | tr -dc 0-9)
 [ -n "$build" ] || die "steamcmd reported no BuildID"
