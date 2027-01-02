@@ -580,7 +580,7 @@ export function autosave(game: Game, made?: Made): { tick: () => void; now: () =
 	/** Its own deeds, by when it last put them down there. */
 	let put = new Set<string>();
 	/** What the browser has of what is owed, and the last deed that was seen. */
-	let [had, last] = [JSON.stringify(begun), 0];
+	let [had, last] = [JSON.stringify([begun, 0]), 0];
 	kept.life = lifeOf(game.slot);
 	marks(game);
 	plays = null;
@@ -595,7 +595,7 @@ export function autosave(game: Game, made?: Made): { tick: () => void; now: () =
 		noted = Date.now();
 		if (!held(game) || lifeOf(game.slot) !== kept.life) return;
 		const owes = tally.owes();
-		const now = JSON.stringify(owes);
+		const now = JSON.stringify([owes, tally.filed]);
 		const { done } = kept;
 		// Without a line those that are owed are still added to.
 		if (done !== last || (!tally.tells && now !== had)) since = [since?.[0] ?? noted, noted];
@@ -608,7 +608,7 @@ export function autosave(game: Game, made?: Made): { tick: () => void; now: () =
 		// Another page may have done more since, or have heard of what this one still owes.
 		const rest = all.filter(([page]) => page !== PAGE).map(([page, deeds]): Owed[number] => [page, deeds.filter((d) => !took.has(called(d)) || still.has(called(d)))]);
 		// While the sheet is fresh all are put down again.
-		if (owe(game.slot!, [...rest, [PAGE, own.filter((d) => !put.has(called(d)) || there.has(called(d))).map((d): Deed => ({ ...d, brief: true }))]])) put = new Set(known(owned()!)[game.slot!]?.fresh ? [] : own.map(called));
+		if (owe(game.slot!, [...rest, [PAGE, own.filter((d) => !put.has(called(d)) || there.has(called(d))).map((d): Deed => (tally.filed ? { ...d, filed: tally.filed } : d))]])) put = new Set(known(owned()!)[game.slot!]?.fresh ? [] : own.map(called));
 	};
 	notes = note;
 	makes = () => goes(game);

@@ -129,7 +129,7 @@ The tag is the version in `docker/base/version.toml`.
 
 ### Publishing
 
-The `base-images` job in [`docker/base/ci.yml`](https://github.com/KBVE/kbve/blob/main/docker/base/ci.yml) builds both targets for amd64 and arm64 and pushes them only after both build. It publishes on its own when `docker/base/version.toml` changes on `main`; a Dockerfile edit without a bump is a manual trigger. `moon run base:containerx-publish` does the same from a machine with a Docker daemon.
+The [`base-images.yml`](https://github.com/KBVE/kbve/blob/main/.github/workflows/base-images.yml) workflow builds both targets for amd64 and arm64 and pushes them only after both build. It publishes when `docker/base/version.toml` names a new version on `main`; an edit without a bump is only built and tested, on its pull request.
 
 ### Services
 

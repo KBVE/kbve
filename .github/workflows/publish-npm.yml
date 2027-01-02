@@ -1,0 +1,71 @@
+name: Publish npm
+run-name: ${{ inputs.publish && 'Publish' || 'Dry run of' }} ${{ inputs.package }}
+
+on:
+    workflow_dispatch:
+        inputs:
+            package:
+                description: The package in packages/ to publish.
+                type: choice
+                required: true
+                options: [laser, devops, chat, droid]
+            publish:
+                description: Upload to npm. Off only tries it. A published version can never be replaced.
+                type: boolean
+                default: false
+
+permissions: {}
+
+concurrency:
+    group: publish-npm
+    cancel-in-progress: false
+
+jobs:
+    verify:
+        name: Dry run
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - uses: ./.github/actions/setup-js
+            - run: node tools/release/npm.mjs --verify "$PACKAGE"
+              env:
+                  PACKAGE: ${{ inputs.package }}
+            - uses: actions/upload-artifact@v6
+              with:
+                  name: npm-package
+                  path: dist/npm/${{ inputs.package }}.tgz
+                  if-no-files-found: error
+                  retention-days: 7
+
+    publish:
+        name: Publish
+        needs: verify
+        if: inputs.publish && github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - uses: ./.github/actions/setup-js
+              with:
+                  install: 'false'
+            - uses: actions/download-artifact@v7
+              with:
+                  name: npm-package
+                  path: dist/npm
+            - name: Publish the package the dry run tried
+              run: |
+                  echo "//registry.npmjs.org/:_authToken=\${NODE_AUTH_TOKEN}" >> ~/.npmrc
+                  node tools/release/npm.mjs --publish "$PACKAGE"
+              env:
+                  PACKAGE: ${{ inputs.package }}
+                  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

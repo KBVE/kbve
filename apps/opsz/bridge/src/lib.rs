@@ -3,6 +3,7 @@
 mod figures;
 mod link;
 mod map;
+mod painters;
 pub mod predict;
 
 use godot::prelude::*;

@@ -85,15 +85,10 @@ impl Palette {
 const ALCH: Palette = Palette {
     slots: &[rgb(0xc8c8b8), rgb(0x8898a0), rgb(0x686878), rgb(0x503850)],
     ramps: &[
-        // v01
         &[rgb(0xc8c8b8), rgb(0x8898a0), rgb(0x686878), rgb(0x503850)],
-        // v02
         &[rgb(0xf8a070), rgb(0xe57162), rgb(0xc0343d), rgb(0x881828)],
-        // v03
         &[rgb(0xe7e7cd), rgb(0xc7c4a2), rgb(0xa69878), rgb(0x716558)],
-        // v04
         &[rgb(0xc8d8a8), rgb(0x9bbd87), rgb(0x5b8586), rgb(0x374b5b)],
-        // v05
         &[rgb(0x98d8b0), rgb(0x30b8a8), rgb(0x56747e), rgb(0x4a3553)],
     ],
 };
@@ -108,7 +103,6 @@ const ANGL: Palette = Palette {
         rgb(0x505038),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xe0c8d8),
             rgb(0xd8c888),
@@ -117,7 +111,6 @@ const ANGL: Palette = Palette {
             rgb(0x704058),
             rgb(0x505038),
         ],
-        // v02
         &[
             rgb(0xd8d8d8),
             rgb(0xf09850),
@@ -126,7 +119,6 @@ const ANGL: Palette = Palette {
             rgb(0x505050),
             rgb(0x702818),
         ],
-        // v03
         &[
             rgb(0x70d8e8),
             rgb(0xf09848),
@@ -135,7 +127,6 @@ const ANGL: Palette = Palette {
             rgb(0x364d6e),
             rgb(0x583828),
         ],
-        // v04
         &[
             rgb(0xc7e5dc),
             rgb(0x5999bd),
@@ -144,7 +135,6 @@ const ANGL: Palette = Palette {
             rgb(0x425865),
             rgb(0x193364),
         ],
-        // v05
         &[
             rgb(0xa8c898),
             rgb(0xc8a0e8),
@@ -167,7 +157,6 @@ const AX01: Palette = Palette {
         rgb(0x52525f),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xdcdccb),
             rgb(0xdab988),
@@ -177,7 +166,6 @@ const AX01: Palette = Palette {
             rgb(0x7f4935),
             rgb(0x52525f),
         ],
-        // v02
         &[
             rgb(0xdee1ec),
             rgb(0xc67545),
@@ -187,7 +175,6 @@ const AX01: Palette = Palette {
             rgb(0x612716),
             rgb(0x463f5f),
         ],
-        // v03
         &[
             rgb(0xb7b5af),
             rgb(0x8d6340),
@@ -197,7 +184,6 @@ const AX01: Palette = Palette {
             rgb(0x3d1200),
             rgb(0x332c28),
         ],
-        // v04
         &[
             rgb(0xc7e7e7),
             rgb(0xd58464),
@@ -207,7 +193,6 @@ const AX01: Palette = Palette {
             rgb(0x452538),
             rgb(0x444d67),
         ],
-        // v05
         &[
             rgb(0xe1cd4e),
             rgb(0x90a0b0),
@@ -223,15 +208,10 @@ const AX01: Palette = Palette {
 const BAND: Palette = Palette {
     slots: &[rgb(0x79a4d1), rgb(0x5371b0), rgb(0x454995), rgb(0x2c2353)],
     ramps: &[
-        // v01
         &[rgb(0x79a4d1), rgb(0x5371b0), rgb(0x454995), rgb(0x2c2353)],
-        // v02
         &[rgb(0xf1a19e), rgb(0xdc7077), rgb(0xa13849), rgb(0x5d202a)],
-        // v03
         &[rgb(0xc8d8a8), rgb(0x9bbd87), rgb(0x5b8586), rgb(0x374b5b)],
-        // v04
         &[rgb(0xe8d0b0), rgb(0xb8a080), rgb(0x786850), rgb(0x403020)],
-        // v05
         &[rgb(0xb7b5af), rgb(0x82807d), rgb(0x54504e), rgb(0x332c28)],
     ],
 };
@@ -249,7 +229,6 @@ const BKSM: Palette = Palette {
         rgb(0x304050),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xd8d8d8),
             rgb(0xf09848),
@@ -261,7 +240,6 @@ const BKSM: Palette = Palette {
             rgb(0x583828),
             rgb(0x304050),
         ],
-        // v02
         &[
             rgb(0x5999bd),
             rgb(0xd8d8d8),
@@ -273,7 +251,6 @@ const BKSM: Palette = Palette {
             rgb(0x505050),
             rgb(0x364a3f),
         ],
-        // v03
         &[
             rgb(0xe0c8d8),
             rgb(0x90a0b0),
@@ -285,7 +262,6 @@ const BKSM: Palette = Palette {
             rgb(0x304050),
             rgb(0x7f4935),
         ],
-        // v04
         &[
             rgb(0xf8b848),
             rgb(0xc7e5dc),
@@ -297,7 +273,6 @@ const BKSM: Palette = Palette {
             rgb(0x425865),
             rgb(0x4d4c24),
         ],
-        // v05
         &[
             rgb(0xa8c898),
             rgb(0xe0d28e),
@@ -315,15 +290,10 @@ const BKSM: Palette = Palette {
 const BO01: Palette = Palette {
     slots: &[rgb(0xdab988), rgb(0xb47f54), rgb(0x7f4935)],
     ramps: &[
-        // v01
         &[rgb(0xdab988), rgb(0xb47f54), rgb(0x7f4935)],
-        // v02
         &[rgb(0xc67545), rgb(0xad4b21), rgb(0x612716)],
-        // v03
         &[rgb(0x8d6340), rgb(0x632e11), rgb(0x3d1200)],
-        // v04
         &[rgb(0xd58464), rgb(0x8a4f57), rgb(0x452538)],
-        // v05
         &[rgb(0x90a0b0), rgb(0x586870), rgb(0x304050)],
     ],
 };
@@ -331,15 +301,10 @@ const BO01: Palette = Palette {
 const BO02: Palette = Palette {
     slots: &[rgb(0xdab988), rgb(0xb47f54), rgb(0x7f4935)],
     ramps: &[
-        // v01
         &[rgb(0xdab988), rgb(0xb47f54), rgb(0x7f4935)],
-        // v02
         &[rgb(0xc67545), rgb(0xad4b21), rgb(0x612716)],
-        // v03
         &[rgb(0x8d6340), rgb(0x632e11), rgb(0x3d1200)],
-        // v04
         &[rgb(0xd58464), rgb(0x8a4f57), rgb(0x452538)],
-        // v05
         &[rgb(0x90a0b0), rgb(0x586870), rgb(0x304050)],
     ],
 };
@@ -347,15 +312,10 @@ const BO02: Palette = Palette {
 const BO03: Palette = Palette {
     slots: &[rgb(0xdab988), rgb(0xb47f54), rgb(0x7f4935)],
     ramps: &[
-        // v01
         &[rgb(0xdab988), rgb(0xb47f54), rgb(0x7f4935)],
-        // v02
         &[rgb(0xc67545), rgb(0xad4b21), rgb(0x612716)],
-        // v03
         &[rgb(0x8d6340), rgb(0x632e11), rgb(0x3d1200)],
-        // v04
         &[rgb(0xd58464), rgb(0x8a4f57), rgb(0x452538)],
-        // v05
         &[rgb(0x90a0b0), rgb(0x586870), rgb(0x304050)],
     ],
 };
@@ -369,7 +329,6 @@ const BOB1: Palette = Palette {
         rgb(0x52525f),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xf8f0e0),
             rgb(0xdcdccb),
@@ -377,7 +336,6 @@ const BOB1: Palette = Palette {
             rgb(0x7c8989),
             rgb(0x52525f),
         ],
-        // v02
         &[
             rgb(0xf8f0e0),
             rgb(0xe8d0b0),
@@ -385,7 +343,6 @@ const BOB1: Palette = Palette {
             rgb(0x786850),
             rgb(0x403020),
         ],
-        // v03
         &[
             rgb(0xf8f0e0),
             rgb(0xedd68f),
@@ -393,7 +350,6 @@ const BOB1: Palette = Palette {
             rgb(0xa67222),
             rgb(0x613d19),
         ],
-        // v04
         &[
             rgb(0xf8f0e0),
             rgb(0xffc187),
@@ -401,7 +357,6 @@ const BOB1: Palette = Palette {
             rgb(0x8a4f57),
             rgb(0x4b2536),
         ],
-        // v05
         &[
             rgb(0xf8f0e0),
             rgb(0xffb242),
@@ -409,7 +364,6 @@ const BOB1: Palette = Palette {
             rgb(0x943818),
             rgb(0x5a2818),
         ],
-        // v06
         &[
             rgb(0xf8f0e0),
             rgb(0xe9d0aa),
@@ -417,7 +371,6 @@ const BOB1: Palette = Palette {
             rgb(0xac5580),
             rgb(0x53386b),
         ],
-        // v07
         &[
             rgb(0xe9d0aa),
             rgb(0xe098b8),
@@ -425,7 +378,6 @@ const BOB1: Palette = Palette {
             rgb(0x4e4878),
             rgb(0x272751),
         ],
-        // v08
         &[
             rgb(0xf8f0e0),
             rgb(0x98d8b0),
@@ -433,7 +385,6 @@ const BOB1: Palette = Palette {
             rgb(0x56747e),
             rgb(0x4a3553),
         ],
-        // v09
         &[
             rgb(0xf8f0e0),
             rgb(0xa7d5e6),
@@ -441,7 +392,6 @@ const BOB1: Palette = Palette {
             rgb(0x2d5191),
             rgb(0x1f244a),
         ],
-        // v10
         &[
             rgb(0xdcdccb),
             rgb(0xb5b6b6),
@@ -449,7 +399,6 @@ const BOB1: Palette = Palette {
             rgb(0x4d4d5a),
             rgb(0x2b283a),
         ],
-        // v11
         &[
             rgb(0xe0b880),
             rgb(0xa08154),
@@ -457,7 +406,6 @@ const BOB1: Palette = Palette {
             rgb(0x4e2b20),
             rgb(0x331616),
         ],
-        // v12
         &[
             rgb(0xf8f0e0),
             rgb(0xfebbce),
@@ -465,7 +413,6 @@ const BOB1: Palette = Palette {
             rgb(0xae4593),
             rgb(0x5c3668),
         ],
-        // v13
         &[
             rgb(0xf8f0e0),
             rgb(0xadc3cc),
@@ -485,7 +432,6 @@ const BOB2: Palette = Palette {
         rgb(0x52525f),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xf8f0e0),
             rgb(0xdcdccb),
@@ -493,7 +439,6 @@ const BOB2: Palette = Palette {
             rgb(0x7c8989),
             rgb(0x52525f),
         ],
-        // v02
         &[
             rgb(0xf8f0e0),
             rgb(0xe8d0b0),
@@ -501,7 +446,6 @@ const BOB2: Palette = Palette {
             rgb(0x786850),
             rgb(0x403020),
         ],
-        // v03
         &[
             rgb(0xf8f0e0),
             rgb(0xedd68f),
@@ -509,7 +453,6 @@ const BOB2: Palette = Palette {
             rgb(0xa67222),
             rgb(0x613d19),
         ],
-        // v04
         &[
             rgb(0xf8f0e0),
             rgb(0xe0b880),
@@ -517,7 +460,6 @@ const BOB2: Palette = Palette {
             rgb(0x784838),
             rgb(0x502020),
         ],
-        // v05
         &[
             rgb(0xf8f0e0),
             rgb(0xffb242),
@@ -525,7 +467,6 @@ const BOB2: Palette = Palette {
             rgb(0x943818),
             rgb(0x5a2818),
         ],
-        // v06
         &[
             rgb(0xf8f0e0),
             rgb(0xe9d0aa),
@@ -533,7 +474,6 @@ const BOB2: Palette = Palette {
             rgb(0xac5580),
             rgb(0x53386b),
         ],
-        // v07
         &[
             rgb(0xe9d0aa),
             rgb(0xe098b8),
@@ -541,7 +481,6 @@ const BOB2: Palette = Palette {
             rgb(0x4e4878),
             rgb(0x272751),
         ],
-        // v08
         &[
             rgb(0xf8f0e0),
             rgb(0x98d8b0),
@@ -549,7 +488,6 @@ const BOB2: Palette = Palette {
             rgb(0x56747e),
             rgb(0x4a3553),
         ],
-        // v09
         &[
             rgb(0xf8f0e0),
             rgb(0xa7d5e6),
@@ -557,7 +495,6 @@ const BOB2: Palette = Palette {
             rgb(0x2d5191),
             rgb(0x1f244a),
         ],
-        // v10
         &[
             rgb(0xdcdccb),
             rgb(0xb5b6b6),
@@ -565,7 +502,6 @@ const BOB2: Palette = Palette {
             rgb(0x4d4d5a),
             rgb(0x2b283a),
         ],
-        // v11
         &[
             rgb(0xe0b880),
             rgb(0xa08154),
@@ -573,7 +509,6 @@ const BOB2: Palette = Palette {
             rgb(0x4e2b20),
             rgb(0x331616),
         ],
-        // v12
         &[
             rgb(0xf8f0e0),
             rgb(0xfebbce),
@@ -581,7 +516,6 @@ const BOB2: Palette = Palette {
             rgb(0xae4593),
             rgb(0x5c3668),
         ],
-        // v13
         &[
             rgb(0xf8f0e0),
             rgb(0xadc3cc),
@@ -595,31 +529,18 @@ const BOB2: Palette = Palette {
 const DAP1: Palette = Palette {
     slots: &[rgb(0xdcdccb), rgb(0xa7b5a7), rgb(0x7c8989), rgb(0x52525f)],
     ramps: &[
-        // v01
         &[rgb(0xdcdccb), rgb(0xa7b5a7), rgb(0x7c8989), rgb(0x52525f)],
-        // v02
         &[rgb(0xe8d0b0), rgb(0xb8a080), rgb(0x786850), rgb(0x403020)],
-        // v03
         &[rgb(0xedd68f), rgb(0xd6ae42), rgb(0xa67222), rgb(0x613d19)],
-        // v04
         &[rgb(0xffc187), rgb(0xd58464), rgb(0x8a4f57), rgb(0x4b2536)],
-        // v05
         &[rgb(0xffb242), rgb(0xd66129), rgb(0x943818), rgb(0x5a2818)],
-        // v06
         &[rgb(0xe9d0aa), rgb(0xe4917f), rgb(0xac5580), rgb(0x53386b)],
-        // v07
         &[rgb(0xe098b8), rgb(0x8868a0), rgb(0x4e4878), rgb(0x272751)],
-        // v08
         &[rgb(0x98d8b0), rgb(0x30b8a8), rgb(0x56747e), rgb(0x4a3553)],
-        // v09
         &[rgb(0xa7d5e6), rgb(0x5c99c6), rgb(0x2d5191), rgb(0x1f244a)],
-        // v10
         &[rgb(0xb5b6b6), rgb(0x7e868e), rgb(0x4d4d5a), rgb(0x2b283a)],
-        // v11
         &[rgb(0xa08154), rgb(0x725436), rgb(0x4e2b20), rgb(0x331616)],
-        // v12
         &[rgb(0xfebbce), rgb(0xe37baf), rgb(0xae4593), rgb(0x5c3668)],
-        // v13
         &[rgb(0xadc3cc), rgb(0x63778f), rgb(0x453f60), rgb(0x2c253e)],
     ],
 };
@@ -627,9 +548,7 @@ const DAP1: Palette = Palette {
 const DEMN: Palette = Palette {
     slots: &[rgb(0xe9ab99), rgb(0xc85b52), rgb(0x953535)],
     ramps: &[
-        // v01
         &[rgb(0xe9ab99), rgb(0xc85b52), rgb(0x953535)],
-        // v02
         &[rgb(0xbab4c0), rgb(0x7d7387), rgb(0x41324f)],
     ],
 };
@@ -637,31 +556,18 @@ const DEMN: Palette = Palette {
 const FLAT: Palette = Palette {
     slots: &[rgb(0xdcdccb), rgb(0xa7b5a7), rgb(0x7c8989), rgb(0x52525f)],
     ramps: &[
-        // v01
         &[rgb(0xdcdccb), rgb(0xa7b5a7), rgb(0x7c8989), rgb(0x52525f)],
-        // v02
         &[rgb(0xe8d0b0), rgb(0xb8a080), rgb(0x786850), rgb(0x403020)],
-        // v03
         &[rgb(0xedd68f), rgb(0xd6ae42), rgb(0xa67222), rgb(0x613d19)],
-        // v04
         &[rgb(0xe0b880), rgb(0xa88058), rgb(0x784838), rgb(0x502020)],
-        // v05
         &[rgb(0xffb242), rgb(0xd66129), rgb(0x943818), rgb(0x5a2818)],
-        // v06
         &[rgb(0xe9d0aa), rgb(0xe4917f), rgb(0xac5580), rgb(0x53386b)],
-        // v07
         &[rgb(0xe098b8), rgb(0x8868a0), rgb(0x4e4878), rgb(0x272751)],
-        // v08
         &[rgb(0x98d8b0), rgb(0x30b8a8), rgb(0x56747e), rgb(0x4a3553)],
-        // v09
         &[rgb(0xa7d5e6), rgb(0x5c99c6), rgb(0x2d5191), rgb(0x1f244a)],
-        // v10
         &[rgb(0xb5b6b6), rgb(0x7e868e), rgb(0x4d4d5a), rgb(0x2b283a)],
-        // v11
         &[rgb(0xa08154), rgb(0x725436), rgb(0x4e2b20), rgb(0x331616)],
-        // v12
         &[rgb(0xfebbce), rgb(0xe37baf), rgb(0xae4593), rgb(0x5c3668)],
-        // v13
         &[rgb(0xadc3cc), rgb(0x63778f), rgb(0x453f60), rgb(0x2c253e)],
     ],
 };
@@ -669,31 +575,18 @@ const FLAT: Palette = Palette {
 const FRO1: Palette = Palette {
     slots: &[rgb(0xdcdccb), rgb(0xa7b5a7), rgb(0x7c8989), rgb(0x52525f)],
     ramps: &[
-        // v01
         &[rgb(0xdcdccb), rgb(0xa7b5a7), rgb(0x7c8989), rgb(0x52525f)],
-        // v02
         &[rgb(0xe8d0b0), rgb(0xb8a080), rgb(0x786850), rgb(0x403020)],
-        // v03
         &[rgb(0xedd68f), rgb(0xd6ae42), rgb(0xa67222), rgb(0x613d19)],
-        // v04
         &[rgb(0xe0b880), rgb(0xa88058), rgb(0x784838), rgb(0x502020)],
-        // v05
         &[rgb(0xffb242), rgb(0xd66129), rgb(0x943818), rgb(0x5a2818)],
-        // v06
         &[rgb(0xe9d0aa), rgb(0xe4917f), rgb(0xac5580), rgb(0x53386b)],
-        // v07
         &[rgb(0xe098b8), rgb(0x8868a0), rgb(0x4e4878), rgb(0x272751)],
-        // v08
         &[rgb(0x98d8b0), rgb(0x30b8a8), rgb(0x56747e), rgb(0x4a3553)],
-        // v09
         &[rgb(0xa7d5e6), rgb(0x5c99c6), rgb(0x2d5191), rgb(0x1f244a)],
-        // v10
         &[rgb(0xb5b6b6), rgb(0x7e868e), rgb(0x4d4d5a), rgb(0x2b283a)],
-        // v11
         &[rgb(0xa08154), rgb(0x725436), rgb(0x4e2b20), rgb(0x331616)],
-        // v12
         &[rgb(0xfebbce), rgb(0xe37baf), rgb(0xae4593), rgb(0x5c3668)],
-        // v13
         &[rgb(0xadc3cc), rgb(0x63778f), rgb(0x453f60), rgb(0x2c253e)],
     ],
 };
@@ -710,7 +603,6 @@ const FSTR: Palette = Palette {
         rgb(0x1e2b41),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xc7c4a2),
             rgb(0xa69878),
@@ -721,7 +613,6 @@ const FSTR: Palette = Palette {
             rgb(0x5b1839),
             rgb(0x1e2b41),
         ],
-        // v02
         &[
             rgb(0xe0c8d8),
             rgb(0xb08898),
@@ -732,7 +623,6 @@ const FSTR: Palette = Palette {
             rgb(0x2c2353),
             rgb(0x421c1f),
         ],
-        // v03
         &[
             rgb(0xa7b5a7),
             rgb(0x7c8989),
@@ -743,7 +633,6 @@ const FSTR: Palette = Palette {
             rgb(0x3d1200),
             rgb(0x2e4048),
         ],
-        // v04
         &[
             rgb(0xe1cd4e),
             rgb(0xcd9217),
@@ -754,7 +643,6 @@ const FSTR: Palette = Palette {
             rgb(0x5a2818),
             rgb(0x2c253e),
         ],
-        // v05
         &[
             rgb(0xa0d880),
             rgb(0x389878),
@@ -771,15 +659,10 @@ const FSTR: Palette = Palette {
 const GOGL: Palette = Palette {
     slots: &[rgb(0x8d6340), rgb(0x632e11), rgb(0x3d1200)],
     ramps: &[
-        // v01
         &[rgb(0x8d6340), rgb(0x632e11), rgb(0x3d1200)],
-        // v02
         &[rgb(0xdc6831), rgb(0x9b3c1b), rgb(0x5a2818)],
-        // v03
         &[rgb(0xcd9217), rgb(0x945816), rgb(0x542600)],
-        // v04
         &[rgb(0x63778f), rgb(0x453f60), rgb(0x2c253e)],
-        // v05
         &[rgb(0x6293ad), rgb(0x3c5575), rgb(0x1e2b41)],
     ],
 };
@@ -795,7 +678,6 @@ const HB01: Palette = Palette {
         rgb(0x52525f),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xdcdccb),
             rgb(0xdab988),
@@ -805,7 +687,6 @@ const HB01: Palette = Palette {
             rgb(0x7f4935),
             rgb(0x52525f),
         ],
-        // v02
         &[
             rgb(0xdee1ec),
             rgb(0xc67545),
@@ -815,7 +696,6 @@ const HB01: Palette = Palette {
             rgb(0x612716),
             rgb(0x463f5f),
         ],
-        // v03
         &[
             rgb(0xb7b5af),
             rgb(0x8d6340),
@@ -825,7 +705,6 @@ const HB01: Palette = Palette {
             rgb(0x3d1200),
             rgb(0x332c28),
         ],
-        // v04
         &[
             rgb(0xc7e7e7),
             rgb(0xd58464),
@@ -835,7 +714,6 @@ const HB01: Palette = Palette {
             rgb(0x452538),
             rgb(0x444d67),
         ],
-        // v05
         &[
             rgb(0xe1cd4e),
             rgb(0x90a0b0),
@@ -851,25 +729,15 @@ const HB01: Palette = Palette {
 const HDDN: Palette = Palette {
     slots: &[rgb(0xd8d8d8), rgb(0x909090), rgb(0x505050)],
     ramps: &[
-        // v01
         &[rgb(0xd8d8d8), rgb(0x909090), rgb(0x505050)],
-        // v02
         &[rgb(0xb0b0b8), rgb(0x707078), rgb(0x404048)],
-        // v03
         &[rgb(0x70a8e0), rgb(0x3060b0), rgb(0x183870)],
-        // v04
         &[rgb(0x70d8e8), rgb(0x4890b0), rgb(0x304868)],
-        // v05
         &[rgb(0xa8c898), rgb(0x587868), rgb(0x384830)],
-        // v06
         &[rgb(0xf8b848), rgb(0xa08850), rgb(0x605030)],
-        // v07
         &[rgb(0xf09848), rgb(0x986038), rgb(0x583828)],
-        // v08
         &[rgb(0xf8a070), rgb(0xd84848), rgb(0x881828)],
-        // v09
         &[rgb(0xf8b0b0), rgb(0xc85078), rgb(0x802050)],
-        // v10
         &[rgb(0xc8a0e8), rgb(0x8058a0), rgb(0x403050)],
     ],
 };
@@ -877,25 +745,15 @@ const HDDN: Palette = Palette {
 const HDPL: Palette = Palette {
     slots: &[rgb(0xd8d8d8), rgb(0x909090), rgb(0x505050)],
     ramps: &[
-        // v01
         &[rgb(0xd8d8d8), rgb(0x909090), rgb(0x505050)],
-        // v02
         &[rgb(0xb0b0b8), rgb(0x707078), rgb(0x404048)],
-        // v03
         &[rgb(0x70a8e0), rgb(0x3060b0), rgb(0x183870)],
-        // v04
         &[rgb(0x70d8e8), rgb(0x4890b0), rgb(0x304868)],
-        // v05
         &[rgb(0xa8c898), rgb(0x587868), rgb(0x384830)],
-        // v06
         &[rgb(0xf8b848), rgb(0xa08850), rgb(0x605030)],
-        // v07
         &[rgb(0xf09848), rgb(0x986038), rgb(0x583828)],
-        // v08
         &[rgb(0xf8a070), rgb(0xd84848), rgb(0x881828)],
-        // v09
         &[rgb(0xf8b0b0), rgb(0xc85078), rgb(0x802050)],
-        // v10
         &[rgb(0xc8a0e8), rgb(0x8058a0), rgb(0x403050)],
     ],
 };
@@ -903,25 +761,15 @@ const HDPL: Palette = Palette {
 const HUMN: Palette = Palette {
     slots: &[rgb(0xf8d098), rgb(0xd08860), rgb(0x885038)],
     ramps: &[
-        // v01
         &[rgb(0xf8d098), rgb(0xd08860), rgb(0x885038)],
-        // v02
         &[rgb(0xf8c0b0), rgb(0xd08070), rgb(0x9b4326)],
-        // v03
         &[rgb(0xffc784), rgb(0xde864b), rgb(0x8c4131)],
-        // v04
         &[rgb(0xf0c080), rgb(0xc88028), rgb(0x804828)],
-        // v05
         &[rgb(0xf7a273), rgb(0xb56131), rgb(0x633416)],
-        // v06
         &[rgb(0xe09060), rgb(0xab5544), rgb(0x772a1b)],
-        // v07
         &[rgb(0xbc6633), rgb(0x8e321e), rgb(0x502018)],
-        // v08
         &[rgb(0xd5aa72), rgb(0xa56d51), rgb(0x58331b)],
-        // v09
         &[rgb(0xdea05b), rgb(0xa36039), rgb(0x6b3112)],
-        // v10
         &[rgb(0xb28246), rgb(0x7c5834), rgb(0x4b2d26)],
     ],
 };
@@ -929,25 +777,15 @@ const HUMN: Palette = Palette {
 const LNPL: Palette = Palette {
     slots: &[rgb(0xd8d8d8), rgb(0x909090), rgb(0x505050)],
     ramps: &[
-        // v01
         &[rgb(0xd8d8d8), rgb(0x909090), rgb(0x505050)],
-        // v02
         &[rgb(0xb0b0b8), rgb(0x707078), rgb(0x404048)],
-        // v03
         &[rgb(0x70a8e0), rgb(0x3060b0), rgb(0x183870)],
-        // v04
         &[rgb(0x70d8e8), rgb(0x4890b0), rgb(0x304868)],
-        // v05
         &[rgb(0xa8c898), rgb(0x587868), rgb(0x384830)],
-        // v06
         &[rgb(0xf8b848), rgb(0xa08850), rgb(0x605030)],
-        // v07
         &[rgb(0xf09848), rgb(0x986038), rgb(0x583828)],
-        // v08
         &[rgb(0xf8a070), rgb(0xd84848), rgb(0x881828)],
-        // v09
         &[rgb(0xf8b0b0), rgb(0xc85078), rgb(0x802050)],
-        // v10
         &[rgb(0xc8a0e8), rgb(0x8058a0), rgb(0x403050)],
     ],
 };
@@ -955,15 +793,10 @@ const LNPL: Palette = Palette {
 const MC01: Palette = Palette {
     slots: &[rgb(0xdcdccb), rgb(0xa7b5a7), rgb(0x7c8989), rgb(0x52525f)],
     ramps: &[
-        // v01
         &[rgb(0xdcdccb), rgb(0xa7b5a7), rgb(0x7c8989), rgb(0x52525f)],
-        // v02
         &[rgb(0xdee1ec), rgb(0xada2c1), rgb(0x6f659b), rgb(0x463f5f)],
-        // v03
         &[rgb(0xb7b5af), rgb(0x82807d), rgb(0x54504e), rgb(0x332c28)],
-        // v04
         &[rgb(0xc7e7e7), rgb(0x8ac3d9), rgb(0x4f8eb4), rgb(0x444d67)],
-        // v05
         &[rgb(0xe1cd4e), rgb(0xcd9217), rgb(0x945816), rgb(0x542600)],
     ],
 };
@@ -971,25 +804,15 @@ const MC01: Palette = Palette {
 const MNPL: Palette = Palette {
     slots: &[rgb(0xd8d8d8), rgb(0x909090), rgb(0x505050)],
     ramps: &[
-        // v01
         &[rgb(0xd8d8d8), rgb(0x909090), rgb(0x505050)],
-        // v02
         &[rgb(0xb0b0b8), rgb(0x707078), rgb(0x404048)],
-        // v03
         &[rgb(0x70a8e0), rgb(0x3060b0), rgb(0x183870)],
-        // v04
         &[rgb(0x70d8e8), rgb(0x4890b0), rgb(0x304868)],
-        // v05
         &[rgb(0xa8c898), rgb(0x587868), rgb(0x384830)],
-        // v06
         &[rgb(0xf8b848), rgb(0xa08850), rgb(0x605030)],
-        // v07
         &[rgb(0xf09848), rgb(0x986038), rgb(0x583828)],
-        // v08
         &[rgb(0xf8a070), rgb(0xd84848), rgb(0x881828)],
-        // v09
         &[rgb(0xf8b0b0), rgb(0xc85078), rgb(0x802050)],
-        // v10
         &[rgb(0xc8a0e8), rgb(0x8058a0), rgb(0x403050)],
     ],
 };
@@ -997,15 +820,10 @@ const MNPL: Palette = Palette {
 const PFBN: Palette = Palette {
     slots: &[rgb(0xd8db97), rgb(0x97ae79), rgb(0x51795c), rgb(0x2d4245)],
     ramps: &[
-        // v01
         &[rgb(0xd8db97), rgb(0x97ae79), rgb(0x51795c), rgb(0x2d4245)],
-        // v02
         &[rgb(0xe7e7cd), rgb(0xc7c4a2), rgb(0xa69878), rgb(0x716558)],
-        // v03
         &[rgb(0x99d6e3), rgb(0x6293ad), rgb(0x3c5575), rgb(0x1e2b41)],
-        // v04
         &[rgb(0xf8d880), rgb(0xb8a058), rgb(0x806838), rgb(0x584020)],
-        // v05
         &[rgb(0xe8d2af), rgb(0xd2a1bd), rgb(0xa86888), rgb(0x683d4a)],
     ],
 };
@@ -1020,7 +838,6 @@ const PFDR: Palette = Palette {
         rgb(0x425865),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xc7e5dc),
             rgb(0xdab988),
@@ -1029,7 +846,6 @@ const PFDR: Palette = Palette {
             rgb(0x7f4935),
             rgb(0x425865),
         ],
-        // v02
         &[
             rgb(0x54b4e2),
             rgb(0xf09850),
@@ -1038,7 +854,6 @@ const PFDR: Palette = Palette {
             rgb(0x702818),
             rgb(0x303871),
         ],
-        // v03
         &[
             rgb(0xd8d8d8),
             rgb(0xf09848),
@@ -1047,7 +862,6 @@ const PFDR: Palette = Palette {
             rgb(0x583828),
             rgb(0x505050),
         ],
-        // v04
         &[
             rgb(0xa0d880),
             rgb(0xe0c8d8),
@@ -1056,7 +870,6 @@ const PFDR: Palette = Palette {
             rgb(0x704058),
             rgb(0x205858),
         ],
-        // v05
         &[
             rgb(0xf8b848),
             rgb(0xc7e5dc),
@@ -1071,15 +884,10 @@ const PFDR: Palette = Palette {
 const PFHT: Palette = Palette {
     slots: &[rgb(0xfcb099), rgb(0xea7268), rgb(0xa9494c), rgb(0x6b3235)],
     ramps: &[
-        // v01
         &[rgb(0xfcb099), rgb(0xea7268), rgb(0xa9494c), rgb(0x6b3235)],
-        // v02
         &[rgb(0xe7e7cd), rgb(0xc7c4a2), rgb(0xa69878), rgb(0x716558)],
-        // v03
         &[rgb(0xb7b5af), rgb(0x82807d), rgb(0x54504e), rgb(0x332c28)],
-        // v04
         &[rgb(0xcca874), rgb(0x916944), rgb(0x623528), rgb(0x421c1f)],
-        // v05
         &[rgb(0xd8db97), rgb(0x97ae79), rgb(0x51795c), rgb(0x2d4245)],
     ],
 };
@@ -1094,7 +902,6 @@ const PFPN: Palette = Palette {
         rgb(0x193364),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xe0d28e),
             rgb(0xb29149),
@@ -1103,7 +910,6 @@ const PFPN: Palette = Palette {
             rgb(0x3a6797),
             rgb(0x193364),
         ],
-        // v02
         &[
             rgb(0xa8c898),
             rgb(0x5b7f6a),
@@ -1112,7 +918,6 @@ const PFPN: Palette = Palette {
             rgb(0x986038),
             rgb(0x583828),
         ],
-        // v03
         &[
             rgb(0xe0c8d8),
             rgb(0xb08898),
@@ -1121,7 +926,6 @@ const PFPN: Palette = Palette {
             rgb(0x586870),
             rgb(0x304050),
         ],
-        // v04
         &[
             rgb(0xf09850),
             rgb(0xc84830),
@@ -1130,7 +934,6 @@ const PFPN: Palette = Palette {
             rgb(0x389088),
             rgb(0x204858),
         ],
-        // v05
         &[
             rgb(0xdab988),
             rgb(0xb47f54),
@@ -1153,7 +956,6 @@ const PNTY: Palette = Palette {
         rgb(0x1e2b41),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0x99d6e3),
             rgb(0x6293ad),
@@ -1163,7 +965,6 @@ const PNTY: Palette = Palette {
             rgb(0x5b1839),
             rgb(0x1e2b41),
         ],
-        // v02
         &[
             rgb(0xcca874),
             rgb(0x916944),
@@ -1173,7 +974,6 @@ const PNTY: Palette = Palette {
             rgb(0x2c2353),
             rgb(0x421c1f),
         ],
-        // v03
         &[
             rgb(0xa4eaa9),
             rgb(0x4cc180),
@@ -1183,7 +983,6 @@ const PNTY: Palette = Palette {
             rgb(0x3d1200),
             rgb(0x2e4048),
         ],
-        // v04
         &[
             rgb(0xadc3cc),
             rgb(0x63778f),
@@ -1193,7 +992,6 @@ const PNTY: Palette = Palette {
             rgb(0x5a2818),
             rgb(0x2c253e),
         ],
-        // v05
         &[
             rgb(0xf8d880),
             rgb(0xb8a058),
@@ -1217,7 +1015,6 @@ const PON1: Palette = Palette {
         rgb(0x52525f),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xdcdccb),
             rgb(0xdab988),
@@ -1227,7 +1024,6 @@ const PON1: Palette = Palette {
             rgb(0x7f4935),
             rgb(0x52525f),
         ],
-        // v02
         &[
             rgb(0xe8d0b0),
             rgb(0xf8b0b0),
@@ -1237,7 +1033,6 @@ const PON1: Palette = Palette {
             rgb(0x802050),
             rgb(0x403020),
         ],
-        // v03
         &[
             rgb(0xedd68f),
             rgb(0x70d8e8),
@@ -1247,7 +1042,6 @@ const PON1: Palette = Palette {
             rgb(0x364d6e),
             rgb(0x613d19),
         ],
-        // v04
         &[
             rgb(0xe0b880),
             rgb(0x58e0a0),
@@ -1257,7 +1051,6 @@ const PON1: Palette = Palette {
             rgb(0x205040),
             rgb(0x502020),
         ],
-        // v05
         &[
             rgb(0xffb242),
             rgb(0x78d8e8),
@@ -1267,7 +1060,6 @@ const PON1: Palette = Palette {
             rgb(0x204858),
             rgb(0x5a2818),
         ],
-        // v06
         &[
             rgb(0xe9d0aa),
             rgb(0x70d8e8),
@@ -1277,7 +1069,6 @@ const PON1: Palette = Palette {
             rgb(0x364d6e),
             rgb(0x53386b),
         ],
-        // v07
         &[
             rgb(0xe098b8),
             rgb(0xede57f),
@@ -1287,7 +1078,6 @@ const PON1: Palette = Palette {
             rgb(0x905d03),
             rgb(0x272751),
         ],
-        // v08
         &[
             rgb(0x98d8b0),
             rgb(0xf09850),
@@ -1297,7 +1087,6 @@ const PON1: Palette = Palette {
             rgb(0x702818),
             rgb(0x4a3553),
         ],
-        // v09
         &[
             rgb(0xa7d5e6),
             rgb(0xede57f),
@@ -1307,7 +1096,6 @@ const PON1: Palette = Palette {
             rgb(0x905d03),
             rgb(0x1f244a),
         ],
-        // v10
         &[
             rgb(0xb5b6b6),
             rgb(0xa0d880),
@@ -1317,7 +1105,6 @@ const PON1: Palette = Palette {
             rgb(0x205858),
             rgb(0x2b283a),
         ],
-        // v12
         &[
             rgb(0xfebbce),
             rgb(0x78d8e8),
@@ -1327,7 +1114,6 @@ const PON1: Palette = Palette {
             rgb(0x204858),
             rgb(0x5c3668),
         ],
-        // v13
         &[
             rgb(0xadc3cc),
             rgb(0x19b05c),
@@ -1349,7 +1135,6 @@ const QV01: Palette = Palette {
         rgb(0x7f4935),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xdab988),
             rgb(0xc0c098),
@@ -1357,7 +1142,6 @@ const QV01: Palette = Palette {
             rgb(0x7d854c),
             rgb(0x7f4935),
         ],
-        // v02
         &[
             rgb(0xcca874),
             rgb(0x19b05c),
@@ -1365,7 +1149,6 @@ const QV01: Palette = Palette {
             rgb(0x10743d),
             rgb(0x623528),
         ],
-        // v03
         &[
             rgb(0xc67545),
             rgb(0xd84848),
@@ -1373,7 +1156,6 @@ const QV01: Palette = Palette {
             rgb(0x942132),
             rgb(0x612716),
         ],
-        // v04
         &[
             rgb(0xf09848),
             rgb(0x216aca),
@@ -1381,7 +1163,6 @@ const QV01: Palette = Palette {
             rgb(0x303871),
             rgb(0x583828),
         ],
-        // v05
         &[
             rgb(0x90a0b0),
             rgb(0x3a6797),
@@ -1389,7 +1170,6 @@ const QV01: Palette = Palette {
             rgb(0x193364),
             rgb(0x304050),
         ],
-        // v06
         &[
             rgb(0xe55b5b),
             rgb(0xf09850),
@@ -1397,7 +1177,6 @@ const QV01: Palette = Palette {
             rgb(0xc84830),
             rgb(0x641a25),
         ],
-        // v07
         &[
             rgb(0x70d8e8),
             rgb(0x78d8e8),
@@ -1405,7 +1184,6 @@ const QV01: Palette = Palette {
             rgb(0x389088),
             rgb(0x364d6e),
         ],
-        // v08
         &[
             rgb(0xd8c888),
             rgb(0xe0d28e),
@@ -1419,15 +1197,10 @@ const QV01: Palette = Palette {
 const RNHT: Palette = Palette {
     slots: &[rgb(0xf8d880), rgb(0xb8a058), rgb(0x806838), rgb(0x584020)],
     ramps: &[
-        // v01
         &[rgb(0xf8d880), rgb(0xb8a058), rgb(0x806838), rgb(0x584020)],
-        // v02
         &[rgb(0xd8db97), rgb(0x97ae79), rgb(0x51795c), rgb(0x2d4245)],
-        // v03
         &[rgb(0xffc187), rgb(0xd58464), rgb(0x8a4f57), rgb(0x452538)],
-        // v04
         &[rgb(0xb7b5af), rgb(0x82807d), rgb(0x54504e), rgb(0x332c28)],
-        // v05
         &[rgb(0xa8c0e8), rgb(0x7890c0), rgb(0x586890), rgb(0x484068)],
     ],
 };
@@ -1443,7 +1216,6 @@ const SH01: Palette = Palette {
         rgb(0x52525f),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xdcdccb),
             rgb(0xdab988),
@@ -1453,7 +1225,6 @@ const SH01: Palette = Palette {
             rgb(0x7f4935),
             rgb(0x52525f),
         ],
-        // v02
         &[
             rgb(0xdee1ec),
             rgb(0xc67545),
@@ -1463,7 +1234,6 @@ const SH01: Palette = Palette {
             rgb(0x612716),
             rgb(0x463f5f),
         ],
-        // v03
         &[
             rgb(0xb7b5af),
             rgb(0x8d6340),
@@ -1473,7 +1243,6 @@ const SH01: Palette = Palette {
             rgb(0x3d1200),
             rgb(0x332c28),
         ],
-        // v04
         &[
             rgb(0xc7e7e7),
             rgb(0xd58464),
@@ -1483,7 +1252,6 @@ const SH01: Palette = Palette {
             rgb(0x452538),
             rgb(0x444d67),
         ],
-        // v05
         &[
             rgb(0xe1cd4e),
             rgb(0x90a0b0),
@@ -1499,15 +1267,10 @@ const SH01: Palette = Palette {
 const SH02: Palette = Palette {
     slots: &[rgb(0xdcdccb), rgb(0xa7b5a7), rgb(0x7c8989), rgb(0x52525f)],
     ramps: &[
-        // v01
         &[rgb(0xdcdccb), rgb(0xa7b5a7), rgb(0x7c8989), rgb(0x52525f)],
-        // v02
         &[rgb(0xdee1ec), rgb(0xada2c1), rgb(0x6f659b), rgb(0x463f5f)],
-        // v03
         &[rgb(0xb7b5af), rgb(0x82807d), rgb(0x54504e), rgb(0x332c28)],
-        // v04
         &[rgb(0xc7e7e7), rgb(0x8ac3d9), rgb(0x4f8eb4), rgb(0x444d67)],
-        // v05
         &[rgb(0xe1cd4e), rgb(0xcd9217), rgb(0x945816), rgb(0x542600)],
     ],
 };
@@ -1524,7 +1287,6 @@ const SH03: Palette = Palette {
         rgb(0x403020),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xdcdccb),
             rgb(0xe8d0b0),
@@ -1535,7 +1297,6 @@ const SH03: Palette = Palette {
             rgb(0x52525f),
             rgb(0x403020),
         ],
-        // v02
         &[
             rgb(0xe1cd4e),
             rgb(0x82e4d2),
@@ -1546,7 +1307,6 @@ const SH03: Palette = Palette {
             rgb(0x542600),
             rgb(0x15405f),
         ],
-        // v03
         &[
             rgb(0xfcb099),
             rgb(0xa4eaa9),
@@ -1557,7 +1317,6 @@ const SH03: Palette = Palette {
             rgb(0x6b3235),
             rgb(0x2e4048),
         ],
-        // v04
         &[
             rgb(0xc3eae4),
             rgb(0xf4bde6),
@@ -1568,7 +1327,6 @@ const SH03: Palette = Palette {
             rgb(0x465e55),
             rgb(0x442e5b),
         ],
-        // v05
         &[
             rgb(0xfcb54f),
             rgb(0xadc3cc),
@@ -1593,7 +1351,6 @@ const SP01: Palette = Palette {
         rgb(0x52525f),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xdcdccb),
             rgb(0xdab988),
@@ -1603,7 +1360,6 @@ const SP01: Palette = Palette {
             rgb(0x7f4935),
             rgb(0x52525f),
         ],
-        // v02
         &[
             rgb(0xdee1ec),
             rgb(0xc67545),
@@ -1613,7 +1369,6 @@ const SP01: Palette = Palette {
             rgb(0x612716),
             rgb(0x463f5f),
         ],
-        // v03
         &[
             rgb(0xb7b5af),
             rgb(0x8d6340),
@@ -1623,7 +1378,6 @@ const SP01: Palette = Palette {
             rgb(0x3d1200),
             rgb(0x332c28),
         ],
-        // v04
         &[
             rgb(0xc7e7e7),
             rgb(0xd58464),
@@ -1633,7 +1387,6 @@ const SP01: Palette = Palette {
             rgb(0x452538),
             rgb(0x444d67),
         ],
-        // v05
         &[
             rgb(0xe1cd4e),
             rgb(0x90a0b0),
@@ -1657,7 +1410,6 @@ const SP02: Palette = Palette {
         rgb(0x52525f),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xdcdccb),
             rgb(0xdab988),
@@ -1667,7 +1419,6 @@ const SP02: Palette = Palette {
             rgb(0x7f4935),
             rgb(0x52525f),
         ],
-        // v02
         &[
             rgb(0xdee1ec),
             rgb(0xc67545),
@@ -1677,7 +1428,6 @@ const SP02: Palette = Palette {
             rgb(0x612716),
             rgb(0x463f5f),
         ],
-        // v03
         &[
             rgb(0xb7b5af),
             rgb(0x8d6340),
@@ -1687,7 +1437,6 @@ const SP02: Palette = Palette {
             rgb(0x3d1200),
             rgb(0x332c28),
         ],
-        // v04
         &[
             rgb(0xc7e7e7),
             rgb(0xd58464),
@@ -1697,7 +1446,6 @@ const SP02: Palette = Palette {
             rgb(0x452538),
             rgb(0x444d67),
         ],
-        // v05
         &[
             rgb(0xe1cd4e),
             rgb(0x90a0b0),
@@ -1719,7 +1467,6 @@ const SPK2: Palette = Palette {
         rgb(0x52525f),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xf8f0e0),
             rgb(0xdcdccb),
@@ -1727,7 +1474,6 @@ const SPK2: Palette = Palette {
             rgb(0x7c8989),
             rgb(0x52525f),
         ],
-        // v02
         &[
             rgb(0xf8f0e0),
             rgb(0xe8d0b0),
@@ -1735,7 +1481,6 @@ const SPK2: Palette = Palette {
             rgb(0x786850),
             rgb(0x403020),
         ],
-        // v03
         &[
             rgb(0xf8f0e0),
             rgb(0xedd68f),
@@ -1743,7 +1488,6 @@ const SPK2: Palette = Palette {
             rgb(0xa67222),
             rgb(0x613d19),
         ],
-        // v04
         &[
             rgb(0xf8f0e0),
             rgb(0xe0b880),
@@ -1751,7 +1495,6 @@ const SPK2: Palette = Palette {
             rgb(0x784838),
             rgb(0x502020),
         ],
-        // v05
         &[
             rgb(0xf8f0e0),
             rgb(0xffb242),
@@ -1759,7 +1502,6 @@ const SPK2: Palette = Palette {
             rgb(0x943818),
             rgb(0x5a2818),
         ],
-        // v06
         &[
             rgb(0xf8f0e0),
             rgb(0xe9d0aa),
@@ -1767,7 +1509,6 @@ const SPK2: Palette = Palette {
             rgb(0xac5580),
             rgb(0x53386b),
         ],
-        // v07
         &[
             rgb(0xe9d0aa),
             rgb(0xe098b8),
@@ -1775,7 +1516,6 @@ const SPK2: Palette = Palette {
             rgb(0x4e4878),
             rgb(0x272751),
         ],
-        // v08
         &[
             rgb(0xf8f0e0),
             rgb(0x98d8b0),
@@ -1783,7 +1523,6 @@ const SPK2: Palette = Palette {
             rgb(0x56747e),
             rgb(0x4a3553),
         ],
-        // v09
         &[
             rgb(0xf8f0e0),
             rgb(0xa7d5e6),
@@ -1791,7 +1530,6 @@ const SPK2: Palette = Palette {
             rgb(0x2d5191),
             rgb(0x1f244a),
         ],
-        // v10
         &[
             rgb(0xdcdccb),
             rgb(0xb5b6b6),
@@ -1799,7 +1537,6 @@ const SPK2: Palette = Palette {
             rgb(0x4d4d5a),
             rgb(0x2b283a),
         ],
-        // v11
         &[
             rgb(0xe0b880),
             rgb(0xa08154),
@@ -1807,7 +1544,6 @@ const SPK2: Palette = Palette {
             rgb(0x4e2b20),
             rgb(0x331616),
         ],
-        // v12
         &[
             rgb(0xf8f0e0),
             rgb(0xfebbce),
@@ -1815,7 +1551,6 @@ const SPK2: Palette = Palette {
             rgb(0xae4593),
             rgb(0x5c3668),
         ],
-        // v13
         &[
             rgb(0xf8f0e0),
             rgb(0xadc3cc),
@@ -1837,7 +1572,6 @@ const SW01: Palette = Palette {
         rgb(0x52525f),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xdcdccb),
             rgb(0xdab988),
@@ -1847,7 +1581,6 @@ const SW01: Palette = Palette {
             rgb(0x7f4935),
             rgb(0x52525f),
         ],
-        // v02
         &[
             rgb(0xdee1ec),
             rgb(0xc67545),
@@ -1857,7 +1590,6 @@ const SW01: Palette = Palette {
             rgb(0x612716),
             rgb(0x463f5f),
         ],
-        // v03
         &[
             rgb(0xb7b5af),
             rgb(0x8d6340),
@@ -1867,7 +1599,6 @@ const SW01: Palette = Palette {
             rgb(0x3d1200),
             rgb(0x332c28),
         ],
-        // v04
         &[
             rgb(0xc7e7e7),
             rgb(0xd58464),
@@ -1877,7 +1608,6 @@ const SW01: Palette = Palette {
             rgb(0x452538),
             rgb(0x444d67),
         ],
-        // v05
         &[
             rgb(0xe1cd4e),
             rgb(0x90a0b0),
@@ -1901,7 +1631,6 @@ const SW02: Palette = Palette {
         rgb(0x52525f),
     ],
     ramps: &[
-        // v01
         &[
             rgb(0xdcdccb),
             rgb(0xdab988),
@@ -1911,7 +1640,6 @@ const SW02: Palette = Palette {
             rgb(0x7f4935),
             rgb(0x52525f),
         ],
-        // v02
         &[
             rgb(0xeec3e3),
             rgb(0x90a0b0),
@@ -1921,7 +1649,6 @@ const SW02: Palette = Palette {
             rgb(0x304050),
             rgb(0x443356),
         ],
-        // v03
         &[
             rgb(0x82e4d2),
             rgb(0x82807d),
@@ -1931,7 +1658,6 @@ const SW02: Palette = Palette {
             rgb(0x332c28),
             rgb(0x15405f),
         ],
-        // v04
         &[
             rgb(0xf1ccac),
             rgb(0x8ac3d9),
@@ -1941,7 +1667,6 @@ const SW02: Palette = Palette {
             rgb(0x444d67),
             rgb(0x7d3c4f),
         ],
-        // v05
         &[
             rgb(0xa4eaa9),
             rgb(0xcd9217),

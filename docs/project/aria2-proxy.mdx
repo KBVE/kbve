@@ -120,7 +120,7 @@ Runs as uid/gid `1000` (`appuser`). Workdir is `/downloads`. Ports `6800` (aria2
 
 The `download-proxy` Deployment was retired from the cluster once the KubeVirt networking issue it worked around was fixed, and its manifests were deleted. The image source stays in `services/aria2` because the proxy itself is sound; when it ran, both containers (`aria2` + `file-server`) used this image and the Deployment provided the `command:` per container.
 
-The image is published as `ghcr.io/kbve/kbve/aria2-proxy` by the moon `containerx-publish` task (`moon run aria2:containerx-publish`); `moon run aria2:containerx` builds `kbve/aria2-proxy:latest` locally. `moon run aria2-e2e:e2e` builds the image and runs the vitest suites in `services/aria2/e2e` (image, functional, download and security specs) against it.
+The image is published as `ghcr.io/kbve/kbve/aria2-proxy` by the moon `containerx-publish` task (`moon run aria2-proxy:containerx-publish`); `moon run aria2-proxy:containerx` builds `kbve/aria2-proxy:latest` locally. `moon run aria2-proxy-e2e:e2e` builds the image and runs the vitest suites in `services/aria2/e2e` (image, functional, download and security specs) against it.
 
 </BentoProse>
 

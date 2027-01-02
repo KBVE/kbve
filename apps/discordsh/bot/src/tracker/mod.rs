@@ -101,7 +101,6 @@ impl ShardTracker {
             h.insert(AUTHORIZATION, v);
         }
         h.insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
-        // Non-default schema
         h.insert("Content-Profile", HeaderValue::from_static("tracker"));
         h.insert("Accept-Profile", HeaderValue::from_static("tracker"));
         h

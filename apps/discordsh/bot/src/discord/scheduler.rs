@@ -126,7 +126,6 @@ async fn post_boards(
     app: &AppState,
     config: &SchedulerConfig,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    // Get the bot HTTP client
     let http = app
         .bot_http
         .read()
@@ -146,7 +145,6 @@ async fn post_boards(
     };
     let full_name = format!("{}/{}", config.owner, config.repo);
 
-    // Fetch issues and pulls concurrently
     let (issues_result, pulls_result) = tokio::join!(
         gh.list_issues(&config.owner, &config.repo, Some("open"), Some(100)),
         gh.list_pulls(&config.owner, &config.repo, Some("open"), Some(100)),
@@ -155,11 +153,9 @@ async fn post_boards(
     let issues = issues_result?;
     let pulls = pulls_result?;
 
-    // Build notice board embed
     let notices = notices_from_stale(&issues, &pulls, config.stale_days);
     let notice_embed = build_notice_board_summary(&notices, &full_name);
 
-    // Build task board embed
     let tasks = tasks_from_issues(&issues);
     let repo_url = format!("https://github.com/{}", full_name);
     let task_embed = build_task_board_embed(&tasks, "Current Phase", "", &repo_url);

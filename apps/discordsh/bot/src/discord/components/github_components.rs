@@ -40,7 +40,6 @@ pub async fn handle_github_component(
     };
     let action = parts[3];
 
-    // Permission check: require Board tier
     let has_permission = app
         .github_guard
         .decide(
@@ -64,7 +63,6 @@ pub async fn handle_github_component(
         return;
     }
 
-    // Extract the selected value
     let selected_value = match &component.data.kind {
         serenity::ComponentInteractionDataKind::StringSelect { values } => {
             values.first().cloned().unwrap_or_default()
@@ -77,7 +75,6 @@ pub async fn handle_github_component(
         None => return,
     };
 
-    // Resolve GitHub token
     let guild_id = component.guild_id.map(|g| g.get());
     let token = match resolve_github_token(guild_id, GitHubAction::Write).await {
         Some(t) => t,
@@ -193,7 +190,6 @@ async fn handle_priority_change(
         }
     };
 
-    // Remove existing priority label
     let current_priority = github_cards::priority_from_labels(&issue.labels);
     if current_priority > 0 {
         let old_label = github_cards::priority_level_label(current_priority);
@@ -220,7 +216,6 @@ async fn handle_priority_change(
         }
     }
 
-    // Invalidate cache
     app.github_cache.invalidate_issue(owner, repo_name, number);
 
     let level_name = match new_level {

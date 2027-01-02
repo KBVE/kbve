@@ -14,8 +14,6 @@ use crate::discord::embeds::notice_board_embed::NoticeItem;
 use crate::discord::embeds::task_board_embed::TaskItem;
 use jedi::GitHubIssueExt;
 
-// ── Display structs ─────────────────────────────────────────────────
-
 /// Row in the issues card.
 pub struct IssueRow {
     pub number: u64,
@@ -76,8 +74,6 @@ pub struct DepartmentSection {
     pub tasks: Vec<TaskRow>,
 }
 
-// ── Priority Levels ──────────────────────────────────────────────────
-
 /// Priority level (0-6) derived from `priority:*` labels.
 pub fn priority_from_labels(labels: &[jedi::entity::github::GitHubLabel]) -> u8 {
     for label in labels {
@@ -130,8 +126,6 @@ pub fn priority_level_label(level: u8) -> &'static str {
     }
 }
 
-// ── Issue Type Helpers ───────────────────────────────────────────────
-
 /// Default issue types available in GitHub orgs.
 pub const ISSUE_TYPES: &[&str] = &["Bug", "Feature", "Task"];
 
@@ -147,19 +141,14 @@ pub fn issue_type_color(color: Option<&str>, name: &str) -> &'static str {
         Some("purple") => "#8957e5",
         Some("pink") => "#bf3989",
         Some("gray") => "#6e7681",
-        _ => {
-            // Fallback: derive from name
-            match name.to_lowercase().as_str() {
-                "bug" => "#da3633",
-                "feature" => "#238636",
-                "task" => "#1f6feb",
-                _ => "#6e7681",
-            }
-        }
+        _ => match name.to_lowercase().as_str() {
+            "bug" => "#da3633",
+            "feature" => "#238636",
+            "task" => "#1f6feb",
+            _ => "#6e7681",
+        },
     }
 }
-
-// ── Templates ───────────────────────────────────────────────────────
 
 #[derive(Template)]
 #[template(path = "github/issue_detail_card.svg")]
@@ -238,8 +227,6 @@ pub struct TaskboardCardTemplate {
     pub progress_width: u32,
     pub departments: Vec<DepartmentSection>,
 }
-
-// ── Builders ────────────────────────────────────────────────────────
 
 pub fn build_issues_card(issues: &[GitHubIssue], repo_name: &str) -> IssuesCardTemplate {
     let rows: Vec<IssueRow> = issues
@@ -451,8 +438,6 @@ pub fn build_taskboard_card(
     }
 }
 
-// ── Blocking PNG renderers ──────────────────────────────────────────
-
 pub fn render_issues_card_blocking(
     issues: &[GitHubIssue],
     repo_name: &str,
@@ -575,7 +560,6 @@ pub fn build_issue_detail_card(issue: &GitHubIssue) -> IssueDetailCardTemplate {
         .map(|l| truncate(l.trim(), 90))
         .collect();
 
-    // Format dates to just YYYY-MM-DD
     let created_short = issue.created_at.get(..10).unwrap_or(&issue.created_at);
     let updated_short = issue.updated_at.get(..10).unwrap_or(&issue.updated_at);
 
@@ -619,8 +603,6 @@ pub fn render_issue_detail_card_blocking(
     kbve::render_svg_to_png(&svg, fontdb).map_err(|e| format!("Issue detail PNG render: {e}"))
 }
 
-// ── Helpers ─────────────────────────────────────────────────────────
-
 fn truncate(s: &str, max: usize) -> String {
     if s.len() <= max {
         s.to_owned()
@@ -638,7 +620,6 @@ fn contrast_color(hex: &str) -> String {
     let r = u8::from_str_radix(&hex[0..2], 16).unwrap_or(0) as f32;
     let g = u8::from_str_radix(&hex[2..4], 16).unwrap_or(0) as f32;
     let b = u8::from_str_radix(&hex[4..6], 16).unwrap_or(0) as f32;
-    // Relative luminance (sRGB approximation)
     let luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
     if luminance > 0.5 {
         "#000".to_owned()
@@ -667,8 +648,6 @@ fn priority_color_from_labels(labels: &[jedi::entity::github::GitHubLabel]) -> S
 // ═══════════════════════════════════════════════════════════════════
 // Chart Cards — on-demand visualizations triggered by button clicks
 // ═══════════════════════════════════════════════════════════════════
-
-// ── Languages Chart ────────────────────────────────────────────────
 
 /// GitHub language colors (top languages only; fallback to gray).
 fn language_color(name: &str) -> &'static str {
@@ -750,7 +729,6 @@ pub fn build_languages_chart(
 
     let max_bar = 480.0;
 
-    // Stacked bar segments
     let mut bar_segments = Vec::new();
     let mut seg_x = 0.0;
     let bar_total_width = 744.0;
@@ -770,7 +748,6 @@ pub fn build_languages_chart(
         seg_x += w;
     }
 
-    // Individual rows
     let languages: Vec<LanguageRow> = sorted
         .iter()
         .enumerate()
@@ -820,8 +797,6 @@ pub fn render_languages_chart_blocking(
     kbve::render_svg_to_png(&svg, fontdb).map_err(|e| format!("Languages chart PNG: {e}"))
 }
 
-// ── Label Distribution Chart ───────────────────────────────────────
-
 pub struct LabelChartRow {
     pub name: String,
     pub color: String,
@@ -844,7 +819,6 @@ pub struct LabelChartTemplate {
 }
 
 pub fn build_label_chart(issues: &[GitHubIssue], repo_name: &str) -> LabelChartTemplate {
-    // Count issues per label
     let mut counts: HashMap<String, (u64, String)> = HashMap::new();
     for issue in issues {
         for label in &issue.labels {
@@ -905,8 +879,6 @@ pub fn render_label_chart_blocking(
     kbve::render_svg_to_png(&svg, fontdb).map_err(|e| format!("Label chart PNG: {e}"))
 }
 
-// ── Activity Chart ─────────────────────────────────────────────────
-
 pub struct ActivityBar {
     pub x: f64,
     pub width: f64,
@@ -946,7 +918,6 @@ pub fn build_activity_chart(issues: &[GitHubIssue], repo_name: &str) -> Activity
     let chart_width = 700.0;
     let chart_height = 180.0;
 
-    // Bucket issues by day offset
     let mut opened_by_day = vec![0u32; day_count];
     let mut closed_by_day = vec![0u32; day_count];
 
@@ -998,7 +969,6 @@ pub fn build_activity_chart(issues: &[GitHubIssue], repo_name: &str) -> Activity
         })
         .collect();
 
-    // Grid lines (3 lines)
     let grid_lines: Vec<GridLine> = (0..=3)
         .map(|i| {
             let val = (max_val as f64 * (1.0 - i as f64 / 3.0)) as u32;
@@ -1011,7 +981,6 @@ pub fn build_activity_chart(issues: &[GitHubIssue], repo_name: &str) -> Activity
         })
         .collect();
 
-    // X-axis labels (every other day)
     let x_labels: Vec<XLabel> = (0..day_count)
         .filter(|i| i % 2 == 0 || *i == day_count - 1)
         .map(|i| {
@@ -1045,8 +1014,6 @@ pub fn render_activity_chart_blocking(
         .map_err(|e| format!("Activity chart SVG: {e}"))?;
     kbve::render_svg_to_png(&svg, fontdb).map_err(|e| format!("Activity chart PNG: {e}"))
 }
-
-// ── PR Status Chart ────────────────────────────────────────────────
 
 pub struct PrStatusRow {
     pub number: u64,
@@ -1165,8 +1132,6 @@ pub fn render_pr_status_chart_blocking(
     kbve::render_svg_to_png(&svg, fontdb).map_err(|e| format!("PR status chart PNG: {e}"))
 }
 
-// ── Commit Frequency Chart ─────────────────────────────────────────
-
 pub struct HeatmapCell {
     pub x: f64,
     pub y: f64,
@@ -1244,7 +1209,6 @@ pub fn build_commit_frequency_chart(
     let cell_size = 18.0;
     let gap = 2.0;
 
-    // Heatmap cells
     let cells: Vec<HeatmapCell> = (0..7)
         .flat_map(|row| {
             let grid_ref = &grid;
@@ -1261,7 +1225,6 @@ pub fn build_commit_frequency_chart(
         })
         .collect();
 
-    // Week labels
     let week_labels: Vec<WeekLabel> = (0..weeks)
         .filter(|w| w % 2 == 0)
         .map(|w| {
@@ -1273,7 +1236,6 @@ pub fn build_commit_frequency_chart(
         })
         .collect();
 
-    // Legend
     let legend_swatches: Vec<LegendSwatch> = (0..5)
         .map(|i| LegendSwatch {
             x: 36 + i * 20,
@@ -1281,7 +1243,6 @@ pub fn build_commit_frequency_chart(
         })
         .collect();
 
-    // Top authors
     let mut sorted_authors: Vec<_> = author_counts.into_iter().collect();
     sorted_authors.sort_by_key(|e| std::cmp::Reverse(e.1));
     let top_authors: Vec<TopAuthor> = sorted_authors
@@ -1336,8 +1297,6 @@ pub fn render_commit_frequency_chart_blocking(
     kbve::render_svg_to_png(&svg, fontdb).map_err(|e| format!("Commit frequency PNG: {e}"))
 }
 
-// ── Health History Chart ───────────────────────────────────────────
-
 pub struct HealthGridLine {
     pub y: f64,
     pub label_y: f64,
@@ -1372,7 +1331,6 @@ pub fn build_health_chart(
     let chart_height = 180.0;
     let sample_count = history.len();
 
-    // Build polyline paths
     let step = if sample_count > 1 {
         chart_width / (sample_count - 1) as f64
     } else {
@@ -1414,7 +1372,6 @@ pub fn build_health_chart(
         })
         .collect();
 
-    // Time labels
     let time_labels: Vec<HealthTimeLabel> = if sample_count > 4 {
         let step_label = sample_count / 4;
         (0..=4)
@@ -1466,8 +1423,6 @@ pub fn render_health_chart_blocking(
         .map_err(|e| format!("Health chart SVG: {e}"))?;
     kbve::render_svg_to_png(&svg, fontdb).map_err(|e| format!("Health chart PNG: {e}"))
 }
-
-// ── Contributors Chart ─────────────────────────────────────────────
 
 pub struct ContributorRow {
     pub rank: usize,
@@ -1540,8 +1495,6 @@ pub fn render_contributors_chart_blocking(
         .map_err(|e| format!("Contributors chart SVG: {e}"))?;
     kbve::render_svg_to_png(&svg, fontdb).map_err(|e| format!("Contributors chart PNG: {e}"))
 }
-
-// ── Workflow Runs Chart ───────────────────────────────────────────
 
 pub struct WorkflowRunRow {
     pub name: String,

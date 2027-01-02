@@ -57,6 +57,8 @@ func _run() -> void:
 		bare += int(body.get_meta("kind") == "skeleton")
 	if drawn < 30:
 		return _end("only %d of the horde are drawn" % drawn)
+	if not main.crowd.cast.painters_work():
+		return _end("no painter has handed in a picture")
 	if bare < 5:
 		return _end("only %d skeletons are drawn" % bare)
 	var id: int = main.crowd.bodies.keys().filter(

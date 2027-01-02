@@ -6,6 +6,7 @@ import type { Zone } from './zone';
 
 /** How many deeds may go at once, and how many a second after: the zone passes over what comes faster than all a page may send. */
 const [BURST, PACE] = [20, 15];
+export const PAGES = 64;
 /** How often it may be told how the player is, in seconds. */
 const FEELS = 0.5;
 
@@ -81,11 +82,13 @@ export class Teller {
 	private free = BURST;
 	private since = 0;
 	private felt = '';
+	private names: Map<number, number> | null = null;
+	private went = 0;
 
 	constructor(
 		private readonly zone: Pick<Zone, 'deed' | 'vitals' | 'owns'>,
 		private readonly send: (frame: Uint8Array) => void,
-		private readonly tally: Pick<Tally, 'tells' | 'owes' | 'hears'>,
+		private readonly tally: Pick<Tally, 'tells' | 'owes' | 'hears' | 'drops'>,
 		/** Whether the pages it names have the character go on elsewhere; then nothing it says is for this one. */
 		private readonly elsewhere: (pages: number[]) => boolean = () => false,
 	) {}
@@ -93,6 +96,7 @@ export class Teller {
 	/** There is a line: all that is owed goes again before anything new. */
 	begins(): void {
 		this.queue = this.tally.owes();
+		this.names = this.queue.some(({ page, seq, filed }) => (page === PAGE ? seq <= this.went : filed)) ? new Map() : null;
 		[this.free, this.since, this.felt] = [BURST, FEELS, ''];
 		this.tally.tells = (deed) => {
 			kept.done = deed.seq;
@@ -103,6 +107,7 @@ export class Teller {
 	ends(): void {
 		this.tally.tells = null;
 		this.queue = [];
+		this.names = null;
 	}
 
 	/** Returns whether what the player has was put right. */
@@ -110,9 +115,29 @@ export class Teller {
 		let wrong = false;
 		const all = this.zone.owns().map(told);
 		if (this.elsewhere(all.map(({ page }) => page))) return false;
-		for (const own of all) wrong = this.tally.hears(own) || wrong;
+		for (const own of all) {
+			this.names?.set(own.page, own.ack);
+			if (own.sheet) this.sheds();
+			wrong = this.tally.hears(own) || wrong;
+		}
 		kept.changed();
 		return wrong;
+	}
+
+	private sheds(): void {
+		const { names } = this;
+		this.names = null;
+		if (!names) return;
+		const known = ({ page, seq }: Deed) => seq <= (names.get(page) ?? 0);
+		this.queue = [...this.queue.filter(known), ...this.queue.filter((deed) => !known(deed))];
+		if (names.size < PAGES) return;
+		for (const page of new Set(this.queue.map((deed) => deed.page))) {
+			const all = this.queue.filter((deed) => deed.page === page);
+			const ack = names.get(page);
+			if (page === PAGE || ack || !all.every(({ filed }) => filed && (ack === undefined || filed === 2))) continue;
+			this.queue = this.queue.filter((deed) => !all.includes(deed));
+			this.tally.drops(page, Math.max(...all.map(({ seq }) => seq)));
+		}
 	}
 
 	/** Whether all that was done has gone. */
@@ -123,8 +148,9 @@ export class Teller {
 	/** Goes at the end of each frame, once its deeds are counted. */
 	tick(dt: number, { health, energy, mana }: Feels): void {
 		this.free = Math.min(BURST, this.free + dt * PACE);
-		for (; this.queue.length && this.free >= 1; this.free--) {
+		for (; !this.names && this.queue.length && this.free >= 1; this.free--) {
 			const { page, seq, kind, by, changes, learnt, from, to, heap, lain, again, gone } = this.queue.shift()!;
+			if (page === PAGE) this.went = Math.max(this.went, seq);
 			this.send(this.zone.deed(page === PAGE ? 0 : page, seq, DEEDS[kind], by, changes.map(([ref]) => ref), Int32Array.from(changes, ([, n]) => n), learnt.map(([skill]) => skill), Uint32Array.from(learnt, ([, xp]) => xp), where(from), heap ? 'lying\t0\t0\t0\t0' : where(to, changes[0]?.[0]), laid(heap), piled(lain ?? again ?? gone)));
 		}
 		this.since += dt;

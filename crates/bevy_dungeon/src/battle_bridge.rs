@@ -40,13 +40,10 @@ pub fn combat_use_effect(effect: &UseEffect) -> Option<&UseEffect> {
     }
 }
 
-// ── Gear → EquippedGear resolution ─────────────────────────────────
-
 /// Build EquippedGear component from a player's equipped weapon + armor IDs.
 fn resolve_equipped_gear(player: &PlayerState) -> EquippedGear {
     let mut gear = EquippedGear::default();
 
-    // Weapon bonuses
     if let Some(weapon_def) = player.weapon.as_ref().and_then(|id| content::find_gear(id)) {
         gear.weapon_bonus_damage = weapon_def.bonus_damage;
         if let Some(ref special) = weapon_def.special {
@@ -62,7 +59,6 @@ fn resolve_equipped_gear(player: &PlayerState) -> EquippedGear {
         }
     }
 
-    // Armor bonuses
     if let Some(armor_def) = player
         .armor_gear
         .as_ref()
@@ -82,8 +78,6 @@ fn resolve_equipped_gear(player: &PlayerState) -> EquippedGear {
 
     gear
 }
-
-// ── Entity mapping ─────────────────────────────────────────────────
 
 /// Maps session identifiers to ECS entities and back.
 pub struct EntityMap {
@@ -126,8 +120,6 @@ impl EntityMap {
             .map(|(i, _)| *i)
     }
 }
-
-// ── Inventory conversion ──────────────────────────────────────────
 
 /// Clone a `GameInventory` into an ECS-ready `Inventory<ProtoItemKind>`,
 /// ensuring the proto-bridge lookup tables are initialized.
@@ -175,8 +167,6 @@ pub fn has_room_in_session(inventory: &GameInventory, game_id: &str) -> bool {
     inv_has_room_for(inventory, game_id)
 }
 
-// ── CombatWorld ────────────────────────────────────────────────────
-
 /// Wraps a headless Bevy App for running one combat turn.
 ///
 /// Also holds per-player inventories (as `Inventory<ProtoItemKind>`)
@@ -200,7 +190,6 @@ impl CombatWorld {
             crate::dice::rng().next_u64(),
         ));
 
-        // Set room modifiers
         let mut modifiers = CombatModifiers::default();
         for m in &session.room.modifiers {
             match m {
@@ -217,7 +206,6 @@ impl CombatWorld {
         }
         app.insert_resource(modifiers);
 
-        // Set first-strike flag from session
         app.insert_resource(bevy_battle::FirstStrikeFired(
             session.enemies_had_first_strike,
         ));
@@ -226,12 +214,10 @@ impl CombatWorld {
         let mut enemies = Vec::new();
         let mut inventories = HashMap::new();
 
-        // Spawn player entities
         for (uid, ps) in &session.players {
             if !ps.alive {
                 continue;
             }
-            // Sync inventory into ECS format
             inventories.insert(*uid, session_inventory_to_ecs(&ps.inventory));
 
             let entity = app
@@ -258,7 +244,6 @@ impl CombatWorld {
             players.push((*uid, entity));
         }
 
-        // Spawn enemy entities
         for es in &session.enemies {
             if es.hp <= 0 {
                 continue;
@@ -307,7 +292,6 @@ impl CombatWorld {
         skip_enemy_turns: bool,
         tick_effects: bool,
     ) {
-        // Send player intents
         for (uid, action) in actions {
             let Some(player_entity) = self.entity_map.player_entity(*uid) else {
                 continue;
@@ -348,7 +332,6 @@ impl CombatWorld {
         if !skip_enemy_turns {
             self.app.world_mut().write_message(EnemyTurnRequest);
         }
-        // Tick effects (DoT damage, duration decrement)
         if tick_effects {
             self.app.world_mut().write_message(TickEffectsRequest);
         }
@@ -415,14 +398,12 @@ impl CombatWorld {
     /// Updates HP, armor, effects, defending, intents, marks dead enemies,
     /// and syncs the first-strike flag.
     pub fn sync_out(&self, session: &mut SessionState) {
-        // Sync first-strike flag
         if let Some(flag) = self.app.world().get_resource::<FirstStrikeFired>()
             && flag.0
         {
             session.enemies_had_first_strike = true;
         }
 
-        // Sync players
         for (uid, entity) in &self.entity_map.players {
             let world = self.app.world();
             let Some(hp) = world.get::<Health>(*entity) else {
@@ -451,20 +432,17 @@ impl CombatWorld {
                 player.effects = effects.0.clone();
             }
 
-            // Sync inventory back from bridge
             if let Some(inv) = self.inventories.get(uid) {
                 player.inventory = ecs_inventory_to_session(inv);
             }
         }
 
-        // Sync enemies
         for (idx, entity) in &self.entity_map.enemies {
             let world = self.app.world();
             let Some(hp) = world.get::<Health>(*entity) else {
                 continue;
             };
 
-            // Find enemy in session by index
             let Some(enemy) = session.enemies.iter_mut().find(|e| e.index == *idx) else {
                 continue;
             };
@@ -491,8 +469,6 @@ impl CombatWorld {
     }
 }
 
-// ── Player action (bridge-level, not GameAction) ───────────────────
-
 /// Simplified player action for the bridge layer.
 ///
 /// Maps from GameAction combat variants to bevy_battle intents.
@@ -510,8 +486,6 @@ pub enum PlayerAction {
         target_idx: Option<u8>,
     },
 }
-
-// ── Outcome → log text ─────────────────────────────────────────────
 
 /// Convert a CombatOutcome into a human-readable log entry.
 ///
@@ -677,8 +651,6 @@ pub fn outcome_to_log(outcome: &CombatOutcome, world: &CombatWorld) -> Option<St
     }
 }
 
-// ── High-level bridge entry point ──────────────────────────────────
-
 /// Result of a combat turn through the bridge.
 ///
 /// Contains both human-readable logs and structured outcomes for callers
@@ -820,7 +792,6 @@ pub fn run_enemy_turns_only(
     let snapshot = Some(combat.snapshot());
     combat.sync_out(session);
 
-    // Remove enemies that fled
     let fled_entities: Vec<Entity> = outcomes
         .iter()
         .filter_map(|o| match o {
@@ -868,7 +839,6 @@ impl BehaviorNode<CombatObservation, Intent> for HealSelfIfLowHp {
         observation: &CombatObservation,
         _ctx: &mut BehaviorContext<'_>,
     ) -> (NodeStatus, Vec<Intent>) {
-        // Enraged = berserk, won't stop to heal.
         if observation.enraged || observation.health_fraction() >= self.threshold_fraction {
             return (NodeStatus::Failure, vec![]);
         }
@@ -1203,8 +1173,6 @@ mod tests {
         assert_eq!(mods.cursed_dmg_multiplier, 1.5);
     }
 
-    // ── Inventory sync tests ────────────────────────────────────────
-
     #[test]
     fn inventory_syncs_from_session() {
         let mut session = test_session();
@@ -1228,7 +1196,6 @@ mod tests {
         session.player_mut(owner).inventory = inv_from_pairs(&[("potion", 5), ("bandage", 1)]);
 
         let mut combat = CombatWorld::from_session(&session);
-        // Consume one potion via the bridge
         assert!(combat.consume_item(owner, "potion"));
         combat.sync_out(&mut session);
 

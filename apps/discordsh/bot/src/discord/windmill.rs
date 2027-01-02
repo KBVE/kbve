@@ -698,8 +698,6 @@ mod tests {
             .unwrap();
     }
 
-    // ── Path-traversal / injection regression tests ─────────────────
-
     #[tokio::test]
     async fn run_rejects_traversal_via_recursive_allowlist() {
         let server = MockServer::start().await;

@@ -57,7 +57,6 @@ pub struct AppState {
     /// Process start time (for uptime calculation).
     pub start_time: Instant,
 
-    // ── Lifecycle control ──────────────────────────────────────────
     /// Notified to trigger graceful shutdown.
     pub shutdown_notify: Notify,
 
@@ -70,19 +69,15 @@ pub struct AppState {
     /// Serenity HTTP client, stored during bot setup.
     pub bot_http: RwLock<Option<Arc<serenity::Http>>>,
 
-    // ── Game sessions ────────────────────────────────────────────────
     /// In-memory store for Embed Dungeon game sessions.
     pub sessions: Arc<SessionStore>,
 
-    // ── Membership ─────────────────────────────────────────────────
     /// LRU-cached membership lookup (Supabase-backed when available).
     pub members: Arc<MemberCache>,
 
-    // ── Player persistence ──────────────────────────────────────────
     /// LRU-cached dungeon profile store (Supabase-backed when available).
     pub profiles: Arc<ProfileStore>,
 
-    // ── Image rendering ──────────────────────────────────────────
     /// Shared font database for SVG-to-PNG rendering (loaded once at startup).
     pub fontdb: FontDb,
 

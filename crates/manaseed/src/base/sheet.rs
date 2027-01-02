@@ -281,20 +281,17 @@ pub fn pages_for(item: &str) -> &'static [Page] {
 /// unknown item occupies nothing, and so cannot be put on.
 pub fn layers_of(item: &str) -> &'static [usize] {
     match item {
-        // The cloak, both halves of it.
         "lnpl" => &[BOT, CLO],
         "mnpl" => &[CLO],
         "demn" | "gbln" | "humn" => &[BAS],
         "alch" | "angl" | "bksm" | "boxr" | "fstr" | "pfdr" | "pfpn" | "undi" => &[OUT],
         "gogl" => &[FAC],
-        // Ours. See [`SLOTS`].
         "gaun" | "gbrz" | "glth" | "gwiz" => &[HND],
         "bob1" | "bob2" | "dap1" | "flat" | "fro1" | "pon1" | "spk2" => &[HAR],
         "band" | "hddn" | "hdpl" | "pfbn" | "pfht" | "pnty" | "rnht" => &[HAT],
         // The primary hand: weapons and tools alike.
         "ax01" | "bo01" | "bo02" | "bo03" | "hb01" | "mc01" | "sp01" | "sp02" => &[TLA],
         "sw01" | "sw02" | "bnet" | "farm" | "mine" | "roda" | "smth" | "wood" => &[TLA],
-        // The off hand.
         "qv01" | "sh01" | "sh02" | "sh03" => &[TLB],
         _ => &[],
     }
@@ -341,7 +338,6 @@ pub fn variants(item: &str) -> &'static [u8] {
         "bob1" | "bob2" | "dap1" | "flat" | "fro1" | "spk2" => &THIRTEEN,
         // Cloaks and hoods, which upstream drew ten ways.
         "hddn" | "hdpl" | "lnpl" | "mnpl" => &TEN,
-        // Underclothes and tools: one colour each.
         "boxr" | "undi" => &ONE,
         // What goes on the hands. One colour each, because the four of
         // them *are* the colours: iron, bronze, leather and the wizard's
@@ -641,19 +637,13 @@ mod tests {
     #[test]
     fn refuses_what_it_does_not_understand() {
         for stem in [
-            // Farmer base, not this one.
             "fbas_14head_headscarf_00b",
-            // No such page.
             "char_a_p9_0bas_humn_v00",
-            // Digit and tag disagree.
             "char_a_p1_1bas_humn_v00",
             // Layer past the end of the stack.
             "char_a_p1_8xyz_humn_v00",
-            // Item code is not four characters.
             "char_a_p1_0bas_hum_v00",
-            // Variant is not marked.
             "char_a_p1_0bas_humn_01",
-            // Truncated, and trailing.
             "char_a_p1_0bas_humn",
             "char_a_p1_0bas_humn_v00_x",
         ] {
@@ -733,7 +723,6 @@ mod tests {
         assert!(covers("sw02", Page::POne3));
         // The plain sword can, because the sword pack draws it for page 1.
         assert!(covers("sw01", Page::P1));
-        // A bow is not a spear.
         assert!(covers("bo01", Page::PBow2));
         assert!(!covers("bo01", Page::PPol2));
         assert!(!covers("sp01", Page::PBow2));

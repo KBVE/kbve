@@ -120,7 +120,6 @@ mod tests {
     #[test]
     fn invalidate_removes_issue() {
         let cache = GitHubCache::new();
-        // Manually insert a fake entry
         let issue = GitHubIssue {
             number: 1,
             title: "test".to_owned(),
@@ -150,7 +149,6 @@ mod tests {
     #[test]
     fn prune_removes_expired() {
         let cache = GitHubCache::new();
-        // Insert with old timestamp
         let old = Instant::now() - Duration::from_secs(7200);
         cache.labels.insert("test/repo".to_owned(), (old, vec![]));
         assert_eq!(cache.labels.len(), 1);

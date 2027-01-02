@@ -40,8 +40,6 @@ impl std::ops::Deref for ActionResult {
 
 const CLERIC_HEALS_PER_COMBAT: u8 = 1;
 
-// ── Quest progress helpers ──────────────────────────────────────────
-
 /// Populate `room.available_quests` with quest refs the owner can accept,
 /// and return log lines describing each offered quest.
 fn offer_available_quests(session: &mut SessionState) -> Vec<String> {
@@ -113,14 +111,12 @@ fn advance_kill_objectives(session: &mut SessionState, enemy_ref: &str, logs: &m
             if obj.is_complete() {
                 continue;
             }
-            // Find the matching proto objective
             let proto_obj =
                 proto_objectives.and_then(|objs| objs.iter().find(|o| o.id == obj.objective_id));
             let is_kill = proto_obj.is_some_and(|o| o.r#type == kill_type);
             if !is_kill {
                 continue;
             }
-            // Check target_refs filter
             let matches = proto_obj.is_some_and(|o| {
                 o.target_refs.is_empty() || o.target_refs.iter().any(|r| r == enemy_ref)
             });
@@ -128,13 +124,11 @@ fn advance_kill_objectives(session: &mut SessionState, enemy_ref: &str, logs: &m
                 obj.current += 1;
             }
         }
-        // Check if step completed → advance
         if step.is_complete() && step_idx + 1 < quest.steps.len() {
             quest.current_step += 1;
         }
     }
 
-    // Complete any fully-finished quests
     check_quest_completions(session, logs);
 }
 
@@ -185,7 +179,6 @@ fn check_quest_completions(session: &mut SessionState, logs: &mut Vec<String>) {
 
     for quest_ref in completed_refs {
         if let Some(proto) = proto_bridge::find_quest_by_ref(&quest_ref) {
-            // Grant rewards
             if let Some(rewards) = &proto.rewards {
                 let gold = rewards.currency.unwrap_or(0);
                 let xp = rewards.xp.unwrap_or(0);
@@ -196,7 +189,6 @@ fn check_quest_completions(session: &mut SessionState, logs: &mut Vec<String>) {
                     player.xp += xp as u32;
                 }
 
-                // Grant item rewards
                 for item_reward in &rewards.items {
                     let game_id = item_reward.item_ref.replace('-', "_");
                     let alive_ids = session.alive_player_ids();
@@ -327,12 +319,10 @@ fn handle_dialogue_navigate(
         }
     };
 
-    // Update current node
     if let Some(ref mut dlg) = session.active_dialogue {
         dlg.current_node_id = target_node_id.clone();
     }
 
-    // Display the node's text
     let speaker = session
         .active_dialogue
         .as_ref()
@@ -379,7 +369,6 @@ fn handle_accept_quest(
         return logs;
     }
     if session.quest_journal.is_completed(quest_ref) {
-        // Check if repeatable
         let repeatable = proto_bridge::find_quest_by_ref(quest_ref)
             .and_then(|q| q.repeatable)
             .unwrap_or(false);
@@ -428,8 +417,6 @@ fn handle_abandon_quest(session: &mut SessionState, quest_ref: &str) -> Vec<Stri
     logs
 }
 
-// ── Enemy targeting ─────────────────────────────────────────────────
-
 /// Pick an enemy target: 50% the acting player, 50% a random alive party member.
 /// In solo mode, always targets the actor.
 #[allow(dead_code)] // Used only in tests; production uses bevy_battle ECS
@@ -462,8 +449,6 @@ fn pick_enemy_target(session: &SessionState, actor: PlayerId) -> PlayerId {
 
     alive_players[rng.random_range(0..alive_players.len())]
 }
-
-// ── Action validation ───────────────────────────────────────────────
 
 /// Check if the actor is allowed to take actions in this session.
 fn validate_actor(session: &SessionState, actor: PlayerId) -> Result<(), String> {
@@ -639,8 +624,6 @@ fn validate_action(
 pub fn inn_cost(session: &SessionState) -> i32 {
     10 + (session.room.index as i32 * 2)
 }
-
-// ── Main action dispatcher ──────────────────────────────────────────
 
 /// Apply a game action to the session state.
 ///
@@ -821,7 +804,6 @@ pub fn apply_action(
         session.phase = GamePhase::GameOver(GameOverReason::Defeated);
     }
 
-    // Trim log to last 8 entries
     for entry in &result.logs {
         session.log.push(entry.clone());
     }
@@ -858,8 +840,6 @@ fn tick_permadeath_timer(session: &mut SessionState, logs: &mut Vec<String>) {
     }
 }
 
-// ── First-strike initiative ─────────────────────────────────────────
-
 /// If any enemy has `first_strike` and it hasn't fired yet this combat,
 /// run enemy turns first. Returns (log entries, whether first strike fired).
 fn maybe_first_strike(session: &mut SessionState, actor: PlayerId) -> (Vec<String>, bool) {
@@ -879,19 +859,15 @@ fn maybe_first_strike(session: &mut SessionState, actor: PlayerId) -> (Vec<Strin
     (logs, true)
 }
 
-// ── Combat resolution ───────────────────────────────────────────────
-
 fn resolve_combat_turn(
     session: &mut SessionState,
     player_action: GameAction,
     actor: PlayerId,
 ) -> ActionResult {
-    // Party mode: use pending_actions system
     if session.mode == SessionMode::Party {
         return resolve_combat_turn_party(session, player_action, actor);
     }
 
-    // Solo mode: immediate resolution
     resolve_combat_turn_solo(session, player_action, actor)
 }
 
@@ -922,7 +898,6 @@ fn resolve_combat_turn_solo(
         if player.stunned_turns > 0 {
             player.stunned_turns -= 1;
             logs.push(format!("{} is stunned and cannot act!", player.name));
-            // Enemy turns + effect ticks through bridge
             let enemy_result = battle_bridge::run_enemy_turns_only(session, first_strike_fired);
             logs.extend(enemy_result.logs);
             logs.extend(handle_enemy_deaths(session, actor));
@@ -956,7 +931,6 @@ fn resolve_combat_turn_solo(
         "Solo combat target resolution (bridge)"
     );
 
-    // Convert GameAction → bridge PlayerAction
     let bridge_action = match player_action {
         GameAction::Attack | GameAction::AttackTarget(_) => {
             battle_bridge::PlayerAction::Attack { target_idx }
@@ -979,7 +953,6 @@ fn resolve_combat_turn_solo(
         session.phase = GamePhase::GameOver(GameOverReason::Defeated);
     }
 
-    // Reset defending for the actor
     session.player_mut(actor).defending = false;
 
     ActionResult {
@@ -998,7 +971,6 @@ fn resolve_combat_turn_party(
     player_action: GameAction,
     actor: PlayerId,
 ) -> ActionResult {
-    // Store the acting player's action
     session.pending_actions.insert(actor, player_action);
 
     // Auto-defend for any alive party member who hasn't submitted
@@ -1011,7 +983,6 @@ fn resolve_combat_turn_party(
         }
     }
 
-    // All actions resolved — process them
     let mut logs = Vec::new();
 
     // First-strike: enemies with initiative attack before the players
@@ -1022,7 +993,6 @@ fn resolve_combat_turn_party(
         return ActionResult::logs_only(logs);
     }
 
-    // Collect all pending actions
     let actions: Vec<(PlayerId, GameAction)> = session.pending_actions.drain().collect();
 
     // Phase 1: Process session-level actions first.
@@ -1128,7 +1098,6 @@ fn resolve_combat_turn_party(
         session.phase = GamePhase::GameOver(GameOverReason::Defeated);
     }
 
-    // Reset defending for all players
     for player in session.players.values_mut() {
         player.defending = false;
     }
@@ -1198,7 +1167,6 @@ fn handle_enemy_deaths(session: &mut SessionState, actor: PlayerId) -> Vec<Strin
             player.lifetime_gold_earned += gold_per_player as u32;
             player.xp += xp_per_player;
 
-            // Level up check
             while player.xp >= player.xp_to_next {
                 player.xp -= player.xp_to_next;
                 player.level += 1;
@@ -1212,7 +1180,6 @@ fn handle_enemy_deaths(session: &mut SessionState, actor: PlayerId) -> Vec<Strin
             }
         }
 
-        // Increment lifetime kills for the actor
         session.player_mut(actor).lifetime_kills += 1;
 
         // Grant combat skill XP to all alive players
@@ -1287,7 +1254,6 @@ fn handle_enemy_deaths(session: &mut SessionState, actor: PlayerId) -> Vec<Strin
                 let gear_is_rare = content::is_rare_or_above(gear_id);
 
                 if gear_is_rare && rare_drops_this_encounter >= max_rare_drops {
-                    // Rare gear suppressed
                 } else {
                     if add_item_to_inventory(
                         &mut session.player_mut(loot_recipient).inventory,
@@ -1324,7 +1290,6 @@ fn handle_enemy_deaths(session: &mut SessionState, actor: PlayerId) -> Vec<Strin
         }
     }
 
-    // If no enemies left, transition phase
     if !session.has_enemies() {
         if session.room.room_type == RoomType::Boss {
             // Increment bosses defeated for all alive players
@@ -1352,7 +1317,6 @@ fn roll_new_intent(enemy: &EnemyState, rng: &mut impl rand::Rng) -> Intent {
     let is_enraged = enemy.enraged;
 
     let mut intent = if enemy.level >= 4 {
-        // Boss tier: full pool (0..10)
         match rng.random_range(0..10) {
             0 => Intent::Attack {
                 dmg: 5 + enemy.level as i32,
@@ -1394,7 +1358,6 @@ fn roll_new_intent(enemy: &EnemyState, rng: &mut impl rand::Rng) -> Intent {
             },
         }
     } else if enemy.level >= 2 {
-        // Tier 2-3: same 5 + debuffs (0..7)
         match rng.random_range(0..7) {
             0 => Intent::Attack {
                 dmg: 5 + enemy.level as i32,
@@ -1430,7 +1393,6 @@ fn roll_new_intent(enemy: &EnemyState, rng: &mut impl rand::Rng) -> Intent {
             },
         }
     } else {
-        // Tier 1: basic pool (0..5)
         match rng.random_range(0..5) {
             0 => Intent::Attack {
                 dmg: rng.random_range(5..=8),
@@ -1444,7 +1406,6 @@ fn roll_new_intent(enemy: &EnemyState, rng: &mut impl rand::Rng) -> Intent {
         }
     };
 
-    // Apply enrage multiplier to damage intents
     if is_enraged {
         intent = match intent {
             Intent::Attack { dmg } => Intent::Attack {
@@ -1481,7 +1442,6 @@ fn single_enemy_turn(
     let personality = session.enemies[enemy_vec_idx].personality;
     let enemy_name_for_flavor = session.enemies[enemy_vec_idx].name.clone();
 
-    // Check if enemy is stunned
     let enemy_stunned = session.enemies[enemy_vec_idx]
         .effects
         .iter()
@@ -1491,7 +1451,6 @@ fn single_enemy_turn(
         return logs;
     }
 
-    // Compute Cursed multiplier
     let cursed_mult = session
         .room
         .modifiers
@@ -1505,7 +1464,6 @@ fn single_enemy_turn(
         })
         .fold(1.0f32, |a, b| a * b);
 
-    // Read target player stats
     let target_name = session.player(target).name.clone();
     let target_armor = session.player(target).armor;
     let target_shielded = session
@@ -1515,7 +1473,6 @@ fn single_enemy_turn(
         .any(|e| e.kind == EffectKind::Shielded);
     let target_defending = session.player(target).defending;
 
-    // Check if enemy is weakened
     let enemy_weakened = session.enemies[enemy_vec_idx]
         .effects
         .iter()
@@ -1523,7 +1480,6 @@ fn single_enemy_turn(
 
     let is_enraged = session.enemies[enemy_vec_idx].enraged;
 
-    // Compute damage/effect from enemy intent
     enum EnemyAction {
         DealDamage {
             dmg: i32,
@@ -1635,10 +1591,8 @@ fn single_enemy_turn(
         }
     };
 
-    // Apply damage to player
     match action {
         EnemyAction::DealDamage { mut dmg, msg } => {
-            // DamageReduction from armor gear
             let dr_pct = session
                 .player(target)
                 .armor_gear
@@ -1658,11 +1612,9 @@ fn single_enemy_turn(
             player.hp -= dmg;
             logs.push(msg);
 
-            // Thorns from effect
             let thorns_stacks = player.effect_stacks(&EffectKind::Thorns);
             let thorns_dmg_effect = thorns_stacks as i32;
 
-            // Thorns from gear
             let thorns_dmg_gear = player
                 .armor_gear
                 .as_ref()
@@ -1680,7 +1632,6 @@ fn single_enemy_turn(
             }
         }
         EnemyAction::Flee => {
-            // Remove this enemy
             if enemy_vec_idx < session.enemies.len() {
                 session.enemies.remove(enemy_vec_idx);
             }
@@ -1717,7 +1668,6 @@ fn single_enemy_turn(
                     actual /= 2;
                 }
 
-                // DamageReduction from armor gear
                 let dr_pct = player
                     .armor_gear
                     .as_ref()
@@ -1745,14 +1695,12 @@ fn single_enemy_turn(
                     player.hp = 0;
                 }
             }
-            // No thorns reflect for AoE
         }
         EnemyAction::HealEnemy { msg } => {
             logs.push(msg);
         }
     }
 
-    // Emotional reaction based on enemy HP
     if enemy_vec_idx < session.enemies.len() {
         let enemy = &session.enemies[enemy_vec_idx];
         let hp_pct = enemy.hp as f32 / enemy.max_hp as f32;
@@ -1763,7 +1711,6 @@ fn single_enemy_turn(
         }
     }
 
-    // Generate new intent for this enemy
     if enemy_vec_idx < session.enemies.len() {
         let enemy = &mut session.enemies[enemy_vec_idx];
         if enemy.charged {
@@ -1820,8 +1767,6 @@ fn enemy_turns(session: &mut SessionState, default_target: PlayerId) -> Vec<Stri
     logs
 }
 
-// ── Flee resolution ─────────────────────────────────────────────────
-
 /// Flee via bevy_battle ECS bridge.
 ///
 /// First-strike is handled here (session-level pre-check). The flee roll +
@@ -1872,8 +1817,6 @@ fn resolve_flee(session: &mut SessionState, actor: PlayerId) -> Vec<String> {
 
     logs
 }
-
-// ── Item usage ──────────────────────────────────────────────────────
 
 /// Whether [`apply_action`] would accept this item from `actor` right now.
 /// Front ends read it so a menu never offers what the rules refuse.
@@ -2082,7 +2025,6 @@ fn apply_item(
             if let Some(enemy) = enemy {
                 enemy.hp -= damage;
                 let enemy_name = enemy.name.clone();
-                // Apply effect to the enemy
                 enemy.effects.push(EffectInstance {
                     kind: *kind,
                     stacks: *stacks,
@@ -2097,7 +2039,6 @@ fn apply_item(
             }
         }
         UseEffect::ReviveAlly { heal_percent } => {
-            // Find the first dead party member
             let dead_uid = session
                 .roster()
                 .into_iter()
@@ -2124,7 +2065,6 @@ fn apply_item(
         }
     };
 
-    // Handle bandage special: also removes bleed
     if item_id == "bandage" {
         session
             .player_mut(actor)
@@ -2139,8 +2079,6 @@ fn apply_item(
     Ok(msg)
 }
 
-// ── Map navigation ─────────────────────────────────────────────────
-
 /// Move the party in a direction on the map.
 fn apply_move(
     session: &mut SessionState,
@@ -2154,14 +2092,12 @@ fn apply_move(
         .get(&current_pos)
         .ok_or_else(|| "Current tile not found on map.".to_owned())?;
 
-    // Verify exit exists
     if !current_tile.exits.contains(&dir) {
         return Err(format!("There is no exit to the {}.", dir.label()));
     }
 
     let target_pos = current_pos.neighbor(dir);
 
-    // Generate target tile if not discovered
     content::reveal_tile(&mut session.map, target_pos, Some(dir));
 
     let target_tile = session.map.tiles.get(&target_pos).unwrap();
@@ -2177,7 +2113,6 @@ fn apply_move(
     if !target_visited && !is_safe_tile {
         let mut rng = crate::dice::rng();
         if rng.random_range(0..4) == 0 {
-            // Travel encounter!
             let depth = target_pos.depth();
             session.room = content::generate_encounter_room(depth);
             let enemies = content::spawn_enemies(depth);
@@ -2192,7 +2127,6 @@ fn apply_move(
             session.phase = GamePhase::Combat;
             session.pending_destination = Some(target_pos);
             session.enemies_had_first_strike = false;
-            // Reset per-combat state
             for player in session.players.values_mut() {
                 player.first_attack_in_combat = true;
                 player.heals_used_this_combat = 0;
@@ -2201,7 +2135,6 @@ fn apply_move(
         }
     }
 
-    // No encounter — arrive at destination
     Ok(arrive_at_tile(session, target_pos))
 }
 
@@ -2269,10 +2202,8 @@ fn tick_pursuers(session: &mut SessionState, logs: &mut Vec<String>) -> Option<P
 fn arrive_at_tile(session: &mut SessionState, pos: MapPos) -> Vec<String> {
     let mut logs = Vec::new();
 
-    // Update position
     session.map.position = pos;
 
-    // Mark visited
     if let Some(tile) = session.map.tiles.get_mut(&pos)
         && !tile.visited
     {
@@ -2280,10 +2211,8 @@ fn arrive_at_tile(session: &mut SessionState, pos: MapPos) -> Vec<String> {
         session.map.tiles_visited += 1;
     }
 
-    // Reveal neighbors
     content::reveal_neighbors(&mut session.map, pos);
 
-    // Build RoomState from tile
     let tile = session.map.tiles.get(&pos).unwrap();
     session.room = content::room_from_tile(tile);
 
@@ -2303,7 +2232,6 @@ fn arrive_at_tile(session: &mut SessionState, pos: MapPos) -> Vec<String> {
         }
     }
 
-    // Increment lifetime_rooms_cleared for all alive players
     let alive_ids = session.alive_player_ids();
     let depth = pos.depth();
     for &uid in &alive_ids {
@@ -2312,10 +2240,8 @@ fn arrive_at_tile(session: &mut SessionState, pos: MapPos) -> Vec<String> {
         skills::grant_exploration_xp(&mut player.skills, depth);
     }
 
-    // Advance explore quest objectives
     advance_explore_objectives(session, &mut logs);
 
-    // Apply room hazards
     let hazards = session.room.hazards.clone();
     let alive_ids: Vec<PlayerId> = session
         .players
@@ -2355,7 +2281,6 @@ fn arrive_at_tile(session: &mut SessionState, pos: MapPos) -> Vec<String> {
         }
     }
 
-    // Check if hazards killed any players
     for &uid in &alive_ids {
         let session_turn = session.turn;
         let player = session.player_mut(uid);
@@ -2390,7 +2315,6 @@ fn arrive_at_tile(session: &mut SessionState, pos: MapPos) -> Vec<String> {
         return logs;
     }
 
-    // Transition phase based on room type
     match session.room.room_type {
         RoomType::Combat | RoomType::Boss => {
             let depth = pos.depth();
@@ -2556,10 +2480,8 @@ fn apply_gift(
     let giver_name = session.player(actor).name.clone();
     let receiver_name = session.player(target_uid).name.clone();
 
-    // Remove 1 qty from giver
     inv_remove(&mut session.player_mut(actor).inventory, item_id);
 
-    // Add 1 qty to receiver
     let added = inv_add(&mut session.player_mut(target_uid).inventory, item_id);
     if !added {
         // Shouldn't happen since we checked above, but restore item if it does
@@ -2576,7 +2498,6 @@ fn apply_gift(
 /// After winning a travel encounter, complete the journey to pending_destination.
 pub fn complete_pending_travel(session: &mut SessionState) -> Vec<String> {
     if let Some(dest) = session.pending_destination.take() {
-        // Mark current tile as cleared
         if let Some(tile) = session.map.tiles.get_mut(&session.map.position) {
             tile.cleared = true;
         }
@@ -2590,8 +2511,6 @@ pub fn complete_pending_travel(session: &mut SessionState) -> Vec<String> {
         Vec::new()
     }
 }
-
-// ── Effect ticking ──────────────────────────────────────────────────
 
 /// Tick all effects: apply DoT damage, decrement turns, remove expired.
 /// Returns (log messages, total tick damage to apply to the entity).
@@ -2623,8 +2542,6 @@ fn tick_effects(effects: &mut Vec<EffectInstance>) -> (Vec<String>, i32) {
     (logs, tick_dmg)
 }
 
-// ── Equip gear ──────────────────────────────────────────────────────
-
 fn apply_equip(
     session: &mut SessionState,
     gear_id: &str,
@@ -2638,7 +2555,6 @@ fn apply_equip(
 
     let player = session.player_mut(actor);
 
-    // Check player has gear in inventory
     let has_gear = inv_contains(&player.inventory, gear_id);
     if !has_gear {
         return Err("You don't have that gear.".to_owned());
@@ -2668,13 +2584,10 @@ fn apply_equip(
         }
     }
 
-    // Remove gear from inventory
     inv_remove(&mut player.inventory, gear_id);
 
     Ok(format!("Equipped {}!", gear_name))
 }
-
-// ── Unequip gear ────────────────────────────────────────────────────
 
 fn apply_unequip(
     session: &mut SessionState,
@@ -2710,8 +2623,6 @@ fn apply_unequip(
     }
 }
 
-// ── Heal ally (Cleric) ──────────────────────────────────────────────
-
 fn apply_heal_ally(
     session: &mut SessionState,
     target_uid: PlayerId,
@@ -2736,8 +2647,6 @@ fn apply_heal_ally(
     session.player_mut(actor).heals_used_this_combat += 1;
     Ok(format!("Healed {} for 10 HP!", target_name))
 }
-
-// ── Merchant ────────────────────────────────────────────────────────
 
 fn apply_buy(session: &mut SessionState, item_id: &str, actor: PlayerId) -> Result<String, String> {
     let offer = session
@@ -2801,8 +2710,6 @@ fn apply_sell(
 
     Ok(format!("Sold {} for {} gold.", name, sell_price))
 }
-
-// ── Story events ────────────────────────────────────────────────────
 
 fn apply_story_choice(
     session: &mut SessionState,
@@ -2868,8 +2775,6 @@ fn apply_story_choice(
 
     Ok(logs)
 }
-
-// ── Room choices ────────────────────────────────────────────────────
 
 fn apply_room_choice(
     session: &mut SessionState,
@@ -2967,7 +2872,6 @@ fn apply_trap_choice(
 
     match choice {
         0 => {
-            // Disarm: class-based success chance
             let success_chance = match session.player(actor).class {
                 ClassType::Rogue => 0.80,
                 ClassType::Warrior => 0.50,
@@ -2997,7 +2901,6 @@ fn apply_trap_choice(
             }
         }
         1 => {
-            // Brace: take 50% damage
             let reduced = dmg / 2;
             logs.push(format!(
                 "You brace yourself. The trap hits for {} damage (reduced).",
@@ -3042,7 +2945,6 @@ fn apply_treasure_choice(
 
     match choice {
         0 => {
-            // Open Carefully: standard gold
             let alive_ids = session.alive_player_ids();
             for &uid in &alive_ids {
                 let player = session.player_mut(uid);
@@ -3144,12 +3046,10 @@ fn apply_hallway_choice(
 
     match choice {
         0 => {
-            // Move Quickly: safe passage
             logs.push("You move quickly through the passage.".to_owned());
             session.phase = GamePhase::Exploring;
         }
         1 => {
-            // Search: random outcome
             let roll: f32 = rng.random();
             if roll < 0.50 {
                 let gold = 5 + room_index as i32 * 2;
@@ -3165,14 +3065,12 @@ fn apply_hallway_choice(
                 logs.push("You search thoroughly but find nothing.".to_owned());
                 session.phase = GamePhase::Exploring;
             } else {
-                // Ambush!
                 logs.push("An enemy ambushes you from the shadows!".to_owned());
                 let enemy = content::spawn_enemy(room_index);
                 logs.push(format!("A {} (Lv.{}) appears!", enemy.name, enemy.level));
                 session.enemies = vec![enemy];
                 session.phase = GamePhase::Combat;
                 session.enemies_had_first_strike = false;
-                // Reset combat state
                 for player in session.players.values_mut() {
                     player.first_attack_in_combat = true;
                     player.heals_used_this_combat = 0;
@@ -3195,7 +3093,6 @@ fn apply_rest_choice(
 
     match choice {
         0 => {
-            // Rest: standard heal with blessing bonus
             let mut heal = 15;
             for m in &session.room.modifiers {
                 if let RoomModifier::Blessing { heal_bonus } = m {
@@ -3211,7 +3108,6 @@ fn apply_rest_choice(
             session.phase = GamePhase::Exploring;
         }
         1 => {
-            // Meditate: small heal + random buff
             let heal = 8;
             let buff = if rng.random_bool(0.5) {
                 EffectKind::Sharpened
@@ -3240,8 +3136,6 @@ fn apply_rest_choice(
     Ok(logs)
 }
 
-// ── Loot helpers ────────────────────────────────────────────────────
-
 /// Roll an item drop and add it to inventory. Returns (logs, dropped_item_id).
 #[cfg(test)]
 fn roll_and_add_loot(
@@ -3265,8 +3159,6 @@ fn roll_and_add_loot(
 fn add_item_to_inventory(inventory: &mut GameInventory, item_id: &str) -> bool {
     inv_add(inventory, item_id)
 }
-
-// ── Helpers ─────────────────────────────────────────────────────────
 
 #[allow(dead_code)] // Used only in tests; production uses bevy_battle ECS
 fn effective_accuracy(session: &SessionState, actor: PlayerId) -> f32 {
@@ -3932,19 +3824,15 @@ mod tests {
         };
         session.players.insert(member_id, member_player);
 
-        // Kill the owner
         session.player_mut(OWNER).alive = false;
         session.player_mut(OWNER).hp = 0;
 
         // Session should NOT be game over — member is still alive
         assert!(!session.all_players_dead());
 
-        // Member can still act
         let result = apply_action(&mut session, GameAction::Explore, member_id);
         assert!(result.is_ok());
     }
-
-    // ── New tests ───────────────────────────────────────────────────
 
     #[test]
     fn test_critical_hit_increases_damage() {
@@ -3981,7 +3869,6 @@ mod tests {
         let mut session = test_session();
         session.phase = GamePhase::Combat;
 
-        // Create enemy with known attack damage
         let mut enemy = test_enemy();
         enemy.intent = Intent::Attack { dmg: 20 };
         enemy.hp = 200;
@@ -4018,7 +3905,6 @@ mod tests {
         enemy.armor = 0;
         session.enemies = vec![enemy];
 
-        // Add Weakened effect to player
         session.player_mut(OWNER).effects.push(EffectInstance {
             kind: EffectKind::Weakened,
             stacks: 1,
@@ -4052,7 +3938,6 @@ mod tests {
         enemy.max_hp = 200;
         session.enemies = vec![enemy];
 
-        // Stun the player
         session.player_mut(OWNER).stunned_turns = 1;
         session.player_mut(OWNER).hp = 200;
         session.player_mut(OWNER).max_hp = 200;
@@ -4071,7 +3956,6 @@ mod tests {
         }
         assert!(logs.iter().any(|l| l.contains("stunned")));
 
-        // Stunned turns should have decremented
         assert_eq!(session.player(OWNER).stunned_turns, 0);
     }
 
@@ -4232,7 +4116,6 @@ mod tests {
         let mut session = test_session();
         session.phase = GamePhase::Combat;
 
-        // Create a boss room
         session.room.room_type = RoomType::Boss;
 
         let boss = EnemyState {
@@ -4323,7 +4206,6 @@ mod tests {
         let enemy0_hp_before = session.enemies[0].hp;
         let enemy1_hp_before = session.enemies[1].hp;
 
-        // Attack enemy at index 1
         let _ = apply_action(&mut session, GameAction::AttackTarget(1), OWNER);
 
         // Enemy 0 should be untouched, enemy 1 should have taken damage
@@ -4339,7 +4221,6 @@ mod tests {
         session.phase = GamePhase::Combat;
         session.enemies = vec![test_enemy()];
 
-        // Non-cleric trying to heal should fail
         session.player_mut(OWNER).class = ClassType::Warrior;
         let result = apply_action(&mut session, GameAction::HealAlly(OWNER), OWNER);
         assert!(result.is_err());
@@ -4401,7 +4282,6 @@ mod tests {
         let (_logs, dmg) = tick_effects(&mut effects);
         // Sharpened should deal 0 tick damage (it's a buff)
         assert_eq!(dmg, 0);
-        // But should still tick down
         assert_eq!(effects[0].turns_left, 2);
     }
 
@@ -4441,7 +4321,6 @@ mod tests {
             },
         ];
 
-        // Simulate GuaranteedFlee effect
         let hallway = content::generate_hallway_room(session.room.index);
         session.room = hallway;
         session.enemies.clear();
@@ -4482,7 +4361,6 @@ mod tests {
             },
         ];
 
-        // Simulate RemoveAllNegativeEffects
         let player = session.player_mut(OWNER);
         player.effects.retain(|e| {
             !matches!(
@@ -4597,7 +4475,6 @@ mod tests {
         session.player_mut(OWNER).hp = 200;
         session.player_mut(OWNER).max_hp = 200;
 
-        // This should NOT loop infinitely
         let logs = enemy_turns(&mut session, OWNER);
         // After enemy flees, at most 1 enemy should remain
         assert!(session.enemies.len() <= 1);
@@ -4611,11 +4488,9 @@ mod tests {
 
         let base_dmg = session.player(OWNER).base_damage_bonus;
 
-        // Give player two weapons
         add_item_to_inventory(&mut session.player_mut(OWNER).inventory, "rusty_sword");
         add_item_to_inventory(&mut session.player_mut(OWNER).inventory, "shadow_dagger");
 
-        // Equip first weapon
         let result = apply_action(
             &mut session,
             GameAction::Equip("rusty_sword".to_owned()),
@@ -4626,7 +4501,6 @@ mod tests {
         // base_damage_bonus should be unchanged — weapon bonus is dynamic
         assert_eq!(session.player(OWNER).base_damage_bonus, base_dmg);
 
-        // Swap to second weapon
         let result = apply_action(
             &mut session,
             GameAction::Equip("shadow_dagger".to_owned()),
@@ -4669,7 +4543,6 @@ mod tests {
             {
                 ambush_count += 1;
             }
-            // Flag should always be consumed
             assert!(!session.player(OWNER).first_attack_in_combat);
         }
         // 50% rate over 200 trials: expect 60-140 (30%-70%)
@@ -4707,7 +4580,6 @@ mod tests {
             if logs.iter().any(|l| l.contains("charges into")) {
                 charge_count += 1;
             }
-            // Flag should always be consumed
             assert!(!session.player(OWNER).first_attack_in_combat);
         }
         // 50% rate over 200 trials: expect 60-140 (30%-70%)
@@ -4735,12 +4607,10 @@ mod tests {
         session.players.insert(cleric_id, cleric);
         session.party.push(cleric_id);
 
-        // First heal should succeed
         let result = apply_heal_ally(&mut session, OWNER, cleric_id);
         assert!(result.is_ok());
         assert_eq!(session.player(cleric_id).heals_used_this_combat, 1);
 
-        // Second heal should fail
         let result = apply_heal_ally(&mut session, OWNER, cleric_id);
         assert!(result.is_err());
         assert!(result.unwrap_err().contains("already used"));
@@ -4750,7 +4620,6 @@ mod tests {
     fn test_combat_state_resets_on_new_room() {
         let mut session = test_session();
         session.phase = GamePhase::Exploring;
-        // Simulate used-up combat state
         let player = session.player_mut(OWNER);
         player.first_attack_in_combat = false;
         player.heals_used_this_combat = 1;
@@ -4770,7 +4639,6 @@ mod tests {
         let mut session = test_session();
         session.phase = GamePhase::Merchant;
         session.player_mut(OWNER).gold = 10;
-        // Player already has "potion" from starting_inventory
         let gold_before = session.player(OWNER).gold;
         let result = apply_action(&mut session, GameAction::Sell("potion".to_owned()), OWNER);
         assert!(result.is_ok());
@@ -4822,7 +4690,6 @@ mod tests {
 
         let result = apply_action(&mut session, GameAction::RoomChoice(1), OWNER);
         assert!(result.is_ok());
-        // Damage = (5 + 5) / 2 = 5
         assert_eq!(session.player(OWNER).hp, 45);
         assert_eq!(session.phase, GamePhase::Exploring);
     }
@@ -4837,7 +4704,6 @@ mod tests {
 
         let result = apply_action(&mut session, GameAction::RoomChoice(0), OWNER);
         assert!(result.is_ok());
-        // Gold = 10 + 3 * 3 = 19
         assert_eq!(session.player(OWNER).gold, 19);
         assert_eq!(session.phase, GamePhase::Exploring);
     }
@@ -4863,7 +4729,6 @@ mod tests {
 
         let result = apply_action(&mut session, GameAction::RoomChoice(0), OWNER);
         assert!(result.is_ok());
-        // Heal = 15, so 30 + 15 = 45
         assert_eq!(session.player(OWNER).hp, 45);
         assert_eq!(session.phase, GamePhase::Exploring);
     }
@@ -4878,7 +4743,6 @@ mod tests {
 
         let result = apply_action(&mut session, GameAction::RoomChoice(1), OWNER);
         assert!(result.is_ok());
-        // Heal = 8, so 30 + 8 = 38
         assert_eq!(session.player(OWNER).hp, 38);
         // Should have at least one effect (Sharpened or Shielded)
         let has_buff = session
@@ -4893,11 +4757,8 @@ mod tests {
         assert_eq!(session.phase, GamePhase::Exploring);
     }
 
-    // ── Tier 3 tests ──────────────────────────────────────────────────
-
     #[test]
     fn test_story_class_specific_sealed_door() {
-        // Rogue picks lock -> +10 gold
         let mut session = test_session();
         session.phase = GamePhase::Event;
         session.player_mut(OWNER).class = ClassType::Rogue;
@@ -4923,7 +4784,6 @@ mod tests {
         assert!(result.is_ok());
         assert_eq!(session.player(OWNER).gold, 10);
 
-        // Warrior forces open -> HP decreased
         let mut session2 = test_session();
         session2.phase = GamePhase::Event;
         session2.player_mut(OWNER).class = ClassType::Warrior;
@@ -4955,7 +4815,6 @@ mod tests {
 
     #[test]
     fn test_story_class_specific_shrine() {
-        // Warrior prays -> gets Sharpened
         let mut session = test_session();
         session.phase = GamePhase::Event;
         session.player_mut(OWNER).class = ClassType::Warrior;
@@ -4979,7 +4838,6 @@ mod tests {
             "Warrior should have Sharpened after praying at shrine"
         );
 
-        // Cleric prays -> HP increased
         let mut session2 = test_session();
         session2.phase = GamePhase::Event;
         session2.player_mut(OWNER).class = ClassType::Cleric;
@@ -5024,7 +4882,6 @@ mod tests {
         };
         session.enemies = vec![enemy];
 
-        // Run enemy turn directly
         let logs = single_enemy_turn(&mut session, 0, OWNER);
 
         assert!(
@@ -5134,14 +4991,12 @@ mod tests {
 
         let logs = result.unwrap();
         let log_text = logs.join(" ");
-        // The party member should have auto-defended
         assert!(
             log_text.contains("defensive stance") || log_text.contains("braces"),
             "Party member should auto-defend. Logs: {:?}",
             logs
         );
 
-        // Turn resolved — no WaitingForActions
         assert_ne!(
             session.phase,
             GamePhase::WaitingForActions,
@@ -5190,7 +5045,6 @@ mod tests {
         session.player_mut(OWNER).hp = 200;
         session.player_mut(OWNER).max_hp = 200;
 
-        // Add a bomb to player inventory
         add_item_to_inventory(&mut session.player_mut(OWNER).inventory, "bomb");
 
         let enemy0_hp_before = session.enemies[0].hp;
@@ -5256,7 +5110,6 @@ mod tests {
         session.player_mut(OWNER).hp = 200;
         session.player_mut(OWNER).max_hp = 200;
 
-        // Add a bomb to player inventory
         add_item_to_inventory(&mut session.player_mut(OWNER).inventory, "bomb");
 
         let enemy0_hp_before = session.enemies[0].hp;
@@ -5275,8 +5128,6 @@ mod tests {
             "Primary enemy should have taken bomb damage"
         );
     }
-
-    // ── Group 1: Hazard & Modifier Tests ────────────────────────────
 
     #[test]
     fn test_hazard_spikes_damage() {
@@ -5338,7 +5189,6 @@ mod tests {
             acc
         );
 
-        // Verify minimum floor of 0.1
         session.room.modifiers = vec![RoomModifier::Fog {
             accuracy_penalty: 0.95,
         }];
@@ -5386,8 +5236,6 @@ mod tests {
             damage_taken
         );
     }
-
-    // ── Group 2: Edge Case Tests ────────────────────────────────────
 
     #[test]
     fn test_negative_gold_protection() {
@@ -5456,7 +5304,6 @@ mod tests {
         session.player_mut(OWNER).hp = 200;
         session.player_mut(OWNER).max_hp = 200;
 
-        // Kill enemy at index 0
         session.enemies[0].hp = 0;
         session.remove_dead_enemies();
         assert_eq!(session.enemies.len(), 1);
@@ -5491,7 +5338,6 @@ mod tests {
         };
         session.players.insert(member_id, member_player);
 
-        // Kill both players
         session.player_mut(OWNER).hp = 0;
         session.player_mut(OWNER).alive = false;
         session.player_mut(member_id).hp = 0;
@@ -5531,7 +5377,6 @@ mod tests {
         session.player_mut(OWNER).hp = 200;
         session.player_mut(OWNER).max_hp = 200;
 
-        // Defend first turn
         let _ = apply_action(&mut session, GameAction::Defend, OWNER);
 
         // After resolve_combat_turn_solo completes, defending should be
@@ -5576,7 +5421,6 @@ mod tests {
 
     #[test]
     fn test_hp_cannot_exceed_max() {
-        // Verify that healing caps at max_hp.
         let mut session = test_session();
         session.player_mut(OWNER).hp = 48;
         session.player_mut(OWNER).max_hp = 50;
@@ -5651,8 +5495,6 @@ mod tests {
             );
         }
     }
-
-    // ── Group 3: Smoke / Integration Tests ──────────────────────────
 
     #[test]
     fn test_smoke_full_dungeon_run() {
@@ -5769,7 +5611,6 @@ mod tests {
         session.enemies = vec![enemy];
         session.phase = GamePhase::Combat;
 
-        // Reset combat state
         for player in session.players.values_mut() {
             player.first_attack_in_combat = true;
             player.heals_used_this_combat = 0;
@@ -5782,7 +5623,6 @@ mod tests {
         let result = apply_action(&mut session, GameAction::Attack, OWNER);
         assert!(result.is_ok());
 
-        // Turn should resolve immediately (no WaitingForActions)
         assert_ne!(
             session.phase,
             GamePhase::WaitingForActions,
@@ -5797,7 +5637,6 @@ mod tests {
             );
         }
 
-        // Turn counter should have incremented
         assert!(
             session.turn > turn_before,
             "Turn counter should have incremented"
@@ -5831,7 +5670,6 @@ mod tests {
         let gold_before_buy = session.player(OWNER).gold;
         let potion_qty_before = inv_count(&session.player(OWNER).inventory, "potion");
 
-        // Buy a potion
         let buy_result = apply_action(&mut session, GameAction::Buy("potion".to_owned()), OWNER);
         assert!(buy_result.is_ok(), "Buy should succeed");
         assert_eq!(
@@ -5847,7 +5685,6 @@ mod tests {
             "Should have one more potion after buying"
         );
 
-        // Sell a potion back
         let gold_before_sell = session.player(OWNER).gold;
         let sell_result = apply_action(&mut session, GameAction::Sell("potion".to_owned()), OWNER);
         assert!(sell_result.is_ok(), "Sell should succeed");
@@ -5874,11 +5711,9 @@ mod tests {
         let mut session = test_session();
         session.phase = GamePhase::Exploring;
 
-        // Add two weapons to inventory
         add_item_to_inventory(&mut session.player_mut(OWNER).inventory, "rusty_sword");
         add_item_to_inventory(&mut session.player_mut(OWNER).inventory, "shadow_dagger");
 
-        // Equip rusty_sword
         let result = apply_action(
             &mut session,
             GameAction::Equip("rusty_sword".to_owned()),
@@ -5911,7 +5746,6 @@ mod tests {
             "Weapon should now be shadow_dagger"
         );
 
-        // rusty_sword should be back in inventory
         let old_sword_qty = inv_count(&session.player(OWNER).inventory, "rusty_sword");
         assert_eq!(
             old_sword_qty, 1,
@@ -5924,7 +5758,6 @@ mod tests {
         let mut session = test_session();
         session.phase = GamePhase::Exploring;
 
-        // Give and equip a weapon
         add_item_to_inventory(&mut session.player_mut(OWNER).inventory, "rusty_sword");
         let equip = apply_action(
             &mut session,
@@ -5934,7 +5767,6 @@ mod tests {
         assert!(equip.is_ok());
         assert_eq!(session.player(OWNER).weapon.as_deref(), Some("rusty_sword"));
 
-        // Unequip weapon
         let result = apply_action(
             &mut session,
             GameAction::Unequip("weapon".to_owned()),
@@ -5946,7 +5778,6 @@ mod tests {
             "Weapon slot should be empty after unequip"
         );
 
-        // Weapon should be back in inventory
         let qty = inv_count(&session.player(OWNER).inventory, "rusty_sword");
         assert_eq!(qty, 1, "Unequipped weapon should return to inventory");
     }
@@ -5956,7 +5787,6 @@ mod tests {
         let mut session = test_session();
         session.phase = GamePhase::Exploring;
 
-        // Give and equip armor
         add_item_to_inventory(&mut session.player_mut(OWNER).inventory, "leather_vest");
         let base_armor = session.player(OWNER).armor;
         let equip = apply_action(
@@ -5969,7 +5799,6 @@ mod tests {
 
         let armor_while_equipped = session.player(OWNER).armor;
 
-        // Unequip armor
         let result = apply_action(&mut session, GameAction::Unequip("armor".to_owned()), OWNER);
         assert!(result.is_ok());
         assert!(
@@ -5981,7 +5810,6 @@ mod tests {
             "Armor stat should decrease after unequipping"
         );
 
-        // Armor should be back in inventory
         let qty = inv_count(&session.player(OWNER).inventory, "leather_vest");
         assert_eq!(qty, 1, "Unequipped armor should return to inventory");
     }
@@ -5991,7 +5819,6 @@ mod tests {
         let mut session = test_session();
         session.phase = GamePhase::Exploring;
 
-        // No weapon equipped — unequip should fail
         let result = apply_action(
             &mut session,
             GameAction::Unequip("weapon".to_owned()),
@@ -5999,7 +5826,6 @@ mod tests {
         );
         assert!(result.is_err());
 
-        // No armor equipped — unequip should fail
         let result = apply_action(&mut session, GameAction::Unequip("armor".to_owned()), OWNER);
         assert!(result.is_err());
     }
@@ -6012,8 +5838,6 @@ mod tests {
         let result = apply_action(&mut session, GameAction::Unequip("ring".to_owned()), OWNER);
         assert!(result.is_err());
     }
-
-    // ── Group 4: Combat Mechanic Tests ──────────────────────────────
 
     #[test]
     fn test_thorns_reflects_damage() {
@@ -6108,7 +5932,6 @@ mod tests {
         session.player_mut(OWNER).crit_chance = 0.0;
         session.player_mut(OWNER).accuracy = 1.0;
 
-        // Attack WITH sharpened
         let hp_before_sharp = session.enemies[0].hp;
         let _ = apply_action(&mut session, GameAction::Attack, OWNER);
         if session.enemies.is_empty() {
@@ -6192,7 +6015,6 @@ mod tests {
             assert!(result.is_ok());
 
             if session.phase == GamePhase::Exploring {
-                // Successful flee
                 assert!(
                     session.enemies.is_empty(),
                     "Enemies should be cleared after successful flee"
@@ -6212,8 +6034,6 @@ mod tests {
         );
     }
 
-    // ── Map navigation tests ─────────────────────────────────────
-
     #[test]
     fn test_move_to_valid_exit() {
         let mut session = test_session();
@@ -6227,7 +6047,6 @@ mod tests {
             assert_eq!(session.map.position, MapPos::new(0, 0));
             assert_eq!(session.pending_destination, Some(MapPos::new(0, -1)));
         } else {
-            // Direct move — position changed
             assert_eq!(session.map.position, MapPos::new(0, -1));
         }
     }
@@ -6236,7 +6055,6 @@ mod tests {
     fn test_move_to_invalid_exit() {
         let mut session = test_session();
         session.phase = GamePhase::Exploring;
-        // Move north first
         let _ = apply_action(&mut session, GameAction::Move(Direction::North), OWNER);
         // Reset phase to Exploring so we can try another move
         session.phase = GamePhase::Exploring;
@@ -6358,7 +6176,6 @@ mod tests {
             let result = apply_action(&mut s, GameAction::Move(Direction::North), OWNER);
             if result.is_ok() && s.phase == GamePhase::Combat && s.pending_destination.is_some() {
                 found_encounter = true;
-                // Verify pending destination is set
                 assert_eq!(s.pending_destination, Some(MapPos::new(0, -1)));
                 break;
             }
@@ -6370,8 +6187,6 @@ mod tests {
             "Should trigger a travel encounter in 100 moves"
         );
     }
-
-    // ── Initiative system tests ──────────────────────────────────────
 
     fn test_first_strike_enemy() -> EnemyState {
         EnemyState {
@@ -6429,7 +6244,6 @@ mod tests {
         session.player_mut(OWNER).hp = 200;
         session.player_mut(OWNER).max_hp = 200;
 
-        // First action should trigger first-strike
         let result1 = apply_action(&mut session, GameAction::Defend, OWNER);
         assert!(result1.is_ok());
         let logs1 = result1.unwrap();
@@ -6461,7 +6275,6 @@ mod tests {
         session.player_mut(OWNER).hp = 200;
         session.player_mut(OWNER).max_hp = 200;
 
-        // Kill enemy (first combat)
         let _ = apply_action(&mut session, GameAction::Attack, OWNER);
 
         // enemies_had_first_strike should have been set
@@ -6627,7 +6440,6 @@ mod tests {
             let enemies = content::spawn_enemies(5);
             if enemies.len() == 3 {
                 found_triple = true;
-                // Verify indices are correct
                 assert_eq!(enemies[0].index, 0);
                 assert_eq!(enemies[1].index, 1);
                 assert_eq!(enemies[2].index, 2);
@@ -6703,14 +6515,12 @@ mod tests {
         enemy.armor = 0;
         session.enemies = vec![enemy];
 
-        // Run multiple attacks
         for _ in 0..20 {
             if session.enemies.is_empty() || !matches!(session.phase, GamePhase::Combat) {
                 break;
             }
             session.player_mut(OWNER).effects.clear();
             let _ = apply_action(&mut session, GameAction::Attack, OWNER);
-            // HP should never exceed max
             let player = session.player(OWNER);
             assert!(
                 player.hp <= player.max_hp,
@@ -6765,7 +6575,6 @@ mod tests {
         session.phase = GamePhase::Combat;
         session.enemies = vec![test_enemy()];
 
-        // Mark owner as dead
         session.player_mut(OWNER).alive = false;
         session.player_mut(OWNER).hp = 0;
 
@@ -6776,14 +6585,12 @@ mod tests {
 
     #[test]
     fn test_effect_stacking_sharpened_plus_weakened() {
-        // Both Sharpened and Weakened active simultaneously
         let mut session = test_session();
         session.phase = GamePhase::Combat;
         session.player_mut(OWNER).crit_chance = 0.0;
         session.player_mut(OWNER).first_attack_in_combat = false;
         session.player_mut(OWNER).base_damage_bonus = 0;
 
-        // Add Sharpened (+3) and Weakened (0.7x)
         session.player_mut(OWNER).effects = vec![
             EffectInstance {
                 kind: EffectKind::Sharpened,
@@ -6833,7 +6640,6 @@ mod tests {
             }
         }
         assert!(!damages.is_empty(), "Should have dealt some damage");
-        // With Sharpened+Weakened: (6+3)*0.7=6 to (12+3)*0.7=10
         for &d in &damages {
             assert!(
                 (1..=12).contains(&d),
@@ -6924,7 +6730,6 @@ mod tests {
         enemy.intent = Intent::AoeAttack { dmg: 20 };
         session.enemies = vec![enemy];
 
-        // Defend first
         let _ = apply_action(&mut session, GameAction::Defend, OWNER);
 
         let hp_after = session.player(OWNER).hp;
@@ -6992,10 +6797,6 @@ mod tests {
         }
     }
 
-    // ══════════════════════════════════════════════════════════════════
-    // Group 5: Flake Hardening
-    // ══════════════════════════════════════════════════════════════════
-
     #[test]
     fn test_flee_statistical() {
         // Harden flee test: run many more trials with statistical assertion
@@ -7027,10 +6828,6 @@ mod tests {
             trials
         );
     }
-
-    // ══════════════════════════════════════════════════════════════════
-    // Group 6: Content & Story Validation
-    // ══════════════════════════════════════════════════════════════════
 
     #[test]
     fn test_all_spawn_tiers_produce_valid_enemies() {
@@ -7190,10 +6987,6 @@ mod tests {
         }
     }
 
-    // ══════════════════════════════════════════════════════════════════
-    // Group 7: Extended Smoke Tests
-    // ══════════════════════════════════════════════════════════════════
-
     #[test]
     fn test_smoke_cleric_party_full_combat() {
         // Cleric + Warrior party: heal during combat, survive, win
@@ -7223,7 +7016,6 @@ mod tests {
         enemy.intent = Intent::Attack { dmg: 5 };
         session.enemies = vec![enemy];
 
-        // Owner attacks, cleric heals owner
         session.pending_actions.insert(OWNER, GameAction::Attack);
         let result = apply_action(&mut session, GameAction::HealAlly(OWNER), member);
         assert!(result.is_ok(), "Cleric heal should succeed: {:?}", result);
@@ -7235,10 +7027,8 @@ mod tests {
         session.phase = GamePhase::Event;
         session.room.story_event = Some(content::generate_story_event());
 
-        // Choose first option
         let result = apply_action(&mut session, GameAction::StoryChoice(0), OWNER);
         assert!(result.is_ok(), "Story choice should succeed: {:?}", result);
-        // Phase should change after story
         assert_ne!(
             session.phase,
             GamePhase::Event,
@@ -7252,7 +7042,6 @@ mod tests {
         inv_add_qty(&mut session.player_mut(OWNER).inventory, "rusty_sword", 1);
         inv_add_qty(&mut session.player_mut(OWNER).inventory, "leather_vest", 1);
 
-        // Equip weapon
         let r1 = apply_action(
             &mut session,
             GameAction::Equip("rusty_sword".to_owned()),
@@ -7261,7 +7050,6 @@ mod tests {
         assert!(r1.is_ok(), "Equip weapon failed: {:?}", r1);
         assert_eq!(session.player(OWNER).weapon.as_deref(), Some("rusty_sword"));
 
-        // Equip armor
         let r2 = apply_action(
             &mut session,
             GameAction::Equip("leather_vest".to_owned()),
@@ -7281,7 +7069,6 @@ mod tests {
         session.player_mut(OWNER).gold = 100;
         session.room.merchant_stock = content::generate_merchant_stock(3);
 
-        // Try to sell starting inventory item
         let inv = content::starting_inventory();
         let legacy = inv_to_legacy(&inv);
         if let Some(stack) = legacy.first() {
@@ -7295,7 +7082,6 @@ mod tests {
             );
         }
 
-        // Try to buy from merchant stock
         let buy_item_id = session
             .room
             .merchant_stock
@@ -7340,7 +7126,6 @@ mod tests {
 
     #[test]
     fn test_smoke_trap_room_both_choices() {
-        // Choice 0: Disarm
         let mut session = test_session();
         session.phase = GamePhase::Trap;
         session.room.room_type = RoomType::Trap;
@@ -7349,7 +7134,6 @@ mod tests {
         let r0 = apply_action(&mut session, GameAction::RoomChoice(0), OWNER);
         assert!(r0.is_ok(), "Trap Disarm failed: {:?}", r0);
 
-        // Choice 1: Brace
         let mut session2 = test_session();
         session2.phase = GamePhase::Trap;
         session2.room.room_type = RoomType::Trap;
@@ -7388,8 +7172,6 @@ mod tests {
         let r1 = apply_action(&mut session2, GameAction::RoomChoice(1), OWNER);
         assert!(r1.is_ok(), "Hallway Search failed: {:?}", r1);
     }
-
-    // ── Multi-enemy auto-targeting combat tests ─────────────────────
 
     /// Plain Attack with 2 enemies should auto-target the first alive enemy
     /// and resolve without error.
@@ -7639,8 +7421,6 @@ mod tests {
         );
     }
 
-    // ── Inventory cap tests ─────────────────────────────────────────
-
     #[test]
     fn test_add_item_to_inventory_stacks_existing() {
         let mut inv = inv_from_pairs(&[("potion", 1)]);
@@ -7718,7 +7498,6 @@ mod tests {
         // unit of an item should free the slot for a new item.
         let mut inv = inv_from_pairs(&[("potion", 1)]);
         assert!(battle_bridge::consume_from_session(&mut inv, "potion"));
-        // Slot freed — inventory should be empty
         assert!(
             !inv_contains(&inv, "potion"),
             "empty stack should be auto-removed"
@@ -7825,7 +7604,6 @@ mod tests {
             result.unwrap_err().contains("Inventory full"),
             "should mention inventory full"
         );
-        // Gold should not have been deducted
         assert_eq!(session.player(OWNER).gold, 1000);
     }
 
@@ -7841,7 +7619,6 @@ mod tests {
 
         let player = session.player_mut(OWNER);
         player.gold = 1000;
-        // Fill inventory, including a "potion" stack
         let filler_ids: &[(&str, u32)] = &[
             ("potion", 1),
             ("bomb", 1),
@@ -7868,26 +7645,21 @@ mod tests {
         assert_eq!(inv_count(&session.player(OWNER).inventory, "potion"), 2);
     }
 
-    // ── DamageReduction gear tests ──────────────────────────────────
-
     #[test]
     fn test_damage_reduction_reduces_single_target_damage() {
         let mut session = test_session();
         session.phase = GamePhase::Combat;
 
-        // Equip dragon_scale (10% DamageReduction)
         session.player_mut(OWNER).armor_gear = Some("dragon_scale".to_owned());
         // Set armor to 0 so we isolate DamageReduction
         session.player_mut(OWNER).armor = 0;
 
         let hp_before = session.player(OWNER).hp;
 
-        // Enemy deals 20 damage
         let mut enemy = test_enemy();
         enemy.intent = Intent::Attack { dmg: 20 };
         session.enemies = vec![enemy];
 
-        // Process enemy turn
         let _ = single_enemy_turn(&mut session, 0, OWNER);
 
         let hp_after = session.player(OWNER).hp;
@@ -7936,7 +7708,6 @@ mod tests {
         session.players.insert(p2, player2);
         session.party.push(p2);
 
-        // Owner has no DR
         session.player_mut(OWNER).armor = 0;
         session.player_mut(OWNER).armor_gear = None;
 
@@ -7954,11 +7725,8 @@ mod tests {
 
         // Owner: no DR, 0 armor → takes full 20
         assert_eq!(owner_dmg, 20, "Owner without DR should take full damage");
-        // P2: 10% DR → ceil(20 * 0.9) = 18
         assert_eq!(p2_dmg, 18, "P2 with DR should take reduced damage");
     }
-
-    // ── Gift system tests ──────────────────────────────────────────
 
     fn party_session_for_gift() -> SessionState {
         let mut session = test_session();
@@ -7970,7 +7738,6 @@ mod tests {
         };
         session.players.insert(p2, player2);
         session.party.push(p2);
-        // Give owner a potion
         session.player_mut(OWNER).inventory = inv_from_pairs(&[("potion", 3)]);
         session.phase = GamePhase::Exploring;
         session
@@ -7991,11 +7758,9 @@ mod tests {
         assert!(logs[0].contains("gifted"));
         assert!(logs[0].contains("Bob"));
 
-        // Giver lost 1
         let giver_qty = inv_count(&session.player(OWNER).inventory, "potion");
         assert_eq!(giver_qty, 2);
 
-        // Receiver gained 1
         let recv_qty = inv_count(&session.player(p2).inventory, "potion");
         assert_eq!(recv_qty, 1);
     }
@@ -8004,7 +7769,6 @@ mod tests {
     fn gift_stacks_on_receiver() {
         let mut session = party_session_for_gift();
         let p2 = PlayerId::new(2);
-        // Give receiver an existing potion stack
         inv_add_qty(&mut session.player_mut(p2).inventory, "potion", 2);
         let result = apply_action(
             &mut session,
@@ -8013,7 +7777,6 @@ mod tests {
         );
         assert!(result.is_ok());
 
-        // Receiver should have 3 (stacked)
         let recv_qty = inv_count(&session.player(p2).inventory, "potion");
         assert_eq!(recv_qty, 3);
     }
@@ -8311,21 +8074,16 @@ mod tests {
     fn gift_bidirectional() {
         let mut session = party_session_for_gift();
         let p2 = PlayerId::new(2);
-        // Give p2 a bomb
         inv_add_qty(&mut session.player_mut(p2).inventory, "bomb", 2);
-        // Owner gifts potion to p2
         let r1 = apply_action(
             &mut session,
             GameAction::Gift("potion".to_owned(), p2),
             OWNER,
         );
         assert!(r1.is_ok());
-        // P2 gifts bomb to owner
         let r2 = apply_action(&mut session, GameAction::Gift("bomb".to_owned(), OWNER), p2);
         assert!(r2.is_ok());
-        // Owner should have bomb
         assert!(inv_contains(&session.player(OWNER).inventory, "bomb"));
-        // P2 should have potion
         assert!(inv_contains(&session.player(p2).inventory, "potion"));
     }
 
@@ -8349,9 +8107,7 @@ mod tests {
     fn gift_from_non_owner_party_member() {
         let mut session = party_session_for_gift();
         let p2 = PlayerId::new(2);
-        // Give p2 some items
         inv_add_qty(&mut session.player_mut(p2).inventory, "potion", 5);
-        // P2 gifts to owner
         let result = apply_action(
             &mut session,
             GameAction::Gift("potion".to_owned(), OWNER),
@@ -8360,8 +8116,6 @@ mod tests {
         assert!(result.is_ok());
         assert_eq!(inv_count(&session.player(p2).inventory, "potion"), 4);
     }
-
-    // ── Loot balance tests ──────────────────────────────────────────
 
     #[test]
     fn roll_and_add_loot_returns_dropped_item_id() {
@@ -8436,7 +8190,6 @@ mod tests {
 
             let _logs = handle_enemy_deaths(&mut session, OWNER);
 
-            // Count Rare+ items in inventory
             let rare_count: usize = inv_to_legacy(&session.player(OWNER).inventory)
                 .iter()
                 .filter(|s| s.qty > 0 && content::is_rare_or_above(&s.item_id))
@@ -8590,8 +8343,6 @@ mod tests {
         );
     }
 
-    // ── Campfire rest tests ─────────────────────────────────────────
-
     #[test]
     fn campfire_heals_solo_player() {
         let mut session = test_session();
@@ -8636,9 +8387,7 @@ mod tests {
             OWNER,
         );
         assert!(result.is_ok());
-        // Owner: 40 + 50 = 90
         assert_eq!(session.player(OWNER).hp, 90);
-        // Partner: 20 + 50 = 70
         assert_eq!(session.player(p2).hp, 70);
     }
 
@@ -8770,12 +8519,9 @@ mod tests {
             GameAction::UseItem("campfire_kit".to_owned(), None),
             OWNER,
         );
-        // Dead player should not be healed
         assert_eq!(session.player(p2).hp, 0);
         assert!(!session.player(p2).alive);
     }
-
-    // ── Teleport rune tests ─────────────────────────────────────────
 
     #[test]
     fn teleport_returns_to_origin() {
@@ -8875,8 +8621,6 @@ mod tests {
         assert!(msg.iter().any(|l| l.to_lowercase().contains("teleport") || l.to_lowercase().contains("city")));
     }
 
-    // ── DamageAndApply (fire flask) tests ───────────────────────────
-
     #[test]
     fn fire_flask_deals_damage_and_applies_burning() {
         let mut session = test_session();
@@ -8934,8 +8678,6 @@ mod tests {
         assert_eq!(inv_count(&session.player(OWNER).inventory, "fire_flask"), 2);
     }
 
-    // ── Vitality potion tests ───────────────────────────────────────
-
     #[test]
     fn vitality_potion_heals_player() {
         let mut session = test_session();
@@ -8954,11 +8696,8 @@ mod tests {
             OWNER,
         );
         assert!(result.is_ok());
-        // Heal { amount: 25 } → 30 + 25 = 55
         assert_eq!(session.player(OWNER).hp, 55);
     }
-
-    // ── Iron skin potion tests ──────────────────────────────────────
 
     #[test]
     fn iron_skin_potion_applies_shielded() {
@@ -8987,8 +8726,6 @@ mod tests {
         );
     }
 
-    // ── Rage draught tests ──────────────────────────────────────────
-
     #[test]
     fn rage_draught_applies_sharpened() {
         let mut session = test_session();
@@ -9011,8 +8748,6 @@ mod tests {
         assert_eq!(sharpened.unwrap().stacks, 2);
         assert_eq!(sharpened.unwrap().turns_left, 4);
     }
-
-    // ── New item registry tests ─────────────────────────────────────
 
     #[test]
     fn campfire_kit_exists_in_registry() {
@@ -9087,8 +8822,6 @@ mod tests {
         assert!(!content::is_rare_or_above("fire_flask"));
         assert!(!content::is_rare_or_above("iron_skin_potion"));
     }
-
-    // ── Integration: fire flask killing an enemy ────────────────────
 
     #[test]
     fn fire_flask_reduces_enemy_hp_below_zero() {
@@ -9195,8 +8928,6 @@ mod tests {
             "primary enemy should take damage when no target specified"
         );
     }
-
-    // ── Integration: campfire in various non-combat phases ──────────
 
     #[test]
     fn campfire_works_during_treasure_phase() {
@@ -9316,7 +9047,6 @@ mod tests {
         let effects = &session.player(OWNER).effects;
         assert!(!effects.iter().any(|e| e.kind == EffectKind::Bleed));
         assert!(!effects.iter().any(|e| e.kind == EffectKind::Weakened));
-        // Sharpened is positive — should be kept
         assert!(effects.iter().any(|e| e.kind == EffectKind::Sharpened));
     }
 
@@ -9353,8 +9083,6 @@ mod tests {
             msg
         );
     }
-
-    // ── Integration: teleport rune edge cases ───────────────────────
 
     #[test]
     fn teleport_at_origin_stays_at_origin() {
@@ -9397,7 +9125,6 @@ mod tests {
         assert!(result.is_ok());
         // Map position is shared — both players are at origin
         assert_eq!(session.map.position, MapPos::new(0, 0));
-        // Both players should still be alive
         assert!(session.player(OWNER).alive);
         assert!(session.player(p2).alive);
     }
@@ -9502,7 +9229,6 @@ mod tests {
         session.enemies = vec![enemy];
         inv_add_qty(&mut session.player_mut(OWNER).inventory, "rage_draught", 1);
 
-        // Use rage draught first — applies Sharpened
         let _ = apply_action(
             &mut session,
             GameAction::UseItem("rage_draught".to_owned(), None),
@@ -9517,7 +9243,6 @@ mod tests {
             "should have Sharpened after rage draught"
         );
 
-        // Now attack — Sharpened should boost damage
         let enemy_hp_before = session.enemies[0].hp;
         let _ = apply_action(&mut session, GameAction::Attack, OWNER);
         // Enemy may have fled due to random intent roll after the
@@ -9540,7 +9265,6 @@ mod tests {
         session.enemies = vec![enemy];
         inv_add_qty(&mut session.player_mut(OWNER).inventory, "fire_flask", 3);
 
-        // Use two fire flasks
         let _ = apply_action(
             &mut session,
             GameAction::UseItem("fire_flask".to_owned(), None),
@@ -9566,11 +9290,8 @@ mod tests {
                 burning_count
             );
         }
-        // Should have used 2 of 3
         assert_eq!(inv_count(&session.player(OWNER).inventory, "fire_flask"), 1);
     }
-
-    // ── Phoenix Feather / ReviveAlly tests ──────────────────────────
 
     #[test]
     fn phoenix_feather_revives_dead_party_member() {
@@ -9602,7 +9323,6 @@ mod tests {
         );
         assert!(result.is_ok());
         assert!(session.player(p2).alive);
-        // 30% of 100 = 30
         assert_eq!(session.player(p2).hp, 30);
     }
 
@@ -9904,7 +9624,6 @@ mod tests {
         inv_add_qty(&mut p2_state.inventory, "phoenix_feather", 1);
         session.players.insert(p2, p2_state);
 
-        // Kill the owner
         session.player_mut(OWNER).alive = false;
         session.player_mut(OWNER).hp = 0;
         session.player_mut(OWNER).max_hp = 100;
@@ -9941,8 +9660,6 @@ mod tests {
     fn phoenix_feather_is_rare_or_above() {
         assert!(content::is_rare_or_above("phoenix_feather"));
     }
-
-    // ── Existing revive (hospital) edge case tests ──────────────────
 
     #[test]
     fn revive_not_enough_gold() {
@@ -10140,7 +9857,6 @@ mod tests {
         session.mode = SessionMode::Party;
         session.phase = GamePhase::City;
         session.player_mut(OWNER).gold = 200;
-        // Owner is alive — can't revive self
         let result = apply_action(&mut session, GameAction::Revive(OWNER), OWNER);
         assert!(result.is_err());
         assert!(result.unwrap_err().contains("already alive"));
@@ -10167,8 +9883,6 @@ mod tests {
         let _ = apply_action(&mut session, GameAction::Revive(p2), OWNER);
         assert_eq!(session.player(p2).hp, 40); // 50% of 80
     }
-
-    // ── Quest integration tests ─────────────────────────────────────────
 
     #[test]
     fn accept_quest_slime_slayer() {
@@ -10400,7 +10114,6 @@ mod tests {
         advance_kill_objectives(&mut session, "crystal-bat", &mut logs);
         advance_kill_objectives(&mut session, "dust-mite", &mut logs);
 
-        // Quest should be completed
         assert!(session.quest_journal.is_completed("slime-slayer"));
         assert!(!session.quest_journal.is_active("slime-slayer"));
         assert!(
@@ -10478,7 +10191,6 @@ mod tests {
         let mut session = test_session();
         session.phase = GamePhase::City;
 
-        // Accept shadow-hunter (needs prereqs met first)
         session
             .quest_journal
             .completed
@@ -10500,7 +10212,6 @@ mod tests {
             quest.current_step = 1; // advance to step 1 (kill boss)
         }
 
-        // Kill a non-matching enemy
         let mut logs = Vec::new();
         advance_kill_objectives(&mut session, "glass-slime", &mut logs);
 
@@ -10511,10 +10222,8 @@ mod tests {
             "Non-matching kill should not advance targeted objective"
         );
 
-        // Kill the actual target
         advance_kill_objectives(&mut session, "shadow-wraith", &mut logs);
 
-        // Quest should now be complete
         assert!(session.quest_journal.is_completed("shadow-hunter"));
     }
 
@@ -10534,20 +10243,17 @@ mod tests {
             OWNER,
         );
 
-        // Step 0: kill 10 enemies
         let mut logs = Vec::new();
         for _ in 0..10 {
             advance_kill_objectives(&mut session, "some-enemy", &mut logs);
         }
 
-        // Should have advanced to step 1
         let quest = session.quest_journal.find_active("kings-demise").unwrap();
         assert_eq!(
             quest.current_step, 1,
             "Should advance to step 1 after 10 kills"
         );
 
-        // Step 1: kill the shattered king
         advance_kill_objectives(&mut session, "the-shattered-king", &mut logs);
         assert!(session.quest_journal.is_completed("kings-demise"));
         assert!(logs.iter().any(|l| l.contains("Quest complete")));
@@ -10558,17 +10264,14 @@ mod tests {
         let mut session = test_session();
         session.phase = GamePhase::City;
 
-        // Accept and complete treasure-seeker
         let _ = apply_action(
             &mut session,
             GameAction::AcceptQuest("treasure-seeker".to_owned()),
             OWNER,
         );
-        // Manually complete it
         session.quest_journal.complete_quest("treasure-seeker");
         assert!(session.quest_journal.is_completed("treasure-seeker"));
 
-        // Re-accept it
         let result = apply_action(
             &mut session,
             GameAction::AcceptQuest("treasure-seeker".to_owned()),
@@ -10706,7 +10409,6 @@ mod tests {
     #[test]
     fn view_quests_action_always_allowed() {
         let mut session = test_session();
-        // Allowed in any non-GameOver phase
         for phase in [
             GamePhase::Exploring,
             GamePhase::Combat,
@@ -10727,13 +10429,10 @@ mod tests {
         }
     }
 
-    // ── Quest NPC encounter tests ──────────────────────────────────
-
     #[test]
     fn quest_offers_shown_on_city_arrival() {
         let mut session = test_session();
         session.phase = GamePhase::Exploring;
-        // Arrive at a city tile
         let mut tile = session
             .map
             .tiles

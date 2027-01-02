@@ -28,7 +28,7 @@ tasks:
             runInCI: false
 
     component:
-        command: 'playwright test --config=playwright.ct.config.ts'
+        command: 'node ../../../node_modules/@playwright/experimental-ct-react/cli.js test --config=playwright.ct.config.ts'
         toolchains: ['node']
         options:
             cache: false

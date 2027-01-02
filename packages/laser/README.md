@@ -24,7 +24,7 @@ Laser requires the following peer dependencies (install the ones you need):
 
 - `react` >= 18.0.0
 - `react-dom` >= 18.0.0
-- `phaser` >= 3.80.0 _(optional — only needed for Phaser features)_
+- `phaser` >= 4.1.0 _(optional — only needed for Phaser features)_
 - `three` >= 0.160.0 _(optional — only needed for R3F features)_
 - `@react-three/fiber` >= 9.0.0 _(optional)_
 - `@react-three/drei` >= 10.0.0 _(optional)_
@@ -32,13 +32,9 @@ Laser requires the following peer dependencies (install the ones you need):
 ## Usage
 
 ```tsx
-import {
-	PhaserGame,
-	usePhaserEvent,
-	Stage,
-	useGameLoop,
-	laserEvents,
-} from '@kbve/laser';
+import { laserEvents } from '@kbve/laser';
+import { PhaserGame, usePhaserEvent } from '@kbve/laser/phaser';
+import { Stage, useGameLoop } from '@kbve/laser/r3f';
 ```
 
 ### Support

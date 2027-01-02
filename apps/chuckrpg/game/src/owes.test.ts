@@ -4,6 +4,8 @@ import { Pack } from './pack';
 import type { Save } from './save';
 import type { Deed } from './tally';
 import { Held } from './zone.fixture';
+import type { Zone } from './online/zone';
+import type { Some } from './pack';
 
 vi.mock('./account', () => ({ token: async () => 'x.y.z', holder: () => localStorage.getItem('psx.owner'), known: null }));
 
@@ -274,14 +276,18 @@ describe('what the pages of one browser owe', () => {
 	it('has a mark on what this page did, and on no deed that came without one', async () => {
 		const { shelf, world } = await begun();
 		shelf.all.set(AT, JSON.stringify([[7, [deed(7, 1)]]]));
-		const marks = () => shelf.kept().map(({ page, seq, brief }) => [page, seq, brief]);
+		const marks = () => shelf.kept().map(({ page, seq, filed }) => [page, seq, filed]);
 		const one = await page(shelf, world);
 		one.does(1);
-		expect(marks()).toEqual([[7, 1, undefined], [one.PAGE, 1, true]]);
-		expect(one.tally.owes().map(({ brief }) => brief), 'it is in the browser alone').toEqual([undefined, undefined]);
+		expect(marks()).toEqual([[7, 1, undefined], [one.PAGE, 1, undefined]]);
+		one.tally.filed = 1;
+		one.notes();
+		expect(marks()).toEqual([[7, 1, undefined], [one.PAGE, 1, 1]]);
+		expect(one.tally.owes().map(({ filed }) => filed), 'it is in the browser alone').toEqual([undefined, undefined]);
 		const two = await page(shelf, world);
+		two.tally.filed = 1;
 		two.does(2);
-		expect(marks()).toEqual([[7, 1, undefined], [one.PAGE, 1, true], [two.PAGE, 1, true]]);
+		expect(marks()).toEqual([[7, 1, undefined], [one.PAGE, 1, 1], [two.PAGE, 1, 1]]);
 		two.tells();
 		two.notes();
 		expect([world.weighed.map(([, , refused]) => refused), world.held.have.coin, shelf.all.has(AT)]).toEqual([[false, false, false], 58, false]);
@@ -289,7 +295,7 @@ describe('what the pages of one browser owe', () => {
 
 	it('is written back as it was by a page that came after, with a mark or without', async () => {
 		const { shelf, world } = await begun();
-		const theirs: Deed[] = [{ ...deed(7, 1), brief: true }, { ...deed(7, 2), brief: true }, deed(8, 1)];
+		const theirs: Deed[] = [{ ...deed(7, 1), filed: 1 }, { ...deed(7, 2), filed: 1 }, deed(8, 1)];
 		shelf.all.set(AT, JSON.stringify([[7, theirs.slice(0, 2)], [8, theirs.slice(2)]]));
 		const one = await page(shelf, world);
 		one.does(1);
@@ -377,5 +383,344 @@ describe('what the pages of one browser owe', () => {
 		three.tells();
 		three.notes();
 		expect([world.held.have.coin, world.weighed.length, shelf.all.has(AT)]).toEqual([116, 6, false]);
+	});
+});
+
+const MOST = 64;
+const FIT = { health: 50, energy: 40, mana: 30 };
+
+class Zoned extends World {
+	disk = new Map<number, number>();
+	ms = 1;
+
+	joins(page: number): void {
+		const { acks } = this.held;
+		const ack = acks.get(page) ?? 0;
+		acks.delete(page);
+		acks.set(page, ack);
+		this.forgets();
+	}
+	private forgets(): void {
+		const { acks } = this.held;
+		while (acks.size > MOST) acks.delete([...acks.keys()][0]);
+	}
+	writes(): void {
+		[this.disk, this.ms] = [new Map(this.held.acks), this.ms + 1];
+	}
+	others(n: number): void {
+		for (let i = 0; i < n; i++) this.joins(1000 + i);
+		this.writes();
+	}
+	tells(page: number, deed: Deed): void {
+		const { acks } = this.held;
+		const known = acks.has(deed.page);
+		this.weighs(deed);
+		if (!known) {
+			const last = acks.get(page)!;
+			acks.delete(page);
+			acks.set(page, last);
+			this.forgets();
+		}
+	}
+	own(page: number, whole: boolean): string {
+		const some = (all: readonly Some[]) => all.map(({ ref, count, wear = 0, print = '', sigil = '' }) => [ref, count, wear, print, sigil].join(':')).join(';');
+		const counts = (all: Record<string, number>) => Object.entries(all).filter(([, n]) => n).map((one) => one.join(':')).join();
+		const { have, bags, piles } = this.held;
+		const sheet = [counts(have), '', '', Object.entries(bags).map(([name, of]) => `${name}=${counts(of)}`).join(';'), '', '', [...piles].map(([name, items]) => `${name}>${some(items)}`).join('|')];
+		return [page, this.held.acks.get(page) ?? 0, '', this.disk.get(page) ?? 0, this.ms, ...(whole ? sheet : [])].join('\t');
+	}
+	first(page: number): string[] {
+		return [...[...this.held.acks.keys()].filter((of) => of !== page), page].map((of) => this.own(of, of === page));
+	}
+}
+
+async function lined(shelf: Shelf, world: Zoned) {
+	const on = await page(shelf, world, { line: false });
+	const { Teller, PAGES } = await import('./online/teller');
+	const { DEEDS } = await import('./tally');
+	const [lines, sent]: [string[], Deed[]] = [[], []];
+	const all = new Map<string, Deed>();
+	const zone = {
+		deed: (...[of, seq, kind]: Parameters<Zone['deed']>) => {
+			const deed = all.get(`${of || on.PAGE}.${seq}`)!;
+			expect(DEEDS[deed.kind]).toBe(kind);
+			sent.push(deed);
+			return new Uint8Array(1);
+		},
+		vitals: () => new Uint8Array(1),
+		owns: () => lines.splice(0),
+	};
+	const teller = new Teller(zone, () => {}, on.tally, on.overtaken);
+	const at = {
+		...on,
+		PAGES,
+		sent,
+		get coins() {
+			return on.pack.count('coin');
+		},
+		joins: () => {
+			for (const d of on.tally.owes()) all.set(`${d.page}.${d.seq}`, d);
+			world.joins(on.PAGE);
+			teller.begins();
+		},
+		hears: (...all: string[]) => {
+			lines.push(...all);
+			return teller.hears();
+		},
+		first: () => at.hears(...world.first(on.PAGE)),
+		ends: () => teller.ends(),
+		goes: (there = true) => {
+			for (const d of on.tally.owes()) all.set(`${d.page}.${d.seq}`, d);
+			for (let i = 0; i < 5; i++) teller.tick(1, FIT);
+			const went = sent.splice(0);
+			if (there) for (const deed of went) world.tells(on.PAGE, structuredClone(deed));
+			return went.map(({ page, seq }) => [page, seq]);
+		},
+		answers: () => at.hears(world.own(on.PAGE, false)),
+		finds: (n: number) => {
+			on.pack.add('coin', n);
+			on.tally.hurries();
+		},
+	};
+	return at;
+}
+async function lines() {
+	const { shelf, world } = await begun();
+	const zone = new Zoned();
+	zone.save = world.save;
+	const first = await lined(new Shelf(), zone);
+	first.joins();
+	first.first();
+	zone.save.kept = structuredClone(first.pack.kept);
+	zone.held.acks.clear();
+	return { shelf, zone };
+}
+async function gone(shelf: Shelf, zone: Zoned, { counted = true, known = true } = {}) {
+	const one = await lined(shelf, zone);
+	one.joins();
+	one.first();
+	for (let i = 0; i < 2 && known; i++) {
+		zone.writes();
+		one.answers();
+	}
+	one.finds(5);
+	expect(one.goes(counted)).toEqual([[one.PAGE, 1]]);
+	zone.writes();
+	one.notes();
+	return one;
+}
+const NEWS = /no longer knew/;
+
+describe('what a page owes that the zone has forgotten', () => {
+	it.each([[61, true], [61, false], [62, true], [62, false]])('is told and counted once after %i others, whether it was before: %s', async (n, counted) => {
+		const { shelf, zone } = await lines();
+		const one = await gone(shelf, zone, { counted });
+		zone.others(n);
+		const two = await lined(shelf, zone);
+		two.joins();
+		expect(two.goes(), 'nothing goes before the sheet').toEqual([]);
+		two.first();
+		expect(two.goes()).toEqual([[one.PAGE, 1]]);
+		zone.writes();
+		two.first();
+		two.notes();
+		expect([zone.held.have.coin, two.coins, shelf.all.has(AT)]).toEqual([55, 55, false]);
+		expect(two.pack.news.filter((one) => NEWS.test(one))).toEqual([]);
+	});
+
+	it.each([[63, true, 55], [63, false, 50], [200, true, 55]])('is dropped after %i others, and the sheet stands', async (n, counted, coins) => {
+		const { shelf, zone } = await lines();
+		await gone(shelf, zone, { counted });
+		zone.others(n);
+		const two = await lined(shelf, zone);
+		const owes = two.tally.owes();
+		two.pack.add('coin', 5);
+		two.tally.opens({ pack: two.pack, skills: new (await import('./skill')).Skills() }, owes);
+		two.joins();
+		two.first();
+		expect(two.goes()).toEqual([]);
+		two.notes();
+		expect([zone.held.have.coin, two.coins, shelf.all.has(AT)]).toEqual([coins, coins, false]);
+		expect(two.pack.news.filter((one) => NEWS.test(one))).toHaveLength(coins === 50 ? 1 : 0);
+		two.first();
+		expect(two.pack.news.filter((one) => NEWS.test(one))).toHaveLength(coins === 50 ? 1 : 0);
+	});
+
+	it('goes as it always did where nobody knows that the zone had that page on its disk', async () => {
+		const { shelf, zone } = await lines();
+		const one = await gone(shelf, zone, { counted: false, known: false });
+		expect(shelf.kept().map(({ filed }) => filed)).toEqual([undefined]);
+		zone.held.acks.delete(one.PAGE);
+		zone.others(100);
+		const two = await lined(shelf, zone);
+		two.joins();
+		expect(two.goes(), 'with nothing to drop there is nothing to wait for').toEqual([[one.PAGE, 1]]);
+		two.first();
+		expect([zone.held.have.coin, two.coins]).toEqual([55, 55]);
+	});
+
+	it('is told where the list is not full, though the page is not in it', async () => {
+		const { shelf, zone } = await lines();
+		const one = await gone(shelf, zone, { counted: false });
+		zone.held.acks.delete(one.PAGE);
+		zone.others(MOST - 2);
+		const two = await lined(shelf, zone);
+		two.joins();
+		expect(zone.held.acks.size).toBe(MOST - 1);
+		two.first();
+		expect(two.goes()).toEqual([[one.PAGE, 1]]);
+		two.first();
+		expect([zone.held.have.coin, two.coins]).toEqual([55, 55]);
+	});
+
+	it.each([62, 63])('waits through lines that break before the sheet, with what was done since, after %i others', async (n) => {
+		const { shelf, zone } = await lines();
+		const one = await gone(shelf, zone);
+		zone.others(n);
+		const two = await lined(shelf, zone);
+		for (let i = 0; i < 2; i++) {
+			two.joins();
+			expect(two.goes()).toEqual([]);
+			two.hears(...zone.first(two.PAGE).slice(0, -1));
+			expect(two.goes()).toEqual([]);
+			two.ends();
+		}
+		two.joins();
+		two.finds(1);
+		two.finds(2);
+		const own = two.tally.owes().filter((d) => d.page === two.PAGE).map(({ page, seq }) => [page, seq]);
+		expect(two.tally.owes()).toHaveLength(own.length + (n < 63 ? 0 : 1));
+		expect(two.goes()).toEqual(n < 63 ? own : []);
+		two.first();
+		expect(two.goes()).toEqual(n < 63 ? [] : own);
+		zone.writes();
+		two.first();
+		two.notes();
+		expect([zone.held.have.coin, two.coins, shelf.all.has(AT)]).toEqual([58, 58, false]);
+	});
+
+	it.each([[MOST, [7]], [MOST - 1, [6, 7]]])('is not forgotten for another one while it waits to be told again, where the zone names %i', async (n, strangers) => {
+		const { shelf, zone } = await lines();
+		zone.joins(8);
+		zone.weighs(deed(8, 1));
+		zone.others(n - 2);
+		shelf.all.set(AT, JSON.stringify([...strangers.map((page) => [page, [deed(page, 1)]]), [8, [{ ...deed(8, 1), filed: 2 }, { ...deed(8, 2, 3), filed: 2 }]]]));
+		const two = await lined(shelf, zone);
+		two.joins();
+		expect([zone.held.acks.size, [...zone.held.acks.keys()][0]]).toEqual([n, 8]);
+		two.first();
+		expect(two.goes()).toEqual([[8, 1], ...strangers.map((page) => [page, 1]), [8, 2]]);
+		zone.writes();
+		two.first();
+		expect([zone.held.have.coin, two.coins]).toEqual([58 + 5 * strangers.length, 58 + 5 * strangers.length]);
+	});
+
+	it('does not lie there and be in the pack as well', async () => {
+		const { shelf, zone } = await lines();
+		const one = await gone(shelf, zone);
+		one.answers();
+		one.tally.deed('laid', '', () => void one.pack.pay(20), undefined, one.tally.calls());
+		one.goes();
+		zone.writes();
+		one.notes();
+		expect(shelf.kept().map(({ kind, filed }) => [kind, filed])).toEqual([['laid', 2]]);
+		zone.others(63);
+		const two = await lined(shelf, zone);
+		two.joins();
+		two.first();
+		expect(two.goes().filter(([page]) => page === one.PAGE)).toEqual([]);
+		const lies = [...zone.held.piles.values()].flat().reduce((n, { count }) => n + count, 0);
+		expect([zone.held.have.coin + lies, two.coins]).toEqual([55, zone.held.have.coin]);
+	});
+
+	it('is not let out by an altar that may never have been paid', async () => {
+		const { shelf, zone } = await lines();
+		shelf.all.set(AT, JSON.stringify([[7, [{ ...deed(7, 1, -10), filed: 1 }]]]));
+		zone.others(MOST);
+		const two = await lined(shelf, zone);
+		two.tally.due.begins({ page: 7, seq: 1 } as Parameters<typeof two.tally.due.begins>[0]);
+		two.joins();
+		two.first();
+		expect([two.goes(), two.tally.due.lets, two.tally.due.paid, zone.held.have.coin, two.coins]).toEqual([[], null, null, 50, 50]);
+	});
+});
+
+describe('a tab that stayed open', () => {
+	it.each([[1, true, 65], [1, false, 65], [62, true, 65], [62, false, 65], [64, true, 65], [64, false, 55]])('sends nothing again after %i others, and the next page has it counted once: %s', async (n, counted, coins) => {
+		const { shelf, zone } = await lines();
+		const one = await gone(shelf, zone);
+		one.answers();
+		expect(one.tally.owes()).toEqual([]);
+		one.finds(10);
+		expect(one.goes(counted)).toEqual([[one.PAGE, 2]]);
+		one.ends();
+		one.notes();
+		zone.others(n);
+		one.joins();
+		expect(one.goes()).toEqual([]);
+		one.first();
+		expect([one.kept.halted, one.goes()]).toEqual(['elsewhere', []]);
+		one.ends();
+		const two = await lined(shelf, zone);
+		two.joins();
+		two.first();
+		two.goes();
+		zone.writes();
+		two.first();
+		two.notes();
+		expect([zone.held.have.coin, two.coins, shelf.all.has(AT)]).toEqual([coins, coins, false]);
+	});
+
+	it('sends again what had no answer once it has heard that nobody played since', async () => {
+		const { shelf, zone } = await lines();
+		const one = await gone(shelf, zone, { counted: false });
+		one.ends();
+		one.finds(10);
+		one.joins();
+		expect(one.goes()).toEqual([]);
+		one.first();
+		expect([one.kept.halted, one.goes()]).toEqual([null, [[one.PAGE, 1], [one.PAGE, 2]]]);
+		zone.writes();
+		one.answers();
+		expect([zone.held.have.coin, one.coins, one.tally.owes()]).toEqual([65, 65, []]);
+	});
+});
+
+describe('whether the zone has a page on its disk', () => {
+	it('is known from its second write since the sheet, or from a deed that is there', async () => {
+		const { shelf, zone } = await lines();
+		const one = await lined(shelf, zone);
+		one.joins();
+		one.first();
+		one.answers();
+		expect(one.tally.filed).toBe(0);
+		zone.writes();
+		one.answers();
+		expect(one.tally.filed, 'that one may have been begun before').toBe(0);
+		one.ends();
+		one.joins();
+		one.first();
+		zone.writes();
+		one.answers();
+		expect(one.tally.filed, 'each line counts for itself').toBe(0);
+		zone.writes();
+		one.answers();
+		expect(one.tally.filed).toBe(1);
+		const two = await lined(shelf, zone);
+		two.joins();
+		two.first();
+		two.finds(1);
+		two.goes();
+		zone.writes();
+		two.answers();
+		expect(two.tally.filed).toBe(2);
+	});
+
+	it('goes by as many pages as the zone knows', async () => {
+		const { readFileSync } = await import('node:fs');
+		const { shelf, zone } = await lines();
+		const { PAGES } = await lined(shelf, zone);
+		const [, of] = readFileSync(new URL('../zone/src/sheet.rs', import.meta.url), 'utf8').match(/pub const PAGES: usize = (\d+);/)!;
+		expect([PAGES, MOST]).toEqual([Number(of), Number(of)]);
 	});
 });
