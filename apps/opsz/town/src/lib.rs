@@ -4,6 +4,7 @@ pub const HEIGHT: i32 = 64;
 pub const START: (i32, i32) = (23, 15);
 pub const STOREY_HEIGHT: f32 = 3.2;
 pub const LEVEL_HOUSE: usize = 1;
+pub const BASEMENT_WELL: (i32, i32) = (32, 7);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Stair {
@@ -227,7 +228,7 @@ pub fn cell(x: i32, y: i32) -> Cell {
 }
 
 pub fn blocked(x: i32, y: i32) -> bool {
-    !inside(x, y) || cell(x, y) == Cell::Wall || TREES.contains(&(x, y))
+    !inside(x, y) || cell(x, y) == Cell::Wall || TREES.contains(&(x, y)) || (x, y) == BASEMENT_WELL
 }
 
 pub fn blocked_floor(floor: i32, x: i32, y: i32) -> bool {
@@ -301,6 +302,8 @@ mod tests {
 
     #[test]
     fn stairs_connect_walkable_rooms_and_return() {
+        assert!(blocked(BASEMENT_WELL.0, BASEMENT_WELL.1));
+        assert!(!blocked_floor(-1, BASEMENT_WELL.0, BASEMENT_WELL.1));
         for stair in STAIRS {
             assert!(!blocked_floor(stair.floor, stair.tile.0, stair.tile.1));
             assert!(!blocked_floor(
