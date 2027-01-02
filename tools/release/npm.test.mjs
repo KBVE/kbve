@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { entriesOf, missingFiles, parseList, pointAtWorkers, publicManifest } from './npm.mjs';
+import { entriesOf, examplesIn, missingFiles, parseList, pointAtWorkers, publicManifest } from './npm.mjs';
 
 const pkg = (more = {}) => ({
     name: '@kbve/a',
@@ -42,6 +42,11 @@ test('a worker is pointed at by the file it is built to', () => {
     );
     assert.deepEqual([...workers], [['ws-worker', '/p/src/lib/ws-worker.ts'], ['b.worker', '/p/src/mod/b.worker.ts']]);
     assert.throws(() => pointAtWorkers("import x from './other/ws-worker?worker&url';", '/p/src/index.ts', workers), /two workers/);
+});
+
+test('the examples of a README are its ts and tsx blocks', () => {
+    const readme = '# A\n\n```bash\nnpm i\n```\n\n```ts\nlet a = 1;\n```\n\n```tsx\n<a />;\n```\n';
+    assert.deepEqual(examplesIn(readme), [{ file: 'readme-1.ts', code: 'let a = 1;\n' }, { file: 'readme-2.tsx', code: '<a />;\n' }]);
 });
 
 test('a file the build asks for and did not write is found', () => {

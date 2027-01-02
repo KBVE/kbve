@@ -173,8 +173,8 @@ mod tests {
 
     #[test]
     fn endpoint_addr_formats_host_port() {
-        let ep = RconEndpoint::new("mc-lobby.kbve.svc.cluster.local", 25575, "hunter2");
-        assert_eq!(ep.addr(), "mc-lobby.kbve.svc.cluster.local:25575");
+        let ep = RconEndpoint::new("mc.example.com", 25575, "hunter2");
+        assert_eq!(ep.addr(), "mc.example.com:25575");
     }
 
     #[test]

@@ -1,7 +1,7 @@
 {
 	"name": "@kbve/laser",
 	"version": "0.3.0",
-	"description": "Phaser + React Three Fiber integration layer for React 19",
+	"description": "Phaser games and React Three Fiber scenes in React, with a shared event bus and game helpers.",
 	"keywords": [
 		"phaser",
 		"react",

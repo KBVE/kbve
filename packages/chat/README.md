@@ -1,11 +1,11 @@
-# @kbve/chat — IRC chat-envelope codec
+# @kbve/chat
 
-Shared codec for the structured envelope that KBVE game-server bots and chat
-clients embed inside IRC `PRIVMSG`/`NOTICE` text. Proto is the single source of
-truth (`packages/proto/kbve/chat/v1/chat.proto` → `kbve.chat.v1`); the generated Zod
-schema is vendored into the package (`src/generated/chat-schema.ts`, refreshed by
-`gen-all` `vendorTo`), and the Rust producer (`bevy_chat`) speaks the same wire
-form from the same proto.
+Reads and writes the chat messages KBVE's game servers, bots and sites send each
+other over IRC: who spoke, on which platform, and what happened, in one line of text.
+
+```bash
+npm install @kbve/chat
+```
 
 ## Wire format
 
@@ -46,11 +46,10 @@ every producer/consumer — never hand-list tags:
 `platform` is the `Platform` enum name with `PLATFORM_` stripped, lowercased
 (`PLATFORM_NEXUS_DEFENSE` → `nexus_defense`).
 
-Adding a kind is a one-place change: add the enum value in `chat.proto`, run
-`moon run proto-zod:generate`, and both the TS codec and Rust `bevy_chat`
-pick it up — no edits to parser code.
+The kinds and platforms come from
+[`kbve.chat.v1`](https://github.com/KBVE/kbve/tree/main/schemas/proto/kbve/chat/v1).
 
-## Producer rules
+## Rules for senders
 
 - **512-byte line limit.** RFC2812 caps a full IRC line (including `\r\n`) at
   512 bytes. `toIrcLine()` enforces it producer-side: it drops the payload
@@ -67,9 +66,7 @@ pick it up — no edits to parser code.
 
 ## NOTICE
 
-IRC `NOTICE` lines map to `CHAT_KIND_NOTICE`. The chat embed surfaces them as a
-first-class message (`type: 'notice'`) instead of dropping them; the renderer
-styles them muted-italic.
+IRC `NOTICE` lines map to `CHAT_KIND_NOTICE` and decode as `type: 'notice'`.
 
 ## API
 
@@ -111,7 +108,7 @@ descriptor — envelope-aware, with a plain fallback:
 ```ts
 import { parseIrcLine, decodeIrcTrailing } from '@kbve/chat';
 
-const parsed = parseIrcLine(line);
+const parsed = parseIrcLine(':ada!ada@host PRIVMSG #general :hello');
 if (parsed?.command === 'PRIVMSG' || parsed?.command === 'NOTICE') {
 	const d = decodeIrcTrailing(
 		parsed.command,
@@ -119,17 +116,14 @@ if (parsed?.command === 'PRIVMSG' || parsed?.command === 'NOTICE') {
 		parsed.nick, // fallback sender when the line carries no envelope
 		parsed.params[0] ?? '',
 	);
-	// d: { sender, content, type: 'message'|'notice'|'event'|'system',
-	//      platform?, eventTag?, payload? }
+	console.log(d.sender, d.type, d.content); // type: message, notice, event or system
 }
 ```
 
 ### Game chat frame
 
-The irc-gateway `/gamechat` + `/minechat` endpoints speak a JSON frame (the
-`bevy_chat` `ChatMessage` serialization), not the IRC wire envelope. Its shape
-and the chat-kind constant live in a dependency-free subpath so game clients can
-import them without pulling the zod codec:
+KBVE's game chat socket sends JSON frames instead of IRC lines. Their shape is in
+its own entry, which has no dependencies:
 
 ```ts
 import { type GamechatFrame, GAMECHAT_KIND_CHAT } from '@kbve/chat/gamechat';
@@ -148,28 +142,10 @@ import { type GamechatFrame, GAMECHAT_KIND_CHAT } from '@kbve/chat/gamechat';
 | `PLATFORM_SYSTEM`        | `system`        |
 | `PLATFORM_UNSPECIFIED`   | `unspecified`   |
 
----
+## Help
 
-## Status in this workspace
+[Discord](https://kbve.com/discord/) · [Issues](https://github.com/KBVE/kbve/issues)
 
-Migrated from `packages/npm/chat` in `github.com/KBVE/kbve`. The source above is
-unchanged; this section records what does not hold here yet.
+## License
 
-**The proto and the generator did not come along.** `src/generated/chat-schema.ts`
-is vendored output from `packages/data/codegen/gen-all.mjs`, driven by
-`chat-zod-config.json` against a compiled `descriptor.binpb`. None of those are in
-this workspace, so the vendored file is frozen: it works, it is checked in, and
-there is currently no way to regenerate it here. Changing the wire format means
-migrating that toolchain first, or hand-editing a file whose header says
-DO NOT EDIT.
-
-`schemas/proto` holds canonical protos for this workspace and is the right home
-for `chat.proto` when it moves. The path the README quotes above is the KBVE one.
-
-**eslint config dropped.** It extended a root `eslint.base.config.mjs`; this
-workspace has no lint stack yet, and inventing one as a side effect of a package
-migration is the wrong place to decide it.
-
-**Why it is here at all.** `packages/astro` imports `parseIrcLine` and
-`decodeIrcTrailing` in its chat components. Nothing in `apps/memesh` reaches
-chat directly -- it arrives as part of astro's closure.
+MIT

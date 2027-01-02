@@ -575,3 +575,7 @@ pub mod json {
             .map_err(Error::Json)
     }
 }
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;
