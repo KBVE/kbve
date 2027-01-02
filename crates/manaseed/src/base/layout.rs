@@ -264,7 +264,6 @@ impl Half {
     Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default,
 )]
 pub enum Anim {
-    // Page 1: getting about.
     #[default]
     Stand,
     Walk,
@@ -286,12 +285,10 @@ pub enum Anim {
     Evade,
     Hurt,
     Knockdown,
-    // Page ONE-2: being in combat.
     CombatIdle,
     CombatMove,
     Retreat,
     Lunge,
-    // Sword and shield only.
     Slash1,
     Slash2,
     Thrust,
@@ -397,7 +394,6 @@ const PULL_COLS: [u8; 2] = [3, 4];
 /// airborne frame. Then you repeat the crouch frame again."
 const JUMP_COLS: [u8; 4] = [5, 6, 7, 5];
 
-// Page ONE-1.
 const DRAW_COLS: [u8; 3] = [0, 1, 2];
 /// Upstream: "Run this animation in reverse to stow your weapon."
 ///
@@ -415,7 +411,6 @@ const EVADE_COLS: [u8; 1] = [4];
 const HURT_COLS: [u8; 1] = [5];
 const KNOCKDOWN_COLS: [u8; 3] = [5, 6, 7];
 
-// Page ONE-2.
 const COMBAT_IDLE_COLS: [u8; 4] = [0, 1, 2, 3];
 /// Four frames, though upstream's text says two.
 ///
@@ -453,7 +448,6 @@ const SPEAR_SLASH_COLS: [u8; 4] = [0, 1, 2, 3];
 const SPEAR_THRUST_COLS: [u8; 3] = [0, 1, 2];
 const SPEAR_LUNGE_COLS: [u8; 3] = [3, 4, 5];
 
-// Page ONE-3.
 const SLASH1_COLS: [u8; 4] = [0, 1, 2, 3];
 const SLASH2_COLS: [u8; 4] = [4, 5, 6, 7];
 const THRUST_COLS: [u8; 4] = [0, 1, 2, 3];
@@ -1295,7 +1289,6 @@ mod tests {
                 "{stance:?} stows its gear on one of its own combat pages"
             );
         }
-        // Nothing to stow with empty hands.
         assert!(Stance::Unarmed.stowed_page().is_none());
     }
 

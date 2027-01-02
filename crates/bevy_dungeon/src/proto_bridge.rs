@@ -112,12 +112,9 @@ static LANDMARK_BUCKETS: LazyLock<LandmarkBuckets> = LazyLock::new(|| {
             },
             Some(WorldObjectType::Settlement) => underground_city.push(pair()),
             Some(WorldObjectType::Building) => match kind {
-                // Trade-flavored buildings → Merchant rooms
                 "market" | "trade-house" | "merchants-guild" | "dusty-bazaar"
                 | "mushroom-bazaar" | "sunken-market" | "wanderers-nook" => merchant.push(pair()),
-                // Healing / sleep / restorative buildings → RestShrine rooms
                 "inn" | "outpost" | "barracks" | "farm" => rest.push(pair()),
-                // Story-flavored civic structures
                 _ => story.push(pair()),
             },
             Some(WorldObjectType::Landmark) => {
@@ -329,7 +326,6 @@ static ITEMS: LazyLock<Vec<ItemDef>> = LazyLock::new(|| {
             items.push(def);
         }
     }
-    // Sort by slug for deterministic ordering
     items.sort_by(|a, b| a.id.cmp(b.id));
     items
 });
@@ -349,7 +345,6 @@ static GEAR: LazyLock<Vec<GearDef>> = LazyLock::new(|| {
             gear.push(def);
         }
     }
-    // Sort by slug for deterministic ordering
     gear.sort_by(|a, b| a.id.cmp(b.id));
     gear
 });
@@ -424,8 +419,6 @@ pub fn proto_item_kind_from_slug(slug: &str) -> ProtoItemKind {
     ensure_inventory_init();
     ProtoItemKind::from_ref(slug)
 }
-
-// ── Conversion helpers ──────────────────────────────────────────────────
 
 /// Leak a String to get a `&'static str`. Safe for long-lived statics.
 fn leak(s: String) -> &'static str {
@@ -571,8 +564,6 @@ fn proto_to_gear_def(proto: &bevy_items::Item) -> Option<GearDef> {
     })
 }
 
-// ── NPC public API ─────────────────────────────────────────────────────
-
 /// Access the underlying [`NpcDb`] for advanced queries.
 pub fn npc_db() -> &'static NpcDb {
     &NPC_DB
@@ -652,8 +643,6 @@ fn loot_table_for_level(level: u8) -> &'static str {
     }
 }
 
-// ── Proto-driven loot rolling ─────────────────────────────────────────
-
 /// Roll loot from an NPC's proto loot table. Returns a list of (game_id, qty) pairs.
 /// If the NPC has no proto loot entries, returns an empty Vec (caller should
 /// fall back to legacy `content::roll_loot`).
@@ -685,7 +674,6 @@ pub fn roll_npc_loot(npc_ref: &str) -> Vec<(&'static str, u32)> {
         } else {
             entry.min_quantity.max(1) as u32
         };
-        // Convert slug (hyphenated) to game_id (underscored)
         let game_id = slug_to_game_id(&entry.item_ref);
         drops.push((game_id, qty));
         if drops.len() >= max_drops {
@@ -726,8 +714,6 @@ pub fn npc_xp_reward(npc_ref: &str) -> i32 {
         .unwrap_or(0)
 }
 
-// ── Proto-driven conversation graphs ──────────────────────────────────
-
 /// Access the underlying [`DialogueDb`].
 pub fn dialogue_db() -> &'static DialogueDb {
     &DIALOGUE_DB
@@ -767,8 +753,6 @@ pub fn get_dialogue_node<'a>(
 pub fn npc_has_dialogue(npc_ref: &str) -> bool {
     get_npc_dialogue_graph(npc_ref).is_some()
 }
-
-// ── Proto-driven faction reputation ───────────────────────────────────
 
 /// Faction reputation tier thresholds.
 pub const FACTION_HOSTILE: i32 = -50;
@@ -817,8 +801,6 @@ pub fn faction_tier_label(standing: i32) -> &'static str {
     }
 }
 
-// ── Proto-driven crafting recipes ─────────────────────────────────────
-
 /// A resolved crafting recipe ready for display and execution.
 #[derive(Debug, Clone)]
 pub struct ResolvedRecipe {
@@ -858,7 +840,6 @@ pub fn available_recipes(
                 continue;
             }
 
-            // Check if player has all ingredients
             let mut can_craft = true;
             let mut resolved_ingredients = Vec::new();
             for ing in &recipe.ingredients {
@@ -1016,7 +997,6 @@ pub fn execute_craft(
         }
     }
 
-    // Check everything first, then take it.
     let mut to_consume: Vec<(&'static str, u32)> = Vec::new();
     for ing in &recipe.ingredients {
         let game_id = leak(ing.item_ref.replace('-', "_"));
@@ -1049,8 +1029,6 @@ pub fn execute_craft(
         skill_ref,
     })
 }
-
-// ── Proto-driven initial intent ───────────────────────────────────────
 
 /// Derive the NPC's initial combat intent. Reads from proto abilities first;
 /// falls back to the hardcoded table for NPCs that haven't been migrated yet.
@@ -1153,8 +1131,6 @@ fn legacy_initial_intent(npc_ref: &str, attack: i32) -> Intent {
         _ => Intent::Attack { dmg: attack },
     }
 }
-
-// ── Quest public API ──────────────────────────────────────────────────
 
 static QUEST_DB: LazyLock<QuestDb> = LazyLock::new(dungeon_quests);
 
@@ -1263,7 +1239,6 @@ mod tests {
     fn item_registry_has_discordsh_consumables() {
         let items = item_registry();
         assert!(!items.is_empty(), "Should have discordsh consumable items");
-        // Potion should be present
         assert!(
             items.iter().any(|i| i.id == "potion"),
             "Potion should be in item registry"
@@ -1274,7 +1249,6 @@ mod tests {
     fn gear_registry_has_discordsh_gear() {
         let gear = gear_registry();
         assert!(!gear.is_empty(), "Should have discordsh gear items");
-        // Excalibur should be present
         assert!(
             gear.iter().any(|g| g.id == "excalibur"),
             "Excalibur should be in gear registry"
@@ -1358,8 +1332,6 @@ mod tests {
         assert!(!is_rare_or_above("nonexistent"));
     }
 
-    // ── Inventory adapter tests ──────────────────────────────────────────
-
     #[test]
     fn game_id_to_proto_item_kind_roundtrip() {
         let kind = game_id_to_proto_item_kind("smoke_bomb").expect("smoke_bomb should resolve");
@@ -1393,8 +1365,6 @@ mod tests {
         assert_eq!(kind.display_name(), "Excalibur");
         assert_eq!(kind.max_stack(), 1); // gear doesn't stack
     }
-
-    // ── NPC bridge tests ─────────────────────────────────────────────────
 
     #[test]
     fn npc_db_loads_successfully() {
@@ -1513,8 +1483,6 @@ mod tests {
         }
     }
 
-    // ── Per-NPC stat verification (level 1) ──────────────────────────────
-
     #[test]
     fn npc_crystal_bat_stats() {
         let npc = find_npc_by_ref("crystal-bat").expect("crystal-bat");
@@ -1553,8 +1521,6 @@ mod tests {
         assert_eq!(e.personality, Personality::Stoic);
         assert!(matches!(e.intent, Intent::Defend { armor: 3 }));
     }
-
-    // ── Per-NPC stat verification (level 2) ──────────────────────────────
 
     #[test]
     fn npc_bone_archer_stats() {
@@ -1621,8 +1587,6 @@ mod tests {
             }
         ));
     }
-
-    // ── Per-NPC stat verification (level 3) ──────────────────────────────
 
     #[test]
     fn npc_shadow_wraith_stats() {
@@ -1702,8 +1666,6 @@ mod tests {
         assert!(matches!(e.intent, Intent::Charge));
     }
 
-    // ── Per-NPC stat verification (level 5 / boss) ───────────────────────
-
     #[test]
     fn npc_glass_golem_stats() {
         let npc = find_npc_by_ref("glass-golem").expect("glass-golem");
@@ -1725,8 +1687,6 @@ mod tests {
         assert_eq!(e.personality, Personality::Aggressive);
         assert!(matches!(e.intent, Intent::Charge));
     }
-
-    // ── Loot table mapping tests ─────────────────────────────────────────
 
     #[test]
     fn loot_table_level_1_is_slime() {
@@ -1758,8 +1718,6 @@ mod tests {
         assert_eq!(loot_table_for_level(99), "boss");
     }
 
-    // ── Personality mapping tests ────────────────────────────────────────
-
     #[test]
     fn proto_personality_maps_all_variants() {
         assert_eq!(proto_personality(1), Personality::Aggressive);
@@ -1780,8 +1738,6 @@ mod tests {
         assert_eq!(proto_personality(0), Personality::Feral);
         assert_eq!(proto_personality(99), Personality::Feral);
     }
-
-    // ── NPC database query tests ─────────────────────────────────────────
 
     #[test]
     fn find_npc_nonexistent_returns_none() {
@@ -1883,8 +1839,6 @@ mod tests {
             );
         }
     }
-
-    // ── Quest DB tests ──────────────────────────────────────────────────
 
     #[test]
     fn quest_db_loads_successfully() {
@@ -2010,7 +1964,6 @@ mod tests {
     fn meets_prerequisites_missing_quest() {
         let quest = find_quest_by_ref("shadow-hunter").unwrap();
         let journal = QuestJournal::default();
-        // Requires dungeon-delver complete, level 2
         assert!(!meets_prerequisites(quest, 5, &journal));
     }
 

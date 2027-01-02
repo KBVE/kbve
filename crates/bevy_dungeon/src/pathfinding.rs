@@ -112,8 +112,6 @@ pub fn directions_along_path(path: &[MapPos]) -> Vec<Direction> {
     out
 }
 
-// ── Tests ───────────────────────────────────────────────────────────
-
 #[cfg(test)]
 mod tests {
     use super::*;

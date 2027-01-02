@@ -7,10 +7,7 @@ use std::time::Instant;
 use rand::Rng;
 use serde::ser::SerializeMap;
 
-// ── Re-exports from bevy_battle (canonical game types) ────────────
 pub use bevy_battle::{ClassType, EffectInstance, EffectKind, Intent, Personality, UseEffect};
-
-// ── Map types ──────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize)]
 pub struct MapPos {
@@ -147,8 +144,6 @@ pub struct MapState {
     pub boss_positions: Vec<MapPos>,
 }
 
-// ── Serde helpers ──────────────────────────────────────────────────
-
 /// Serialize `HashMap<MapPos, MapTile>` as a flat `Vec<MapTile>`.
 fn serialize_tiles<S: serde::Serializer>(
     tiles: &HashMap<MapPos, MapTile>,
@@ -174,8 +169,6 @@ fn serialize_players<S: serde::Serializer>(
     map.end()
 }
 
-// ── Short session ID ────────────────────────────────────────────────
-
 /// First 8 hex characters of a UUID, used as the session identifier
 /// in custom_id strings (Discord limits custom_id to 100 chars).
 pub type ShortSid = String;
@@ -188,8 +181,6 @@ pub fn new_short_sid() -> (uuid::Uuid, ShortSid) {
     let short = id.simple().to_string()[..8].to_owned();
     (id, short)
 }
-
-// ── Game phase ──────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub enum GamePhase {
@@ -216,8 +207,6 @@ pub enum GameOverReason {
     Expired,
 }
 
-// ── Room types ──────────────────────────────────────────────────────
-
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub enum RoomType {
     Combat,
@@ -238,13 +227,9 @@ pub enum RoomType {
 // ── Enemy intent (telegraph) ────────────────────────────────────────
 // Intent is re-exported from bevy_battle above.
 
-// ── Items ───────────────────────────────────────────────────────────
-
 pub const MAX_INVENTORY_SLOTS: usize = 16;
 
 pub type ItemId = String;
-
-// UseEffect is re-exported from bevy_battle above.
 
 // ── Item rarity ────────────────────────────────────────────────────
 // TODO: migrate ItemRarity to a shared crate (bevy_items) in a follow-up.
@@ -282,8 +267,6 @@ pub type GameInventory = bevy_inventory::Inventory<bevy_items::inventory_adapter
 
 /// Re-export for convenience.
 pub type ProtoItemKind = bevy_items::inventory_adapter::ProtoItemKind;
-
-// ── Inventory bridge helpers ──────────────────────────────────────
 
 /// Add an item by game ID string (e.g. `"smoke_bomb"`) to a `GameInventory`.
 /// Returns `true` if the item was added (or stacked), `false` if inventory was
@@ -371,8 +354,6 @@ pub fn inv_from_legacy(items: &[ItemStack]) -> GameInventory {
     inv
 }
 
-// ── Equipment / Gear ────────────────────────────────────────────────
-
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub enum EquipSlot {
     Weapon,
@@ -426,8 +407,6 @@ impl ClassTypeExt for ClassType {
         }
     }
 }
-
-// ── Player state ────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct PlayerState {
@@ -546,12 +525,6 @@ impl PlayerState {
     }
 }
 
-// ── Enemy personality ───────────────────────────────────────────────
-
-// Personality is re-exported from bevy_battle above.
-
-// ── Enemy state ─────────────────────────────────────────────────────
-
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct EnemyState {
     pub name: String,
@@ -572,8 +545,6 @@ pub struct EnemyState {
     pub first_strike: bool,
     pub personality: Personality,
 }
-
-// ── Room state ──────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, serde::Serialize)]
 pub enum RoomModifier {
@@ -658,8 +629,6 @@ pub struct ResourceNode {
     /// Harvests left before the node is spent.
     pub remaining: u8,
 }
-
-// ── Quest tracking ──────────────────────────────────────────────────
 
 /// Status of an objective within an active quest.
 #[derive(Debug, Clone, serde::Serialize)]
@@ -788,8 +757,6 @@ impl QuestJournal {
     }
 }
 
-// ── Active dialogue ────────────────────────────────────────────────
-
 /// Tracks an in-progress NPC dialogue conversation within a session.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct ActiveDialogue {
@@ -800,8 +767,6 @@ pub struct ActiveDialogue {
     /// Current dialogue node ID within the tree.
     pub current_node_id: String,
 }
-
-// ── Game action ─────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum GameAction {
@@ -834,15 +799,11 @@ pub enum GameAction {
     Craft(String),
 }
 
-// ── Session mode ────────────────────────────────────────────────────
-
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub enum SessionMode {
     Solo,
     Party,
 }
-
-// ── Member status tag ────────────────────────────────────────────────
 
 /// Lightweight membership tag stored in the session.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
@@ -850,8 +811,6 @@ pub enum MemberStatusTag {
     Member { username: String },
     Guest,
 }
-
-// ── Session state ───────────────────────────────────────────────────
 
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct SessionState {
@@ -1280,7 +1239,6 @@ mod tests {
         assert_eq!(session.primary_enemy().unwrap().name, "Slime");
         assert_eq!(session.enemy_at(1).unwrap().name, "Bat");
 
-        // Kill slime
         session.enemies[0].hp = 0;
         let dead = session.remove_dead_enemies();
         assert_eq!(dead.len(), 1);
@@ -1288,8 +1246,6 @@ mod tests {
         assert_eq!(session.enemies.len(), 1);
         assert_eq!(session.primary_enemy().unwrap().name, "Bat");
     }
-
-    // ── Map type tests ─────────────────────────────────────────────
 
     #[test]
     fn map_pos_depth() {
@@ -1341,8 +1297,6 @@ mod tests {
         assert!(!Direction::North.emoji().is_empty());
         assert_eq!(Direction::all().len(), 4);
     }
-
-    // ── Inventory helper tests ──────────────────────────────────────
 
     #[test]
     fn inventory_slots_used_empty() {
@@ -1453,8 +1407,6 @@ mod tests {
         assert!(!session.show_inventory);
     }
 
-    // ── Serde serialization tests ──────────────────────────────────
-
     #[test]
     fn serde_session_state_round_trip() {
         use std::time::Instant;
@@ -1521,14 +1473,12 @@ mod tests {
         let json = serde_json::to_string(&session).unwrap();
         let val: serde_json::Value = serde_json::from_str(&json).unwrap();
 
-        // Core fields present
         assert_eq!(val["short_id"], "serde123");
         assert_eq!(val["turn"], 7);
         assert_eq!(val["mode"], "Solo");
         assert_eq!(val["phase"], "Combat");
         assert_eq!(val["show_inventory"], true);
 
-        // Players map uses string keys
         let players_obj = val["players"].as_object().unwrap();
         assert_eq!(players_obj.len(), 1);
         assert!(players_obj.contains_key("42"));
@@ -1542,20 +1492,16 @@ mod tests {
         assert_eq!(p["inventory"]["items"][0]["quantity"], 5);
         assert_eq!(p["effects"][0]["kind"], "Poison");
 
-        // Enemies
         assert_eq!(val["enemies"][0]["name"], "Goblin");
         assert_eq!(val["enemies"][0]["hp"], 30);
 
-        // Skipped fields should be absent
         assert!(val.get("created_at").is_none());
         assert!(val.get("last_action_at").is_none());
         assert!(val.get("pending_actions").is_none());
         assert!(val.get("pending_destination").is_none());
 
-        // Tiles serialized as array
         assert!(val["map"]["tiles"].is_array());
 
-        // Log preserved
         assert_eq!(val["log"].as_array().unwrap().len(), 2);
     }
 
@@ -1578,7 +1524,6 @@ mod tests {
             );
         }
 
-        // Verify specific field values
         let dr_json = serde_json::to_string(&GearSpecial::DamageReduction { percent: 10 }).unwrap();
         let dr_val: serde_json::Value = serde_json::from_str(&dr_json).unwrap();
         assert_eq!(dr_val["DamageReduction"]["percent"], 10);
@@ -1603,11 +1548,9 @@ mod tests {
             let _: serde_json::Value = serde_json::from_str(&json).unwrap();
         }
 
-        // Simple variants serialize as strings
         let json = serde_json::to_string(&GamePhase::Exploring).unwrap();
         assert_eq!(json, "\"Exploring\"");
 
-        // Nested variants serialize with data
         let json = serde_json::to_string(&GamePhase::GameOver(GameOverReason::Victory)).unwrap();
         let val: serde_json::Value = serde_json::from_str(&json).unwrap();
         assert_eq!(val["GameOver"], "Victory");
@@ -1658,7 +1601,6 @@ mod tests {
         let tiles_arr = val["tiles"].as_array().unwrap();
         assert_eq!(tiles_arr.len(), 2);
 
-        // Each tile has its pos embedded
         let names: Vec<&str> = tiles_arr
             .iter()
             .map(|t| t["name"].as_str().unwrap())
@@ -1666,7 +1608,6 @@ mod tests {
         assert!(names.contains(&"City"));
         assert!(names.contains(&"Arena"));
 
-        // boss_positions serializes normally
         assert_eq!(val["boss_positions"][0]["x"], 5);
         assert_eq!(val["boss_positions"][0]["y"], 5);
     }

@@ -34,8 +34,6 @@ pub fn gather_info(item_ref: &str) -> Option<&'static GatherInfo> {
     professions()?.gather(item_ref)
 }
 
-// ── Skill IDs ──────────────────────────────────────────────────────
-
 pub const COMBAT_REF: &str = "combat";
 pub const EXPLORATION_REF: &str = "exploration";
 pub const FORAGING_REF: &str = "foraging";
@@ -54,8 +52,6 @@ pub fn exploration_id() -> SkillId {
 pub fn foraging_id() -> SkillId {
     SkillId::from_ref(FORAGING_REF)
 }
-
-// ── XP curve ────────────────────────────────────────────────────────
 
 /// The XP curve shared by all dungeon skills.
 ///
@@ -104,8 +100,6 @@ pub fn curve_for(id: SkillId) -> XpCurve {
         .map(|(_, curve)| curve.clone())
         .unwrap_or_else(dungeon_xp_curve)
 }
-
-// ── XP grant helpers ────────────────────────────────────────────────
 
 /// Grant combat XP based on enemy level (scaled: 10 + 5*level).
 pub fn grant_combat_xp(profile: &mut SkillProfile, enemy_level: u8) {
