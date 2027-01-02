@@ -9,8 +9,3 @@ tasks:
         script: 'tsc --noEmit -p packages/npm/core/tsconfig.lib.json'
         options:
             runFromWorkspaceRoot: true
-    sync-api:
-        script: 'openapi-typescript packages/data/openapi/openapi.json -o packages/npm/core/src/api/schema.ts'
-        outputs: ['src/api/schema.ts']
-        options:
-            runFromWorkspaceRoot: true
