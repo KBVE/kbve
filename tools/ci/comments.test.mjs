@@ -8,7 +8,7 @@ const lines = (path, text, docs) => comments(path, text, docs).map((c) => c.line
 test('a comment is found in each language', () => {
     assert.deepEqual(lines('a.ts', 'const a = 1;\n// why\nconst b = 2;' + ' // tail'), [2, 3]);
     assert.deepEqual(lines('a.tsx', '<p>\n{/* note */}\n</p>'), [2]);
-    assert.deepEqual(lines('a.rs', '/// What it is.\nfn a() {}'), [1]);
+    assert.deepEqual(lines('a.rs', '// What it is.\nfn a() {}'), [1]);
     assert.deepEqual(lines('a.css', '/* red */\na { color: red; }'), [1]);
     assert.deepEqual(lines('a.py', '#!/usr/bin/env python3\n# why\na = 1'), [2]);
     assert.deepEqual(lines('a.gd', '## Draws it.\nfunc a():'), [1]);
@@ -37,9 +37,9 @@ test('a comment a tool or a licence needs is allowed', () => {
     assert.deepEqual(lines('a.rs', '// SPDX-License-Identifier: MIT\n// More of the notice.'), []);
 });
 
-test('a Rust doc comment is allowed where something reads it', () => {
+test('a Rust doc comment is allowed, and a plain one beside it is not', () => {
     assert.deepEqual(lines('a.rs', 'use clap::Parser;\n/// Shown by --help.\n// why\nstruct A;'), [3]);
-    assert.deepEqual(lines('a.rs', '/// Required.\npub fn a() {}', true), []);
+    assert.deepEqual(lines('a.rs', '//! The module.\n/// The item.\npub fn a() {}'), []);
 });
 
 test('generated files are skipped', () => {
