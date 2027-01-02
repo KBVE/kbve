@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled;
+render_mode cull_disabled, specular_disabled;
 
 uniform vec3 player_at = vec3(10000.0, 0.0, 10000.0);
 
@@ -13,6 +13,9 @@ void vertex() {
 		dot(direction, normalize(MODEL_MATRIX[0].xz)),
 		dot(direction, normalize(MODEL_MATRIX[2].xz))
 	);
+	if (IN_SHADOW_PASS && length(VERTEX.xz) < 0.01) {
+		VERTEX.xz *= 4.0;
+	}
 	float free = smoothstep(0.04, 0.38, VERTEX.y);
 	VERTEX.x += free * (sin(TIME * 1.5 + at.x * 1.4 + at.z) * 0.018 + local_away.x * contact * 0.2);
 	VERTEX.z += free * (sin(TIME * 1.3 - at.x + at.z * 1.6) * 0.012 + local_away.y * contact * 0.2);
@@ -20,6 +23,7 @@ void vertex() {
 }
 
 void fragment() {
+	NORMAL = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
 	ALBEDO = COLOR.rgb;
 	ROUGHNESS = 1.0;
 }

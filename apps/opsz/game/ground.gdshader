@@ -1,5 +1,7 @@
 shader_type spatial;
 
+#include "res://meadow.gdshaderinc"
+
 uniform int kind = 0;
 uniform vec4 tint : source_color = vec4(1.0);
 
@@ -29,11 +31,7 @@ void fragment() {
 	float fleck = speck(floor(at * 22.0)) - 0.5;
 	vec3 color;
 	if (kind == 0) {
-		float meadow = field(at * 0.72);
-		color = mix(vec3(0.17, 0.25, 0.14), vec3(0.28, 0.34, 0.18), meadow);
-		color += fleck * 0.024;
-		float tuft = step(0.91, speck(floor(at * 5.0))) * (1.0 - smoothstep(0.02, 0.09, abs(fract(at.x * 5.0) - 0.48)));
-		color = mix(color, vec3(0.34, 0.39, 0.19), tuft * 0.45);
+		color = meadow_color(at) * (0.85 + meadow_speck(floor(at * 51.0)) * 0.16);
 	} else if (kind == 1) {
 		color = vec3(0.17, 0.18, 0.19) + (field(at * 1.4) - 0.5) * 0.025 + fleck * 0.018;
 		float rut = exp(-pow((abs(at.y - 15.5) - 0.85) * 5.0, 2.0));
