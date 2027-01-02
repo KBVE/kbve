@@ -104,7 +104,6 @@ export class PlayerController {
 			}
 		}
 
-		// Joystick takes priority when active
 		if (this.joystick?.isActive && this.joystick.direction) {
 			this.gridEngine.move(this.playerId, this.joystick.direction);
 			this.checkForNearbyObjects();

@@ -56,7 +56,6 @@ describe('animateArrowProjectile', () => {
 
 		cfg.onComplete();
 		expect(rect.setActive).toHaveBeenLastCalledWith(false);
-		// reused, not recreated
 		add.rectangle.mockClear();
 		const again = pool.acquire();
 		expect(again).toBe(rect);

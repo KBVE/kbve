@@ -33,10 +33,8 @@ describe('useGameLoop', () => {
 		const callback = vi.fn();
 		renderHook(() => useGameLoop(callback));
 
-		// Grab the callback that was passed to useFrame
 		const frameCallback = mockUseFrame.mock.calls[0][0];
 
-		// Simulate a frame
 		const mockState = { clock: { elapsedTime: 1.5 } };
 		frameCallback(mockState, 0.016);
 
@@ -53,7 +51,6 @@ describe('useGameLoop', () => {
 
 		rerender({ cb: callback2 });
 
-		// useFrame was called during initial render
 		const frameCallback = mockUseFrame.mock.calls[0][0];
 
 		const mockState = { clock: { elapsedTime: 2.0 } };

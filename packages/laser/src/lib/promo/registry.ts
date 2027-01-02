@@ -1,10 +1,5 @@
 import type { AdCreative } from './types';
 
-/**
- * Weighted pick from a creative pool. Rotation only (not gameplay state), so the
- * RNG is injectable but defaults to Math.random — no simgrid determinism contract.
- * Returns null for an empty/all-zero-weight pool so callers can render nothing.
- */
 export function pickAd(
 	ads: readonly AdCreative[],
 	rand: () => number = Math.random,
@@ -23,10 +18,6 @@ export function pickAd(
 	return ads[ads.length - 1];
 }
 
-/**
- * Mutable cross-promo pool. Games register their creatives once and let the boot
- * screen pull a weighted pick each load; future ads need only a register() call.
- */
 export class AdRegistry {
 	private readonly ads = new Map<string, AdCreative>();
 
@@ -54,5 +45,4 @@ export class AdRegistry {
 	}
 }
 
-/** Shared registry instance for games that want a single global ad pool. */
 export const laserAds = new AdRegistry();

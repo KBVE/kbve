@@ -126,8 +126,6 @@ float pomSelfShadow(
 }
 `;
 
-// Height-source helpers (§3). Each satisfies the pomSampleDepth() contract:
-// depth 0.0 = surface top, 1.0 = deepest recess.
 export const HEIGHT_HELPERS = /* glsl */ `
 // Derive depth from an albedo map's luminance: bright = raised (shallow).
 float pomDepthFromLuma(sampler2D albedo, vec2 uv) {

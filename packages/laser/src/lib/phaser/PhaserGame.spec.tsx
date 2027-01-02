@@ -72,8 +72,6 @@ describe('PhaserGame', () => {
 	it('should destroy Phaser.Game on unmount', async () => {
 		const { unmount } = render(<PhaserGame config={minimalConfig} />);
 		unmount();
-		// PhaserGame defers destroy via setTimeout(0) to survive
-		// React StrictMode's mount→cleanup→mount; flush macrotasks.
 		await new Promise((resolve) => setTimeout(resolve, 0));
 		expect(mockDestroy).toHaveBeenCalledWith(true);
 	});
@@ -82,7 +80,6 @@ describe('PhaserGame', () => {
 		const onReady = vi.fn();
 		render(<PhaserGame config={minimalConfig} onReady={onReady} />);
 
-		// The mock fires 'ready' via setTimeout(cb, 0)
 		await waitFor(() => {
 			expect(onReady).toHaveBeenCalledTimes(1);
 		});
@@ -94,7 +91,6 @@ describe('PhaserGame', () => {
 			<PhaserGame config={minimalConfig} onDestroy={onDestroy} />,
 		);
 		unmount();
-		// Deferred destroy — flush the setTimeout(0) in PhaserGame.
 		await new Promise((resolve) => setTimeout(resolve, 0));
 		expect(onDestroy).toHaveBeenCalledTimes(1);
 	});

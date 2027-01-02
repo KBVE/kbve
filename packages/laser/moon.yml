@@ -1,7 +1,5 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
-# Phaser and react-three-fiber glue for the arpg client, recovered from the
-# KBVE tree's packages/npm/laser. Consumed as source; nothing is published.
 layer: 'library'
 language: 'typescript'
 tags: ['vitest']

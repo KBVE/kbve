@@ -3,8 +3,6 @@ import { Domain, mix32, mulberry32, rollPct } from './index';
 
 describe('determ — cross-language parity with simgrid rng.rs', () => {
 	it('matches the frozen Rust parity vectors', () => {
-		// Frozen in crates/simgrid/src/rng.rs (parity_vectors_frozen).
-		// If either side changes, update both together.
 		expect(mix32([1337, Domain.COMBAT, 7, 42])).toBe(3335238993);
 		expect(rollPct(1337, Domain.COMBAT, [7, 42])).toBe(15);
 		expect(rollPct(1337, Domain.DUNGEON, [7, 42])).toBe(20);

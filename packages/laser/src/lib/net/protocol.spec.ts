@@ -56,21 +56,18 @@ describe('simgrid JSON wire (serde externally-tagged)', () => {
 
 describe('decodeCard (6-bit server card byte)', () => {
 	it('decodes rank, suit, points and colour', () => {
-		// suit 0 (spades), rank 0 (A) -> byte 0
 		expect(decodeCard(0)).toEqual({
 			suit: 'spades',
 			rank: 'A',
 			points: 11,
 			red: false,
 		});
-		// suit 1 (hearts) << 4 | rank 12 (K) = 0b011100 = 28
 		expect(decodeCard((1 << 4) | 12)).toEqual({
 			suit: 'hearts',
 			rank: 'K',
 			points: 10,
 			red: true,
 		});
-		// suit 3 (clubs) << 4 | rank 9 (10) = 0b110101 = 57
 		expect(decodeCard((3 << 4) | 9)).toEqual({
 			suit: 'clubs',
 			rank: '10',
@@ -84,7 +81,6 @@ describe('provable fairness (parity with simgrid blackjack.rs)', () => {
 	it('bjShoeOrder replays the server shoe for a seed', () => {
 		const shoe = bjShoeOrder('123');
 		expect(shoe).toHaveLength(208);
-		// Cross-language vector pinned by the Rust shoe_for_seed(123) test.
 		expect(shoe.slice(0, 8)).toEqual([18, 1, 1, 33, 18, 26, 7, 35]);
 	});
 
@@ -104,13 +100,9 @@ describe('provable fairness (parity with simgrid blackjack.rs)', () => {
 	});
 });
 
-// Mirrors `simgrid::genes` — the nature byte is an encoding, so the client decodes it rather
-// than the server sending the two stat names. These assertions are what keep that honest.
 describe('pet genetics (parity with simgrid genes.rs)', () => {
 	it('decodes the boosted and lowered stat from a nature byte', () => {
-		// boosted = Atk (0), lowered = Spe (4) -> 0 * 5 + 4
 		expect(natureEffect(4)).toEqual({ up: 'Atk', down: 'Spe' });
-		// boosted = SpA (2), lowered = Def (1) -> 2 * 5 + 1
 		expect(natureEffect(11)).toEqual({ up: 'SpA', down: 'Def' });
 	});
 
@@ -132,8 +124,6 @@ describe('pet genetics (parity with simgrid genes.rs)', () => {
 	});
 
 	it('wraps an out-of-range nature byte instead of reading undefined', () => {
-		// Rust `Nature::from_index` takes the same modulo, so a corrupt byte degrades to a real
-		// nature on both sides rather than rendering "undefined" in the hub.
 		expect(natureEffect(NATURE_COUNT)).toEqual(natureEffect(0));
 		expect(natureEffect(255)).toEqual(natureEffect(255 % NATURE_COUNT));
 		expect(natureEffect(-1)).toEqual(natureEffect(NATURE_COUNT - 1));

@@ -35,8 +35,6 @@ const fromHex = (s: string) =>
 	Uint8Array.from(s.match(/../g)!.map((h) => parseInt(h, 16)));
 
 describe('postcard ClientMessage encoder', () => {
-	// Same message + expected bytes as the Rust fixture in proto.rs
-	// (client_message_fixture_is_stable). Cross-language parity lock.
 	it('encodes a Frame to the Rust postcard fixture', () => {
 		const msg: ClientMessage = {
 			Frame: {
@@ -73,7 +71,6 @@ describe('postcard ClientMessage encoder', () => {
 		expect(hex(encodeClientMessage(msg))).toBe('06010101230100');
 	});
 
-	// Variants 36/37/38, locked against `proto.rs roster_mutation_inputs_roundtrip`.
 	it('encodes the roster mutations with their locked variants', () => {
 		const frame = (inputs: ClientMessage) =>
 			hex(encodeClientMessage(inputs));
@@ -97,12 +94,9 @@ describe('postcard ClientMessage encoder', () => {
 					inputs: [{ RenamePet: { idx: 0, name: 'Rex' } }],
 				},
 			}),
-			// idx 0 puts a zero byte mid-frame, so COBS splits the run:
-			// 05 | 01 01 01 26 | 05 | 03 "Rex" | 00.
 		).toBe('0501010126050352657800');
 	});
 
-	// Variants 39/40, locked against `proto.rs pet_restore_inputs_roundtrip`.
 	it('encodes the pet restore inputs with their locked variants', () => {
 		expect(
 			hex(
@@ -130,8 +124,6 @@ describe('postcard ClientMessage encoder', () => {
 		const msg: ClientMessage = {
 			JoinMatch: { protocol: 15, jwt: 'tok', kbve_username: 'h0ly' },
 		};
-		// postcard: 00(variant) 0f(proto) 03 746f6b("tok") 04 68306c79("h0ly").
-		// The leading 0x00 splits the COBS run: 01 | 0b <11 bytes> | 00.
 		expect(hex(encodeClientMessage(msg))).toBe(
 			'010b0f03746f6b0468306c7900',
 		);
@@ -139,7 +131,6 @@ describe('postcard ClientMessage encoder', () => {
 });
 
 describe('postcard ServerEvent decoder', () => {
-	// Same hex the Rust fixture (proto.rs server_event_fixtures) asserts.
 	it('decodes the Rust Welcome fixture', () => {
 		const ev = decodeServerEvent(
 			fromHex('01160f03eeff830601010b77797665726e5f666972650100'),
@@ -199,8 +190,6 @@ describe('postcard ServerEvent decoder', () => {
 });
 
 describe('postcard Ephemeral payload decoder', () => {
-	// Same hex the Rust fixture (proto.rs projectile_event_fixture_is_stable)
-	// asserts — raw postcard, no COBS framing on the inner payload.
 	it('decodes the Rust ProjectileEvent fixture', () => {
 		const payload = Array.from(fromHex('020a050e04056172726f7701'));
 		expect(decodeProjectile(payload)).toEqual({
@@ -212,7 +201,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs floor_change_event_fixture_is_stable
 	it('decodes the Rust FloorChangeEvent fixture', () => {
 		expect(decodeFloorChange(Array.from(fromHex('040e05')))).toEqual({
 			z: 2,
@@ -220,12 +208,9 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// Same hex the Rust fixture (proto.rs pet_battle_replay_fixture_is_stable) asserts.
-	// Player+enemy teams, a PB_TURN then a PB_DAMAGE event, outcome PlayerWon. If either
-	// language reorders a field this breaks — the cross-lock that catches proto skew.
 	it('decodes the Rust PetBattleReplay fixture', () => {
 		const payload =
-			'01016d0352657805505001016d03466f6505505002' + // player[1] enemy[1] events seq 2
+			'01016d0352657805505001016d03466f6505505002' +
 			'0b0002000002543101011838010368697409506c61796572576f6e';
 		expect(decodePetBattleReplay(Array.from(fromHex(payload)))).toEqual({
 			player: [
@@ -254,9 +239,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// Same hex the Rust fixture (proto.rs pet_battle_state_fixture_is_stable) asserts —
-	// the interactive battle snapshot: teams, active indices, a move with PP, the turn's
-	// event, outcome, and awaiting/can_run flags. Cross-lock against proto skew.
 	it('decodes the Rust PetBattleState fixture', () => {
 		const payload =
 			'01016d03526578053c5001016d03466f6505505000000100' +
@@ -308,9 +290,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// Same hex the Rust fixture (proto.rs roster_sync_fixture_is_stable) asserts — two
-	// owned pets so the seq length can't be confused with the trailing Option tag, one
-	// with a move and one without, and a Some(1) lead.
 	it('decodes the Rust PetRosterSync fixture', () => {
 		const payload =
 			'020330314a096d656368616d7574740352657805785b' +
@@ -365,8 +344,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs roster_sync_none_active_fixture — empty roster, no lead. The payload a
-	// decoder reading the Option as a bare integer would silently mis-parse.
 	it('decodes an empty PetRosterSync with no active lead', () => {
 		expect(decodePetRosterSync(Array.from(fromHex('0000')))).toEqual({
 			pets: [],
@@ -374,8 +351,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs evolve_pet_input_roundtrips — variant 42, the roster slot, then the item ref that
-	// picks which of the eighteen shibe forms the pet becomes.
 	it('encodes EvolvePet with the locked variant 42', () => {
 		expect(
 			hex(
@@ -391,8 +366,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		).toBe('110101012a010a63796265722d636f726500');
 	});
 
-	// proto.rs pet_learn_offer_fixture_is_stable — a live offer, with two known moves so the
-	// string sequence is exercised (the part a hand-written decoder gets wrong).
 	it('decodes the Rust PetLearnOffer fixture', () => {
 		const payload =
 			'000330314a03526578096f766572636c6f636b094f7665' +
@@ -408,8 +381,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs pet_learn_terminal_fixture_is_stable — the terminal form: empty `known`, no
-	// countdown. A client that treated this as a live offer would show an unanswerable prompt.
 	it('decodes a terminal PetLearnOffer with no known moves', () => {
 		const payload =
 			'030330314a03526578096f766572636c6f636b094f766572636c6f636b0000';
@@ -424,8 +395,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs respond_learn_move_roundtrips — variant 41, then the Option<u32> slot. The
-	// decline form omits the value entirely; encoding a 0 there would destroy move slot 0.
 	it('encodes RespondLearnMove for a replacement and a decline', () => {
 		const frame = (slot: number | null) =>
 			hex(
@@ -440,7 +409,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		expect(frame(null)).toBe('09010101290330314a0100');
 	});
 
-	// proto.rs pet_notice_fixture_is_stable — ok flag then the message.
 	it('decodes the Rust PetNotice fixture', () => {
 		expect(
 			decodePetNotice(
@@ -453,7 +421,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		).toEqual({ ok: false, text: 'You have no pet elixir.' });
 	});
 
-	// DuelPrompt: status u8, other_slot u16(varint), other_name string, deadline_ms u32(varint)
 	it('decodes a DuelPrompt payload', () => {
 		expect(
 			decodeDuelPrompt(Array.from(fromHex('000203626f629875'))),
@@ -472,14 +439,12 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs item_used_event_fixture_is_stable
 	it('decodes the Rust ItemUsedEvent fixture', () => {
 		expect(decodeItemUsed(Array.from(fromHex('06706f74696f6e18')))).toEqual(
 			{ item_ref: 'potion', heal: 12 },
 		);
 	});
 
-	// proto.rs combat_event_fixture_is_stable
 	it('decodes the Rust CombatEvent fixture', () => {
 		expect(
 			decodeCombat(Array.from(fromHex('02070106676f626c696e0a0100'))),
@@ -493,7 +458,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs equipped_event_fixture_is_stable
 	it('decodes the Rust EquippedEvent fixture', () => {
 		expect(
 			decodeEquipped(
@@ -507,7 +471,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs stats_event_fixture_is_stable
 	it('decodes the Rust StatsEvent fixture', () => {
 		expect(decodeStats(Array.from(fromHex('0464c801500e031428')))).toEqual({
 			level: 2,
@@ -521,7 +484,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs item_placed_event_fixture_is_stable
 	it('decodes the Rust ItemPlacedEvent fixture', () => {
 		expect(
 			decodeItemPlaced(Array.from(fromHex('0863616d70666972650e050100'))),
@@ -533,7 +495,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs status_event_fixture_is_stable
 	it('decodes the Rust StatusEvent fixture', () => {
 		expect(decodeStatus(Array.from(fromHex('030305')))).toEqual({
 			kind: 3,
@@ -542,7 +503,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs inventory_sync_fixture_is_stable
 	it('decodes the Rust InventorySync fixture', () => {
 		expect(
 			decodeInventory(
@@ -556,7 +516,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs shop_result_fixture_is_stable
 	it('decodes the Rust ShopResult fixture', () => {
 		expect(
 			decodeShop(Array.from(fromHex('03627579056172726f770201005a'))),
@@ -570,7 +529,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs blackjack_state_view_fixture_is_stable
 	it('decodes the Rust BlackjackStateView fixture', () => {
 		expect(
 			decodeBlackjack(
@@ -615,7 +573,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs trade_state_view_fixture_is_stable
 	it('decodes the Rust TradeStateView fixture', () => {
 		expect(
 			decodeTrade(
@@ -632,7 +589,6 @@ describe('postcard Ephemeral payload decoder', () => {
 		});
 	});
 
-	// proto.rs spell_result_fixture_is_stable
 	it('decodes the Rust SpellResult fixture', () => {
 		expect(
 			decodeSpell(

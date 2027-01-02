@@ -1,14 +1,3 @@
-// Minimal postcard (v1) codec + COBS framing, mirroring the Rust `postcard`
-// crate simgrid uses (`to_allocvec_cobs` / `from_bytes_cobs`). Only the subset
-// the game wire needs: the protocol quantizes every position to an integer, so
-// there are NO floats on the wire — just varints (LEB128), zigzag for signed,
-// single bytes for u8/i8/bool, length-prefixed strings + seqs, an Option tag, an
-// enum discriminant varint, and structs as fields-in-order. All wrapped in COBS.
-//
-// Postcard is positional (non-self-describing): the reader walks fields in the
-// exact declared order with the exact types, so this MUST stay in lockstep with
-// proto.rs. The parity fixtures guard that.
-
 export class PostcardWriter {
 	private buf: number[] = [];
 
@@ -22,7 +11,6 @@ export class PostcardWriter {
 		this.buf.push(v ? 1 : 0);
 	}
 
-	/** Unsigned LEB128 varint (u16/u32/usize). */
 	varU32(v: number): void {
 		let n = v >>> 0;
 		while (n >= 0x80) {
@@ -31,7 +19,6 @@ export class PostcardWriter {
 		}
 		this.buf.push(n);
 	}
-	/** Unsigned LEB128 varint for u64 (e.g. world seed). */
 	varU64(v: bigint): void {
 		let n = BigInt.asUintN(64, v);
 		while (n >= 0x80n) {
@@ -40,7 +27,6 @@ export class PostcardWriter {
 		}
 		this.buf.push(Number(n));
 	}
-	/** Zigzag + varint (i16/i32). */
 	varI32(v: number): void {
 		this.varU32((((v << 1) ^ (v >> 31)) >>> 0) as number);
 	}
@@ -66,15 +52,12 @@ export class PostcardWriter {
 		this.varU32(bytes.length);
 		for (const b of bytes) this.buf.push(b);
 	}
-	/** Length prefix for a Vec/seq. */
 	seqLen(n: number): void {
 		this.varU32(n);
 	}
-	/** Option tag: 0 = None, 1 = Some (value follows). */
 	option(present: boolean): void {
 		this.buf.push(present ? 1 : 0);
 	}
-	/** Enum discriminant (variant index). */
 	variant(idx: number): void {
 		this.varU32(idx);
 	}
@@ -168,14 +151,10 @@ export class PostcardReader {
 	}
 }
 
-/**
- * COBS-encode a buffer, appending the trailing 0x00 delimiter — matches
- * postcard's `to_allocvec_cobs`. The output contains no interior zero bytes.
- */
 export function cobsEncode(input: Uint8Array): Uint8Array {
 	const out: number[] = [];
 	let codeIdx = out.length;
-	out.push(0); // placeholder for the run-length code
+	out.push(0);
 	let code = 1;
 	for (const b of input) {
 		if (b === 0) {
@@ -195,17 +174,16 @@ export function cobsEncode(input: Uint8Array): Uint8Array {
 		}
 	}
 	out[codeIdx] = code;
-	out.push(0); // frame delimiter
+	out.push(0);
 	return Uint8Array.from(out);
 }
 
-/** COBS-decode a frame (with or without the trailing 0x00 delimiter). */
 export function cobsDecode(input: Uint8Array): Uint8Array {
 	const out: number[] = [];
 	let i = 0;
 	while (i < input.length) {
 		const code = input[i++];
-		if (code === 0) break; // delimiter
+		if (code === 0) break;
 		for (let j = 1; j < code && i < input.length; j++) out.push(input[i++]);
 		if (code !== 0xff && i < input.length && input[i] !== 0) out.push(0);
 	}
