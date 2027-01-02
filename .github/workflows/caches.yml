@@ -42,3 +42,27 @@ jobs:
             - name: Download the crates
               if: steps.cargo.outputs.cache-hit != 'true'
               run: cargo fetch --locked
+
+    tidy:
+        name: Delete the caches of closed pull requests
+        if: github.ref == 'refs/heads/dev'
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            actions: write
+            pull-requests: read
+        steps:
+            # Nothing else can read them, and they count towards the repository's 10 GB.
+            - env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  set -euo pipefail
+                  gh pr list -R "$GITHUB_REPOSITORY" --state open --limit 1000 \
+                      --json number --jq '.[] | "refs/pull/\(.number)/merge"' > open.txt
+                  gh api --paginate "repos/$GITHUB_REPOSITORY/actions/caches?per_page=100" \
+                      --jq '.actions_caches[] | select(.ref | startswith("refs/pull/")) | "\(.ref) \(.id)"' > all.txt
+                  awk 'FILENAME == "open.txt" { open[$1]; next } !($1 in open) { print $2 }' open.txt all.txt > closed.txt
+                  echo "$(wc -l < closed.txt) of $(wc -l < all.txt) pull request caches are of closed ones"
+                  # shellcheck disable=SC2016
+                  xargs -r -P 4 -I{} sh -c \
+                      'gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$1" || echo "::warning::cache $1 not deleted"' _ {} < closed.txt
