@@ -52,9 +52,10 @@ is set. The client cannot sign in yet.
 moon run opsz:web                        # game/export/web, to zip for itch.io
 ```
 
-`.github/workflows/opsz-itch.yml` does that and ships it to kbve.itch.io/opsz when a
-release brings a new version in `version.toml` to `main`, or when it is started by
-hand on `main`.
+To release it, `moon run version-sync:sync -- bump opsz <version>` in a pull request.
+That raises the version on the project page, `docs/project/opsz.mdx`, and in
+`version.toml`. Once it is on `main`, `.github/workflows/opsz-itch.yml` builds the
+game and ships it to kbve.itch.io/opsz. It can be started by hand there too.
 
 It needs `nightly-2026-12-24` with `rust-src` and `wasm32-unknown-emscripten`,
 Emscripten 6.0.12 on `PATH`, and Godot 4.8's `web_dlink` export templates. The page
