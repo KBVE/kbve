@@ -13,17 +13,14 @@ import type {
 } from './types';
 
 export interface AgentsMethods {
-	// auth
 	initAuth(force?: boolean): Promise<void>;
 	resyncOwnedGuilds(): Promise<boolean>;
 	signInWithDiscord(): Promise<void>;
 
-	// guilds
 	loadOwnedGuilds(force?: boolean): Promise<void>;
 	selectGuild(guildId: string): void;
 	refreshSelectedGuild(): Promise<void>;
 
-	// tokens
 	loadTokens(guildId: string, force?: boolean): Promise<void>;
 	addToken(input: {
 		tokenName: string;
@@ -38,7 +35,6 @@ export interface AgentsMethods {
 	toggleToken(tokenId: string, isActive: boolean): Promise<Result>;
 	hasService(service: TokenServiceValue): AgentTokenRow | null;
 
-	// repo allowlist
 	getRepoAllowlist(): Promise<
 		Result<{ repos: string[]; raw: string | null }>
 	>;
@@ -52,7 +48,6 @@ export interface AgentsMethods {
 	): Promise<Result>;
 	saveRepoAllowlistDraft(guildId: string): Promise<Result>;
 
-	// bot config
 	getBotConfig(): Promise<Result<{ config: DiscordshConfig }>>;
 	setBotConfig(config: DiscordshConfig): Promise<Result>;
 	hydrateBotConfigDraft(guildId: string, cfg: DiscordshConfig): void;
@@ -64,7 +59,6 @@ export interface AgentsMethods {
 	ensureBotConfigLoaded(guildId: string, force?: boolean): Promise<Result>;
 	saveBotConfigDraft(guildId: string): Promise<Result>;
 
-	// webhook secret drafts
 	setWebhookDraft(guildId: string, secret: string | null): void;
 	clearWebhookError(guildId: string): void;
 	saveWebhookDraft(
@@ -73,7 +67,6 @@ export interface AgentsMethods {
 		description: string,
 	): Promise<Result<{ tokenId: string }>>;
 
-	// PAT
 	setPatDraft(guildId: string, pat: string): void;
 	clearPatState(guildId: string): void;
 	validatePatForGuild(guildId: string): Promise<Result>;
@@ -83,7 +76,6 @@ export interface AgentsMethods {
 	): Promise<Result<{ tokenId: string }>>;
 	validateGithubPat(pat: string): Promise<Result<PatValidation>>;
 
-	// backfill
 	patchBackfillDraft(
 		guildId: string,
 		partial: Partial<{ owner: string; repo: string }>,
@@ -98,7 +90,6 @@ export interface AgentsMethods {
 		perPage?: number;
 	}): Promise<BackfillResult | { ok: false; error: string }>;
 
-	// webhook install / ping / verify
 	setWebhookInstallSelected(guildId: string, repo: string): void;
 	clearWebhookInstallResult(guildId: string): void;
 	installWebhookForGuild(guildId: string): Promise<void>;
@@ -140,7 +131,6 @@ export interface AgentsMethods {
 	): Promise<void>;
 	webhookUrlFor(guildId: string): string;
 
-	// discord bot / channels
 	ensureGuildChannelsLoaded(guildId: string, force?: boolean): Promise<void>;
 	ensureBotMembershipLoaded(guildId: string, force?: boolean): Promise<void>;
 	invalidateBotMembership(guildId: string): void;
@@ -156,7 +146,6 @@ export interface AgentsMethods {
 	botInstallUrl(guildId?: string): string | null;
 	fetchBotInstallUrl(guildId: string): Promise<string | null>;
 
-	// events
 	loadEventStats(guildId: string): Promise<void>;
 	loadFailedEvents(guildId: string, limit?: number): Promise<void>;
 	loadPendingEvents(guildId: string, limit?: number): Promise<void>;

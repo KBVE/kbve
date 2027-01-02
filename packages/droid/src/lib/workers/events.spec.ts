@@ -1,17 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// We need a fresh DroidEventBus for each test, so import the class-creating module
-// and re-instantiate. Since the module exports a singleton, we'll test via dynamic import.
-// Actually, let's just test the singleton and reset between tests.
-
-// The module exports a singleton `DroidEvents`. We can still test it
-// by carefully managing listener cleanup.
-
 import { DroidEvents } from './events';
 
 beforeEach(() => {
-	// Remove all listeners by re-creating internal state isn't possible
-	// with the singleton, so we rely on off() in each test.
 });
 
 describe('DroidEventBus', () => {
@@ -132,8 +123,6 @@ describe('DroidEventBus', () => {
 		DroidEvents.emit('droid-ready', { timestamp: 1 });
 		await promise;
 
-		// Emit again — the wait handler should not fire again
-		// (no way to directly test, but ensures no memory leak)
 		const handler = vi.fn();
 		DroidEvents.on('droid-ready', handler);
 		DroidEvents.emit('droid-ready', { timestamp: 2 });

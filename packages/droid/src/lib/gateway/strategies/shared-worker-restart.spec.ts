@@ -6,7 +6,6 @@ const KEY = 'anon-key';
 
 type Listener = ((e: { data: unknown }) => void) | null;
 
-/** A tab's port that keeps working when the browser swaps the worker behind it. */
 class RelayPort {
 	onmessage: Listener = null;
 	inner!: MessagePort;
@@ -55,13 +54,11 @@ let connect: (e: { ports: MessagePort[] }) => void;
 
 async function bootWorker() {
 	vi.resetModules();
-	// The script runs as a SharedWorker only where `onconnect` exists.
 	(globalThis as { onconnect?: unknown }).onconnect = null;
 	await import('../../workers/supabase-shared-worker');
 	connect = (globalThis as unknown as { onconnect: typeof connect }).onconnect;
 }
 
-/** What Safari does to a suspended tab: a fresh worker answers the old port. */
 async function restartWorker() {
 	await bootWorker();
 	for (const r of relays) r.attach(connect);

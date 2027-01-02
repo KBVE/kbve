@@ -1,4 +1,3 @@
-/** Settles with `work`, or rejects at once when the worker's script cannot load. */
 export function orWorkerFailure<T>(
 	worker: EventTarget,
 	name: string,

@@ -19,7 +19,6 @@ export interface JediEnvelopeFlex {
 }
 
 export enum MessageKind {
-    // Verbs (Bits 0–7)
     UNKNOWN         = 0,
     ADD             = 1 << 0,
     READ            = 1 << 1,
@@ -30,7 +29,6 @@ export enum MessageKind {
     GROUP           = 1 << 6,
     LIST            = 1 << 7,
 
-    // Intent (Bits 8–15)
     ACTION          = 1 << 8,
     MESSAGE         = 1 << 9,
     INFO            = 1 << 10,
@@ -39,7 +37,6 @@ export enum MessageKind {
     AUTH            = 1 << 13,
     HEARTBEAT       = 1 << 14,
 
-    // Targets (Bits 16–23)
     CONFIG_UPDATE   = 1 << 15,
     REDIS           = 1 << 16,
     SUPABASE        = 1 << 17,

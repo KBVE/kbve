@@ -1,5 +1,3 @@
-// Worker pool manager with round-robin routing for DB operations
-
 import type { WorkerMessage, WorkerResponse } from './types';
 
 export interface WorkerPoolConfig {
@@ -7,15 +5,6 @@ export interface WorkerPoolConfig {
 	workerUrl: string | URL;
 }
 
-/**
- * WorkerPool: Manages a pool of workers with round-robin load balancing
- *
- * Features:
- * - Fixed-size pool (default: 3 workers)
- * - Round-robin routing for database operations
- * - Request/response tracking with UUIDs
- * - Automatic error handling with exponential backoff retries
- */
 export class WorkerPool {
 	private workers: Worker[] = [];
 	private poolSize: number;
@@ -45,9 +34,6 @@ export class WorkerPool {
 		this.workerUrl = config.workerUrl;
 	}
 
-	/**
-	 * Initialize the worker pool
-	 */
 	async init(): Promise<void> {
 		console.log(
 			`[WorkerPool] Initializing pool with ${this.poolSize} workers`,
@@ -75,7 +61,6 @@ export class WorkerPool {
 			}
 		}
 
-		// Wait for all workers to be ready
 		await Promise.all(
 			this.workers.map((_worker, i) =>
 				this.sendToWorker(i, {
@@ -138,9 +123,6 @@ export class WorkerPool {
 		});
 	}
 
-	/**
-	 * Send message to next available worker (round-robin)
-	 */
 	send<T>(type: string, payload?: unknown): Promise<T> {
 		const workerId = this.getNextWorker();
 		const id = crypto.randomUUID();
@@ -269,9 +251,6 @@ export class WorkerPool {
 		}
 	}
 
-	/**
-	 * Terminate all workers
-	 */
 	terminate() {
 		console.log('[WorkerPool] Terminating all workers');
 
@@ -294,9 +273,6 @@ export class WorkerPool {
 		this.pending.clear();
 	}
 
-	/**
-	 * Get pool statistics
-	 */
 	getStats() {
 		return {
 			size: this.poolSize,

@@ -203,7 +203,6 @@ describe('a session auth-js drops', () => {
 			name: 'AuthApiError',
 			message: 'Invalid Refresh Token',
 		});
-		// auth-js prints the bare error itself, once per refused refresh.
 		expect(error.mock.calls).toEqual([
 			[refused],
 			[refused],
@@ -389,7 +388,6 @@ describe('IndexedDB failing after it opened', () => {
 
 	beforeEach(async () => {
 		vi.spyOn(console, 'error').mockImplementation(() => undefined);
-		// Each Dexie subclasses the one Table prototype.
 		table = await withKv(async (kv) =>
 			Object.getPrototypeOf(Object.getPrototypeOf(kv)),
 		);

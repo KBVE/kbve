@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-// Enums
 export const BENTO_VARIANTS = ['default', 'minimal', 'image-heavy'] as const;
 export const BENTO_ANIMATIONS = ['fade-in', 'slide-up', 'none'] as const;
 export const BENTO_TARGETS = ['_self', '_blank', '_parent', '_top'] as const;
@@ -12,12 +11,10 @@ export const BENTO_BADGE_TYPES = [
 	'error',
 ] as const;
 
-// Regex validators
 const tailwindColorRegex = /^[a-z]+-(100|200|300|400|500|600|700|800|900)$/;
 const spanRegex = /^(?:(?:[a-z]+:)?(col|row)-span-\d+\s*)+$/;
 const ulidRegex = /^01[0-9A-HJKMNP-TV-Z]{24}$/;
 
-// Schema
 export const BentoTileSchema = z
 	.object({
 		id: z.string().regex(ulidRegex, 'Invalid ULID format').optional(),
@@ -82,11 +79,9 @@ export const BentoTileSchema = z
 		},
 	);
 
-// Types
 export type BentoTile = z.infer<typeof BentoTileSchema>;
 export type BentoVariantClass = { base: string; hover?: string };
 
-// Mappings
 export const BENTO_VARIANT_CLASS_MAP: Record<
 	(typeof BENTO_VARIANTS)[number],
 	BentoVariantClass

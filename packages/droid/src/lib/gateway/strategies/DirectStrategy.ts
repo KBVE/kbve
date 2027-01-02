@@ -1,6 +1,3 @@
-// Fallback strategy for browsers without worker support
-// Runs everything on the main thread
-
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { SessionStorage } from '../sessionStorage';
@@ -12,19 +9,6 @@ import type {
 	WebSocketStatus,
 } from '../types';
 
-/**
- * DirectStrategy: Everything runs in main thread
- *
- * Architecture:
- * - No workers, all operations on main thread
- * - Uses Supabase client directly
- * - Implements same interface as worker strategies
- *
- * Best for: Browsers without Worker/BroadcastChannel support, or emergency fallback
- *
- * Note: Requires `@supabase/supabase-js` to be available at runtime.
- * This strategy dynamically imports it to avoid bundling Supabase in the main droid build.
- */
 export class DirectStrategy implements ISupabaseStrategy {
 	private client: SupabaseClient | null = null;
 	private store: SessionStorage | null = null;
@@ -47,7 +31,6 @@ export class DirectStrategy implements ISupabaseStrategy {
 	): Promise<SessionResponse> {
 		console.log('[DirectStrategy] Initializing...');
 
-		// Dynamic import to avoid bundling Supabase when not using DirectStrategy
 		const [{ createClient }, { SessionStorage }] = await Promise.all([
 			import('@supabase/supabase-js'),
 			import('../sessionStorage'),
@@ -120,7 +103,6 @@ export class DirectStrategy implements ISupabaseStrategy {
 		});
 	}
 
-	// Auth
 	async getSession(): Promise<SessionResponse> {
 		if (!this.client) throw new Error('Client not initialized');
 		const { data, error } = await this.client.auth.getSession();
@@ -150,7 +132,6 @@ export class DirectStrategy implements ISupabaseStrategy {
 		if (error) throw error;
 	}
 
-	// Database
 	async select(table: string, opts?: SelectOptions): Promise<unknown[]> {
 		if (!this.client) throw new Error('Client not initialized');
 		let query = this.client.from(table).select(opts?.columns || '*');
@@ -227,7 +208,6 @@ export class DirectStrategy implements ISupabaseStrategy {
 		return data;
 	}
 
-	// WebSocket
 	async connectWebSocket(wsUrl?: string): Promise<WebSocketStatus> {
 		if (
 			this.ws &&
@@ -301,7 +281,6 @@ export class DirectStrategy implements ISupabaseStrategy {
 				this.wsReconnectAttempts++;
 				this.wsReconnectTimer = setTimeout(() => {
 					this.connectWebSocket(wsUrl).catch(() => {
-						/* reconnect best-effort */
 					});
 				}, this.WS_RECONNECT_DELAY_MS);
 			}
@@ -354,7 +333,6 @@ export class DirectStrategy implements ISupabaseStrategy {
 		return this.on('ws.status', callback as (payload: unknown) => void);
 	}
 
-	// Helpers
 	private getDefaultWebSocketUrl(): string {
 		if (typeof window === 'undefined') return 'ws://localhost:4321/ws';
 		const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
