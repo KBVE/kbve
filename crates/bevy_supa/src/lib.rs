@@ -96,3 +96,7 @@ pub use bevy_plugin::BevySupaPlugin;
 mod bevy_auth;
 #[cfg(all(feature = "bevy", feature = "auth"))]
 pub use bevy_auth::{AuthEvent, SupaAuthPlugin, SupabaseAuth};
+
+#[cfg(all(doctest, feature = "native", feature = "auth"))]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

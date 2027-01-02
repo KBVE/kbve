@@ -37,3 +37,7 @@ pub use db::*;
 
 pub use entity::*;
 pub use utils::*;
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

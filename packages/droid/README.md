@@ -1,90 +1,84 @@
-# Droid
+# @kbve/droid
 
-<a href="https://kbve.com" style="float: right;"><img width="150" height="50" title="KBVE logo" src="https://kbve.com/assets/images/brand/letter_logo.svg" /></a>
+Runs a web app's storage, sockets and canvas drawing in workers, shared between its
+tabs, and keeps the small state a page needs: toasts, dialogs, sign-in and profile.
 
-Droid is a lightweight manager for service workers, shared workers, and web workers in modern JavaScript and TypeScript applications.
-It simplifies the setup, communication, and lifecycle management of workers, making it easier to offload heavy computations, enable background tasks, and improve the responsiveness of your web apps.
-With Droid, you can quickly integrate multi-threaded capabilities into your projects with minimal boilerplate and maximum flexibility.
+```bash
+npm install @kbve/droid
+```
 
-Droid provides a unified API to register, manage, and communicate with different types of web workers. Whether you are using service workers for offline support, shared workers for cross-tab communication, or web workers for parallel processing, Droid abstracts away the boilerplate and browser inconsistencies. It is designed to be framework-agnostic, making it suitable for use in vanilla JavaScript projects as well as with popular frameworks like React, Vue, or Angular. The library aims to help developers harness the power of multi-threading in the browser with simple, consistent patterns and robust error handling.
+It is for browsers, and expects a bundler that understands
+`new URL('./worker.js', import.meta.url)`, such as Vite or webpack 5. Add
+`@supabase/supabase-js` if you use the Supabase gateway.
 
-<a href="https://kbve.com/application/javascript/#droid" style="float: right;"><img width="250" height="250" title="Droid WebP Logo" src="https://kbve.com/assets/images/brand/npm/droid.webp" /></a>
+## Start it
 
+```ts
+import { droid, DroidEvents, workerURLs } from '@kbve/droid';
 
-### Dependencies
+DroidEvents.on('droid-ready', ({ timestamp }) => console.log('ready', timestamp));
 
-Droid requires a few runtime dependencies to provide its full feature set:
+await droid({ workerURLs, initTimeout: 10_000 });
+```
 
-- [tslib](https://www.npmjs.com/package/tslib): Runtime library for TypeScript helper functions
-- [comlink](https://www.npmjs.com/package/comlink): Simplifies communication with web workers
-- [@nanostores/persistent](https://www.npmjs.com/package/@nanostores/persistent): Persistent state management
-- [dexie](https://www.npmjs.com/package/dexie): IndexedDB wrapper for browser storage
-- [zod](https://www.npmjs.com/package/zod): TypeScript-first schema validation
-- [flatbuffers](https://www.npmjs.com/flatbuffers) - Flatbuffers
+`workerURLs` points at the workers in this package. Without it, droid looks for them
+at `/workers/<name>` on your site.
 
-These dependencies are automatically installed when you add Droid to your project. If you plan to use Droid with specific frameworks or build tools, you may need to install related peer dependencies (such as React, Vue, or Angular) according to your project requirements.
+## Events
 
-- Optional: TypeScript for type safety and better development experience
-- Optional: Framework-specific packages if integrating with React, Vue, Angular, etc.
+`DroidEvents` is typed, and checks every payload. Each event is also sent on
+`window`, so code outside your bundle can listen.
 
-### Support
+```ts
+import { DroidEvents } from '@kbve/droid';
 
-For questions, help, or to connect with the community, support can be reached via our [Discord server](https://kbve.com/discord/). Click the badge below to join and get assistance from the KBVE team and other users.
+DroidEvents.on('toast-added', (toast) => console.log(toast.message));
+```
 
-[![Discord](https://img.shields.io/discord/342732838598082562?logo=discord)](https://kbve.com/discord/)
+## State
 
+The state lives in [nanostores](https://github.com/nanostores/nanostores), so it
+works with any framework. Each part has its own small entry.
 
-### Examples
+```ts
+import { $toasts, addToast, removeToast } from '@kbve/droid/state/toasts';
+import { $auth } from '@kbve/droid/state/auth';
 
-[Discord.SH](https://discord.sh/)
-[KBVE.com](https://kbve.com/)
+$toasts.subscribe((toasts) => console.log(Object.keys(toasts).length));
+addToast({ id: 'saved', message: 'Saved', severity: 'success', duration: 3000 });
+removeToast('saved');
 
-### Chores
+$auth.subscribe((auth) => console.log(auth.tone));
+```
 
-Preparing to release next batch, trying to resolving the CDN issue, which might still be broken.
-Updating the order on the init functions, but we will still have a CDN error that needs to be resolved.
----
+## Storage
 
-## How it resolves
+`droidStorage()` waits for droid and returns its IndexedDB store, which runs in the
+shared worker. It is `null` on a server, or if droid is not ready in time.
 
-`packages/npm/droid` is the old copy, still used by the projects that have not
-moved. This is the current one.
+```ts
+import { droidStorage } from '@kbve/droid/storage';
 
-**Resolves to source, not to a build.** The old copy's `package.json` points
-`main`/`types` at `./droid.mjs` and `./index.d.ts` — artifacts of a vite build
-that lands in `dist/packages/npm/droid`, outside the package. Consumers never hit
-them: a `paths` map in the root tsconfig sent `@kbve/droid` to `src/index.ts`
-instead. This workspace resolves packages through pnpm `workspace:*` links, so
-that map is gone and `exports` points at source directly. Every consumer here
-bundles, so TypeScript source is what they want anyway.
+const storage = await droidStorage();
+const token = await storage?.getAuthToken('example');
+console.log(token);
+```
 
-The consequence is that this package cannot currently be published — the built
-entry points it advertised are not produced by anything in this workspace. The
-`files` array was dropped for the same reason. Restoring a publish path means
-bringing back a build task and pointing `publishConfig` at its output.
+## Entries
 
-**vite.config.ts dropped, its test settings kept.** It configured a library build
-that does not run here, but it also held the vitest config — including
-`resolve.alias` entries mapping `/workers/<name>` to source. Those are load-bearing:
-`src/index.ts` imports its workers as `?worker&url`, which yields a `/workers/`
-URL that nothing else resolves. They live in `vitest.config.ts` now.
+| Entry                                                          | What is in it                                                       |
+| -------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `@kbve/droid`                                                  | Everything                                                          |
+| `@kbve/droid/state/auth`, `staff`, `toasts`, `tooltip`, `bento` | One part of the state                                               |
+| `@kbve/droid/storage`                                          | The shared store                                                    |
+| `@kbve/droid/session-ended`                                    | Tells every tab that a session is over                              |
+| `@kbve/droid/held-keys`                                        | Idempotency keys that outlive a retry                               |
+| `@kbve/droid/lib/workers/*`                                    | The worker sources, for a bundler that builds them itself           |
 
-One setting was deliberately not carried over. The original set `threads: false`;
-vitest 3 spells that as a single shared thread, and under it `droid.spec.ts`
-tears down the `window` that `state/toasts.spec.ts` and `state/ui.spec.ts` then
-dispatch events on — 22 tests fail on a global they never touched. Each file gets
-its own environment here instead.
+## Help
 
-**Dependencies that were hoisted are declared.** `typescript`, `vitest`,
-`@vitest/web-worker`, `jsdom`, `fake-indexeddb`, `@types/node` and `vite` all lived
-at the KBVE root. `vite` is here only for ambient types — `src/vite-env.d.ts`
-references `vite/client`, which is where `?worker&url` and `import.meta.env` are
-declared.
+[Discord](https://kbve.com/discord/) · [Issues](https://github.com/KBVE/kbve/issues)
 
-**eslint config and tsconfig.spec.json dropped.** The first extended a root
-`eslint.base.config.mjs` and this workspace has no lint stack; the second existed
-for TypeScript project references, which are off here and in
-`.moon/toolchains.yml` alike.
+## License
 
-**`e2e` task dropped.** It delegated to `droid-e2e:e2e`, a separate project that
-has not migrated.
+MIT

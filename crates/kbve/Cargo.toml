@@ -1,6 +1,6 @@
 [package]
 name = "kbve"
-description = "Axum and Diesel boilerplate for building backend micro service APIs."
+description = "Building blocks for axum services: errors, safe Markdown, static sites, rate limits and Supabase."
 version = "0.2.0"
 authors = ["kbve", "h0lybyte"]
 homepage = "https://kbve.com/"

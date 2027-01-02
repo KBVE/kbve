@@ -1,125 +1,142 @@
-## Holy
+# holy
 
-A proc-macro library that ships derive macros for everyday struct chores:
-getters, setters, observers, fuzz constructors, and input sanitization.
-Pulling it as a path / crates.io dep keeps each consumer free of
-hand-rolled boilerplate and centralizes policy changes (new sanitize
-rules, observer hooks, etc.) in one crate.
+Derive macros that keep a struct's rules next to its fields: clean and check
+input, and generate getters, setters, observers and test values.
 
-### Available derives
+```toml
+[dependencies]
+holy = "0.2"
+```
 
-- `Getters` — auto-generates `get_<field>()` accessors.
-- `Setters` — auto-generates `set_<field>()` mutators.
-- `Observer` — emits change events on field updates.
-- `Fuzz` — generates `random()` constructors for tests.
-- `Sanitize` — generates `.sanitize()` + per-field `.sanitize_<field>()`
-  methods driven by `#[holy(sanitize = "rule1, rule2(arg)")]` attributes.
+| Derive     | What you get                                                            |
+| ---------- | ----------------------------------------------------------------------- |
+| `Sanitize` | `sanitize()`, which cleans every field and then checks it               |
+| `Getters`  | `name()` for a field called `name`                                      |
+| `Setters`  | `set_name(value)`                                                       |
+| `Observer` | A `<Struct>Observers` type that holds callbacks for the fields you mark |
+| `Fuzz`     | `fuzz_default()` and `fuzz_with(rng)`, for tests                        |
 
-### Getters & Setters
+## Sanitize
+
+`sanitize` rules rewrite a value, in the order written. `validate` rules then
+accept or refuse it.
 
 ```rust
-#[derive(holy::Getters, holy::Setters)]
+use holy::Sanitize;
+
+#[derive(Sanitize)]
+struct Registration {
+    #[holy(sanitize = "trim, lowercase", validate = "email")]
+    email: String,
+    #[holy(sanitize = "trim, control_strip, truncate(40)", validate = "non_empty")]
+    display_name: String,
+}
+
+let mut form = Registration {
+    email: "  User@Example.COM ".into(),
+    display_name: " Ada ".into(),
+};
+assert!(form.sanitize().is_ok());
+assert_eq!(form.email, "user@example.com");
+
+let mut bad = Registration {
+    email: "nope".into(),
+    display_name: "   ".into(),
+};
+let errors = bad.sanitize().unwrap_err();
+assert_eq!(errors.len(), 2);
+assert_eq!(errors[0].field, "email");
+```
+
+Every failing field is reported, not only the first. An `Option<String>` that is
+`None` is skipped.
+
+| `sanitize` rule   | Effect                                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| `trim`            | Removes the space around the text                                                      |
+| `lowercase`       | Lowercases it                                                                          |
+| `uppercase`       | Uppercases it                                                                          |
+| `alphanumeric`    | Keeps letters and digits only                                                          |
+| `escape_html`     | Turns `& < > " '` into HTML entities                                                   |
+| `nul_strip`       | Drops `\0` bytes                                                                       |
+| `control_strip`   | Drops control, bidirectional override and zero-width characters, newlines included     |
+| `slug`            | Lowercase ASCII letters and digits, with single dashes between                         |
+| `truncate(N)`     | Cuts to at most `N` bytes, never inside a character                                    |
+| `clamp(min, max)` | For numbers: keeps the value in the range                                              |
+
+`control_strip` is for single-line text. It removes line breaks, so do not use it
+on a body of Markdown.
+
+`validate` rules: `captcha_token`, `discord_server`, `email`, `github_url`,
+`hex_code`, `no_html`, `non_empty`, `service`, `ulid`, `url` and `username`.
+
+An unknown rule, or a rule on the wrong type of field, is a compile error.
+
+## Getters and Setters
+
+```rust
+use holy::{Getters, Setters};
+
+#[derive(Getters, Setters)]
 pub struct User {
     pub name: String,
     pub age: u32,
 }
 
-let mut user = User { name: "test".into(), age: 25 };
-let name: &String = user.name();    // getter
-user.set_age(26);                    // setter
+let mut user = User { name: "Ada".into(), age: 36 };
+user.set_age(37);
+assert_eq!(user.name(), "Ada");
+assert_eq!(*user.age(), 37);
 ```
 
-Supports generic structs:
+A method is as visible as its field. `#[holy(public)]` and `#[holy(private)]`
+change that, and `#[holy(skip)]` leaves the field out. Generic structs work.
+
+## Observer
+
+Mark fields with `#[holy(observe)]`. You decide when to notify: changing the
+field does not do it for you.
 
 ```rust
-#[derive(holy::Getters, holy::Setters)]
-pub struct Container<T> {
-    pub value: T,
-}
-```
+use holy::Observer;
 
-### Attributes
-
-Control visibility and behavior per-field with `#[holy(...)]`:
-
-- `#[holy(public)]` — make the generated getter/setter `pub` regardless of field visibility
-- `#[holy(private)]` — make the generated getter/setter private regardless of field visibility
-- `#[holy(skip)]` — skip generating getter/setter for this field
-- `#[holy(observe)]` — mark field for observer pattern (used with `Observer` derive)
-
-### Observer
-
-Derive `Observer` to generate a companion struct for the observer pattern:
-
-```rust
-#[derive(holy::Observer)]
+#[derive(Observer)]
 pub struct Sensor {
     #[holy(observe)]
     pub temperature: f64,
     pub name: String,
 }
 
-// Generates `SensorObservers` companion struct
+let sensor = Sensor { temperature: 20.5, name: "attic".into() };
 let mut observers = SensorObservers::new();
-observers.add_temperature_observer(|s: &Sensor| {
-    println!("temp: {}", s.temperature);
-});
+observers.add_temperature_observer(|s| println!("{}: {}", s.name, s.temperature));
 observers.notify_temperature_observers(&sensor);
 ```
 
-### Sanitize
+## Fuzz
 
-Derive `Sanitize` to generate `.sanitize()` plus per-field
-`.sanitize_<field>()` methods. Each rule is declared inline on the
-field via `#[holy(sanitize = "...")]` and runs in the order written.
-
-| Rule              | Field type | Effect                                                                                                                                   |
-| ----------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `trim`            | `String`   | `.trim().to_string()`                                                                                                                    |
-| `lowercase`       | `String`   | `.to_lowercase()`                                                                                                                        |
-| `uppercase`       | `String`   | `.to_uppercase()`                                                                                                                        |
-| `alphanumeric`    | `String`   | retain only `char::is_alphanumeric()`                                                                                                    |
-| `escape_html`     | `String`   | replace `& < > " '` with HTML entities                                                                                                   |
-| `nul_strip`       | `String`   | drop every `\0` byte _(0.2.1)_                                                                                                           |
-| `control_strip`   | `String`   | drop ASCII/Unicode control chars + bidi overrides (U+202A..U+202E, U+2066..U+2069) + zero-width chars (U+200B..U+200D, U+FEFF) _(0.2.1)_ |
-| `slug`            | `String`   | lowercase + ASCII alphanumerics + collapse separator runs into single `-` + trim leading/trailing `-` _(0.2.1)_                          |
-| `truncate(N)`     | `String`   | UTF-8-safe byte truncate to `N`; walks back to nearest char boundary so multi-byte codepoints never panic                                |
-| `clamp(min, max)` | numeric    | `.clamp(min, max)`                                                                                                                       |
-
-Use `control_strip` only on inline text fields (titles, signatures,
-slugs). It removes `\n` and `\t` so it is **not** appropriate for
-markdown bodies — those should be rendered through a markdown sanitizer
-on the read path instead.
-
-`Option<String>` fields work the same way: rules run only when the
-field is `Some(_)` and `None` passes through. Useful for partial-update
-DTOs (e.g. `pub bio: Option<String>`).
+`fuzz_default()` gives fixed values that meet the limits. `fuzz_with(&mut rng)`
+gives random ones, and needs [`rand`](https://crates.io/crates/rand) in your crate.
 
 ```rust
-#[derive(holy::Sanitize, serde::Deserialize)]
-pub struct CreateThreadBody {
-    #[holy(sanitize = "trim, control_strip, escape_html, truncate(180)")]
-    pub title: String,
-    #[holy(sanitize = "trim, lowercase, slug, truncate(50)")]
-    pub space_slug: String,
-    #[holy(sanitize = "nul_strip, truncate(50000)")]
-    pub body: String,
-}
-```
+use holy::Fuzz;
 
-After `payload.sanitize()` the struct is safe to forward into downstream
-RPCs without per-field length / control-char checks.
-
-### Fuzz
-
-Derive `Fuzz` to generate `random()` constructors for tests:
-
-```rust
-#[derive(holy::Fuzz)]
-pub struct Coords {
-    pub x: i32,
-    pub y: i32,
+#[derive(Fuzz)]
+pub struct Player {
+    #[holy(fuzz = "alphanumeric(3, 8)")]
+    pub name: String,
+    #[holy(fuzz = "range(1, 100)")]
+    pub level: u32,
 }
 
-let c = Coords::random();
+let player = Player::fuzz_default();
+assert!((3..=8).contains(&player.name.len()));
+assert!((1..=100).contains(&player.level));
 ```
+
+Limits: `ascii(min, max)` and `alphanumeric(min, max)` for the length of a
+`String`, `range(min, max)` for a number.
+
+## License
+
+MIT

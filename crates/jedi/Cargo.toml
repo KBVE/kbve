@@ -1,6 +1,6 @@
 [package]
 name = "jedi"
-description = "Juggernaut Electronic Data Interchange: a data exchange layer extended through the holy crate."
+description = "Backend toolkit: signed webhooks, RCON, caches, Postgres and Valkey pools, and service clients."
 version = "0.3.0"
 authors = ["kbve", "h0lybyte"]
 homepage = "https://kbve.com/application/rust/#jedi"

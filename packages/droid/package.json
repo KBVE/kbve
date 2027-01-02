@@ -1,7 +1,7 @@
 {
 	"name": "@kbve/droid",
 	"version": "0.2.0",
-	"description": "A manager for web, shared and service workers, aimming to make it as modular and upgradable.",
+	"description": "Runs a web app's storage, sockets and canvas work in workers shared between tabs, with toasts, dialogs and sign-in state.",
 	"keywords": [
 		"workers",
 		"management"

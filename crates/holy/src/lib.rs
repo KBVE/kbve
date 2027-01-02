@@ -32,3 +32,7 @@ pub mod validate;
 
 pub use holy_derive::{Fuzz, Getters, Observer, Sanitize, Setters};
 pub use validate::FieldError;
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

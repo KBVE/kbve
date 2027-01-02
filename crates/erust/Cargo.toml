@@ -1,6 +1,6 @@
 [package]
 name = "erust"
-description = "Extendable egui and eframe components."
+description = "Small widgets and helpers for egui and eframe apps, native and wasm."
 version = "0.2.0"
 authors = ["kbve", "h0lybyte"]
 homepage = "https://kbve.com/"

@@ -17,7 +17,7 @@
 //!     .add_plugins(BevySupaPlugin::from_env())
 //!     // Or construct explicitly:
 //!     // .add_plugins(BevySupaPlugin::with_client(
-//!     //     SupaClient::new("http://kong.kilobase.svc.cluster.local:8000", key)
+//!     //     SupaClient::new("https://project.supabase.co", key)
 //!     // ))
 //!     .add_systems(Update, use_supa)
 //!     .run();

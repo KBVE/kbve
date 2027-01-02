@@ -21,3 +21,7 @@ pub use auth::{
 pub use builder::*;
 pub use entity::*;
 pub use state::*;
+
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;

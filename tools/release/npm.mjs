@@ -72,6 +72,10 @@ export function missingFiles(files) {
     );
 }
 
+export function examplesIn(readme) {
+    return [...readme.matchAll(/^```(tsx?)\n([\s\S]*?)^```$/gm)].map(([, language, code], i) => ({ file: `readme-${i + 1}.${language}`, code }));
+}
+
 async function load(name) {
     const { parse } = await import('yaml');
     const { catalog } = parse(readFileSync(join(ROOT, 'pnpm-workspace.yaml'), 'utf8'));
@@ -137,10 +141,10 @@ async function pack(name) {
         if (existsSync(join(source, file))) copyFileSync(join(source, file), join(target, file));
     }
     const [{ filename, files }] = JSON.parse(execFileSync('npm', ['pack', '--json', '--ignore-scripts'], { cwd: target, encoding: 'utf8' }));
-    return { pkg, manifest, catalog, tarball: join(target, filename), files };
+    return { pkg, manifest, catalog, target, tarball: join(target, filename), files };
 }
 
-async function tryOut({ pkg, manifest, catalog, tarball }) {
+async function tryOut({ pkg, manifest, catalog, target, tarball }) {
     const { build } = await import('vite');
     const dir = mkdtempSync(join(tmpdir(), 'npm-try-'));
     const run = (command, ...args) => execFileSync(command, args, { cwd: dir, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8' });
@@ -161,6 +165,12 @@ async function tryOut({ pkg, manifest, catalog, tarball }) {
         run('node', 'node_modules/typescript/bin/tsc', '--noEmit', '--strict', '--target', 'es2022', '--lib', 'es2022,dom,dom.iterable',
             '--skipLibCheck', '--module', module, '--moduleResolution', resolution, 'use.ts');
     }
+    const examples = examplesIn(readFileSync(join(target, 'README.md'), 'utf8'));
+    for (const { file, code } of examples) writeFileSync(join(dir, file), `${code}\nexport {};\n`);
+    if (examples.length) {
+        run('node', 'node_modules/typescript/bin/tsc', '--noEmit', '--strict', '--target', 'es2022', '--lib', 'es2022,dom,dom.iterable',
+            '--skipLibCheck', '--jsx', 'react-jsx', '--module', 'esnext', '--moduleResolution', 'bundler', ...examples.map(({ file }) => file));
+    }
     await build({
         root: dir,
         configFile: false,
@@ -168,7 +178,7 @@ async function tryOut({ pkg, manifest, catalog, tarball }) {
         build: { lib: { entry: 'use.ts', formats: ['es'] }, outDir: 'out', rollupOptions: { external: (id) => builtinModules.includes(id.replace(/^node:/, '')) } },
     });
     rmSync(dir, { recursive: true, force: true });
-    return names;
+    return [...names, ...examples.map(({ file }) => file)];
 }
 
 async function published(name) {

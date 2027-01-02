@@ -4,6 +4,7 @@ description = "Derive macros for the holy crate. Use holy, not this crate direct
 version = "0.2.2"
 authors = ["kbve", "h0lybyte"]
 homepage = "https://kbve.com/"
+readme = "README.md"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

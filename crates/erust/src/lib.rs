@@ -50,3 +50,7 @@ mod tests {
         assert_eq!(darkened.get_pixel(0, 0)[0], 50);
     }
 }
+
+#[cfg(all(doctest, feature = "egui"))]
+#[doc = include_str!("../README.md")]
+struct ReadmeExamples;
