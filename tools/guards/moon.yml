@@ -40,7 +40,14 @@ tasks:
             runFromWorkspaceRoot: true
 
     lint:
-        deps: ['~:lint-paths', '~:lint-lfs', '~:lint-sites', '~:lint-helm']
+        deps:
+            [
+                '~:lint-paths',
+                '~:lint-lfs',
+                '~:lint-sites',
+                '~:lint-helm',
+                '~:lint-js',
+            ]
         script: >-
             python3 tools/guards/sync-cargo-workspace-stubs.py --check
             && python3 tools/guards/validate-vector-config.py
@@ -109,5 +116,19 @@ tasks:
         inputs:
             - '/kube/**/application.yaml'
             - '/tools/guards/check-helm-values.py'
+        options:
+            runFromWorkspaceRoot: true
+
+    lint-js:
+        command: 'tools/lint/oxlint.sh'
+        toolchains: ['node']
+        inputs:
+            - '/apps/**/*.{ts,tsx,js,jsx,mjs,cjs,astro}'
+            - '/packages/**/*.{ts,tsx,js,jsx,mjs,cjs,astro}'
+            - '/tools/marmor/**/*.{ts,js,mjs}'
+            - '/tools/lint/oxlint.sh'
+            - '/.oxlintrc.json'
+            - '/pnpm-workspace.yaml'
+            - '/pnpm-lock.yaml'
         options:
             runFromWorkspaceRoot: true

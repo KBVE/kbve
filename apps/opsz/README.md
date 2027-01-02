@@ -55,11 +55,19 @@ is set. The client cannot sign in yet.
 ## People
 
 Everyone is a paper puppet: painted pieces, one to a bone, which a skeleton turns.
-The art decides what someone looks like, and the skeleton only how they move.
+The skeleton decides where every joint is, and the art what there is between them.
+
+- **One skeleton.** Its bones are Manny's, and a piece is drawn out from the joint
+  it starts at to the one it ends at. So whatever else is put on those bones, be it
+  gear or a skeleton under the skin, lines up. `Build::fit` has what is special to a
+  body, such as narrower shoulders, and changes the bones and not the pieces.
+  Joints of the same name are not in the same place in every library, so the bake
+  scripts put them where Manny has them.
+  A face has its eyes, nose, mouth and chin where the skull has them: see `head.rs`.
 
 - **The goal** is the art put together as painted. `moon run opsz:goal -- <file> 2`
-  draws it beside how people stand in the game, and the two have to match. Look
-  at it after any change here.
+  draws it beside how people stand in the game. Sizes across a piece and
+  its colours have to match; lengths are the skeleton's. Look at it after any change here.
 - `bake/pieces.py` takes the pieces out of the eightfold atlas. Their boxes and
   joints are in `draw.rs`, in the atlas's own pixels. New gear is a new box.
 - The atlas is its artist's, so `pieces.bin` is in the private LFS store and not
@@ -77,7 +85,7 @@ The art decides what someone looks like, and the skeleton only how they move.
   has Godot draw the world in them and enlarge it by a whole number, which is what
   zooming changes, and the camera and figures keep to their grid.
 - A foot stays where it is put until the body is too far from it, and then steps.
-  `Actor::tread` says where, and the painted legs are drawn out to reach it.
+  `Actor::tread` says where.
 - There are three views, front, side and back, turned over for the other way.
 - `bake/clips.py` takes the motion out of Quaternius's Universal Animation
   Libraries (CC0). The 21 bones have the names and parents of Unreal's Manny, so
@@ -104,6 +112,11 @@ The art decides what someone looks like, and the skeleton only how they move.
 - What a body does of itself is springs in `actor.rs`, and not clips: its knees
   give as it stops, a blow rocks it the way it goes, and a blade is held
   steady as it runs. `moon run opsz:flow -- <file> 2` draws each, moment by moment.
+- `figure/src/looks/sweep.rs` poses everyone in every clip, and in swings, runs and
+  turns, from sixteen sides, and fails when a part is painted over one that is nearer
+  the camera, comes loose, or flickers. For all it finds, and where:
+  `cargo test -p opsz-figure sweep -- --nocapture`. A new clip, cut or piece of gear
+  is to be in it.
 - When a pose looks wrong, see whether the bones or the paint are at fault:
   `moon run opsz:angles -- <file> 6.6` draws both, from sixteen sides, at that speed.
   A third number, a side from 0 to 15, draws a cut and the one back from there.

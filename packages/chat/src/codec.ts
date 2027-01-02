@@ -120,7 +120,6 @@ export function parseEnvelope(
 				text = rest.slice(0, jsonIdx);
 			}
 		} catch {
-			// trailing brace was part of the content, not a payload
 		}
 	}
 

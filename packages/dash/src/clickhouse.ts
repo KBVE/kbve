@@ -17,10 +17,8 @@ import type { ClickHouseSummary } from './cards';
 import type { DashGet } from './client';
 import type { ServiceStatus } from './status';
 
-/** kbve.clickhouse.v1 reads, one POST route each. */
 export const CLICKHOUSE = '/dashboard/clickhouse/v1';
 
-/** A read the proxy answered with something other than 2xx. */
 export class ReadError extends Error {
 	constructor(
 		readonly status: number,
@@ -38,7 +36,6 @@ export class ForbiddenError extends ReadError {
 	}
 }
 
-/** POSTs `body` to `route` and parses the answer with `schema`; a 403 is a ForbiddenError. */
 export async function postRead<S extends z.ZodType>(
 	get: DashGet,
 	route: string,
@@ -66,7 +63,6 @@ export interface IndexedLogQuery {
 	search?: string;
 	minutes?: number;
 	limit?: number;
-	/** Unix seconds; both set, they replace `minutes` with an exact window. */
 	fromTs?: number;
 	toTs?: number;
 	hideHeartbeat?: boolean;
@@ -95,7 +91,6 @@ export async function fetchIndexedLogs(
 }
 
 export interface StatsOptions {
-	/** Counts the window this many minutes back, for comparison. */
 	offset?: number;
 	hideHeartbeat?: boolean;
 }
@@ -112,7 +107,6 @@ export async function fetchStats(
 	return (await postRead(get, 'stats', req, LogStatsResponseSchema, signal)).rows;
 }
 
-/** A window's error groups; a failed read throws, where `fetchErrorGroups` answers null. */
 export async function readErrorGroups(
 	get: DashGet,
 	minutes: number,
@@ -138,8 +132,6 @@ export async function fetchVolume(
 	return (await postRead(get, 'volume', req, LogVolumeResponseSchema, signal)).rows;
 }
 
-/** The last hour's logs for the Log Aggregation card. The cluster is never
- *  silent for an hour, so no line at all is null, not a quiet hour. */
 export async function fetchLogSummary(
 	get: DashGet,
 ): Promise<ClickHouseSummary | null> {
@@ -159,7 +151,6 @@ export async function fetchLogSummary(
 	}
 }
 
-/** Errors are always arriving somewhere, so logs that arrive are all this card vouches for. */
 export function logsStatus(_: ClickHouseSummary): ServiceStatus {
 	return 'ok';
 }

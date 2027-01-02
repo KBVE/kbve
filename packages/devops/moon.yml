@@ -1,26 +1,9 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
-# Helpers for CI and for talking to the KBVE API: the typed openapi-fetch client
-# kbve.com calls axum-kbve through, the ArgoCD summary shapes the dashboard
-# reads, and input sanitization.
-#
-# The proto-to-zod generator that used to live here is packages/proto-zod's
-# now, and the CI and forum schemas are imported from @kbve/proto rather than
-# vendored. argocd and telemetry stay committed as generated: their protos
-# never moved onto the versioned packages, so nothing here regenerates them.
-#
-# ./argocd and ./client are exported on their own because the root index also
-# carries sanitization and the YouTube client, which need jsdom: a browser
-# bundle that imports the API client should not have to prove jsdom is
-# unreachable.
-#
-# client/kbve/openapi-types.ts is generated from the OpenAPI document axum-kbve
-# emits. Its task comes over with axum-kbve.
 layer: 'library'
 language: 'typescript'
 tags: ['vitest']
 
-# Every workspace package this builds from, theirs included.
 fileGroups:
     packages: ['/packages/proto-zod/package.json', '/packages/proto-zod/src/**/*']
 

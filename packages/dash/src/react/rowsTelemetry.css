@@ -1,4 +1,3 @@
-/* A host may set --dash-info, --dash-faint, --dash-pressed, --dash-grid and --dash-tick. */
 .dash-rows {
 	display: flex;
 	flex-direction: column;

@@ -59,7 +59,6 @@ function isNoise(message: string): boolean {
 	return NOISE.some((n) => message.includes(n));
 }
 
-/// Without its fragment: a sign-in or reset link carries its token there.
 function pageUrl(): string | undefined {
 	return typeof location !== 'undefined'
 		? location.href.split('#')[0]
@@ -77,8 +76,6 @@ export class Observer {
 	> &
 		ObservConfig;
 	private queue: ErrorEvent[] = [];
-	// One queue per lens, matching the ingest: the routes take different shapes
-	// and a mixed batch would be rejected wholesale by whichever it was posted to.
 	private perfQueue: PerfEvent[] = [];
 	private productQueue: ProductEvent[] = [];
 	private stopVitals: (() => void) | null = null;
@@ -98,7 +95,6 @@ export class Observer {
 		this.trail = new BreadcrumbTrail(config.maxBreadcrumbs ?? 20);
 	}
 
-	/// The routing fields every lens shares.
 	private common() {
 		return {
 			project: this.cfg.project,
@@ -111,8 +107,6 @@ export class Observer {
 		};
 	}
 
-	/// Record a named product event. Sampling applies, so a funnel measured this
-	/// way is measured on the same population the errors are.
 	trackEvent(name: string, extra?: Record<string, unknown>): void {
 		if (!name) return;
 		if (this.cfg.sampleRate < 1 && Math.random() > this.cfg.sampleRate)
@@ -131,7 +125,6 @@ export class Observer {
 		});
 	}
 
-	/// Record a manual breadcrumb; surfaces in `extra.breadcrumbs` on the next capture.
 	breadcrumb(message: string, data?: Record<string, unknown>): void {
 		this.trail.add('custom', message, data);
 	}
@@ -143,7 +136,6 @@ export class Observer {
 		);
 	}
 
-	/// React Native / non-DOM install: global handlers + flush timer, no window.
 	installNative(): this {
 		if (this.installed) return this;
 		this.installed = true;
@@ -181,9 +173,6 @@ export class Observer {
 	install(): this {
 		if (this.installed || typeof window === 'undefined') return this;
 		this.installed = true;
-		// A browser driven by automation (Playwright, Puppeteer, Selenium) is a
-		// crawler or a test, not a visitor: on kbve.com such sessions were a
-		// third of the page-speed samples, one page each, and set the p75.
 		if (typeof navigator !== 'undefined' && navigator.webdriver === true) return this;
 		if (this.cfg.captureConsole) instrumentConsole(this.trail);
 		if (this.cfg.captureClicks ?? true) instrumentDom(this.trail);
@@ -239,8 +228,6 @@ export class Observer {
 			clearInterval(this.timer);
 			this.timer = null;
 		}
-		// Before the flush, not after: finalizing the vitals is what puts the
-		// last LCP/CLS/INP on the queue this flush is meant to drain.
 		this.stopVitals?.();
 		this.stopVitals = null;
 		this.flush();
@@ -306,8 +293,6 @@ export class Observer {
 		);
 	}
 
-	// fetch, never sendBeacon: a beacon always carries credentials, and the
-	// ingest's CORS does not allow them, so the browser refused the send.
 	private send(endpoint: string, events: unknown[]): void {
 		if (events.length === 0) return;
 		const body = JSON.stringify({ events });

@@ -20,7 +20,7 @@ tags:
 key: metrics
 pipeline: docker
 app_name: metrics
-version: "0.2.16"
+version: "0.2.17"
 source_path: services/metrics
 version_toml: services/metrics/version.toml
 version_target: services/metrics/Cargo.toml
@@ -217,6 +217,7 @@ The message goes to this service's own log as `public ticket` with the ticket's 
 find in the ClickHouse dashboard. Builds and clients that are not on the list in `public.rs` are
 not filed.
 
+- Only an error with 10 events a day, or 100 lines for a pod. Rarer ones stay in the dashboard.
 - At most 2 new tickets a run and 20 open at once, under the label `auto::metrics`.
 - An open ticket's own part is rewritten when the error gets a step more frequent, without a
   comment. What people wrote below it stays.

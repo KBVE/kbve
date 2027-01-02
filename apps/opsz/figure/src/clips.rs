@@ -161,6 +161,19 @@ mod tests {
     use crate::rig::{ARMS, Bone, LEGS};
 
     #[test]
+    fn necks_and_chests_are_as_long_as_mannys_in_every_clip() {
+        use crate::rig::Bone::*;
+        for (i, motion) in MOTION.iter().enumerate() {
+            for pose in &motion.frames {
+                let long = |a, b| pose[a].distance(pose[b]);
+                let (neck, chest) = (long(Neck, Head), long(Spine5, Neck));
+                assert!((0.065..0.11).contains(&neck), "neck {neck} in clip {i}");
+                assert!((0.1..0.18).contains(&chest), "chest {chest} in clip {i}");
+            }
+        }
+    }
+
+    #[test]
     fn every_clip_is_there_and_shows_a_body() {
         for clip in Clip::ALL.into_iter().chain(Clip::gaits().iter().copied()) {
             for i in 0..=40 {

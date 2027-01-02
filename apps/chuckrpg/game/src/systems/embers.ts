@@ -90,7 +90,7 @@ export function embers(game: Game): System {
 			const { at } = b.body.points[0];
 			if (at.y > LOW) continue;
 			for (const f of ferns.near(at, CATCHES.torch)) light(f);
-			if (!b.rests || lay.get(b)?.distanceTo(at)! < 0.2) continue;
+			if (!b.rests || (lay.get(b)?.distanceTo(at) ?? Infinity) < 0.2) continue;
 			lay.set(b, at.clone());
 			blacken(at.clone().setY(at.y + 0.1), DOWN, 0.5, BLACK.torch);
 		}

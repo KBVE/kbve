@@ -7,11 +7,8 @@ import {
 import type { DashGet } from './client';
 import { loadTone, type ServiceStatus } from './status';
 
-/** The overview's figures as kbve.com's Monitoring card shows them. */
 export interface Monitor {
-	/** A null count here is a missing source, not a zero. */
 	nodes: number | null;
-	/** Over the nodes read for it only; null when none was. */
 	cpuPercent: number | null;
 	cpuNodes: number;
 	memoryPercent: number | null;
@@ -29,7 +26,6 @@ export interface NodeLoads {
 	loads: Load[];
 }
 
-/** One bar; percent, and so tone, is absent when the node reported no reading. */
 export interface Load {
 	label: string;
 	percent: number | null;
@@ -41,7 +37,6 @@ export type { ClusterNamespaceUsage, ClusterNode, ClusterOverview };
 
 export const CLUSTER_OVERVIEW = '/dashboard/cluster/v1/overview';
 
-/** kbve.platform.v1.ClusterOverview, parsed by its generated schema. */
 export async function fetchClusterOverview(
 	get: DashGet,
 ): Promise<ClusterOverview | null> {
@@ -61,7 +56,6 @@ export async function fetchClusterOverview(
 
 export type Health = 'ok' | 'warn' | 'bad' | 'idle';
 
-/** Every pod ready and none restarted in the hour is ok; some ready or restarts is warn; pods and none ready is bad. */
 export function health(u: {
 	pods?: number;
 	ready_pods?: number;
@@ -75,7 +69,6 @@ export function health(u: {
 	return 'ok';
 }
 
-/** Namespaces not fully healthy, worst first. */
 export function troubled(
 	namespaces: readonly ClusterNamespaceUsage[] | undefined,
 ): Array<ClusterNamespaceUsage & { health: 'warn' | 'bad' }> {
@@ -102,7 +95,6 @@ export function clusterStatus(o: ClusterOverview): ServiceStatus {
 	return o.restarts_error ? 'unavailable' : 'ok';
 }
 
-/** Share of a node's capacity in use, 0 to 1; null when the node reports no capacity. */
 export function share(used: number | undefined, total: number | undefined) {
 	if (!total) return null;
 	return Math.min(1, Math.max(0, (used ?? 0) / total));
@@ -130,10 +122,8 @@ export function formatRate(bps: number): string {
 	return `${formatBytes(bps)}/s`;
 }
 
-/** The server sends 0 for a series it could not read; no running node uses 0. */
 const wasRead = (used: number, total: number) => used > 0 && total > 0;
 
-/** Use across the nodes that were read, and how many those are. */
 function usage(pairs: Array<[used: number, total: number]>) {
 	const read = pairs.filter(([used, total]) => wasRead(used, total));
 	const sum = (i: 0 | 1) => read.reduce((t, p) => t + p[i], 0);
@@ -171,7 +161,6 @@ const nodeLoads = (n: ClusterNode): NodeLoads => ({
 	],
 });
 
-/** Holds a node's place until one is read. */
 export const NO_NODE: NodeLoads = {
 	name: '—',
 	os: '',

@@ -27,15 +27,15 @@ macro_rules! bones {
 
 bones! {
     Pelvis "pelvis" None;
-    Spine1 "spine_01" Some(Pelvis);
-    Spine3 "spine_03" Some(Spine1);
-    Neck "neck_01" Some(Spine3);
+    Spine3 "spine_03" Some(Pelvis);
+    Spine5 "spine_05" Some(Spine3);
+    Neck "neck_01" Some(Spine5);
     Head "head" Some(Neck);
-    ClavicleL "clavicle_l" Some(Spine3);
+    ClavicleL "clavicle_l" Some(Spine5);
     UpperarmL "upperarm_l" Some(ClavicleL);
     LowerarmL "lowerarm_l" Some(UpperarmL);
     HandL "hand_l" Some(LowerarmL);
-    ClavicleR "clavicle_r" Some(Spine3);
+    ClavicleR "clavicle_r" Some(Spine5);
     UpperarmR "upperarm_r" Some(ClavicleR);
     LowerarmR "lowerarm_r" Some(UpperarmR);
     HandR "hand_r" Some(LowerarmR);

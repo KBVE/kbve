@@ -16,10 +16,8 @@ import type { TelemetrySummary } from './cards';
 import type { DashGet } from './client';
 import { ReadError } from './clickhouse';
 
-/** The metrics service, asked directly: it checks the same staff role the proxy would. */
 export const METRICS_ORIGIN = 'https://metrics.kbve.com';
 
-/** A `DashGet` whose paths are the metrics service's own, `/api/v1/...`. */
 export type MetricsGet = DashGet;
 
 export class TelemetryAuthError extends ReadError {
@@ -44,7 +42,6 @@ async function read<S extends z.ZodType>(
 	return schema.parse(await resp.json());
 }
 
-/** How many issues are asked for; an answer this long may have left some out. */
 export const GROUPS_LIMIT = 200;
 
 export const fetchGroups = async (get: MetricsGet, sinceHours: number, signal?: AbortSignal) => {
@@ -85,7 +82,6 @@ export const fetchRecent = async (
 
 export type Rating = 'good' | 'ni' | 'poor';
 
-/** Google's Core Web Vitals bands, judged at p75 as the field data is. */
 export const VITALS = [
 	{ id: 'lcp', label: 'Largest contentful paint', short: 'LCP', unit: 'ms', good: 2500, poor: 4000 },
 	{ id: 'inp', label: 'Interaction to next paint', short: 'INP', unit: 'ms', good: 200, poor: 500 },
@@ -110,8 +106,6 @@ export interface Vital {
 	rating: Rating;
 }
 
-/** One reading per metric: projects are summed by samples so a quiet project
- *  does not outvote a busy one. */
 export function shapeVitals(rows: readonly ClientPerfRow[], projects: readonly string[] | null): Vital[] {
 	return VITALS.flatMap((v) => {
 		const rs = rows.filter((r) => r.metric === v.id && (!projects || projects.includes(r.project)));
@@ -126,8 +120,6 @@ export function shapeVitals(rows: readonly ClientPerfRow[], projects: readonly s
 
 const CARD_HOURS = 24;
 
-/** The last day for the Frontend health card; null when a read failed. A day with
- *  neither an error nor a page view is ingestion standing still, so null too. */
 export async function fetchTelemetrySummary(get: MetricsGet): Promise<TelemetrySummary | null> {
 	try {
 		const [groups, perf] = await Promise.all([fetchGroups(get, CARD_HOURS), fetchPerf(get, CARD_HOURS)]);
@@ -146,7 +138,6 @@ export async function fetchTelemetrySummary(get: MetricsGet): Promise<TelemetryS
 	}
 }
 
-/** Errors are always arriving, so telemetry that arrives is all this card vouches for. */
 export function telemetryStatus(_: TelemetrySummary): 'ok' {
 	return 'ok';
 }

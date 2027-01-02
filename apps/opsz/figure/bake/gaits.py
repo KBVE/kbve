@@ -23,7 +23,7 @@ STANDS = "M_Neutral_Stand_Idle_Loop"
 HEAD = 1.46
 FRAMES = 32
 
-BONES = ["pelvis", "spine_01", "spine_03", "neck_01", "head"]
+BONES = ["pelvis", "spine_03", "spine_05", "neck_01", "head"]
 for s in "lr":
     BONES += [f"clavicle_{s}", f"upperarm_{s}", f"lowerarm_{s}", f"hand_{s}"]
 for s in "lr":

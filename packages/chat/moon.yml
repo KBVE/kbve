@@ -1,9 +1,5 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
-# IRC/chat wire format: envelope codec, IRC line parsing, game chat helpers.
-#
-# Consumed by packages/astro, which imports parseIrcLine and decodeIrcTrailing
-# in its chat components. Nothing else here depends on it yet.
 layer: 'library'
 language: 'typescript'
 tags: ['vitest']

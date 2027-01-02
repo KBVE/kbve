@@ -20,8 +20,6 @@ const app = (name: string, health: string, sync: string) => ({
 	status: { health: { status: health }, sync: { status: sync } },
 });
 
-// The same fixture as dashboard-proxy's deployments::tests, so the fallback
-// and the server cannot drift apart unnoticed.
 const ARGO = {
 	items: [
 		app('ok', 'Healthy', 'Synced'),

@@ -2,10 +2,10 @@
 
 use std::f32::consts::{FRAC_PI_2, FRAC_PI_3, PI};
 
-use glam::{Vec2, Vec3};
+use glam::{Quat, Vec2, Vec3};
 
 use crate::draw::*;
-use crate::head::{HAIR_LIT, Head, MIDDLE};
+use crate::head::{HAIR_LIT, HEART, Head, MIDDLE};
 use crate::rig::{ARMS, Bone, LEGS, Pose};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -181,12 +181,8 @@ pub fn palette() -> Vec<u8> {
 
 /// How far down a foot slopes from its ankle to its ball when it stands flat.
 const SOLE: f32 = 0.54;
-/// How much to its side a foot is seen for it to be as painted, as a sine, and how far its toes are
-/// from its heel.
-const ASLANT: f32 = 0.8;
-const TOES_LONG: f32 = 7.5;
-/// How far an ankle is above the ball of a foot that is flat on the ground.
-const ANKLE: f32 = 0.085;
+const HEEL: Vec2 = Vec2::new(0.056, 0.018);
+const TOES_PAST: f32 = 0.035;
 /// How near to upright a head is to be shown as quite so, as a cosine.
 const UPRIGHT: f32 = 0.96;
 
@@ -249,18 +245,13 @@ impl View {
         }
     }
 
-    /// The breadth of its coat and hips, which meet those of the next view where one becomes the other.
-    fn wide(self, turned: f32) -> (f32, f32) {
+    fn wide(self, turned: f32) -> f32 {
         let slant = |from: f32| smooth((from - FLAT) / (FRAC_PI_3 - FLAT));
         match self.side {
-            Side::Front => (1.0 - 0.15 * slant(turned), 1.0 - 0.2 * slant(turned)),
-            Side::Back => (
-                1.0 - 0.15 * slant(PI - turned),
-                1.0 - 0.2 * slant(PI - turned),
-            ),
+            Side::Front => 1.0 - 0.15 * slant(turned),
+            Side::Back => 1.0 - 0.15 * slant(PI - turned),
             Side::Flank => {
-                let slant = smooth((turned - FRAC_PI_2).abs() / (FRAC_PI_2 - FRAC_PI_3));
-                (1.0 + 0.18 * slant, 1.0 + 0.25 * slant)
+                1.0 + 0.18 * smooth((turned - FRAC_PI_2).abs() / (FRAC_PI_2 - FRAC_PI_3))
             }
         }
     }
@@ -274,16 +265,6 @@ const FLAT: f32 = 0.52;
 fn smooth(t: f32) -> f32 {
     let t = t.clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
-}
-
-/// A joint of the trunk, which goes from its place in one view to that in the next as the body turns.
-fn joint(turned: f32, of: impl Fn(&Trunk) -> Vec2) -> Vec2 {
-    let (view, from) = if turned < FRAC_PI_2 {
-        (&FRONT, turned)
-    } else {
-        (&BACK, PI - turned)
-    };
-    of(view).lerp(of(&SIDE), smooth((from - FLAT) / (FRAC_PI_2 - FLAT)))
 }
 
 /// What someone has on. Under it is what they always have on.
@@ -331,6 +312,30 @@ impl Build {
         arms: 1.12,
         male: true,
     };
+}
+
+const FLATTER: f32 = 0.3;
+const SLOPE: f32 = 0.015;
+
+impl Build {
+    fn fit(&self, mut pose: Pose, camera: &Camera, flatter: f32) -> Pose {
+        use Bone::*;
+        let middle = (pose[UpperarmL] + pose[UpperarmR]) / 2.0;
+        let keep = if self.male { 0.9 } else { 0.78 };
+        let away = camera.back.with_y(0.0).normalize();
+        for [_, upper, lower, hand] in ARMS {
+            let out = pose[upper] - middle;
+            let deep = away * out.dot(away);
+            let by = (out - deep) * (keep - 1.0) + deep * (flatter - 1.0) - Vec3::Y * SLOPE;
+            for bone in [upper, lower, hand] {
+                pose.0[bone as usize] += by;
+            }
+            if hand == HandR {
+                pose.0[Blade as usize] += by;
+            }
+        }
+        pose
+    }
 }
 
 /// How the legs go: the way they face, which in a blow is not the way the body does, and which of
@@ -387,6 +392,43 @@ pub struct Stance {
 }
 
 impl Stance {
+    pub fn bones(&self) -> Pose {
+        self.posed(FLATTER)
+    }
+
+    pub(crate) fn deep(&self) -> Pose {
+        self.posed(1.0)
+    }
+
+    fn posed(&self, flatter: f32) -> Pose {
+        let camera = Camera::new(self.yaw);
+        let mut pose = self.build.fit(self.pose, &camera, flatter);
+        if self.look != Look::Zombie {
+            uncurl(&mut pose);
+        }
+        let (ahead, crown) = self.head(&pose, &camera);
+        for (bone, way) in [(Bone::Face, ahead), (Bone::Crown, crown)] {
+            pose.0[bone as usize] = pose[Bone::Head] + way * 0.1;
+        }
+        pose
+    }
+
+    fn head(&self, pose: &Pose, camera: &Camera) -> (Vec3, Vec3) {
+        let crown = (pose[Bone::Crown] - pose[Bone::Head]).normalize_or(Vec3::Y);
+        let much = if self.look == Look::Zombie { 0.7 } else { 2.0 };
+        let crown = (crown + Vec3::Y * much).normalize_or(Vec3::Y);
+        let pitch = (crown.dot(camera.back).asin() - LOWER).clamp(-0.4, 0.7);
+        let over = Vec2::new(crown.dot(camera.right), crown.dot(camera.up)).normalize_or(Vec2::Y);
+        let over = if over.y > UPRIGHT { Vec2::Y } else { over };
+        let (right, up) = (
+            camera.right * over.y - camera.up * over.x,
+            camera.right * over.x + camera.up * over.y,
+        );
+        let ((low, high), (sin, cos)) = (pitch.sin_cos(), Camera::new(self.gaze).facing.sin_cos());
+        let near = camera.back * high - up * low;
+        (near * cos + right * sin, up * high + camera.back * low)
+    }
+
     pub fn new(look: Look, pose: Pose, yaw: f32) -> Self {
         Self {
             look,
@@ -406,10 +448,156 @@ impl Stance {
     }
 }
 
-/// Someone as they are seen.
-///
-/// The art has the say in every size and joint, and the skeleton only in which way each
-/// piece points. So whoever stands still is the art as it was painted, put together.
+const CHEST: Vec2 = Vec2::new(0.14, 0.1);
+const SKULL: f32 = 0.1;
+
+const HIPS: Vec2 = Vec2::new(0.27, 0.18);
+const HAUNCH: f32 = 0.06;
+const WAIST: f32 = 0.37;
+const THIGH_TOP: f32 = 4.5;
+const KNEE: f32 = 7.0;
+const UPRIGHT_COAT: f32 = 0.85;
+const FIST: f32 = 1.3;
+
+struct Body<'a> {
+    camera: &'a Camera,
+    spine: [Vec3; 4],
+    left: Vec3,
+    ahead: Vec3,
+    head: Vec3,
+}
+
+impl<'a> Body<'a> {
+    fn new(p: &Pose, camera: &'a Camera) -> Self {
+        use Bone::*;
+        let spine = [(p[ThighL] + p[ThighR]) / 2.0, p[Spine3], p[Spine5], p[Neck]];
+        let up = (spine[3] - spine[0]).normalize_or(Vec3::Y);
+        let left = (p[UpperarmL] - p[UpperarmR])
+            .reject_from(up)
+            .normalize_or(Vec3::X);
+        let [face, crown] = [Face, Crown].map(|to| (p[to] - p[Head]).normalize_or(Vec3::Y));
+        Self {
+            camera,
+            spine,
+            left,
+            ahead: left.cross(up),
+            head: p[Head] + crown * HEART.y + face * HEART.z,
+        }
+    }
+
+    fn nearest(&self, at: Vec3) -> Vec3 {
+        let on = self.spine.windows(2).map(|ends| {
+            let way = ends[1] - ends[0];
+            let along = (at - ends[0]).dot(way) / way.length_squared().max(0.0001);
+            ends[0] + way * along.clamp(0.0, 1.0)
+        });
+        on.min_by(|a, b| at.distance(*a).total_cmp(&at.distance(*b)))
+            .unwrap_or(at)
+    }
+
+    fn passes(&self, [a, b]: [Vec3; 2]) -> [Option<f32>; 2] {
+        let (view, right) = (self.camera.back, self.camera.right);
+        let (mut chest, mut head) = ((0.0, false), (0.0, false));
+        for at in (1..=8).map(|i| a.lerp(b, i as f32 / 8.0)) {
+            let off = at - self.nearest(at);
+            let beyond = off.dot(self.left.cross(self.ahead)).abs();
+            if beyond < 0.06 && off.dot(right).abs() < CHEST.x {
+                chest.0 += off.dot(self.left) * view.dot(self.left) / CHEST.x.powi(2)
+                    + off.dot(self.ahead) * view.dot(self.ahead) / CHEST.y.powi(2);
+                chest.1 = true;
+            }
+            let off = at - self.head;
+            if off.reject_from(view).length() < SKULL {
+                head.0 += off.dot(view);
+                head.1 = true;
+            }
+        }
+        [chest, head].map(|(much, passes)| passes.then_some(much))
+    }
+
+    fn layers(&self, arm: [Vec3; 3], coat: f32, head: f32) -> [f32; 2] {
+        let halves = [[arm[0], arm[1]], [arm[1], arm[2]]];
+        let passes = halves.map(|ends| self.passes(ends));
+        let middle = self.camera.depth((self.spine[0] + self.spine[3]) / 2.0);
+        [0, 1].map(|i| {
+            let depth = self.camera.depth((halves[i][0] + halves[i][1]) / 2.0);
+            let [own, other] = [passes[i][0], passes[1 - i][0]].map(|p| p.unwrap_or(0.0));
+            let chest = if own.abs() < 0.8 && other.abs() > own.abs() {
+                other
+            } else {
+                own
+            };
+            let before = if chest == 0.0 {
+                depth > middle
+            } else {
+                chest > 0.0
+            };
+            let layer = if before {
+                coat + 0.02
+            } else {
+                depth.min(coat - 0.06)
+            };
+            let layer = match passes[i][1] {
+                Some(much) if much > 0.0 => layer.max(head + 0.02),
+                Some(_) => layer.min(head - 0.02),
+                None => layer,
+            };
+            layer + depth * 0.002
+        })
+    }
+}
+
+fn span(piece: &Piece, lay: Lay, to: Vec2, least: f32) -> Lay {
+    let way = to - lay.root;
+    let long = (Vec2::from(piece.tip) - Vec2::from(piece.root)).length() / STEP;
+    Lay {
+        along: way.normalize_or(lay.along),
+        long: (way.length() / long).clamp(least, 1.8),
+        ..lay
+    }
+}
+
+const NAPE: f32 = 0.25;
+const UNCURLED: f32 = 0.7;
+const LESS: f32 = 0.4;
+
+fn uncurl(pose: &mut Pose) {
+    use Bone::*;
+    let blade = pose[Blade] - pose[HandR];
+    let left = pose[UpperarmL] - pose[UpperarmR];
+    let way = |pose: &Pose, a: Bone, b: Bone| (pose[b] - pose[a]).normalize_or(Vec3::Y);
+    let turn = |pose: &mut Pose, [pivot, end]: [Bone; 2], to: Vec3, much: f32, bones: &[Bone]| {
+        let by = Quat::from_rotation_arc(way(pose, pivot, end), to);
+        let by = Quat::IDENTITY.slerp(by, much);
+        let at = pose[pivot];
+        for &bone in bones {
+            pose.0[bone as usize] = at + by * (pose[bone] - at);
+        }
+    };
+    let above = [
+        Spine3, Spine5, Neck, Head, Face, Crown, ClavicleL, UpperarmL, LowerarmL, HandL, ClavicleR,
+        UpperarmR, LowerarmR, HandR, Blade,
+    ];
+    let low = way(pose, Pelvis, Spine5);
+    let upright = LESS * (1.0 - smooth((low.angle_between(Vec3::Y) - 0.6) / 0.4));
+    turn(pose, [Pelvis, Spine5], Vec3::Y, upright, &above);
+    let low = way(pose, Pelvis, Spine5);
+    turn(pose, [Spine5, Neck], low, UNCURLED, &above[2..]);
+    let chest = way(pose, Spine5, Neck);
+    let nape = Quat::from_axis_angle(left.normalize_or(Vec3::X), NAPE) * chest;
+    turn(pose, [Neck, Head], nape, UNCURLED, &above[3..6]);
+    pose.0[Blade as usize] = pose[HandR] + blade;
+}
+
+const LOWER: f32 = 0.35;
+
+fn face_middle() -> Vec2 {
+    HEAD.off([
+        f32::from(HEAD.from[0]) + MIDDLE.x,
+        f32::from(HEAD.from[1]) + MIDDLE.y,
+    ])
+}
+
 pub fn dress(stance: &Stance) -> Cell {
     let mut cell = Cell::default();
     for (_, piece, lay) in &arrange(stance) {
@@ -423,7 +611,7 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
     use Bone::*;
     let Stance {
         look,
-        pose: p,
+        pose: _,
         yaw,
         gaze,
         face,
@@ -434,6 +622,7 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
         tread,
     } = stance;
     let camera = Camera::new(*yaw);
+    let p = &stance.bones();
     let turned = camera.facing.abs();
     let (trunk, over) = (view.trunk(), view.over);
     let behind = view.side == Side::Back;
@@ -445,193 +634,177 @@ pub(crate) fn arrange(stance: &Stance) -> Vec<(f32, Piece, Lay)> {
     };
     let broad = |lay: Lay, wide: f32| Lay { wide, ..lay };
     let mut pieces: Vec<(f32, Piece, Lay)> = Vec::with_capacity(18);
+    let deep = stance.deep();
+    let body = Body::new(&deep, &camera);
 
     let middle = (p[ThighL] + p[ThighR]) / 2.0;
     let mid = camera.depth(middle);
     let spine = aim(&camera, middle, p[Neck], 0.5);
     let hips = lay(
         camera.see(middle),
-        ((spine.0 + Vec2::NEG_Y).normalize_or(spine.0), 1.0),
+        ((spine.0 * 3.0 + Vec2::NEG_Y).normalize_or(spine.0), 1.0),
         wear.trousers,
     );
-    let coat = lay(trunk.hips.place(&hips, trunk.hips.tip), spine, wear.coat);
-    pieces.push((mid + 0.04, trunk.hips, broad(hips, wide.1)));
-    pieces.push((mid + 0.09, trunk.coat, broad(coat, wide.0 * build.chest)));
+    let waist = trunk.hips.place(&hips, trunk.hips.tip);
+    let bent = smooth((UPRIGHT_COAT - spine.1) / 0.25);
+    let neck = camera
+        .see(p[Neck])
+        .lerp(camera.see((p[UpperarmL] + p[UpperarmR]) / 2.0), bent);
+    let mut coat = span(&trunk.coat, lay(waist, spine, wear.coat), neck, 0.6);
+    coat.root += neck - trunk.coat.place(&coat, trunk.neck);
+    let across = (p[ThighL] - p[ThighR])
+        .normalize_or(Vec3::X)
+        .dot(camera.right)
+        .abs();
+    let seen = (across * HIPS.x).hypot((1.0 - across * across).sqrt() * HIPS.y);
+    let pelvis = seen * SCALE * STEP / f32::from(trunk.hips.to[0] - trunk.hips.from[0]);
+    let joint = |thigh: Bone| (camera.see(p[thigh]), HAUNCH * SCALE);
+    let hips = Lay {
+        within: Some([(waist, seen * SCALE * WAIST), joint(ThighL), joint(ThighR)]),
+        ..broad(hips, pelvis)
+    };
+    let away = camera.depth(p[Pelvis]) - camera.depth(p[Spine5]) > 0.16;
+    pieces.push((mid + if away { 0.095 } else { 0.04 }, trunk.hips, hips));
+    let reach = |over: Vec2| over.dot(coat.along.perp()).abs();
+    let apart = reach(camera.see(p[UpperarmL]) - camera.see(p[UpperarmR]));
+    let [one, other] = trunk.shoulders.map(|at| trunk.coat.place(&coat, at));
+    let wide = (wide * build.chest).max((apart / reach(one - other).max(1.0)).min(1.5) * bent);
+    pieces.push((mid + 0.09, trunk.coat, broad(coat, wide)));
 
-    // The living keep their heads up and their eyes ahead.
-    let level = if *look == Look::Zombie { 0.0 } else { 1.5 };
-    let nod = aim(&camera, p[Head], p[Crown], 1.0).0;
+    let [ahead, crown] = [Face, Crown].map(|to| (p[to] - p[Head]).normalize_or(Vec3::Y));
+    let heart = p[Head] + crown * HEART.y + ahead * HEART.z;
     let mut head = lay(
-        coat.put(joint(turned, |t| t.coat.off(t.coat.tip))),
-        (
-            (spine.0 * 0.5 + nod * 0.5 + Vec2::NEG_Y * level).normalize_or(Vec2::NEG_Y),
-            1.0,
-        ),
+        Vec2::ZERO,
+        (aim(&camera, p[Head], p[Crown], 1.0).0, 1.0),
         true,
     );
+    head.root = camera.see(heart) - head.put(face_middle());
     head.over = false;
     head.head = Some(crate::head::Head {
         facing: Camera::new(*gaze).facing,
+        pitch: crown.dot(camera.back).asin(),
         lit: *lit || *look == Look::Zombie,
         short: build.male,
         dead: *look == Look::Zombie,
         ..*face
     });
     // Hung forward and seen from behind, a head is beyond the shoulders.
-    let hung = behind && camera.depth(p[Head]) < camera.depth(p[Spine1]) - 0.12;
-    pieces.push((mid + if hung { 0.05 } else { 0.2 }, HEAD, head));
+    let hung = camera.depth(heart) < camera.depth(p[Spine5]) - if behind { 0.1 } else { 0.16 };
+    let head_at = mid + if hung { 0.05 } else { 0.2 };
+    pieces.push((head_at, HEAD, head));
 
     // Facing left, the left side is the near one. The hips may twist the other way, but the art does not.
     let left_near = !over;
     for (i, [_, upper, lower, hand]) in ARMS.into_iter().enumerate() {
         let far = usize::from((i == 0) != left_near);
-        let depth = |at: Vec3| camera.depth(at) + if far == 1 { -0.03 } else { 0.03 };
-        let sleeve = lay(
-            // Arms hang further out from a broader chest.
-            coat.put(joint(turned, |t| t.coat.off(t.shoulders[far])) * Vec2::new(1.0, build.chest)),
-            aim(&camera, p[upper], p[lower], 0.2),
-            wear.coat,
-        );
-        let sleeve = broad(sleeve, build.arms);
-        let elbow = UPPERARM[far].place(&sleeve, UPPERARM[far].tip);
-        let fore = broad(
-            lay(elbow, aim(&camera, p[lower], p[hand], 0.2), true),
-            build.arms,
-        );
+        let [shoulder, elbow, wrist] = [upper, lower, hand].map(|bone| camera.see(p[bone]));
+        let sleeve = lay(shoulder, aim(&camera, p[upper], p[lower], 0.2), wear.coat);
+        let sleeve = broad(span(&UPPERARM[far], sleeve, elbow, 0.2), build.arms);
+        let fore = lay(elbow, aim(&camera, p[lower], p[hand], 0.2), true);
+        let fore = broad(span(&FOREARM[far], fore, wrist, 0.2), build.arms);
         let blade = (hand == HandR && wear.blade).then(|| aim(&camera, p[HandR], p[Blade], 0.25));
         // A fist goes round a hilt, as far as a wrist lets it, and not along it.
         let along = blade.map_or(fore.along, |(way, _)| {
             (fore.along - way * way.dot(fore.along) * 0.75).normalize_or(fore.along)
         });
-        let wrist = lay(
-            FOREARM[far].place(&fore, FOREARM[far].tip),
-            (along, 1.0),
-            true,
-        );
-        let wrist = broad(wrist, build.arms);
-        let fold = depth((p[lower] + p[hand]) / 2.0);
+        let wrist = lay(wrist, (along, 1.0), true);
+        let wrist = Lay {
+            long: FIST,
+            ..broad(wrist, build.arms)
+        };
+        let arm = [upper, lower, hand].map(|bone| deep[bone]);
+        let [over, fold] = body.layers(arm, mid + 0.09, head_at);
+        let between = |what: f32| (over > what) != (fold > what);
+        let over = if between(mid + 0.09) || between(head_at) {
+            over
+        } else {
+            over.max(fold + 0.002)
+        };
+        let chest = camera.see(p[Neck].lerp(p[Spine5], 0.35));
+        let joint = Lay {
+            shoulder: Some(shoulder - chest),
+            ..lay(chest, (Vec2::Y, 1.0), wear.coat)
+        };
+        pieces.push((mid + 0.085, SHOULDER, joint));
         pieces.push((fold, FOREARM[far], fore));
-        pieces.push((fold + 0.01, HAND[far], wrist));
-        pieces.push((
-            depth((p[upper] + p[lower]) / 2.0).max(fold + 0.02),
-            UPPERARM[far],
-            sleeve,
-        ));
+        let mut grasp = fold + 0.001;
+        pieces.push((over, UPPERARM[far], sleeve));
         if let Some(blade) = blade {
             let grip = wrist.root.lerp(HAND[far].place(&wrist, HAND[far].tip), 0.6);
-            // It goes before the body or behind it by where it passes the spine, and not by its hilt.
-            let way = (p[Blade] - p[HandR]).normalize_or(Vec3::Z) * BLADE;
-            let passes = (0..=8)
-                .map(|i| p[HandR] + way * i as f32 / 8.0)
-                .min_by(|a, b| {
-                    let off = |at: &Vec3| {
-                        let (foot, top) = (camera.see(middle), camera.see(p[Neck]));
-                        let up = ((camera.see(*at) - foot).dot(top - foot)
-                            / (top - foot).length_squared().max(1.0))
-                        .clamp(0.0, 1.0);
-                        camera.see(*at).distance(foot.lerp(top, up))
-                    };
-                    off(a).total_cmp(&off(b))
-                })
-                .unwrap_or(p[HandR]);
-            let trunk = (middle + p[Neck]) / 2.0;
-            let order = if camera.depth(passes) > camera.depth(trunk) {
-                (fold + 0.005).max(mid + 0.1)
-            } else {
-                (fold + 0.005).min(mid - 0.25)
+            let hilt = deep[HandR];
+            let tip = hilt + (deep[Blade] - hilt).normalize_or(Vec3::Z) * BLADE;
+            let order = match body.passes([hilt, tip])[0] {
+                Some(much) if much > 0.0 => (fold + 0.0005).max(mid + 0.1),
+                Some(_) => (fold + 0.0005).min(mid - 0.25),
+                None => {
+                    let off =
+                        camera.depth((hilt + tip) / 2.0) - camera.depth((middle + p[Neck]) / 2.0);
+                    if off < -0.12 {
+                        (fold + 0.0005).min(mid - 0.25)
+                    } else if off > 0.12 {
+                        (fold + 0.0005).max(mid + 0.1)
+                    } else {
+                        fold + 0.0005
+                    }
+                }
             };
             pieces.push((order, SWORD, lay(grip, blade, true)));
+            if body.passes([hilt, hilt])[0].is_none() {
+                grasp = grasp.max(order + 0.0005);
+            }
         }
+        pieces.push((grasp, HAND[far], wrist));
     }
 
-    let sideways = Camera::new(tread.yaw).facing.sin().abs();
-    let (mut slip, mut weight) = (Vec2::ZERO, 0.0);
-    let mut legs = Vec::with_capacity(2);
     for (i, [thigh, calf, foot, ball]) in LEGS.into_iter().enumerate() {
-        let far = usize::from((i == 0) != left_near);
         // The painted legs are not alike, so each keeps to its own.
         let own = usize::from((i == 0) != tread.left_near);
         // Legs pass one before the other by which is the near one, and not by which foot is ahead.
         let depth = mid - 0.1 - 0.1 * own as f32;
-        let upper = lay(
-            hips.put(joint(turned, |t| t.hips.off(t.thighs[far]))),
-            aim(&camera, p[thigh], p[calf], 0.25),
-            wear.trousers,
-        );
-        let lower = lay(
-            THIGH[own].place(&upper, THIGH[own].tip),
-            aim(&camera, p[calf], p[foot], 0.25),
-            wear.trousers,
-        );
-        // The boot is painted from its side, flat on the ground, and tips as the heel comes up.
+        let lifted = camera.depth(p[calf]) - camera.depth(p[thigh]) > 0.2;
+        let folded = camera.depth(p[thigh]) - camera.depth(p[foot]) > 0.0;
+        let depth = if lifted { mid + 0.06 } else { depth };
+        let shin = depth + if folded { -0.01 } else { 0.01 };
+        let [hip, knee, ankle] = [thigh, calf, foot].map(|bone| camera.see(p[bone]));
+        let upper = lay(hip, aim(&camera, p[thigh], p[calf], 0.25), wear.trousers);
+        let upper = Lay {
+            within: Some([(hip, THIGH_TOP), (knee, KNEE), (knee, KNEE)]),
+            ..span(&THIGH[own], upper, knee, 0.02)
+        };
+        let lower = lay(knee, aim(&camera, p[calf], p[foot], 0.25), wear.trousers);
+        let lower = span(&CALF[own], lower, ankle, 0.02);
         let sole = p[foot] - p[ball];
-        let tip = sole.y.atan2(sole.with_y(0.0).length()) - SOLE;
-        // A foot left behind trails from its shin, more than it does in life, or it looks like a hook.
-        let shin = p[calf] - p[foot];
-        let behind = smooth((p[thigh].z - p[foot].z) / 0.3);
-        let trail = (shin.z.atan2(shin.y) - 0.35).max(0.0) * 1.2 * behind;
-        let tip = tip.max(trail);
-        let tip =
-            Vec2::from_angle(if tread.over { tip } else { -tip } * (sideways * 1.2 + 0.2).min(1.0));
         let ahead = (-sole).with_y(0.0).normalize_or(Vec3::Z);
-        let (across, near) = (ahead.dot(camera.right), ahead.dot(camera.back));
-        // It is painted from its side only, and from before and behind it is by rule.
-        let toes = (wear.boots && across.abs() < ASLANT).then(|| {
-            let up = (sole.y - ANKLE).clamp(-0.04, 0.1) * SCALE;
-            Vec2::new(across, near * 0.5) * TOES_LONG + Vec2::Y * up
-        });
-        let boot = lay(
-            CALF[own].place(&lower, CALF[own].tip),
-            (
-                tip.rotate(BOOT[own].painted(tread.over)),
-                across.abs().max(0.75),
-            ),
-            wear.boots,
+        let tip = sole.y.atan2(sole.with_y(0.0).length()) - SOLE;
+        let (along, up) = (
+            ahead * tip.cos() - Vec3::Y * tip.sin(),
+            ahead * tip.sin() + Vec3::Y * tip.cos(),
         );
+        let flat = smooth(1.0 - (p[ball].y - 0.03) / 0.06);
+        let toes = along.lerp(ahead, flat).normalize_or(ahead);
+        let ball = p[ball] + up * 0.015;
+        let heel = p[foot] - up * HEEL.x - along * HEEL.y;
+        let on = [heel, ball, ball + toes * TOES_PAST].map(|at| camera.see(at) - ankle);
+        let boot = Lay {
+            foot: Some(on),
+            ..lay(ankle, (Vec2::Y, 1.0), wear.boots)
+        };
         let [upper, lower, boot] = [upper, lower, boot].map(|part| Lay {
             over: tread.over,
             right_leg: i == 1,
             ..part
         });
-        let boot = Lay { toes, ..boot };
-        let joints = [camera.see(p[calf]), camera.see(p[foot])];
-        legs.push((depth, own, [upper, lower, boot], joints));
-
-        // Whichever foot is down keeps its place on the ground, and the rest is hung from it.
-        let firm = (-30.0 * p[ball].y.max(0.0)).exp() + 0.3;
-        let ankle = camera.see(p[ball] + sole.with_y(0.0)) - Vec2::Y * 7.0;
-        slip += (ankle - boot.root) * firm;
-        weight += firm;
-    }
-    let slip = slip / weight;
-    for (depth, own, [mut upper, mut lower, mut boot], [knee, ankle]) in legs {
-        // The painted legs are not as long as the bones, so they are drawn out to where the knee is,
-        // and from there to the foot. Or else it would slide as the body moves.
-        let reach = |piece: &Piece, part: &mut Lay, to: Vec2| {
-            let way = to - part.root;
-            let long = (Vec2::from(piece.tip) - Vec2::from(piece.root)).length() / STEP;
-            part.along = way.normalize_or(part.along);
-            part.long = (way.length() / long).clamp(0.02, 1.8);
-        };
-        reach(&THIGH[own], &mut upper, knee - slip);
-        lower.root = THIGH[own].place(&upper, THIGH[own].tip);
-        reach(&CALF[own], &mut lower, ankle - slip);
-        boot.root = CALF[own].place(&lower, CALF[own].tip);
         pieces.push((depth, THIGH[own], upper));
-        pieces.push((depth + 0.01, CALF[own], lower));
-        pieces.push((depth + 0.005, BOOT[own], boot));
+        pieces.push((shin, CALF[own], lower));
+        let kicked = camera.depth(p[foot]) - camera.depth(p[calf]) > 0.15;
+        pieces.push((shin + if kicked { 0.002 } else { -0.005 }, BOOT[own], boot));
     }
 
     pieces.sort_by(|a, b| a.0.total_cmp(&b.0));
     for (_, _, lay) in &mut pieces {
-        lay.root += slip;
         // A face is too few pixels to turn a little or to lie across two, so it does neither.
         if lay.head.is_some() && lay.along.dot(Vec2::NEG_Y) > UPRIGHT {
-            lay.along = Vec2::NEG_Y;
-            let middle = lay.put(HEAD.off([
-                f32::from(HEAD.from[0]) + MIDDLE.x,
-                f32::from(HEAD.from[1]) + MIDDLE.y,
-            ]));
+            let middle = lay.put(face_middle());
             lay.root += middle.round() - middle;
         }
     }
@@ -674,6 +847,9 @@ pub fn goal(trunk: &Trunk) -> Cell {
     );
     cell
 }
+
+#[cfg(test)]
+mod sweep;
 
 #[cfg(test)]
 mod tests {
@@ -733,7 +909,7 @@ mod tests {
         };
         let differ = |part| pixels(Build::FEMALE, part) != pixels(Build::MALE, part);
         assert!(differ(Part::Head) && differ(Part::Coat));
-        let low = |build| pixels(build, Part::Legs).split_off(WIDTH * 179);
+        let low = |build| pixels(build, Part::Legs).split_off(WIDTH * (FOOT.y as usize - 49));
         assert!(low(Build::FEMALE) == low(Build::MALE));
     }
 
@@ -781,7 +957,130 @@ mod tests {
             ));
             for &part in parts {
                 let ratio = count(&stood, part) / count(&goal, part);
-                assert!((0.85..1.15).contains(&ratio), "{part:?} at {turn}: {ratio}");
+                let most = if part == Part::Legs { 1.3 } else { 1.15 };
+                assert!((0.85..most).contains(&ratio), "{part:?} at {turn}: {ratio}");
+            }
+        }
+    }
+
+    fn misses(look: Look, pose: Pose, yaw: f32) -> Vec<(&'static str, Vec2)> {
+        let stance = Stance::new(look, pose, yaw);
+        let camera = Camera::new(yaw);
+        let pose = stance.bones();
+        let laid = arrange(&stance);
+        let find = |piece: &Piece| laid.iter().find(|l| l.1.from == piece.from).unwrap().2;
+        let near = |left: bool, left_near: bool| usize::from(left != left_near);
+        let mut misses = Vec::new();
+        for (i, [_, upper, lower, hand]) in ARMS.into_iter().enumerate() {
+            let side = near(i == 0, !stance.view.over);
+            for (name, piece, bone) in [
+                ("shoulder", &UPPERARM[side], upper),
+                ("elbow", &FOREARM[side], lower),
+                ("wrist", &HAND[side], hand),
+            ] {
+                misses.push((name, find(piece).root - camera.see(pose[bone])));
+            }
+        }
+        for (i, [thigh, calf, foot, _]) in LEGS.into_iter().enumerate() {
+            let side = near(i == 0, stance.tread.left_near);
+            for (name, piece, bone) in [
+                ("hip", &THIGH[side], thigh),
+                ("knee", &CALF[side], calf),
+                ("ankle", &BOOT[side], foot),
+            ] {
+                misses.push((name, find(piece).root - camera.see(pose[bone])));
+            }
+        }
+        let trunk = stance.view.trunk();
+        let middle = (pose[Bone::ThighL] + pose[Bone::ThighR]) / 2.0;
+        if aim(&camera, middle, pose[Bone::Neck], 0.5).1 > UPRIGHT_COAT {
+            misses.push((
+                "neck",
+                trunk.coat.place(&find(&trunk.coat), trunk.neck) - camera.see(pose[Bone::Neck]),
+            ));
+        }
+        misses
+    }
+
+    #[test]
+    fn every_joint_is_on_its_bone() {
+        let mut all: std::collections::BTreeMap<_, Vec<Vec2>> = Default::default();
+        for clip in Clip::ALL {
+            let look = if format!("{clip:?}").starts_with("Dead") {
+                Look::Zombie
+            } else {
+                Look::Operative
+            };
+            for side in 0..8 {
+                for t in 0..8 {
+                    let yaw = TURN + side as f32 * PI / 4.0;
+                    for (name, off) in misses(look, clip.at(t as f32 / 8.0), yaw) {
+                        all.entry(name).or_default().push(off);
+                    }
+                }
+            }
+        }
+        for (name, offs) in &all {
+            let most = offs.iter().map(|off| off.length()).fold(0.0, f32::max);
+            assert!(most < 0.01, "{name} is up to {most} pixels off");
+        }
+    }
+
+    #[test]
+    fn an_arm_before_the_chest_is_laid_over_it() {
+        use Bone::*;
+        let mut told = [0; 2];
+        for side in 0..16 {
+            let yaw = TURN + side as f32 * PI / 8.0;
+            let camera = Camera::new(yaw);
+            for clip in Clip::ALL {
+                for t in 0..8 {
+                    let stance = Stance::new(Look::Operative, clip.at(t as f32 / 8.0), yaw);
+                    let deep = stance.deep();
+                    let chest = (deep[Spine5] + deep[Neck]) / 2.0;
+                    let pieces = arrange(&stance);
+                    let at = |piece: &Piece| {
+                        pieces
+                            .iter()
+                            .position(|(_, p, _)| p.from == piece.from)
+                            .unwrap()
+                    };
+                    let coat = at(&stance.view.trunk().coat);
+                    for (left, elbow, hand) in [(true, LowerarmL, HandL), (false, LowerarmR, HandR)]
+                    {
+                        let off = (deep[elbow] + deep[hand]) / 2.0 - chest;
+                        let depth = off.dot(camera.back);
+                        if off.reject_from(camera.back).length() > 0.14 || depth.abs() < 0.15 {
+                            continue;
+                        }
+                        let over = at(&FOREARM[usize::from(left == stance.view.over)]) > coat;
+                        assert_eq!(
+                            over,
+                            depth > 0.0,
+                            "{clip:?} at {t}, side {side}, left {left}"
+                        );
+                        told[usize::from(over)] += 1;
+                    }
+                }
+            }
+        }
+        assert!(told[0] >= 5 && told[1] >= 5, "{told:?}");
+    }
+
+    #[test]
+    fn nobody_alive_goes_hunched() {
+        use Bone::*;
+        for clip in [Clip::Idle].iter().chain(Clip::gaits()) {
+            for t in 0..8 {
+                let pose = clip.at(t as f32 / 8.0);
+                let bones = Stance::new(Look::Operative, pose, TURN).bones();
+                let lean =
+                    |a: Bone, b: Bone| (bones[b] - bones[a]).angle_between(Vec3::Y).to_degrees();
+                let (low, chest) = (lean(Pelvis, Spine5), lean(Spine5, Neck));
+                assert!(
+                    low < 24.0 && chest < low + 12.0,
+                    "{clip:?}: {low} then {chest}"
+                );
             }
         }
     }

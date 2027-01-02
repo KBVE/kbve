@@ -9,7 +9,6 @@ import type { DashGet } from './client';
 import { feedStatus } from './feedAge';
 import type { ServiceStatus } from './status';
 
-/** Public static files on kbve.com; asked for without a token. */
 export const SECURITY_FEED = '/data/dashboard/security.json';
 export const RELEASES_FEED = '/data/dashboard/releases.json';
 
@@ -30,7 +29,6 @@ async function readFeed<S extends z.ZodType>(
 export const parseSecurityFeed = (raw: unknown): SecurityFeed | null =>
 	SecurityFeedSchema.safeParse(raw).data ?? null;
 
-/** Null when the feed was not read, or carries no counts at all. */
 export async function fetchSecuritySummary(
 	get: DashGet,
 ): Promise<SecuritySummary | null> {
@@ -51,7 +49,6 @@ export async function fetchSecuritySummary(
 	};
 }
 
-/** Null when the feed was not read, or carries no counts at all. */
 export async function fetchReleasesSummary(
 	get: DashGet,
 ): Promise<ReleasesSummary | null> {
@@ -68,7 +65,6 @@ export async function fetchReleasesSummary(
 	};
 }
 
-/** A critical finding outranks the age of the scan that found it. */
 export function securityStatus(
 	s: SecuritySummary,
 	now = Date.now(),
