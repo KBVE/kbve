@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { blocker, candidates, ON_DEV } from './auto-merge.mjs';
+import { blocker, candidates, ON_DEV, overlap } from './auto-merge.mjs';
 
 const REPO = 'KBVE/kbve';
 const pr = (over = {}) => ({
@@ -64,6 +64,13 @@ test('checks have to be from the last commit', () => {
     assert.match(blocker(pr(), [], REPO), /has not run/);
     assert.match(blocker(pr(), [run({ head_sha: 'b' })], REPO), /has not run/);
     assert.match(blocker(pr(), [run({ event: 'push' })], REPO), /has not run/);
+});
+
+test('a live file that dev changed since the test stops a merge, other files do not', () => {
+    const fleet = 'kube/agones/rareicon/manifests/fleet.yaml';
+    assert.deepEqual(overlap([fleet, 'README.md'], [fleet, 'README.md']), [fleet]);
+    assert.deepEqual(overlap(['.github/workflows/ci.yml'], ['.github/workflows/ci.yml']), ['.github/workflows/ci.yml']);
+    assert.deepEqual(overlap(['pnpm-lock.yaml', fleet], ['pnpm-lock.yaml', 'kube/other.yaml']), []);
 });
 
 test('the newest run of a workflow counts', () => {

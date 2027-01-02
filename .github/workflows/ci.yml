@@ -46,6 +46,11 @@ jobs:
             - run: node tools/ci/comments.mjs "origin/$BASE_REF"
               env:
                   BASE_REF: ${{ github.base_ref }}
+            - name: No image moves without a new version
+              if: '!cancelled()'
+              run: node tools/ci/image-moves.mjs "origin/$BASE_REF"
+              env:
+                  BASE_REF: ${{ github.base_ref }}
 
     plan:
         name: Plan
