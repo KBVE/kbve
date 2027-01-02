@@ -60,7 +60,7 @@ tasks:
             ]
 
     test:
-        command: 'node --test web/src/lib/tear.test.ts web/src/lib/games.test.ts web/src/lib/adult.test.ts web/src/lib/account.test.ts web/src/lib/session.test.ts web/src/lib/sw.test.ts'
+        command: 'node --test web/src/lib/tear.test.ts web/src/lib/games.test.ts web/src/lib/adult.test.ts web/src/lib/account.test.ts web/src/lib/session.test.ts web/src/lib/sw.test.ts web/src/lib/horoscope.test.ts'
         toolchains: ['node']
         inputs: ['web/src/**/*', '@group(packages)']
 

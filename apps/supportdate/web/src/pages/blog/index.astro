@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/content.css';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.published.getTime() - a.data.published.getTime(),
+);
+const dateLabel = (date: Date) =>
+	new Intl.DateTimeFormat('en', {
+		timeZone: 'UTC',
+		month: 'long',
+		day: 'numeric',
+		year: 'numeric',
+	}).format(date);
+---
+
+<Layout
+	title="Blog | SupportDate"
+	description="Notes on games, conversation, and what is coming to SupportDate.">
+	<section class="container content-page">
+		<div class="page-head">
+			<p class="content-page__eyebrow">Notes from SupportDate</p>
+			<h1>The blog</h1>
+			<p class="lead">
+				A place for updates, ideas, and ways to play together.
+			</p>
+		</div>
+		<ol class="post-list">
+			{
+				posts.map((post) => (
+					<li>
+						<article class="post-card">
+							<time datetime={post.data.published.toISOString()}>
+								{dateLabel(post.data.published)}
+							</time>
+							<h2>
+								<a href={`/blog/${post.id}/`}>
+									{post.data.title}
+								</a>
+							</h2>
+							<p>{post.data.description}</p>
+						</article>
+					</li>
+				))
+			}
+		</ol>
+	</section>
+</Layout>
