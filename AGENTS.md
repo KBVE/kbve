@@ -172,10 +172,11 @@ privately right away; do not open an issue about it.
   maintainer runs the Publish crates workflow on `main`, one crate at a time. It is
   a dry run unless `publish` is ticked. Only crates in `tools/release/crates.txt`
   can go out; `node tools/release/crates.mjs` shows where each stands.
-- To release an npm package: raise `version` in its `package.json` and `version.toml`,
-  then a maintainer runs the Publish npm workflow on `main`, the same way. The
-  packages export TypeScript inside this repo; `tools/release/npm.mjs` builds what
-  npm gets. Only packages in `tools/release/npm.txt` can go out.
+- To release an npm package: raise `version` in its `package.json`, `version.toml`
+  and `docs/project` page, then a maintainer runs the Publish npm workflow on
+  `main`, the same way. The packages export TypeScript inside this repo;
+  `tools/release/npm.mjs` builds what npm gets. Only packages in
+  `tools/release/npm.txt` can go out.
 - Pushing a git tag releases nothing.
 
 ## Code

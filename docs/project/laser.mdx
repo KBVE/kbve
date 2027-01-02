@@ -14,7 +14,7 @@ tags:
 key: laser
 pipeline: npm
 package_name: laser
-version: "0.2.0"
+version: "0.3.0"
 source_path: packages/laser
 version_toml: packages/laser/version.toml
 author: h0lybyte
@@ -29,7 +29,7 @@ next: false
 jsonld:
     faq:
         - question: What is the Laser package?
-          answer: Laser is the TypeScript package at packages/laser that KBVE's browser game clients share. It embeds Phaser games and React Three Fiber (R3F) scenes in React, and carries a shared event bus, bitecs ECS helpers, a WebSocket game client, deterministic RNG and heightfield code, game auth glue and i18n. The ARPG web client and the arcade app consume it as workspace source; it is not published to npm.
+          answer: Laser is the TypeScript package at packages/laser that KBVE's browser game clients share. It embeds Phaser games and React Three Fiber (R3F) scenes in React, and carries a shared event bus, bitecs ECS helpers, a WebSocket game client, deterministic RNG and heightfield code, game auth glue and i18n. The ARPG web client and the arcade app consume it as workspace source; everyone else installs the built @kbve/laser from npm.
         - question: What does Laser provide for Phaser and R3F?
           answer: From @kbve/laser/phaser it exposes a PhaserGame component with ref access, a usePhaserGame context hook, usePhaserEvent for event subscriptions, a player controller, virtual joystick, object pool and Rapier physics setup. From @kbve/laser/r3f it provides a Stage component and a useGameLoop hook for frame-synced game logic.
         - question: What peer dependencies does Laser need?
@@ -42,7 +42,7 @@ bento:
         The shared layer of KBVE's browser game clients: React hooks and
         components for embedding Phaser games and R3F scenes, a shared event
         bus, and the ECS, networking, determinism and auth code the games would
-        otherwise each copy. Consumed as workspace source, not published.
+        otherwise each copy. Consumed as workspace source here, and built for npm.
     ctas:
         - label: Features
           href: "#features"
@@ -107,7 +107,7 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 
 <BentoProse id="usage" eyebrow="Install & import" heading="Usage">
 
-Laser is private (`publish = false`). A workspace app depends on it as
+Outside this repo, install `@kbve/laser` from npm. A workspace app depends on it as
 `"@kbve/laser": "workspace:*"` and imports from the entry point it needs:
 
 ```tsx
