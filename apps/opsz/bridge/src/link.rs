@@ -5,6 +5,8 @@ use godot::classes::{INode, Node, WebSocketPeer};
 use godot::global::Error;
 use godot::prelude::*;
 use opsz_server::solo::Solo;
+use serde::{Deserialize, Serialize};
+use simgrid::SavedPlayer;
 use simgrid::float_move::FloatBody;
 use simgrid::proto::{
     self, ClientFrame, ClientMessage, EntityDelta, EntityId, Facing, Input, JoinMatch, PlayerSlot,
@@ -16,6 +18,14 @@ use crate::predict::{Predictor, Wish};
 const ROOM: i32 = 1 << 20;
 /// Seconds without a snapshot, which come ten times a second, before the line counts as dead.
 const SILENCE: f64 = 8.0;
+
+#[derive(Serialize, Deserialize)]
+struct SoloSave {
+    version: u32,
+    name: String,
+    seed: u64,
+    player: SavedPlayer,
+}
 
 /// A player's place in the town.
 #[derive(GodotClass)]
@@ -33,6 +43,7 @@ pub struct TownLink {
     todo: Vec<Input>,
     last: Option<Snapshot>,
     quiet: f64,
+    solo_seed: u64,
 }
 
 #[godot_api]
@@ -61,6 +72,9 @@ impl TownLink {
     #[signal]
     fn noted(ok: bool, text: GString);
 
+    #[signal]
+    fn saved(json: GString);
+
     /// Whether the address could be dialled.
     #[func]
     fn join(&mut self, url: String, name: String) -> bool {
@@ -76,17 +90,31 @@ impl TownLink {
     }
 
     #[func]
-    fn play_alone(&mut self, name: String, seed: i64) {
+    fn play_alone(&mut self, name: String, seed: i64, json: String) {
         self.leave();
-        let town = Solo::open(&name, seed as u64, opsz_server::horde::ZOMBIES);
+        let old = serde_json::from_str::<SoloSave>(&json)
+            .ok()
+            .filter(|save| save.version == 1 && save.name == name);
+        let seed = old.as_ref().map_or(seed as u64, |save| save.seed);
+        let town = Solo::open_saved(
+            &name,
+            seed,
+            opsz_server::horde::ZOMBIES,
+            old.map(|save| save.player),
+        );
         self.name = name;
+        self.solo_seed = seed;
         self.enter(town.slot(), town.registry().to_vec());
         self.solo = Some(town);
     }
 
     #[func]
     fn leave(&mut self) {
-        self.solo = None;
+        if let Some(town) = self.solo.take()
+            && let Some(saved) = town.finish()
+        {
+            self.emit_save(saved);
+        }
         if let Some(mut socket) = self.socket.take() {
             socket.close();
         }
@@ -98,6 +126,18 @@ impl TownLink {
         self.todo.clear();
         self.last = None;
         self.quiet = 0.0;
+    }
+
+    fn emit_save(&mut self, player: SavedPlayer) {
+        let save = SoloSave {
+            version: 1,
+            name: self.name.clone(),
+            seed: self.solo_seed,
+            player,
+        };
+        if let Ok(json) = serde_json::to_string(&save) {
+            self.signals().saved().emit(&json);
+        }
     }
 
     /// The way to go from now on, along x and z and at most 1 long.
@@ -235,6 +275,9 @@ impl TownLink {
     fn live_alone(&mut self, mut town: Solo, dt: f64) {
         for event in town.step(dt) {
             self.hear(event);
+        }
+        if let Some(saved) = town.take_saved() {
+            self.emit_save(saved);
         }
         for input in self
             .mind

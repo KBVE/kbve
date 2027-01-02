@@ -2,7 +2,7 @@ use std::sync::{Arc, RwLock};
 
 use bevy::app::App;
 use simgrid::proto::{Input, KindEntry, PlayerSlot, ServerEvent};
-use simgrid::{Roster, SIM_TICK_HZ, SlotInput};
+use simgrid::{PlayerPersistSink, PlayerStore, Roster, SIM_TICK_HZ, SavedPlayer, SlotInput};
 use tokio::sync::mpsc;
 
 use crate::world;
@@ -18,10 +18,15 @@ pub struct Solo {
     registry: Vec<KindEntry>,
     slot: PlayerSlot,
     owed: f64,
+    saved: mpsc::Receiver<(String, SavedPlayer)>,
 }
 
 impl Solo {
     pub fn open(name: &str, seed: u64, zombies: usize) -> Self {
+        Self::open_saved(name, seed, zombies, None)
+    }
+
+    pub fn open_saved(name: &str, seed: u64, zombies: usize, saved: Option<SavedPlayer>) -> Self {
         let (out, heard) = mpsc::unbounded_channel();
         let (inputs, rx) = mpsc::unbounded_channel();
         let mut seats = Roster::new(1);
@@ -38,6 +43,13 @@ impl Solo {
             world::map(),
             kinds,
         );
+        if let Some(saved) = saved {
+            app.world_mut()
+                .resource_mut::<PlayerStore>()
+                .seed(name, saved);
+        }
+        let (save_tx, save_rx) = mpsc::channel(8);
+        app.world_mut().resource_mut::<PlayerPersistSink>().0 = Some(save_tx);
         world::plugin(&mut app, zombies);
         Self {
             app,
@@ -47,6 +59,7 @@ impl Solo {
             registry,
             slot,
             owed: 0.0,
+            saved: save_rx,
         }
     }
 
@@ -79,11 +92,29 @@ impl Solo {
         }
         events
     }
+
+    pub fn take_saved(&mut self) -> Option<SavedPlayer> {
+        let mut latest = None;
+        while let Ok((_, saved)) = self.saved.try_recv() {
+            latest = Some(saved);
+        }
+        latest
+    }
+
+    pub fn finish(mut self) -> Option<SavedPlayer> {
+        if let Ok(mut roster) = self.roster.write() {
+            roster.unseat(self.slot);
+        }
+        self.app.update();
+        self.take_saved()
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::prelude::*;
+    use simgrid::{Health, PlayerSlotTag};
 
     fn last_snapshot(events: Vec<ServerEvent>) -> Option<simgrid::proto::Snapshot> {
         events.into_iter().rev().find_map(|e| match e {
@@ -115,5 +146,28 @@ mod tests {
         town.step(60.0);
         assert!(town.owed < TICK);
         assert!(town.step(0.0).is_empty());
+    }
+
+    #[test]
+    fn a_character_survives_closing_and_reopening() {
+        let mut town = Solo::open("Ada", 7, 0);
+        town.step(TICK);
+        let mut players = town
+            .app
+            .world_mut()
+            .query_filtered::<&mut Health, With<PlayerSlotTag>>();
+        for mut hp in players.iter_mut(town.app.world_mut()) {
+            hp.hp = 41;
+        }
+        let saved = town.finish().expect("closing saves the character");
+        assert_eq!(saved.hp, 41);
+        let mut reopened = Solo::open_saved("Ada", 7, 0, Some(saved));
+        reopened.step(TICK);
+        let mut players = reopened
+            .app
+            .world_mut()
+            .query_filtered::<&Health, With<PlayerSlotTag>>();
+        let hp = players.single(reopened.app.world()).unwrap();
+        assert_eq!(hp.hp, 41);
     }
 }

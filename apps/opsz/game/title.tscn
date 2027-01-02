@@ -1,0 +1,84 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://title.gd" id="1"]
+
+[node name="Title" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.06, 0.08, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Center/Panel/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "OPERATIONS OF ZETA"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Center/Panel/Content"]
+layout_mode = 2
+text = "A town to survive together"
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="Center/Panel/Content"]
+layout_mode = 2
+text = "Operator name"
+
+[node name="Name" type="LineEdit" parent="Center/Panel/Content"]
+layout_mode = 2
+max_length = 32
+placeholder_text = "Operator"
+
+[node name="ServerLabel" type="Label" parent="Center/Panel/Content"]
+layout_mode = 2
+text = "Server address"
+
+[node name="Server" type="LineEdit" parent="Center/Panel/Content"]
+layout_mode = 2
+placeholder_text = "ws://127.0.0.1:7985/ws"
+
+[node name="Actions" type="HBoxContainer" parent="Center/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Solo" type="Button" parent="Center/Panel/Content/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Play solo"
+
+[node name="Connect" type="Button" parent="Center/Panel/Content/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Join server"
+
+[node name="Status" type="Label" parent="Center/Panel/Content"]
+layout_mode = 2
+text = "Loading game files..."
+horizontal_alignment = 1

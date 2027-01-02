@@ -19,3 +19,4 @@ opsz-town = { path = "../town" }
 simgrid = { path = "../../../crates/simgrid", default-features = false }
 godot = { workspace = true, features = ["experimental-wasm", "lazy-function-tables"] }
 serde = { workspace = true }
+serde_json = { workspace = true }

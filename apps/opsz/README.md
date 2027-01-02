@@ -36,6 +36,13 @@ moon run opsz:play -- --name=bea         # and another
 moon run opsz:editor                     # the Godot editor
 ```
 
+The title screen loads the game scene while you choose a name and either play
+solo or join a server. Solo play saves a character under Godot's `user://`
+directory using the operator name. It restores position, health, inventory,
+and companion roster, as well as the world seed. Saves are written periodically
+and when leaving the game. A server session currently does not survive a server
+restart.
+
 WASD moves and Shift runs. Space or a click strikes a zombie, E or a click
 challenges a wild bot, the wheel or a trackpad zooms, and B changes between a woman and a man.
 
@@ -184,7 +191,7 @@ The skeleton decides where every joint is, and the art what there is between the
 - Duels between players; experience, evolution and a choice of active bot.
   `simgrid` has the parts, and `apps/arpg/server` shows their use.
 - The server does not limit how often a player strikes; the client does.
-- Anything kept between runs of the server, pictures for the bots, sound, and a desktop export.
+- Server-side saves, pictures for the bots, sound, and a desktop export.
 
 ## Next
 
