@@ -2,7 +2,7 @@
 	"openapi": "3.1.0",
 	"info": {
 		"title": "KBVE API",
-		"description": "Public HTTP surface served by axum-kbve. Drives the website, game-server token issuance, and forum.",
+		"description": "Public HTTP API of kbve.com: forum, market, wallet, profiles, Minecraft and OSRS data.",
 		"contact": {
 			"name": "KBVE",
 			"url": "https://kbve.com",
@@ -24,61 +24,11 @@
 		}
 	],
 	"paths": {
-		"/api/status": {
-			"get": {
-				"tags": ["system"],
-				"operationId": "api_status",
-				"responses": {
-					"200": {
-						"description": "Service status with uptime",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/StatusResponse"
-								}
-							}
-						}
-					}
-				}
-			}
-		},
-		"/api/v1/auth/game-token": {
-			"post": {
-				"tags": ["auth"],
-				"operationId": "game_token_handler",
-				"requestBody": {
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/TokenRequest"
-							}
-						}
-					},
-					"required": true
-				},
-				"responses": {
-					"200": {
-						"description": "Netcode ConnectToken issued",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/TokenResponse"
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "JWT invalid"
-					},
-					"500": {
-						"description": "Token generation / DNS resolution failed"
-					}
-				}
-			}
-		},
 		"/api/v1/forum/c/{comment_id}": {
 			"delete": {
-				"tags": ["forum"],
+				"tags": [
+					"forum"
+				],
 				"summary": "DELETE /api/v1/forum/c/{comment_id} — staff remove.\naxum checks staff at the JWT layer first, then forwards to the\n`service_staff_remove_comment` RPC which re-checks at the SQL layer.",
 				"operationId": "api_remove_comment",
 				"parameters": [
@@ -134,7 +84,9 @@
 				]
 			},
 			"patch": {
-				"tags": ["forum"],
+				"tags": [
+					"forum"
+				],
 				"summary": "PATCH /api/v1/forum/c/{comment_id} — author edit-own.\nSQL `service_edit_comment` re-checks author ownership.",
 				"operationId": "api_edit_comment",
 				"parameters": [
@@ -186,7 +138,9 @@
 		},
 		"/api/v1/forum/c/{comment_id}/moderate": {
 			"patch": {
-				"tags": ["forum"],
+				"tags": [
+					"forum"
+				],
 				"summary": "PATCH /api/v1/forum/c/{comment_id}/moderate — staff overwrite body.",
 				"operationId": "api_staff_edit_comment",
 				"parameters": [
@@ -244,7 +198,9 @@
 		},
 		"/api/v1/forum/spaces": {
 			"get": {
-				"tags": ["forum"],
+				"tags": [
+					"forum"
+				],
 				"summary": "GET /api/v1/forum/spaces — JSON list of active spaces.\nDrives the astro-kbve build-time spaces.json artifact.",
 				"operationId": "api_list_spaces",
 				"responses": {
@@ -267,7 +223,9 @@
 		},
 		"/api/v1/forum/t/{slug_or_id}/comments": {
 			"post": {
-				"tags": ["forum"],
+				"tags": [
+					"forum"
+				],
 				"summary": "POST /api/v1/forum/t/{slug_or_id}/comments — Bearer-authed comment.",
 				"operationId": "api_create_comment",
 				"parameters": [
@@ -325,7 +283,9 @@
 		},
 		"/api/v1/forum/tags": {
 			"get": {
-				"tags": ["forum"],
+				"tags": [
+					"forum"
+				],
 				"summary": "GET /api/v1/forum/tags — JSON list of popularity-sorted tags.\nDrives the astro-kbve build-time top-tags fetch.",
 				"operationId": "api_list_tags",
 				"responses": {
@@ -348,7 +308,9 @@
 		},
 		"/api/v1/forum/threads": {
 			"post": {
-				"tags": ["forum"],
+				"tags": [
+					"forum"
+				],
 				"summary": "POST /api/v1/forum/threads — Bearer-authed thread creation.\nBody: `{ space_slug, title, body, thread_type }`.",
 				"operationId": "api_create_thread",
 				"requestBody": {
@@ -395,7 +357,9 @@
 		},
 		"/api/v1/market/listings": {
 			"get": {
-				"tags": ["market"],
+				"tags": [
+					"market"
+				],
 				"summary": "`GET /api/v1/market/listings` — paged active listings, public/anon.",
 				"operationId": "list_active",
 				"parameters": [
@@ -449,7 +413,9 @@
 				}
 			},
 			"post": {
-				"tags": ["market"],
+				"tags": [
+					"market"
+				],
 				"summary": "`POST /api/v1/market/listings` — create a listing. Returns the new\nlisting_id. Idempotent on `idempotency_key` — replays return the same id.",
 				"operationId": "create_listing",
 				"requestBody": {
@@ -495,7 +461,9 @@
 		},
 		"/api/v1/market/listings/{listing_id}": {
 			"get": {
-				"tags": ["market"],
+				"tags": [
+					"market"
+				],
 				"summary": "`GET /api/v1/market/listings/:id` — listing detail + up to 50 recent bids.",
 				"operationId": "listing_detail",
 				"parameters": [
@@ -532,7 +500,9 @@
 		},
 		"/api/v1/market/listings/{listing_id}/bid": {
 			"post": {
-				"tags": ["market"],
+				"tags": [
+					"market"
+				],
 				"summary": "`POST /api/v1/market/listings/:id/bid` — place a bid. Returns the new\nbid_id. Bid funds are debited and held in escrow.",
 				"operationId": "place_bid",
 				"parameters": [
@@ -599,7 +569,9 @@
 		},
 		"/api/v1/market/listings/{listing_id}/buy-now": {
 			"post": {
-				"tags": ["market"],
+				"tags": [
+					"market"
+				],
 				"summary": "`POST /api/v1/market/listings/:id/buy-now` — buy a listing at its\n`buy_now_price`. Returns the buyer ledger_id.",
 				"operationId": "buy_now",
 				"parameters": [
@@ -666,7 +638,9 @@
 		},
 		"/api/v1/market/listings/{listing_id}/cancel": {
 			"post": {
-				"tags": ["market"],
+				"tags": [
+					"market"
+				],
 				"summary": "`POST /api/v1/market/listings/:id/cancel` — cancel an active listing.\nSeller-only. Refunds the current high bidder's escrow.",
 				"operationId": "cancel_listing",
 				"parameters": [
@@ -717,7 +691,9 @@
 		},
 		"/api/v1/market/me/bids": {
 			"get": {
-				"tags": ["market"],
+				"tags": [
+					"market"
+				],
 				"summary": "`GET /api/v1/market/me/bids` — caller's bids across listings.",
 				"operationId": "me_bids",
 				"parameters": [
@@ -781,7 +757,9 @@
 		},
 		"/api/v1/market/me/listings": {
 			"get": {
-				"tags": ["market"],
+				"tags": [
+					"market"
+				],
 				"summary": "`GET /api/v1/market/me/listings` — caller's listings (seller scope).",
 				"operationId": "me_listings",
 				"parameters": [
@@ -845,7 +823,9 @@
 		},
 		"/api/v1/mc/lots/me/active": {
 			"get": {
-				"tags": ["mc-lot"],
+				"tags": [
+					"mc-lot"
+				],
 				"summary": "`GET /api/v1/mc/lots/me/active` — caller-owned lots in `state IN (1, 2)`.",
 				"operationId": "list_my_active",
 				"parameters": [
@@ -871,7 +851,10 @@
 						"in": "query",
 						"required": false,
 						"schema": {
-							"type": ["integer", "null"],
+							"type": [
+								"integer",
+								"null"
+							],
 							"format": "int32"
 						}
 					},
@@ -880,7 +863,10 @@
 						"in": "query",
 						"required": false,
 						"schema": {
-							"type": ["integer", "null"],
+							"type": [
+								"integer",
+								"null"
+							],
 							"format": "int32"
 						}
 					},
@@ -889,7 +875,10 @@
 						"in": "query",
 						"required": false,
 						"schema": {
-							"type": ["string", "null"]
+							"type": [
+								"string",
+								"null"
+							]
 						}
 					}
 				],
@@ -923,7 +912,9 @@
 		},
 		"/api/v1/mc/lots/builds-open": {
 			"get": {
-				"tags": ["mc-lot"],
+				"tags": [
+					"mc-lot"
+				],
 				"summary": "`GET /api/v1/mc/lots/builds-open` — whether a lot build can be ordered now. While it is false, an order is refused with 409 and not charged.",
 				"operationId": "builds_open",
 				"responses": {
@@ -933,7 +924,9 @@
 							"application/json": {
 								"schema": {
 									"type": "object",
-									"required": ["open"],
+									"required": [
+										"open"
+									],
 									"properties": {
 										"open": {
 											"type": "boolean"
@@ -997,7 +990,9 @@
 		},
 		"/api/v1/mc/lots/me/purchase": {
 			"post": {
-				"tags": ["mc-lot"],
+				"tags": [
+					"mc-lot"
+				],
 				"summary": "`POST /api/v1/mc/lots/me/purchase` — buy a vacant lot.",
 				"operationId": "me_purchase",
 				"requestBody": {
@@ -1049,7 +1044,9 @@
 		},
 		"/api/v1/mc/lots/me/queue-build": {
 			"post": {
-				"tags": ["mc-lot"],
+				"tags": [
+					"mc-lot"
+				],
 				"summary": "`POST /api/v1/mc/lots/me/queue-build` — queue a schematic build on the caller's lot.",
 				"operationId": "me_queue_build",
 				"requestBody": {
@@ -1098,7 +1095,9 @@
 		},
 		"/api/v1/mc/lots/me/queue-demolish": {
 			"post": {
-				"tags": ["mc-lot"],
+				"tags": [
+					"mc-lot"
+				],
 				"summary": "`POST /api/v1/mc/lots/me/queue-demolish` — queue a demolish of a built lot.",
 				"operationId": "me_queue_demolish",
 				"requestBody": {
@@ -1147,7 +1146,9 @@
 		},
 		"/api/v1/mc/lots/me/transitional": {
 			"get": {
-				"tags": ["mc-lot"],
+				"tags": [
+					"mc-lot"
+				],
 				"summary": "`GET /api/v1/mc/lots/me/transitional` — caller-owned lots in `state IN (3, 4)`.",
 				"operationId": "list_my_transitional",
 				"parameters": [
@@ -1173,7 +1174,10 @@
 						"in": "query",
 						"required": false,
 						"schema": {
-							"type": ["integer", "null"],
+							"type": [
+								"integer",
+								"null"
+							],
 							"format": "int32"
 						}
 					},
@@ -1182,7 +1186,10 @@
 						"in": "query",
 						"required": false,
 						"schema": {
-							"type": ["integer", "null"],
+							"type": [
+								"integer",
+								"null"
+							],
 							"format": "int32"
 						}
 					},
@@ -1191,7 +1198,10 @@
 						"in": "query",
 						"required": false,
 						"schema": {
-							"type": ["string", "null"]
+							"type": [
+								"string",
+								"null"
+							]
 						}
 					}
 				],
@@ -1225,7 +1235,9 @@
 		},
 		"/api/v1/mc/lots/schematics": {
 			"get": {
-				"tags": ["mc-lot"],
+				"tags": [
+					"mc-lot"
+				],
 				"summary": "`GET /api/v1/mc/lots/schematics` — public catalog.",
 				"operationId": "list_schematics",
 				"parameters": [
@@ -1259,448 +1271,11 @@
 				}
 			}
 		},
-		"/api/v1/mc/lots/service/claim": {
-			"post": {
-				"tags": ["mc-lot-service"],
-				"summary": "`POST /api/v1/mc/lots/service/claim` — worker claim batch.",
-				"operationId": "service_claim",
-				"requestBody": {
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/ServiceClaimBody"
-							}
-						}
-					},
-					"required": true
-				},
-				"responses": {
-					"200": {
-						"description": "Claimed jobs",
-						"content": {
-							"application/json": {
-								"schema": {
-									"type": "array",
-									"items": {
-										"$ref": "#/components/schemas/ClaimedBuildDto"
-									}
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "Missing / invalid bearer token"
-					},
-					"403": {
-						"description": "service_role required"
-					},
-					"503": {
-						"description": "Lot service unavailable"
-					}
-				},
-				"security": [
-					{
-						"bearerAuth": []
-					}
-				]
-			}
-		},
-		"/api/v1/mc/lots/service/mark-applied": {
-			"post": {
-				"tags": ["mc-lot-service"],
-				"summary": "`POST /api/v1/mc/lots/service/mark-applied` — worker success ACK.",
-				"operationId": "service_mark_applied",
-				"requestBody": {
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/ServiceMarkAppliedBody"
-							}
-						}
-					},
-					"required": true
-				},
-				"responses": {
-					"200": {
-						"description": "ACK applied",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/OkDto"
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "Missing / invalid bearer token"
-					},
-					"403": {
-						"description": "service_role required"
-					},
-					"503": {
-						"description": "Lot service unavailable"
-					}
-				},
-				"security": [
-					{
-						"bearerAuth": []
-					}
-				]
-			}
-		},
-		"/api/v1/mc/lots/service/mark-failed": {
-			"post": {
-				"tags": ["mc-lot-service"],
-				"summary": "`POST /api/v1/mc/lots/service/mark-failed` — worker failure ACK.",
-				"operationId": "service_mark_failed",
-				"requestBody": {
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/ServiceMarkFailedBody"
-							}
-						}
-					},
-					"required": true
-				},
-				"responses": {
-					"200": {
-						"description": "ACK applied",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/OkDto"
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "Missing / invalid bearer token"
-					},
-					"403": {
-						"description": "service_role required"
-					},
-					"503": {
-						"description": "Lot service unavailable"
-					}
-				},
-				"security": [
-					{
-						"bearerAuth": []
-					}
-				]
-			}
-		},
-		"/api/v1/mc/lots/service/requeue-stale": {
-			"post": {
-				"tags": ["mc-lot-service"],
-				"summary": "`POST /api/v1/mc/lots/service/requeue-stale` — janitor recovery of orphaned claims.",
-				"operationId": "service_requeue_stale",
-				"parameters": [
-					{
-						"name": "older_than_seconds",
-						"in": "query",
-						"required": false,
-						"schema": {
-							"type": "integer",
-							"format": "int32"
-						}
-					},
-					{
-						"name": "limit",
-						"in": "query",
-						"required": false,
-						"schema": {
-							"type": "integer",
-							"format": "int32"
-						}
-					}
-				],
-				"responses": {
-					"200": {
-						"description": "Requeue/exhaust counts",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/RequeueSummaryDto"
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "Missing / invalid bearer token"
-					},
-					"403": {
-						"description": "service_role required"
-					},
-					"503": {
-						"description": "Lot service unavailable"
-					}
-				},
-				"security": [
-					{
-						"bearerAuth": []
-					}
-				]
-			}
-		},
-		"/api/v1/mc/lots/staff/failed": {
-			"get": {
-				"tags": ["mc-lot-staff"],
-				"summary": "`GET /api/v1/mc/lots/staff/failed` — keyset list of failed build jobs.",
-				"operationId": "staff_list_failed",
-				"parameters": [
-					{
-						"name": "limit",
-						"in": "query",
-						"required": false,
-						"schema": {
-							"type": "integer",
-							"format": "int32"
-						}
-					},
-					{
-						"name": "after_failed_at",
-						"in": "query",
-						"required": false,
-						"schema": {
-							"type": ["string", "null"]
-						}
-					},
-					{
-						"name": "after_build_id",
-						"in": "query",
-						"required": false,
-						"schema": {
-							"type": ["string", "null"]
-						}
-					}
-				],
-				"responses": {
-					"200": {
-						"description": "Failed builds",
-						"content": {
-							"application/json": {
-								"schema": {
-									"type": "array",
-									"items": {
-										"$ref": "#/components/schemas/FailedBuildDto"
-									}
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "Missing / invalid bearer token"
-					},
-					"403": {
-						"description": "Caller is not staff"
-					},
-					"503": {
-						"description": "Lot service unavailable"
-					}
-				},
-				"security": [
-					{
-						"bearerAuth": []
-					}
-				]
-			}
-		},
-		"/api/v1/mc/lots/staff/release-user": {
-			"post": {
-				"tags": ["mc-lot-staff"],
-				"summary": "`POST /api/v1/mc/lots/staff/release-user` — release all lots owned by a user.",
-				"operationId": "staff_release_user",
-				"requestBody": {
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/StaffReleaseUserBody"
-							}
-						}
-					},
-					"required": true
-				},
-				"responses": {
-					"200": {
-						"description": "Released lots",
-						"content": {
-							"application/json": {
-								"schema": {
-									"type": "array",
-									"items": {
-										"$ref": "#/components/schemas/ReleasedLotDto"
-									}
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "Missing / invalid bearer token"
-					},
-					"403": {
-						"description": "Caller is not staff"
-					},
-					"409": {
-						"description": "User has active build jobs; pass force = true"
-					},
-					"503": {
-						"description": "Lot service unavailable"
-					}
-				},
-				"security": [
-					{
-						"bearerAuth": []
-					}
-				]
-			}
-		},
-		"/api/v1/mc/lots/staff/repair-orphan": {
-			"post": {
-				"tags": ["mc-lot-staff"],
-				"summary": "`POST /api/v1/mc/lots/staff/repair-orphan` — snap orphaned transitional lots back.",
-				"operationId": "staff_repair_orphan",
-				"parameters": [
-					{
-						"name": "dry_run",
-						"in": "query",
-						"required": false,
-						"schema": {
-							"type": "boolean"
-						}
-					}
-				],
-				"responses": {
-					"200": {
-						"description": "Repair candidates / actions",
-						"content": {
-							"application/json": {
-								"schema": {
-									"type": "array",
-									"items": {
-										"$ref": "#/components/schemas/RepairedLotDto"
-									}
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "Missing / invalid bearer token"
-					},
-					"403": {
-						"description": "Caller is not staff"
-					},
-					"503": {
-						"description": "Lot service unavailable"
-					}
-				},
-				"security": [
-					{
-						"bearerAuth": []
-					}
-				]
-			}
-		},
-		"/api/v1/mc/lots/staff/retry": {
-			"post": {
-				"tags": ["mc-lot-staff"],
-				"summary": "`POST /api/v1/mc/lots/staff/retry` — re-queue a failed job.",
-				"operationId": "staff_retry",
-				"requestBody": {
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/StaffRetryBody"
-							}
-						}
-					},
-					"required": true
-				},
-				"responses": {
-					"200": {
-						"description": "Retry attempted",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/OkDto"
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "Missing / invalid bearer token"
-					},
-					"403": {
-						"description": "Caller is not staff"
-					},
-					"404": {
-						"description": "Build not found"
-					},
-					"409": {
-						"description": "Active job conflict / drift"
-					},
-					"503": {
-						"description": "Lot service unavailable"
-					}
-				},
-				"security": [
-					{
-						"bearerAuth": []
-					}
-				]
-			}
-		},
-		"/api/v1/mc/lots/staff/{lot_id}": {
-			"get": {
-				"tags": ["mc-lot-staff"],
-				"summary": "`GET /api/v1/mc/lots/staff/{lot_id}` — raw admin view (owner UUID + timestamps).",
-				"operationId": "staff_get_lot",
-				"parameters": [
-					{
-						"name": "lot_id",
-						"in": "path",
-						"description": "Lot ID",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					}
-				],
-				"responses": {
-					"200": {
-						"description": "Raw lot row",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/ServiceLotDto"
-								}
-							}
-						}
-					},
-					"401": {
-						"description": "Missing / invalid bearer token"
-					},
-					"403": {
-						"description": "Caller is not staff"
-					},
-					"404": {
-						"description": "Lot not found"
-					},
-					"503": {
-						"description": "Lot service unavailable"
-					}
-				},
-				"security": [
-					{
-						"bearerAuth": []
-					}
-				]
-			}
-		},
 		"/api/v1/mc/lots/vacant": {
 			"get": {
-				"tags": ["mc-lot"],
+				"tags": [
+					"mc-lot"
+				],
 				"summary": "`GET /api/v1/mc/lots/vacant` — paginated vacant lots in a world.",
 				"operationId": "list_vacant",
 				"parameters": [
@@ -1726,7 +1301,10 @@
 						"in": "query",
 						"required": false,
 						"schema": {
-							"type": ["integer", "null"],
+							"type": [
+								"integer",
+								"null"
+							],
 							"format": "int32"
 						}
 					},
@@ -1735,7 +1313,10 @@
 						"in": "query",
 						"required": false,
 						"schema": {
-							"type": ["integer", "null"],
+							"type": [
+								"integer",
+								"null"
+							],
 							"format": "int32"
 						}
 					},
@@ -1744,7 +1325,10 @@
 						"in": "query",
 						"required": false,
 						"schema": {
-							"type": ["string", "null"]
+							"type": [
+								"string",
+								"null"
+							]
 						}
 					}
 				],
@@ -1778,7 +1362,9 @@
 		},
 		"/api/v1/mc/lots/viewport": {
 			"get": {
-				"tags": ["mc-lot"],
+				"tags": [
+					"mc-lot"
+				],
 				"summary": "`GET /api/v1/mc/lots/viewport` — bounding-box map RPC.",
 				"operationId": "list_viewport",
 				"parameters": [
@@ -1831,7 +1417,10 @@
 						"in": "query",
 						"required": false,
 						"schema": {
-							"type": ["integer", "null"],
+							"type": [
+								"integer",
+								"null"
+							],
 							"format": "int32"
 						}
 					},
@@ -1875,7 +1464,9 @@
 		},
 		"/api/v1/mc/players": {
 			"get": {
-				"tags": ["mc"],
+				"tags": [
+					"mc"
+				],
 				"summary": "MC players API endpoint — returns online player list with UUIDs and skin URLs.\nData is cached and refreshed every 15s via RCON background task.",
 				"operationId": "mc_players_handler",
 				"responses": {
@@ -1893,46 +1484,11 @@
 				}
 			}
 		},
-		"/api/v1/mc/players/by-uuid/{uuid}": {
-			"get": {
-				"tags": ["mc"],
-				"summary": "MC player skin lookup by UUID — returns skin_url + texture hash for the\nsupplied Mojang UUID. Falls back to a live Mojang sessionserver query\nwhen the player isn't currently online in the RCON cache.",
-				"operationId": "mc_player_by_uuid_handler",
-				"parameters": [
-					{
-						"name": "uuid",
-						"in": "path",
-						"description": "Mojang UUID (dashed or undashed, 32-36 chars)",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					}
-				],
-				"responses": {
-					"200": {
-						"description": "Skin URL + texture hash for the player",
-						"content": {
-							"application/json": {
-								"schema": {}
-							}
-						}
-					},
-					"400": {
-						"description": "Invalid UUID format"
-					},
-					"404": {
-						"description": "Mojang has no skin for this UUID"
-					},
-					"503": {
-						"description": "MC service not configured"
-					}
-				}
-			}
-		},
 		"/api/v1/mc/textures/{hash}": {
 			"get": {
-				"tags": ["mc"],
+				"tags": [
+					"mc"
+				],
 				"summary": "MC texture proxy — fetches skin PNGs from textures.minecraft.net.\nHash must be 60-64 hex characters. Responses are immutably cached (24h).",
 				"operationId": "mc_texture_handler",
 				"parameters": [
@@ -1967,7 +1523,9 @@
 		},
 		"/api/v1/me": {
 			"get": {
-				"tags": ["profile"],
+				"tags": [
+					"profile"
+				],
 				"summary": "GET /api/v1/me — Bearer-authed identity probe. Returns\n`{user_id, username, is_staff}`. Used by the compose page to\ngate the form (signed-in + has-username before submit) and by\nany client surface that needs to mirror user state.",
 				"operationId": "api_me",
 				"responses": {
@@ -1992,7 +1550,9 @@
 		},
 		"/api/v1/me/staff": {
 			"get": {
-				"tags": ["profile"],
+				"tags": [
+					"profile"
+				],
 				"operationId": "api_me_staff",
 				"responses": {
 					"200": {
@@ -2019,7 +1579,9 @@
 		},
 		"/api/v1/osrs/{item_id}": {
 			"get": {
-				"tags": ["osrs"],
+				"tags": [
+					"osrs"
+				],
 				"summary": "OSRS API endpoint — returns item price data as JSON.\nSupports both numeric IDs and item names. Cache refreshes every 60s.",
 				"operationId": "osrs_api_handler",
 				"parameters": [
@@ -2053,7 +1615,9 @@
 		},
 		"/api/v1/profile/me": {
 			"get": {
-				"tags": ["profile"],
+				"tags": [
+					"profile"
+				],
 				"summary": "Authenticated profile endpoint — returns the caller's profile.\nRequires Bearer token in Authorization header.",
 				"operationId": "profile_me_handler",
 				"responses": {
@@ -2083,7 +1647,9 @@
 		},
 		"/api/v1/profile/username": {
 			"post": {
-				"tags": ["profile"],
+				"tags": [
+					"profile"
+				],
 				"summary": "Set username endpoint — creates username for authenticated user.\nValidates at axum level, then defers to the proxy_add_username RPC.",
 				"operationId": "set_username_handler",
 				"requestBody": {
@@ -2127,7 +1693,9 @@
 		},
 		"/api/v1/profile/{username}": {
 			"get": {
-				"tags": ["profile"],
+				"tags": [
+					"profile"
+				],
 				"summary": "Profile API endpoint — a member's public profile: names, avatars,\nDiscord role names and their RentEarth character's name and level.",
 				"operationId": "profile_api_handler",
 				"parameters": [
@@ -2161,106 +1729,11 @@
 				}
 			}
 		},
-		"/api/v1/rcon/{game}/{server}/exec": {
-			"post": {
-				"tags": ["rcon"],
-				"summary": "`POST /api/v1/rcon/{game}/{server}/exec` — auth + allowlist + jedi::rcon.",
-				"operationId": "exec_handler",
-				"parameters": [
-					{
-						"name": "game",
-						"in": "path",
-						"description": "Game id — `mc` or `factorio`",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"name": "server",
-						"in": "path",
-						"description": "Logical server name, e.g. `lobby`, `survival`, `main`",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					}
-				],
-				"requestBody": {
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/RconExecRequest"
-							}
-						}
-					},
-					"required": true
-				},
-				"responses": {
-					"200": {
-						"description": "RCON exec result",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/RconExecResponse"
-								}
-							}
-						}
-					},
-					"400": {
-						"description": "Unknown game / unknown command / arg validation failure"
-					},
-					"401": {
-						"description": "Missing or invalid bearer token"
-					},
-					"403": {
-						"description": "Command requires staff and caller is not staff"
-					},
-					"404": {
-						"description": "Endpoint not configured for this game/server"
-					},
-					"502": {
-						"description": "RCON connect / auth / exec failure"
-					},
-					"503": {
-						"description": "Auth or RCON registry not initialized"
-					}
-				}
-			}
-		},
-		"/api/v1/telemetry/report": {
-			"post": {
-				"tags": ["telemetry"],
-				"operationId": "report_handler",
-				"requestBody": {
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/ClientEvent"
-							}
-						}
-					},
-					"required": true
-				},
-				"responses": {
-					"204": {
-						"description": "Event accepted (no body)"
-					},
-					"400": {
-						"description": "Invalid level / message / encoding / nesting"
-					},
-					"413": {
-						"description": "Payload too large (>8KB)"
-					},
-					"429": {
-						"description": "Rate limited (>120 events/min globally)"
-					}
-				}
-			}
-		},
 		"/api/v1/wallet/me/balance": {
 			"get": {
-				"tags": ["wallet"],
+				"tags": [
+					"wallet"
+				],
 				"summary": "`GET /api/v1/wallet/me/balance` — returns the caller's wallet balance.\nLazily provisions the wallet account + welcome coupon on first call.",
 				"operationId": "me_balance",
 				"responses": {
@@ -2290,7 +1763,9 @@
 		},
 		"/api/v1/wallet/me/coupons": {
 			"get": {
-				"tags": ["wallet"],
+				"tags": [
+					"wallet"
+				],
 				"summary": "`GET /api/v1/wallet/me/coupons` — returns the caller's coupons\n(unredeemed + history).",
 				"operationId": "me_coupons",
 				"responses": {
@@ -2323,7 +1798,9 @@
 		},
 		"/api/v1/wallet/me/ledger": {
 			"get": {
-				"tags": ["wallet"],
+				"tags": [
+					"wallet"
+				],
 				"summary": "`GET /api/v1/wallet/me/ledger` — caller-scoped `wallet.ledger` page.",
 				"operationId": "me_ledger",
 				"parameters": [
@@ -2405,7 +1882,9 @@
 		},
 		"/api/v1/wallet/me/redeem-coupon": {
 			"post": {
-				"tags": ["wallet"],
+				"tags": [
+					"wallet"
+				],
 				"summary": "`POST /api/v1/wallet/me/redeem-coupon` — redeem one of the caller's coupons.\nOwnership-checked + idempotent at the coupon layer.",
 				"operationId": "me_redeem_coupon",
 				"requestBody": {
@@ -2460,7 +1939,9 @@
 		},
 		"/api/v1/wallet/service/balance/{user_id}": {
 			"get": {
-				"tags": ["wallet"],
+				"tags": [
+					"wallet"
+				],
 				"summary": "`GET /api/v1/wallet/service/balance/{user_id}` — read another user's\nwallet balance from a trusted backend (mc server). Same response shape\nas `/api/v1/wallet/me/balance`, but identity comes from the path\ninstead of the bearer's `sub`. Service-role only.",
 				"operationId": "service_balance",
 				"parameters": [
@@ -2504,7 +1985,9 @@
 		},
 		"/api/v1/wallet/service/credit": {
 			"post": {
-				"tags": ["wallet"],
+				"tags": [
+					"wallet"
+				],
 				"summary": "`POST /api/v1/wallet/service/credit` — credit a positive delta to any\naccount. Returns the resulting ledger id. Idempotent: replays with the\nsame `idempotency_key` return the original id; mismatched payloads on\nthe same key raise `409 replay_mismatch`.",
 				"operationId": "service_credit",
 				"requestBody": {
@@ -2556,7 +2039,9 @@
 		},
 		"/api/v1/wallet/service/credit-user": {
 			"post": {
-				"tags": ["wallet"],
+				"tags": [
+					"wallet"
+				],
 				"summary": "`POST /api/v1/wallet/service/credit-user` — credit keyed on Supabase\nuser_id rather than wallet account_id. Resolves (or creates) the\naccount first via `wallet.proxy_ensure_user_account`, then runs the\nregular service_credit path. Idempotent with the same key.",
 				"description": "Designed for the MC mod daily-login flow + edge-function callers that\nonly know a user_id.",
 				"operationId": "service_credit_user",
@@ -2609,7 +2094,9 @@
 		},
 		"/api/v1/wallet/service/debit": {
 			"post": {
-				"tags": ["wallet"],
+				"tags": [
+					"wallet"
+				],
 				"summary": "`POST /api/v1/wallet/service/debit` — deduct from an account. Raises\n`402 insufficient_funds` if the balance would go negative.",
 				"operationId": "service_debit",
 				"requestBody": {
@@ -2661,7 +2148,9 @@
 		},
 		"/api/v1/wallet/service/redeem-coupon": {
 			"post": {
-				"tags": ["wallet"],
+				"tags": [
+					"wallet"
+				],
 				"summary": "`POST /api/v1/wallet/service/redeem-coupon` — redeem a coupon on behalf\nof any account. Service-side variant of the user proxy; useful for\nadmin grants or backend-initiated redemptions.",
 				"operationId": "service_redeem_coupon",
 				"requestBody": {
@@ -2713,7 +2202,9 @@
 		},
 		"/api/v1/wallet/service/revoke-coupon": {
 			"post": {
-				"tags": ["wallet"],
+				"tags": [
+					"wallet"
+				],
 				"summary": "`POST /api/v1/wallet/service/revoke-coupon` — admin clawback. Cannot\nrevoke a redeemed coupon (funds already out). Idempotent: revoking an\nalready-revoked coupon returns `{revoked: false}` without raising.",
 				"operationId": "service_revoke_coupon",
 				"requestBody": {
@@ -2759,7 +2250,9 @@
 		},
 		"/api/v1/wallet/service/transfer": {
 			"post": {
-				"tags": ["wallet"],
+				"tags": [
+					"wallet"
+				],
 				"summary": "`POST /api/v1/wallet/service/transfer` — atomic debit + credit. Locks\nboth accounts in canonical UUID order to eliminate the A↔B deadlock vector.",
 				"operationId": "service_transfer",
 				"requestBody": {
@@ -2804,7 +2297,9 @@
 		},
 		"/api/v1/wallet/service/verify-balance/{account_id}": {
 			"get": {
-				"tags": ["wallet"],
+				"tags": [
+					"wallet"
+				],
 				"summary": "`GET /api/v1/wallet/service/verify-balance/:account_id` — compare stored\nbalance vs ledger sum per currency. Run periodically or after suspected\ncorruption. `ok=true` means consistent.",
 				"operationId": "service_verify_balance",
 				"parameters": [
@@ -2851,7 +2346,9 @@
 		},
 		"/health": {
 			"get": {
-				"tags": ["system"],
+				"tags": [
+					"system"
+				],
 				"operationId": "health",
 				"responses": {
 					"200": {
@@ -2872,7 +2369,12 @@
 		"schemas": {
 			"BalanceDto": {
 				"type": "object",
-				"required": ["account_id", "credits", "khash", "updated_at"],
+				"required": [
+					"account_id",
+					"credits",
+					"khash",
+					"updated_at"
+				],
 				"properties": {
 					"account_id": {
 						"type": "string",
@@ -2893,7 +2395,9 @@
 			},
 			"BuildIdDto": {
 				"type": "object",
-				"required": ["build_id"],
+				"required": [
+					"build_id"
+				],
 				"properties": {
 					"build_id": {
 						"type": "string"
@@ -2902,7 +2406,9 @@
 			},
 			"BuyNowBody": {
 				"type": "object",
-				"required": ["idempotency_key"],
+				"required": [
+					"idempotency_key"
+				],
 				"properties": {
 					"idempotency_key": {
 						"type": "string",
@@ -2914,173 +2420,10 @@
 				"type": "object",
 				"properties": {
 					"reason": {
-						"type": ["string", "null"]
-					}
-				}
-			},
-			"ClaimedBuildDto": {
-				"type": "object",
-				"required": [
-					"build_id",
-					"lot_id",
-					"actor_user_id",
-					"action_kind",
-					"queued_at",
-					"world",
-					"chunk_x_min",
-					"chunk_x_max",
-					"chunk_z_min",
-					"chunk_z_max",
-					"block_x_min",
-					"block_x_max",
-					"block_z_min",
-					"block_z_max",
-					"anchor_y"
-				],
-				"properties": {
-					"action_kind": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"actor_user_id": {
-						"type": "string",
-						"format": "uuid"
-					},
-					"anchor_y": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"block_x_max": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"block_x_min": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"block_z_max": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"block_z_min": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"build_id": {
-						"type": "string"
-					},
-					"chunk_x_max": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"chunk_x_min": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"chunk_z_max": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"chunk_z_min": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"dims_x": {
-						"type": ["integer", "null"],
-						"format": "int32"
-					},
-					"dims_y": {
-						"type": ["integer", "null"],
-						"format": "int32"
-					},
-					"dims_z": {
-						"type": ["integer", "null"],
-						"format": "int32"
-					},
-					"lot_id": {
-						"type": "string"
-					},
-					"queued_at": {
-						"type": "string"
-					},
-					"resource_path": {
-						"type": ["string", "null"]
-					},
-					"schematic_id": {
-						"type": ["string", "null"]
-					},
-					"world": {
-						"type": "string"
-					}
-				}
-			},
-			"ClientEvent": {
-				"type": "object",
-				"required": ["level", "message"],
-				"properties": {
-					"context": {
-						"type": ["object", "null"],
-						"description": "Optional structured context (max 2KB serialized, depth <= 4)."
-					},
-					"level": {
-						"type": "string",
-						"description": "\"warn\" or \"error\" — INFO is rejected."
-					},
-					"message": {
-						"type": "string",
-						"description": "Human-readable message (max 512 chars)."
-					},
-					"session_id": {
-						"type": ["string", "null"],
-						"description": "Anonymous session id (alphanumeric, max 64 chars)."
-					},
-					"stack": {
-						"type": ["string", "null"],
-						"description": "Optional JS/WASM stack trace (max 4KB)."
-					}
-				}
-			},
-			"CommentRow": {
-				"type": "object",
-				"required": [
-					"id",
-					"thread_id",
-					"author_id",
-					"body",
-					"depth",
-					"score",
-					"status",
-					"created_at"
-				],
-				"properties": {
-					"author_id": {
-						"type": "string"
-					},
-					"body": {
-						"type": "string"
-					},
-					"created_at": {
-						"type": "string"
-					},
-					"depth": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"id": {
-						"type": "string"
-					},
-					"parent_comment_id": {
-						"type": ["string", "null"]
-					},
-					"score": {
-						"type": "integer",
-						"format": "int64"
-					},
-					"status": {
-						"type": "string"
-					},
-					"thread_id": {
-						"type": "string"
+						"type": [
+							"string",
+							"null"
+						]
 					}
 				}
 			},
@@ -3101,13 +2444,19 @@
 						"format": "int64"
 					},
 					"expires_at": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"granted_at": {
 						"type": "string"
 					},
 					"redeemed_at": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"reward_kind": {
 						"type": "string"
@@ -3126,22 +2475,34 @@
 			},
 			"CreateCommentBody": {
 				"type": "object",
-				"required": ["body"],
+				"required": [
+					"body"
+				],
 				"properties": {
 					"body": {
 						"type": "string"
 					},
 					"parent_comment_id": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					}
 				}
 			},
 			"CreateListingBody": {
 				"type": "object",
-				"required": ["src_item_id", "expires_at", "idempotency_key"],
+				"required": [
+					"src_item_id",
+					"expires_at",
+					"idempotency_key"
+				],
 				"properties": {
 					"buy_now_price": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"expires_at": {
@@ -3154,11 +2515,17 @@
 						"description": "Caller-supplied. Replays return the original listing_id."
 					},
 					"min_bid": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"qty": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64",
 						"description": "None / src.qty = whole row; smaller = split."
 					},
@@ -3171,7 +2538,11 @@
 			},
 			"CreateThreadBody": {
 				"type": "object",
-				"required": ["space_slug", "title", "body"],
+				"required": [
+					"space_slug",
+					"title",
+					"body"
+				],
 				"properties": {
 					"body": {
 						"type": "string"
@@ -3190,28 +2561,47 @@
 			"DiscordInfo": {
 				"type": "object",
 				"description": "Discord-specific information extracted from provider data",
-				"required": ["id", "role_ids", "role_names"],
+				"required": [
+					"id",
+					"role_ids",
+					"role_names"
+				],
 				"properties": {
 					"avatar_url": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"guild_nickname": {
-						"type": ["string", "null"],
+						"type": [
+							"string",
+							"null"
+						],
 						"description": "User's nickname in the KBVE guild (if set)"
 					},
 					"id": {
 						"type": "string"
 					},
 					"is_boosting": {
-						"type": ["boolean", "null"],
+						"type": [
+							"boolean",
+							"null"
+						],
 						"description": "Whether the user is boosting the server"
 					},
 					"is_guild_member": {
-						"type": ["boolean", "null"],
+						"type": [
+							"boolean",
+							"null"
+						],
 						"description": "Whether the user is a member of the KBVE Discord guild"
 					},
 					"joined_at": {
-						"type": ["string", "null"],
+						"type": [
+							"string",
+							"null"
+						],
 						"description": "When the user joined the KBVE guild (ISO8601 timestamp)"
 					},
 					"role_ids": {
@@ -3229,160 +2619,61 @@
 						"description": "Role names resolved from role IDs (cached on server startup)"
 					},
 					"username": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					}
 				}
 			},
 			"EditCommentBody": {
 				"type": "object",
-				"required": ["body"],
+				"required": [
+					"body"
+				],
 				"properties": {
 					"body": {
 						"type": "string"
 					},
 					"reason": {
-						"type": ["string", "null"],
+						"type": [
+							"string",
+							"null"
+						],
 						"description": "Optional moderator reason — only honored on the staff-edit /\nstaff-remove paths. Inline text, sanitized as a title-like field."
-					}
-				}
-			},
-			"FailedBuildDto": {
-				"type": "object",
-				"required": [
-					"build_id",
-					"lot_id",
-					"actor_user_id",
-					"action_kind",
-					"failed_at",
-					"attempt_count"
-				],
-				"properties": {
-					"action_kind": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"actor_user_id": {
-						"type": "string",
-						"format": "uuid"
-					},
-					"apply_error": {
-						"type": ["string", "null"]
-					},
-					"attempt_count": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"build_id": {
-						"type": "string"
-					},
-					"failed_at": {
-						"type": "string"
-					},
-					"lot_id": {
-						"type": "string"
-					},
-					"schematic_id": {
-						"type": ["string", "null"]
-					}
-				}
-			},
-			"FeedRow": {
-				"type": "object",
-				"required": [
-					"id",
-					"title",
-					"body",
-					"author_id",
-					"space_id",
-					"thread_type",
-					"status",
-					"comment_count",
-					"view_count",
-					"score",
-					"upvote_count",
-					"downvote_count",
-					"created_at",
-					"nsfw",
-					"pinned"
-				],
-				"properties": {
-					"author_id": {
-						"type": "string"
-					},
-					"body": {
-						"type": "string"
-					},
-					"comment_count": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"created_at": {
-						"type": "string"
-					},
-					"downvote_count": {
-						"type": "integer",
-						"format": "int64"
-					},
-					"id": {
-						"type": "string"
-					},
-					"last_activity_at": {
-						"type": ["string", "null"]
-					},
-					"nsfw": {
-						"type": "boolean"
-					},
-					"pinned": {
-						"type": "boolean"
-					},
-					"score": {
-						"type": "integer",
-						"format": "int64"
-					},
-					"slug": {
-						"type": ["string", "null"]
-					},
-					"space_id": {
-						"type": "string"
-					},
-					"status": {
-						"type": "string"
-					},
-					"thread_type": {
-						"type": "string"
-					},
-					"title": {
-						"type": "string"
-					},
-					"upvote_count": {
-						"type": "integer",
-						"format": "int64"
-					},
-					"view_count": {
-						"type": "integer",
-						"format": "int64"
 					}
 				}
 			},
 			"GithubInfo": {
 				"type": "object",
 				"description": "GitHub-specific information extracted from provider data",
-				"required": ["id"],
+				"required": [
+					"id"
+				],
 				"properties": {
 					"avatar_url": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"id": {
 						"type": "string"
 					},
 					"username": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					}
 				}
 			},
 			"HealthResponse": {
 				"type": "object",
-				"required": ["status", "version"],
+				"required": [
+					"status",
+					"version"
+				],
 				"properties": {
 					"status": {
 						"type": "string"
@@ -3394,7 +2685,9 @@
 			},
 			"LedgerPageDto": {
 				"type": "object",
-				"required": ["rows"],
+				"required": [
+					"rows"
+				],
 				"properties": {
 					"next_cursor": {
 						"oneOf": [
@@ -3444,54 +2737,34 @@
 						"format": "int64"
 					},
 					"reason": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"ref_id": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"ref_type": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"source_kind": {
 						"type": "string"
 					}
 				}
 			},
-			"ListLotsQuery": {
-				"type": "object",
-				"properties": {
-					"after_chunk_x": {
-						"type": ["integer", "null"],
-						"format": "int32"
-					},
-					"after_chunk_z": {
-						"type": ["integer", "null"],
-						"format": "int32"
-					},
-					"after_lot_id": {
-						"type": ["string", "null"]
-					},
-					"limit": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"world": {
-						"type": "string"
-					}
-				}
-			},
-			"ListSchematicsQuery": {
-				"type": "object",
-				"properties": {
-					"category": {
-						"type": ["string", "null"]
-					}
-				}
-			},
 			"MarketIdDto": {
 				"type": "object",
-				"required": ["id"],
+				"required": [
+					"id"
+				],
 				"properties": {
 					"id": {
 						"type": "integer",
@@ -3518,7 +2791,10 @@
 						"description": "JSONB array of up to 50 most recent bids. Bidder UUIDs, ledger ids,\nand settled_at are redacted by the SQL proxy."
 					},
 					"buy_now_price": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"created_at": {
@@ -3528,11 +2804,17 @@
 						"type": "string"
 					},
 					"current_bid": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"current_bid_id": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"expires_at": {
@@ -3547,7 +2829,10 @@
 						"type": "string"
 					},
 					"min_bid": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"seller_account": {
@@ -3555,7 +2840,10 @@
 						"format": "uuid"
 					},
 					"settled_at": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"updated_at": {
 						"type": "string"
@@ -3574,7 +2862,10 @@
 				],
 				"properties": {
 					"buy_now_price": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"created_at": {
@@ -3584,7 +2875,10 @@
 						"type": "string"
 					},
 					"current_bid": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"expires_at": {
@@ -3596,7 +2890,10 @@
 						"format": "int64"
 					},
 					"min_bid": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"seller_account": {
@@ -3639,11 +2936,17 @@
 						"type": "string"
 					},
 					"refund_ledger_id": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"settled_at": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					}
 				}
 			},
@@ -3659,11 +2962,17 @@
 				],
 				"properties": {
 					"buy_now_price": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"buyer_account": {
-						"type": ["string", "null"],
+						"type": [
+							"string",
+							"null"
+						],
 						"format": "uuid"
 					},
 					"created_at": {
@@ -3673,11 +2982,17 @@
 						"type": "string"
 					},
 					"current_bid": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"current_bid_account": {
-						"type": ["string", "null"],
+						"type": [
+							"string",
+							"null"
+						],
 						"format": "uuid"
 					},
 					"expires_at": {
@@ -3692,17 +3007,26 @@
 						"type": "string"
 					},
 					"min_bid": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"settled_at": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					}
 				}
 			},
 			"NextCursorDto": {
 				"type": "object",
-				"required": ["before_created_at", "before_id"],
+				"required": [
+					"before_created_at",
+					"before_id"
+				],
 				"properties": {
 					"before_created_at": {
 						"type": "string"
@@ -3710,15 +3034,6 @@
 					"before_id": {
 						"type": "integer",
 						"format": "int64"
-					}
-				}
-			},
-			"OkDto": {
-				"type": "object",
-				"required": ["ok"],
-				"properties": {
-					"ok": {
-						"type": "boolean"
 					}
 				}
 			},
@@ -3782,7 +3097,10 @@
 						"format": "int32"
 					},
 					"current_schematic_id": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"lot_id": {
 						"type": "string"
@@ -3804,7 +3122,10 @@
 			"OwnerProfile": {
 				"type": "object",
 				"description": "The caller's own profile: the public profile plus the account ids. With profile_exists false, only user_id, email, role and message are set",
-				"required": ["user_id", "profile_exists"],
+				"required": [
+					"user_id",
+					"profile_exists"
+				],
 				"properties": {
 					"connected_providers": {
 						"type": "array",
@@ -3816,7 +3137,10 @@
 						"$ref": "#/components/schemas/DiscordInfo"
 					},
 					"email": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"github": {
 						"$ref": "#/components/schemas/GithubInfo"
@@ -3835,7 +3159,10 @@
 						"$ref": "#/components/schemas/PublicRentEarth"
 					},
 					"role": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"twitch": {
 						"$ref": "#/components/schemas/TwitchInfo"
@@ -3850,7 +3177,10 @@
 			},
 			"PlaceBidBody": {
 				"type": "object",
-				"required": ["amount", "idempotency_key"],
+				"required": [
+					"amount",
+					"idempotency_key"
+				],
 				"properties": {
 					"amount": {
 						"type": "integer",
@@ -3864,13 +3194,21 @@
 			},
 			"PublicDiscord": {
 				"type": "object",
-				"required": ["role_names"],
+				"required": [
+					"role_names"
+				],
 				"properties": {
 					"avatar_url": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"is_guild_member": {
-						"type": ["boolean", "null"]
+						"type": [
+							"boolean",
+							"null"
+						]
 					},
 					"role_names": {
 						"type": "array",
@@ -3879,7 +3217,10 @@
 						}
 					},
 					"username": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					}
 				}
 			},
@@ -3887,10 +3228,16 @@
 				"type": "object",
 				"properties": {
 					"avatar_url": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"username": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					}
 				}
 			},
@@ -3941,11 +3288,16 @@
 							},
 							{
 								"type": "object",
-								"required": ["summary"],
+								"required": [
+									"summary"
+								],
 								"properties": {
 									"summary": {
 										"type": "object",
-										"required": ["display_name", "level"],
+										"required": [
+											"display_name",
+											"level"
+										],
 										"properties": {
 											"display_name": {
 												"type": "string"
@@ -3967,13 +3319,22 @@
 				"type": "object",
 				"properties": {
 					"avatar_url": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"is_live": {
-						"type": ["boolean", "null"]
+						"type": [
+							"boolean",
+							"null"
+						]
 					},
 					"username": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					}
 				}
 			},
@@ -4076,7 +3437,9 @@
 			},
 			"PurchaseLotDto": {
 				"type": "object",
-				"required": ["purchase_id"],
+				"required": [
+					"purchase_id"
+				],
 				"properties": {
 					"purchase_id": {
 						"type": "string"
@@ -4085,7 +3448,11 @@
 			},
 			"QueueBuildBody": {
 				"type": "object",
-				"required": ["lot_id", "schematic_id", "idempotency_key"],
+				"required": [
+					"lot_id",
+					"schematic_id",
+					"idempotency_key"
+				],
 				"properties": {
 					"idempotency_key": {
 						"type": "string",
@@ -4101,7 +3468,10 @@
 			},
 			"QueueDemolishBody": {
 				"type": "object",
-				"required": ["lot_id", "idempotency_key"],
+				"required": [
+					"lot_id",
+					"idempotency_key"
+				],
 				"properties": {
 					"idempotency_key": {
 						"type": "string",
@@ -4112,47 +3482,12 @@
 					}
 				}
 			},
-			"RconExecRequest": {
-				"type": "object",
-				"description": "Wire shape mirrors `kbve.rcon.RconRequest`. The path captures cover\n`game` and `server`, so the body only carries the command + args.",
-				"required": ["command"],
-				"properties": {
-					"args": {
-						"type": "array",
-						"items": {
-							"type": "string"
-						}
-					},
-					"command": {
-						"type": "string",
-						"description": "Canonical command name (must match an allowlist entry)."
-					}
-				}
-			},
-			"RconExecResponse": {
-				"type": "object",
-				"description": "Wire shape mirrors `kbve.rcon.RconResponse`.",
-				"required": ["ok", "output", "latency_ms"],
-				"properties": {
-					"error": {
-						"type": ["string", "null"]
-					},
-					"latency_ms": {
-						"type": "integer",
-						"format": "int32",
-						"minimum": 0
-					},
-					"ok": {
-						"type": "boolean"
-					},
-					"output": {
-						"type": "string"
-					}
-				}
-			},
 			"RedeemCouponBody": {
 				"type": "object",
-				"required": ["coupon_id", "idempotency_key"],
+				"required": [
+					"coupon_id",
+					"idempotency_key"
+				],
 				"properties": {
 					"coupon_id": {
 						"type": "integer",
@@ -4184,63 +3519,6 @@
 					"reward_payload": {},
 					"success": {
 						"type": "boolean"
-					}
-				}
-			},
-			"ReleasedLotDto": {
-				"type": "object",
-				"required": ["lot_id", "prior_state"],
-				"properties": {
-					"lot_id": {
-						"type": "string"
-					},
-					"prior_state": {
-						"type": "integer",
-						"format": "int32"
-					}
-				}
-			},
-			"RepairedLotDto": {
-				"type": "object",
-				"required": ["lot_id", "prior_state", "new_state"],
-				"properties": {
-					"latest_apply_error": {
-						"type": ["string", "null"]
-					},
-					"latest_apply_state": {
-						"type": ["integer", "null"],
-						"format": "int32"
-					},
-					"latest_build_id": {
-						"type": ["string", "null"]
-					},
-					"latest_failed_at": {
-						"type": ["string", "null"]
-					},
-					"lot_id": {
-						"type": "string"
-					},
-					"new_state": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"prior_state": {
-						"type": "integer",
-						"format": "int32"
-					}
-				}
-			},
-			"RequeueSummaryDto": {
-				"type": "object",
-				"required": ["requeued_count", "exhausted_count"],
-				"properties": {
-					"exhausted_count": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"requeued_count": {
-						"type": "integer",
-						"format": "int32"
 					}
 				}
 			},
@@ -4293,19 +3571,6 @@
 					}
 				}
 			},
-			"ServiceClaimBody": {
-				"type": "object",
-				"required": ["worker_id"],
-				"properties": {
-					"limit": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"worker_id": {
-						"type": "string"
-					}
-				}
-			},
 			"ServiceCreditBody": {
 				"type": "object",
 				"required": [
@@ -4335,14 +3600,23 @@
 						"description": "Caller-supplied. Replay-safe with payload-mismatch detection."
 					},
 					"reason": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"ref_id": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"ref_type": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"source_kind": {
 						"type": "string",
@@ -4373,14 +3647,23 @@
 						"format": "uuid"
 					},
 					"reason": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"ref_id": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"ref_type": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"source_kind": {
 						"type": "string"
@@ -4393,7 +3676,10 @@
 			},
 			"ServiceCreditUserDto": {
 				"type": "object",
-				"required": ["account_id", "ledger_id"],
+				"required": [
+					"account_id",
+					"ledger_id"
+				],
 				"properties": {
 					"account_id": {
 						"type": "string",
@@ -4407,7 +3693,9 @@
 			},
 			"ServiceLedgerDto": {
 				"type": "object",
-				"required": ["ledger_id"],
+				"required": [
+					"ledger_id"
+				],
 				"properties": {
 					"ledger_id": {
 						"type": "integer",
@@ -4415,131 +3703,12 @@
 					}
 				}
 			},
-			"ServiceLotDto": {
-				"type": "object",
-				"required": [
-					"lot_id",
-					"world",
-					"chunk_x_min",
-					"chunk_x_max",
-					"chunk_z_min",
-					"chunk_z_max",
-					"block_x_min",
-					"block_x_max",
-					"block_z_min",
-					"block_z_max",
-					"chunk_area",
-					"anchor_y",
-					"state",
-					"price_credits",
-					"price_khash",
-					"created_at",
-					"updated_at"
-				],
-				"properties": {
-					"anchor_y": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"block_x_max": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"block_x_min": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"block_z_max": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"block_z_min": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"chunk_area": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"chunk_x_max": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"chunk_x_min": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"chunk_z_max": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"chunk_z_min": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"created_at": {
-						"type": "string"
-					},
-					"current_schematic_id": {
-						"type": ["string", "null"]
-					},
-					"lot_id": {
-						"type": "string"
-					},
-					"owner_user_id": {
-						"type": ["string", "null"],
-						"format": "uuid"
-					},
-					"price_credits": {
-						"type": "integer",
-						"format": "int64"
-					},
-					"price_khash": {
-						"type": "integer",
-						"format": "int64"
-					},
-					"state": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"updated_at": {
-						"type": "string"
-					},
-					"world": {
-						"type": "string"
-					}
-				}
-			},
-			"ServiceMarkAppliedBody": {
-				"type": "object",
-				"required": ["build_id", "worker_id"],
-				"properties": {
-					"build_id": {
-						"type": "string"
-					},
-					"worker_id": {
-						"type": "string"
-					}
-				}
-			},
-			"ServiceMarkFailedBody": {
-				"type": "object",
-				"required": ["build_id", "worker_id", "error"],
-				"properties": {
-					"build_id": {
-						"type": "string"
-					},
-					"error": {
-						"type": "string"
-					},
-					"worker_id": {
-						"type": "string"
-					}
-				}
-			},
 			"ServiceRedeemCouponBody": {
 				"type": "object",
-				"required": ["coupon_id", "idempotency_key"],
+				"required": [
+					"coupon_id",
+					"idempotency_key"
+				],
 				"properties": {
 					"coupon_id": {
 						"type": "integer",
@@ -4551,35 +3720,29 @@
 					}
 				}
 			},
-			"ServiceRequeueStaleQuery": {
-				"type": "object",
-				"properties": {
-					"limit": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"older_than_seconds": {
-						"type": "integer",
-						"format": "int32"
-					}
-				}
-			},
 			"ServiceRevokeCouponBody": {
 				"type": "object",
-				"required": ["coupon_id"],
+				"required": [
+					"coupon_id"
+				],
 				"properties": {
 					"coupon_id": {
 						"type": "integer",
 						"format": "int64"
 					},
 					"reason": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					}
 				}
 			},
 			"ServiceRevokeDto": {
 				"type": "object",
-				"required": ["revoked"],
+				"required": [
+					"revoked"
+				],
 				"properties": {
 					"revoked": {
 						"type": "boolean"
@@ -4613,14 +3776,23 @@
 						"format": "uuid"
 					},
 					"reason": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"ref_id": {
-						"type": ["integer", "null"],
+						"type": [
+							"integer",
+							"null"
+						],
 						"format": "int64"
 					},
 					"ref_type": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"source_kind": {
 						"type": "string"
@@ -4670,251 +3842,43 @@
 			"SetUsernameRequest": {
 				"type": "object",
 				"description": "Request body for setting username",
-				"required": ["username"],
+				"required": [
+					"username"
+				],
 				"properties": {
 					"username": {
 						"type": "string"
-					}
-				}
-			},
-			"SpaceRow": {
-				"type": "object",
-				"required": ["id", "slug", "name", "status"],
-				"properties": {
-					"description": {
-						"type": ["string", "null"]
-					},
-					"id": {
-						"type": "string"
-					},
-					"name": {
-						"type": "string"
-					},
-					"slug": {
-						"type": "string"
-					},
-					"status": {
-						"type": "string"
-					}
-				}
-			},
-			"StaffListFailedQuery": {
-				"type": "object",
-				"properties": {
-					"after_build_id": {
-						"type": ["string", "null"]
-					},
-					"after_failed_at": {
-						"type": ["string", "null"]
-					},
-					"limit": {
-						"type": "integer",
-						"format": "int32"
-					}
-				}
-			},
-			"StaffReleaseUserBody": {
-				"type": "object",
-				"required": ["user_id"],
-				"properties": {
-					"force": {
-						"type": "boolean"
-					},
-					"user_id": {
-						"type": "string",
-						"format": "uuid"
-					}
-				}
-			},
-			"StaffRepairQuery": {
-				"type": "object",
-				"properties": {
-					"dry_run": {
-						"type": "boolean"
-					}
-				}
-			},
-			"StaffRetryBody": {
-				"type": "object",
-				"required": ["build_id"],
-				"properties": {
-					"build_id": {
-						"type": "string"
-					},
-					"reset_attempts": {
-						"type": "boolean"
-					}
-				}
-			},
-			"StatusResponse": {
-				"type": "object",
-				"required": ["status", "version", "uptime_seconds"],
-				"properties": {
-					"status": {
-						"type": "string"
-					},
-					"uptime_seconds": {
-						"type": "integer",
-						"format": "int64",
-						"minimum": 0
-					},
-					"version": {
-						"type": "string"
-					}
-				}
-			},
-			"TagRow": {
-				"type": "object",
-				"required": ["id", "slug", "name", "thread_count"],
-				"properties": {
-					"description": {
-						"type": ["string", "null"]
-					},
-					"id": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"name": {
-						"type": "string"
-					},
-					"slug": {
-						"type": "string"
-					},
-					"thread_count": {
-						"type": "integer",
-						"format": "int64"
-					}
-				}
-			},
-			"ThreadRow": {
-				"type": "object",
-				"required": [
-					"id",
-					"title",
-					"body",
-					"author_id",
-					"space_id",
-					"thread_type",
-					"status",
-					"locked",
-					"nsfw",
-					"pinned",
-					"comment_count",
-					"score",
-					"created_at"
-				],
-				"properties": {
-					"author_id": {
-						"type": "string"
-					},
-					"body": {
-						"type": "string"
-					},
-					"comment_count": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"created_at": {
-						"type": "string"
-					},
-					"id": {
-						"type": "string"
-					},
-					"last_activity_at": {
-						"type": ["string", "null"]
-					},
-					"locked": {
-						"type": "boolean"
-					},
-					"nsfw": {
-						"type": "boolean"
-					},
-					"pinned": {
-						"type": "boolean"
-					},
-					"score": {
-						"type": "integer",
-						"format": "int64"
-					},
-					"slug": {
-						"type": ["string", "null"]
-					},
-					"space_id": {
-						"type": "string"
-					},
-					"status": {
-						"type": "string"
-					},
-					"thread_type": {
-						"type": "string"
-					},
-					"title": {
-						"type": "string"
-					}
-				}
-			},
-			"TokenRequest": {
-				"type": "object",
-				"properties": {
-					"jwt": {
-						"type": ["string", "null"],
-						"description": "Supabase JWT. Empty or absent for guest access."
-					},
-					"transport": {
-						"type": ["string", "null"],
-						"description": "Preferred transport: \"webtransport\" or \"websocket\".\nControls the order of server addresses in the ConnectToken so\nthe Netcode handshake tries the right port first. Defaults to\n\"webtransport\" for backward compatibility (Chrome prefers WT)."
-					}
-				}
-			},
-			"TokenResponse": {
-				"type": "object",
-				"required": [
-					"token",
-					"server_url",
-					"server_wt_url",
-					"cert_digest",
-					"cert_type"
-				],
-				"properties": {
-					"cert_digest": {
-						"type": "string",
-						"description": "SHA-256 certificate digest (hex, 64 chars). Empty if using a trusted cert."
-					},
-					"cert_type": {
-						"type": "string",
-						"description": "Certificate type: \"trusted\" (CA-signed, no hash pinning) or \"self-signed\"\n(must use serverCertificateHashes with cert_digest). Empty if WT disabled."
-					},
-					"server_url": {
-						"type": "string",
-						"description": "The WebSocket URL the client should connect to."
-					},
-					"server_wt_url": {
-						"type": "string",
-						"description": "The WebTransport (HTTPS/QUIC) URL. Empty if WT is not available."
-					},
-					"token": {
-						"type": "string",
-						"description": "Base64-encoded ConnectToken (2048 bytes decoded)."
 					}
 				}
 			},
 			"TwitchInfo": {
 				"type": "object",
 				"description": "Twitch-specific information extracted from provider data",
-				"required": ["id"],
+				"required": [
+					"id"
+				],
 				"properties": {
 					"avatar_url": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"id": {
 						"type": "string"
 					},
 					"is_live": {
-						"type": ["boolean", "null"],
+						"type": [
+							"boolean",
+							"null"
+						],
 						"description": "Whether the user is currently live streaming"
 					},
 					"username": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					}
 				}
 			},
@@ -5044,7 +4008,10 @@
 						"format": "int32"
 					},
 					"current_schematic_id": {
-						"type": ["string", "null"]
+						"type": [
+							"string",
+							"null"
+						]
 					},
 					"is_owned": {
 						"type": "boolean"
@@ -5060,44 +4027,6 @@
 						"format": "int32"
 					}
 				}
-			},
-			"ViewportQuery": {
-				"type": "object",
-				"required": [
-					"min_chunk_x",
-					"max_chunk_x",
-					"min_chunk_z",
-					"max_chunk_z"
-				],
-				"properties": {
-					"limit": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"max_chunk_x": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"max_chunk_z": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"min_chunk_x": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"min_chunk_z": {
-						"type": "integer",
-						"format": "int32"
-					},
-					"state": {
-						"type": ["integer", "null"],
-						"format": "int32"
-					},
-					"world": {
-						"type": "string"
-					}
-				}
 			}
 		},
 		"securitySchemes": {
@@ -5111,10 +4040,6 @@
 		{
 			"name": "system",
 			"description": "Health + status endpoints. Used by uptime probes and the public footer."
-		},
-		{
-			"name": "auth",
-			"description": "Authentication tokens. Includes the Netcode game-server handshake."
 		},
 		{
 			"name": "profile",
@@ -5135,26 +4060,6 @@
 		{
 			"name": "mc-lot",
 			"description": "Minecraft digital real-estate: schematic catalog, lot listings, viewport map, caller-scoped purchase and build/demolish queue."
-		},
-		{
-			"name": "mc-lot-staff",
-			"description": "Staff-only ops surface for the MC lot system: failed-job triage, retry, forced user-lot release, orphan-transitional repair."
-		},
-		{
-			"name": "mc-lot-service",
-			"description": "service_role-only worker surface for the MC mod: claim job batches, mark applied/failed, requeue stale claims."
-		},
-		{
-			"name": "rcon",
-			"description": "Generic RCON exec — staff-gated, allowlist-driven, MC + Factorio backends."
-		},
-		{
-			"name": "telemetry",
-			"description": "Client-side error reporting from WASM/JS."
-		},
-		{
-			"name": "dashboard",
-			"description": "Staff-only routes powering kbve.com/dashboard. Gated on DASHBOARD_VIEW."
 		},
 		{
 			"name": "wallet",
