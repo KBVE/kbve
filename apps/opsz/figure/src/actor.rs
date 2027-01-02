@@ -1246,6 +1246,7 @@ impl Actor {
             shut: shut || (self.look == Look::Operative && self.fell.is_some()),
             glance: round(self.gaze.at - self.turn.at).clamp(-1.0, 1.0),
             sway: self.sway.at,
+            who: (self.seed % 31 * 7 + self.seed / 31) as u8 % 8,
             ..Head::default()
         }
     }
@@ -1273,7 +1274,7 @@ impl Actor {
         let mut cell = Cell::default();
         cell.smear(&self.trail, false);
         paint(&mut cell, &self.stance());
-        cell.smear(&self.trail, true);
+        cell.smear_before(&self.trail);
         cell
     }
 }

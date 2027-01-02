@@ -2,8 +2,8 @@ use godot::classes::image::Format;
 use godot::classes::{Image, Texture2DArray};
 use godot::prelude::*;
 use opsz_figure::actor::Actor;
-use opsz_figure::looks::{Build, Look, SCHEMES, palette};
-use opsz_figure::{clips::Clip, draw};
+use opsz_figure::looks::{Build, Look, SCHEMES, face_palette, palette};
+use opsz_figure::{clips::Clip, draw, head};
 
 use crate::painters::{Painters, Picture, Sitting};
 
@@ -62,10 +62,10 @@ pub struct Figures {
 fn picture(cell: &draw::Cell) -> Option<Gd<Image>> {
     Image::create_from_data(
         draw::WIDTH as i32,
-        draw::HEIGHT as i32,
+        (draw::HEIGHT + draw::STRIP) as i32,
         false,
         Format::R8,
-        &PackedByteArray::from(cell.0.as_slice()),
+        &PackedByteArray::from(cell.bytes()),
     )
 }
 
@@ -325,6 +325,27 @@ impl Figures {
             Format::RGBA8,
             &PackedByteArray::from(palette()),
         )
+    }
+
+    #[func]
+    fn face_palette() -> Option<Gd<Image>> {
+        Image::create_from_data(
+            head::SHADES as i32,
+            SCHEMES.len() as i32,
+            false,
+            Format::RGBA8,
+            &PackedByteArray::from(face_palette()),
+        )
+    }
+
+    #[func]
+    fn face_side() -> i32 {
+        head::TILE as i32
+    }
+
+    #[func]
+    fn finer() -> i32 {
+        head::FINER as i32
     }
 
     #[func]

@@ -7,7 +7,7 @@ use glam::{Quat, Vec2, Vec3};
 
 use crate::actor::Trace;
 use crate::body;
-use crate::head::{self, Head};
+use crate::head::{FINER, Head, TILE, Tile};
 use crate::light::{Lamp, Light};
 
 pub const WIDTH: usize = 360;
@@ -348,11 +348,19 @@ pub const BEHIND: u8 = 128;
 /// A byte to a pixel: 0 where there is nothing, and else its part times `COLORS` plus its colour,
 /// and `RIGHT_LEG` or `BEHIND` if it is that.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Cell(pub Vec<u8>);
+pub struct Cell(pub Vec<u8>, pub Option<Seat>);
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Seat {
+    pub corner: [u16; 2],
+    pub tile: Vec<u8>,
+}
+
+pub const STRIP: usize = (4 + TILE * TILE).div_ceil(WIDTH);
 
 impl Default for Cell {
     fn default() -> Self {
-        Self(vec![0; WIDTH * HEIGHT])
+        Self(vec![0; WIDTH * HEIGHT], None)
     }
 }
 
@@ -478,6 +486,86 @@ impl Piece {
 pub const AIR: u8 = 13;
 
 impl Cell {
+    pub fn bytes(&self) -> Vec<u8> {
+        let mut all = self.0.clone();
+        if let Some(Seat { corner, tile }) = &self.1 {
+            all.extend(corner.iter().flat_map(|at| at.to_le_bytes()));
+            all.extend_from_slice(tile);
+        }
+        all.resize(WIDTH * (HEIGHT + STRIP), 0);
+        all
+    }
+
+    pub fn fine(&self, x: usize, y: usize) -> Option<u8> {
+        let Seat { corner, tile } = self.1.as_ref()?;
+        let [x, y] =
+            [(x, corner[0]), (y, corner[1])].map(|(at, from)| at.wrapping_sub(from.into()));
+        (x < TILE && y < TILE)
+            .then(|| tile[y * TILE + x])
+            .filter(|c| *c > 0)
+    }
+
+    fn seat(&mut self, head: &Head, middle: Vec2) {
+        let most = Vec2::new(
+            (WIDTH * FINER - TILE) as f32,
+            (HEIGHT * FINER - TILE) as f32,
+        );
+        let corner = (middle * FINER as f32 - TILE as f32 / 2.0)
+            .round()
+            .clamp(Vec2::ZERO, most);
+        let corner = [corner.x as u16, corner.y as u16];
+        let painted: &Tile = &head.tile();
+        let mut tile = vec![0; TILE * TILE];
+        let mut covers = vec![0u8; WIDTH * HEIGHT];
+        for (i, pixel) in tile.iter_mut().enumerate() {
+            let (x, y) = (i % TILE, i / TILE);
+            let on =
+                (y + usize::from(corner[1])) / FINER * WIDTH + (x + usize::from(corner[0])) / FINER;
+            let color = painted.at(x, y);
+            if color == 0 || painted.neck(x, y) && self.0[on] > 0 {
+                continue;
+            }
+            *pixel = color;
+            covers[on] += 1;
+        }
+        let over = covers
+            .iter()
+            .zip(&mut self.0)
+            .filter(|(n, c)| **n > 1 && **c == 0);
+        for (_, pixel) in over {
+            *pixel = 1;
+        }
+        self.1 = Some(Seat { corner, tile });
+    }
+
+    fn cover(&mut self, hidden: impl Fn(usize) -> bool) {
+        let Some(Seat { corner, tile }) = &mut self.1 else {
+            return;
+        };
+        for (i, pixel) in tile.iter_mut().enumerate() {
+            let on = (i / TILE + usize::from(corner[1])) / FINER * WIDTH
+                + (i % TILE + usize::from(corner[0])) / FINER;
+            if hidden(on) {
+                *pixel = 0;
+            }
+        }
+    }
+
+    pub(crate) fn add(&mut self, over: &Cell) {
+        self.cover(|i| over.0[i] > 0);
+        for (pixel, color) in self.0.iter_mut().zip(&over.0).filter(|(_, c)| **c > 0) {
+            *pixel = *color;
+        }
+    }
+
+    pub(crate) fn smear_before(&mut self, trail: &[Trace]) {
+        let was = self.0.clone();
+        self.smear(trail, true);
+        let now = std::mem::take(&mut self.0);
+        self.cover(|i| was[i] != now[i]);
+        self.0 = now;
+    }
+
     /// Paints where a blade went: whole at its edge, and broken up and narrower the longer ago it was.
     pub fn smear(&mut self, trail: &[Trace], near: bool) {
         for pair in trail.windows(2).filter(|pair| pair[1].near == near) {
@@ -590,6 +678,9 @@ impl Cell {
     }
 
     pub fn lay(&mut self, piece: &Piece, lay: &Lay) {
+        if let Some(head) = &lay.head {
+            return self.seat(head, lay.root);
+        }
         if let Some(on) = lay.foot {
             return self.foot(lay, on, piece.from == BOOT[1].from);
         }
@@ -653,14 +744,6 @@ impl Cell {
                     && at.x < f32::from(piece.to[0])
                     && at.y >= f32::from(piece.from[1])
                     && at.y < f32::from(piece.to[1]);
-                if let (Some(head), true) = (&lay.head, inside) {
-                    let corner = Vec2::new(piece.from[0].into(), piece.from[1].into());
-                    let color = head.at(at - corner - head::MIDDLE);
-                    if color > 0 && holds(on) {
-                        self.0[y * WIDTH + x] = color;
-                    }
-                    continue;
-                }
                 let at = (at - CORNER) / GRAIN;
                 if !inside || at.x < 0.0 || at.y < 0.0 {
                     continue;

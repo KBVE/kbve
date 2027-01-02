@@ -114,8 +114,8 @@ The skeleton decides where every joint is, and the art what there is between the
 - `body.rs` also paints what is under the clothes. `Wear` says what is on, piece
   by piece: `moon run opsz:wardrobe -- <file> 2` shows it. New gear is one more
   piece over the same joints, and moves and casts a shadow with no more work.
-- `Build` is the shape of a body. A man has the same face and legs, and differs
-  in his hair, chest and arms. Others do not see which one you chose yet.
+- `Build` is the shape of a body. A man has the same legs, and differs in
+  his face, hair, chest and arms. Others do not see which one you chose yet.
 - The art has eleven flat colours, so a teammate or a zombie is a row of other
   ones in `looks.rs`, and no new art.
 - Everything is drawn in pixels as large as the finest of the artist's. `main.gd`
@@ -143,10 +143,13 @@ The skeleton decides where every joint is, and the art what there is between the
   in CI, people go along by Quaternius's clips, sped up.
 - Each person is drawn afresh as they move, into a layer of one texture. So they
   turn smoothly, and `actor.rs` can blend a walk into a run or a blow.
-- A head goes first and the body after it. It is not a piece of the art but a rule,
-  in `head.rs`: for each point, what is seen there of a ball with a face and hair
-  on it. So it turns without a seam, blinks, looks about, and its hair swings.
-  `moon run opsz:head -- <file> 6` draws it close by, with the art's own first.
+- A head is not a piece of the art but a shape made by rule, in `head.rs`: skull,
+  jaw, nose, lips, ears and hair, lit by the same sun and brought down to a few
+  colours each. It is drawn at twice the detail of the body, into a strip below
+  the body's picture, and `figure.gdshader` lays it over. `Genes` says how one
+  person's face and hair differ from another's, so a new face is a few numbers.
+  A head that has been drawn is kept for whoever needs it next.
+  `moon run opsz:head -- <file> 3` draws everyone's, from all round.
 - A cut and the one back from it are Quaternius's `Sword_Light_A` and `B`, from
   the same library ChuckRPG's blows are. `actor.rs` says when in the clip the
   blade is drawn back and through (`CUTS`), and tips the cut over to show best
