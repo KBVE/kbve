@@ -16,12 +16,14 @@ const WILLOW_NORMAL: Texture2D = preload("res://art/bark_willow_normal.png")
 
 var seed: int
 var build: int
+var root_reach := 0.68
 var limbs: Array[Dictionary] = []
 
 
-func make(tree_seed: int, tree_build: int) -> Array[Mesh]:
+func make(tree_seed: int, tree_build: int, ground_reach: float = 0.68) -> Array[Mesh]:
 	seed = tree_seed
 	build = tree_build
+	root_reach = ground_reach
 	limbs.clear()
 	_grow()
 	return [_wood(), _foliage()]
@@ -148,15 +150,18 @@ func _wood() -> Mesh:
 			side = (Quaternion(guide, tangent) * side).normalized()
 			guide = tangent
 			var other := tangent.cross(side)
-			var radius := _width(limb, float(i) / (points.size() - 1)) * 0.5 * PIXEL
+			var t := float(i) / (points.size() - 1)
+			var radius := _width(limb, t) * 0.5 * PIXEL
 			if depth == -1 and i == 0:
 				radius *= 1.08
+			if depth == -2:
+				radius *= lerpf(1.0, 0.2, _ease((t - 0.16) / 0.5))
 			var center := points[i] * PIXEL
 			if depth == -1 and i == 0:
 				center.y -= 6 * PIXEL
 			if depth == -2:
 				# The growth line is unchanged; the mesh sinks into OPSZ's flat soil.
-				center.y -= 1.5 * (1.0 - float(i) / (points.size() - 1)) * PIXEL
+				center.y -= 0.7 * (1.0 - t) * PIXEL
 			var ring: Array[Vector3] = []
 			var face: Array[Vector3] = []
 			for s in sides + 1:
@@ -164,7 +169,7 @@ func _wood() -> Mesh:
 				var normal := side * cos(turn) + other * sin(turn)
 				if depth == -2:
 					var point := center + Vector3(normal.x, normal.y * 0.62, normal.z) * radius
-						point.y -= maxf(0, Vector2(point.x, point.z).length() - 0.32) * 7.0
+					point.y -= maxf(0, Vector2(point.x, point.z).length() - root_reach) * 7.0
 					ring.append(point)
 					face.append(Vector3(normal.x, normal.y / 0.62, normal.z).normalized())
 				else:
@@ -209,18 +214,18 @@ func _wood() -> Mesh:
 func _foliage() -> Mesh:
 	var found: Array[Dictionary] = []
 	for limb: Dictionary in limbs:
-		if limb.depth < 1:
+		if limb.depth < 0:
 			continue
 		var points: Array[Vector3] = limb.points
 		var nodes := maxi(1, roundi(points[0].distance_to(points[-1]) / 3))
-		for i in range(nodes, maxi(0, roundi(nodes * 0.2)), -1):
+		for i in range(nodes, maxi(0, roundi(nodes * (0.24 if limb.depth == 0 else 0.12))), -1):
 			var t := float(i) / nodes
-			if _width(limb, t) > 2.4:
+			if _width(limb, t) > (5.0 if limb.depth == 0 else 2.8):
 				continue
 			var place := t * (points.size() - 1)
 			var k := mini(points.size() - 2, floori(place))
 			var at: Vector3 = points[k].lerp(points[k + 1], place - k)
-			if at.y < 22:
+			if at.y < 20:
 				continue
 			var near := -1
 			for j in found.size():
@@ -248,7 +253,7 @@ func _foliage() -> Mesh:
 		var rim := at.distance_to(center) / wide
 		var face := (out * 0.8 + Vector3(_chance(i, 201) - 0.5, _chance(i, 202) * 0.6, _chance(i, 203) - 0.5)).normalized()
 		var right := _square(face).rotated(face, _chance(i, 204) * TAU)
-		var big := 2 + SPRAY_APART * (0.95 + 0.35 * minf(1, found[i].count / 8.0))
+		var big := 2.5 + SPRAY_APART * (1.08 + 0.34 * minf(1, found[i].count / 8.0))
 		for crossed in 2:
 			var blade := right.rotated(face, crossed * TAU / 3.0)
 			var up := (face.cross(blade) + Vector3.UP * 0.16).normalized()
@@ -267,19 +272,19 @@ func _foliage() -> Mesh:
 					draw.set_uv(Vector2((pick + uv.x) / 4.0, uv.y))
 					draw.set_color(Color(lerpf(0.55, 0.95, rim), lerpf(0.62, 1.0, rim), lerpf(0.61, 0.94, rim)))
 					draw.add_vertex(cup if vertex == 4 else corners[vertex])
-		for n in 24:
-			var y := 1.0 - 2.0 * (n + 0.5) / 24.0
+		for n in 36:
+			var y := 1.0 - 2.0 * (n + 0.5) / 36.0
 			var turn := n * GOLDEN + _chance(i * 31 + n, 221) * 0.7
 			var flat := sqrt(maxf(0, 1 - y * y))
 			var radial := Vector3(cos(turn) * flat, y * 0.8, sin(turn) * flat)
-			var center_leaf := at * PIXEL + radial * big * PIXEL * (0.42 + _chance(i * 31 + n, 222) * 0.38)
+			var center_leaf := at * PIXEL + radial * big * PIXEL * (0.4 + _chance(i * 31 + n, 222) * 0.52)
 			var axis := (radial * 0.55 + Vector3(
 				_chance(i * 31 + n, 223) - 0.5,
 				0.22 + _chance(i * 31 + n, 224) * 0.3,
 				_chance(i * 31 + n, 225) - 0.5
 			)).normalized()
 			var across := axis.cross(out + Vector3(0.17, 0.29, 0.11)).normalized()
-			var length := 0.055 + _chance(i * 31 + n, 226) * 0.035
+			var length := 0.07 + _chance(i * 31 + n, 226) * 0.045
 			var broad := length * (0.3 + _chance(i * 31 + n, 227) * 0.12)
 			var base := center_leaf - axis * length * 0.45
 			var left := center_leaf + across * broad
