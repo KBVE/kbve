@@ -4,6 +4,7 @@ use godot::classes::web_socket_peer::State;
 use godot::classes::{INode, Node, WebSocketPeer};
 use godot::global::Error;
 use godot::prelude::*;
+use opsz_server::solo::Solo;
 use simgrid::float_move::FloatBody;
 use simgrid::proto::{
     self, ClientFrame, ClientMessage, EntityDelta, EntityId, Facing, Input, JoinMatch, PlayerSlot,
@@ -22,6 +23,7 @@ const SILENCE: f64 = 8.0;
 pub struct TownLink {
     base: Base<Node>,
     socket: Option<Gd<WebSocketPeer>>,
+    solo: Option<Solo>,
     asked: bool,
     name: String,
     slot: Option<PlayerSlot>,
@@ -74,7 +76,17 @@ impl TownLink {
     }
 
     #[func]
+    fn play_alone(&mut self, name: String, seed: i64) {
+        self.leave();
+        let town = Solo::open(&name, seed as u64, opsz_server::horde::ZOMBIES);
+        self.name = name;
+        self.enter(town.slot(), town.registry().to_vec());
+        self.solo = Some(town);
+    }
+
+    #[func]
     fn leave(&mut self) {
+        self.solo = None;
         if let Some(mut socket) = self.socket.take() {
             socket.close();
         }
@@ -209,6 +221,27 @@ impl TownLink {
         self.signals().parted().emit(why, again);
     }
 
+    fn enter(&mut self, slot: PlayerSlot, registry: Vec<proto::KindEntry>) {
+        self.slot = Some(slot);
+        self.kinds = registry.into_iter().map(|k| (k.kind, k.ref_id)).collect();
+        self.signals().joined().emit(i64::from(slot.0));
+    }
+
+    fn live_alone(&mut self, mut town: Solo, dt: f64) {
+        for event in town.step(dt) {
+            self.hear(event);
+        }
+        for input in self
+            .mind
+            .go(dt, self.wish)
+            .into_iter()
+            .chain(self.todo.drain(..))
+        {
+            town.send(input);
+        }
+        self.solo = Some(town);
+    }
+
     /// False once the line is done with.
     fn hear(&mut self, event: ServerEvent) -> bool {
         match event {
@@ -217,9 +250,7 @@ impl TownLink {
                 registry,
                 ..
             } => {
-                self.slot = Some(your_slot);
-                self.kinds = registry.into_iter().map(|k| (k.kind, k.ref_id)).collect();
-                self.signals().joined().emit(i64::from(your_slot.0));
+                self.enter(your_slot, registry);
             }
             ServerEvent::Snapshot(snap) => {
                 self.quiet = 0.0;
@@ -296,6 +327,9 @@ impl TownLink {
 #[godot_api]
 impl INode for TownLink {
     fn process(&mut self, dt: f64) {
+        if let Some(town) = self.solo.take() {
+            return self.live_alone(town, dt);
+        }
         let Some(mut socket) = self.socket.clone() else {
             return;
         };

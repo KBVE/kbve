@@ -11,13 +11,16 @@ pub mod float_move;
 pub mod genes;
 pub mod grid;
 pub mod heightfield;
+#[cfg(feature = "server")]
 pub mod net;
+#[cfg(feature = "server")]
 pub mod net_udp;
 pub mod pets;
 pub mod progress;
 pub mod proto;
 pub mod registry;
 pub mod rng;
+pub mod roster;
 pub mod shop;
 pub mod sim;
 pub mod spells;
@@ -39,7 +42,9 @@ pub use genes::{GeneStat, IV_MAX, Nature, PetGender, PetGenes};
 pub use grid::{
     FloatMove, Floor, GridPos, MoveSpeed, MoveTarget, StairGrace, StairLink, Stairs, WalkableMap,
 };
-pub use net::{Roster, ServerState, SlotInput, router};
+#[cfg(feature = "server")]
+pub use net::{ServerState, router};
+#[cfg(feature = "server")]
 pub use net_udp::UdpLane;
 pub use pets::{
     FRIENDSHIP_DEVOTED, FRIENDSHIP_ON_FAINT, FRIENDSHIP_PER_LEVEL, FRIENDSHIP_PER_WIN,
@@ -57,6 +62,7 @@ pub use proto::{
     DUEL_PROMPT_ACCEPTED, DUEL_PROMPT_DECLINED, DUEL_PROMPT_EXPIRED, DUEL_PROMPT_OFFER,
     DUEL_PROMPT_SENT, DuelPrompt, EPHEMERAL_DUEL_PROMPT, EPHEMERAL_PET_NOTICE, PetNotice,
 };
+pub use roster::{Roster, SlotInput};
 pub use sim::{
     Aggro, AggroSpec, BUSH_DENSITY_PER_MILLE, BUSH_REF, BUSH_VARIANTS, Blocker, BuffEffects,
     BuffSpec, BushState, CombatStats, ConsumableEffects, Defense, DeployableSpec, Deployables,

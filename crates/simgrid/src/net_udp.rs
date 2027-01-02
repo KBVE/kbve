@@ -7,8 +7,8 @@ use dashmap::DashMap;
 use tokio::net::UdpSocket;
 use tokio::sync::mpsc;
 
-use crate::net::SlotInput;
 use crate::proto::{self, UdpPacket, UdpPacketRef};
+use crate::roster::SlotInput;
 
 const UDP_STALE_SECS: u64 = 10;
 
@@ -398,8 +398,8 @@ mod tests {
     }
 
     fn tx_sender(
-        tx: &tokio::sync::mpsc::UnboundedSender<crate::net::SlotInput>,
-    ) -> tokio::sync::mpsc::UnboundedSender<crate::net::SlotInput> {
+        tx: &tokio::sync::mpsc::UnboundedSender<crate::roster::SlotInput>,
+    ) -> tokio::sync::mpsc::UnboundedSender<crate::roster::SlotInput> {
         tx.clone()
     }
 }
