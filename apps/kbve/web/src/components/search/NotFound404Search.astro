@@ -134,7 +134,7 @@ const { maxQueryLength = 100, class: className = '' } = Astro.props;
 			// Remove leading/trailing slashes and split by common separators
 			const segments = path
 				.replace(/^\/+|\/+$/g, '')
-				.split(/[\/\-_]+/)
+				.split(/[/\-_]+/)
 				.filter((segment: string) => {
 					// Filter out common non-content segments
 					const ignore = [

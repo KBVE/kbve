@@ -119,7 +119,7 @@ describe('DevOps Store', () => {
 			(c) => c.cmd === 'agent_voice_announce',
 		);
 		expect(announce).toBeDefined();
-		expect(String((announce?.args as { text: string }).text)).toContain(
+		expect(String((announce!.args as { text: string }).text)).toContain(
 			'kbve/kbve#7',
 		);
 	});

@@ -69,6 +69,7 @@
 		"mermaid": "^11.17.2",
 		"nanostores": "^1.5.5",
 		"openapi-typescript": "^7.13.0",
+		"oxlint": "1.100.0",
 		"postcss": "^8.5.28",
 		"prettier": "^3.10.3",
 		"prettier-plugin-astro": "^0.14.1",

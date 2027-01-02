@@ -93,7 +93,7 @@ const topTwo = (root: string): string => root.split('/').slice(0, 2).join('/');
 
 /** Slug segments lowercased, for name/path doc→project matching. */
 const slugTokens = (slug: string): string[] =>
-	slug.toLowerCase().split(/[\/#]/).filter(Boolean);
+	slug.toLowerCase().split(/[/#]/).filter(Boolean);
 
 /**
  * Only "distinctive" project names are used to claim docs: hyphenated names

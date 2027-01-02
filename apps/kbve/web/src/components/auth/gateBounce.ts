@@ -63,7 +63,7 @@ export function readNext(
 		if (url.origin !== NEXT_BASE) return null;
 		// Dot segments resolve away, so `/.//host` comes out as `//host`.
 		const out = url.pathname + url.search + url.hash;
-		return /^\/[\/\\]/.test(out) ? null : out;
+		return /^\/[/\\]/.test(out) ? null : out;
 	} catch {
 		return null;
 	}

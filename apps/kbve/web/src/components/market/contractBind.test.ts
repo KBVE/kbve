@@ -199,7 +199,7 @@ describe('bindContractDetail', () => {
 		const off = bindContractDetail(root, detailDeps(c).deps, async () => {});
 		await signIn(who);
 		expect(visibleActs(root)).toEqual(want);
-		expect(shown(root, '[data-ct-none]')).toBe(want.length === 0 || want.every((w) => w.startsWith('data-')));
+		expect(shown(root, '[data-ct-none]')).toBe(want.every((w) => w.startsWith('data-')));
 		off();
 	});
 

@@ -74,11 +74,9 @@ test.describe('Smoke: Cache-Control Headers', () => {
 		await page.goto('/');
 		await page.waitForLoadState('domcontentloaded');
 
-		if (astroRequests.length > 0) {
-			for (const req of astroRequests) {
-				expect(req.cacheControl).toContain('immutable');
-				expect(req.cacheControl).toContain('31536000');
-			}
+		for (const req of astroRequests) {
+			expect(req.cacheControl).toContain('immutable');
+			expect(req.cacheControl).toContain('31536000');
 		}
 	});
 });

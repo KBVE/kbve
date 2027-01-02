@@ -18,7 +18,7 @@ export const VICTORIAN = {
 
 // 120x120 ornament tile, 9-sliced at 40. Corners carry flowing scroll volutes,
 // the edges a double brass rail + repeating fleuron, and the slice `fill` paints
-// the panel ground. Authored top-left/​top once, then mirrored/rotated about the
+// the panel ground. Authored top-left/top once, then mirrored/rotated about the
 // center so all four corners and edges stay symmetric. Browsers render the
 // strokes faithfully (ImageMagick's MSVG does not — preview via headless Chrome).
 function ornamentSvg(): string {
