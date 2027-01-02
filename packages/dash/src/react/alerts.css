@@ -1,4 +1,3 @@
-/* --dash-info: @kbve/ui has no info colour; a host may name its own. */
 .dash-alerts {
 	--dash-info-ink: var(--dash-info, var(--ui-idle));
 	display: flex;
@@ -163,7 +162,6 @@
 	color: var(--dash-faint, var(--ui-muted));
 }
 
-/* The height the rows will take, so their arrival moves nothing below. */
 .dash-alerts__empty[data-size] {
 	display: grid;
 	place-content: center;

@@ -5,7 +5,6 @@ import { loadTone, type ServiceStatus } from './status';
 export interface EdgeSummary {
 	operational: number;
 	total: number;
-	// Wall time of the whole concurrent sweep, not a per-call latency.
 	sweepMs: number;
 	failed?: string[];
 }
@@ -18,17 +17,13 @@ export interface ClickHouseSummary {
 }
 
 export interface TelemetrySummary {
-	/** Distinct browser errors in the window, and how often they fired. */
 	issues: number;
 	events: number;
-	/** The answer was as long as was asked for, so both are lower bounds. */
 	capped: boolean;
-	/** kbve.com's p75 in ms, null with no samples in the window. */
 	lcp: number | null;
 	inp: number | null;
 }
 
-// In the weekly feeds' summaries, null is a figure the feed did not carry.
 export interface SecuritySummary {
 	generated_at: string;
 	critical: number | null;
@@ -85,10 +80,8 @@ export interface VmSummary {
 }
 
 export interface ForgejoSummary {
-	// Exact when X-Total-Count reached us; otherwise a lower bound.
 	totalRepos: number;
 	totalExact: boolean;
-	// Repos the counts below were summed over: one page, not necessarily all.
 	sampledRepos: number;
 	publicRepos: number;
 	privateRepos: number;
@@ -97,21 +90,17 @@ export interface ForgejoSummary {
 	openPRs: number;
 }
 
-/** How many of the sources a sum asked are in it. */
 export interface Coverage {
 	read: number;
 	of: number;
 }
 
-/** What the GameOps card reads of the fleet summary. */
 export interface GameOpsReading {
 	up: number;
 	games: number;
 	players: number | null;
-	/** Of the games that report players at all. */
 	playersRead: Coverage;
 	restarts: number | null;
-	/** Of the pods running now. */
 	restartsRead: Coverage;
 	troubled: { name: string; state: string; down: string[] }[];
 }
@@ -135,17 +124,13 @@ export interface CardData {
 
 export type CardId = keyof CardData;
 
-/** What a slot's tone means; tone only ever carries state. warn/crit: a count of trouble, muted at zero. health: ok only when the
- *  whole set is fine. pct: by load threshold. info: secondary text. */
 export type SlotKind = 'plain' | 'info' | 'warn' | 'crit' | 'health' | 'pct';
 
-/** The kanban groups a plain slot can stand for; each app gives them a colour. */
 export type Group = 'done' | 'active' | 'theory' | 'backlog';
 
 export interface Slot {
 	label: string;
 	kind: SlotKind;
-	/** Holds words, or a count its source may not have, so it never starts at 0. */
 	text?: boolean;
 	group?: Group;
 }
@@ -166,8 +151,6 @@ const plainWords = words('plain');
 
 export interface CardFace {
 	title: string;
-	/** Every metric the card can show, in order. Pending, settled and
-	 *  unreachable bodies all draw these, so data arriving only changes values. */
 	slots: readonly Slot[];
 }
 
@@ -276,7 +259,6 @@ export interface Metric {
 	group?: Group;
 }
 
-/** The row under the metrics. */
 export type CardExtra =
 	| { kind: 'notes'; items: { text: string; count?: string; tone?: Tone }[] }
 	| { kind: 'shares'; parts: { name: string; count: number }[] }
@@ -284,14 +266,12 @@ export type CardExtra =
 
 export interface CardView {
 	metrics: Metric[];
-	/** What a sum leaves out, one phrase a figure; absent when all was read. */
 	partial?: string[];
 	extra?: CardExtra;
 }
 
 const DASH = '—';
 
-/** One settled value; `ok` feeds a health slot, `label` overrides the slot's. */
 export interface Reading {
 	value: string | number;
 	unit?: string;
@@ -305,7 +285,6 @@ export interface Settled {
 	extra?: CardExtra;
 }
 
-/** The tone a slot has before any data. */
 function restTone(s: Slot): Tone | undefined {
 	switch (s.kind) {
 		case 'info':
@@ -342,27 +321,19 @@ const resting = (s: Slot, value: string | number): Metric => ({
 	group: s.group,
 });
 
-/** Unreachable: a dash in every slot, since a zero would claim a count. */
 const dashed = (slots: readonly Slot[]) => slots.map((s) => resting(s, DASH));
 
-/** Still loading: counts stand at zero in their final places and climb when
- *  the data lands; slots holding words wait under a dash. */
 const pending = (slots: readonly Slot[]) =>
 	slots.map((s) => resting(s, s.text ? DASH : 0));
 
-// Columns that are neither shipped nor in flight: ideas, parked work and
-// failures. Counting them as "active" made a 357-item board read as 129 busy.
 const NOT_IN_FLIGHT = new Set(['Done', 'Theory', 'Backlog', 'Error']);
 
-/** Null where the feed left out the column, or one the figure needs. */
 export interface KanbanBreakdown {
 	done: number | null;
 	active: number | null;
 	theory: number | null;
 	backlog: number | null;
 	error: number | null;
-	// The project total counts items the per-column summary never saw (no
-	// status set), so the columns alone do not add up to it.
 	unsorted: number | null;
 }
 
@@ -393,10 +364,8 @@ const badNotes = (texts: string[]): CardExtra => ({
 	items: texts.map((text) => ({ text, tone: 'bad' })),
 });
 
-/** A count its source may not have given. */
 const known = (value: number | null): Reading => ({ value: value ?? DASH });
 
-/** Says how much was read where that is some but not all; a dash says none. */
 const partly = (...sums: [name: string, c: Coverage, what: string][]) =>
 	sums
 		.filter(([, { read, of }]) => read > 0 && read < of)
@@ -407,7 +376,6 @@ const nodesExtra = (hosts: NodeLoads[]): CardExtra => ({
 	items: hosts.length ? hosts : [NO_NODE],
 });
 
-/** What a card shows once its data is in, slot by slot. */
 export function settled<K extends CardId>(id: K, data: CardData[K]): Settled {
 	return read(id, data);
 }
@@ -493,8 +461,6 @@ function read(id: CardId, data: unknown): Settled {
 		}
 		case 'forgejo': {
 			const f = data as ForgejoSummary;
-			// The other counts are summed over one page of repos; say so when
-			// that page is not the whole set.
 			const partial = f.sampledRepos < f.totalRepos || !f.totalExact;
 			const scope = partial ? ` (newest ${f.sampledRepos})` : '';
 			return {
@@ -635,9 +601,6 @@ function read(id: CardId, data: unknown): Settled {
 	}
 }
 
-/** Values for a card's slots. Loading with nothing yet shows the pending
- *  zeros; a refresh keeps the last values rather than flashing back to them;
- *  no data once settled is a dash, as the status chip says why. */
 export function cardView<K extends CardId>(
 	id: K,
 	status: ServiceStatus,

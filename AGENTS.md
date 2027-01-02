@@ -171,7 +171,13 @@ privately right away; do not open an issue about it.
 
 ## Code
 
-- Match the file you are in. Comment only what the code cannot say, such as why
-  the simpler way is wrong.
+- Match the file you are in, except for its comments.
+- Write no comments, doc comments included. Say it with a name, a type or a test,
+  and put the reason for a change in its commit message and PR.
+- The only comments allowed are ones a tool reads or a licence requires: linter
+  and compiler directives, `# Safety` where clippy asks for it, `///` that becomes
+  `--help` text, editor tags such as `/* wgsl */`, and copyright headers.
+- Old comments are leaving one small folder per PR. Keep that apart from other
+  changes, and leave generated files and applied SQL migrations as they are.
 - Never edit generated files by hand; change the source and run its generator.
 - Keep a PR to one thing, small enough to review.

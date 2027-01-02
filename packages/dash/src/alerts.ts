@@ -38,13 +38,10 @@ export const ALERTS_RANGE_KEYS = Object.keys(ALERTS_RANGES) as AlertsRange[];
 
 export const ALERTS_POLL_MS = 30_000;
 
-// Under the poll, or every other poll answers from here.
 const CACHE_TTL_MS = 20_000;
 
-// The AlertFeedStopped rule in kube/vector allows the same silence.
 const FEED_SILENCE_MS = 15 * 60_000;
 
-/** Watchdog always fires and is sent again every 5 minutes, so silence is a dead feed, not all clear. */
 export class FeedStoppedError extends Error {
 	constructor() {
 		super('The alert feed has stopped');
@@ -52,14 +49,12 @@ export class FeedStoppedError extends Error {
 	}
 }
 
-// kube-prometheus's own signals, routed to nobody: Watchdog always fires.
 const PLUMBING = new Set(['Watchdog', 'InfoInhibitor']);
 
 export function currentAlerts(rows: FiringAlert[]): FiringAlert[] {
 	return dropPolledCopies(rows).filter((a) => !PLUMBING.has(a.alertname));
 }
 
-/** What fires now, seen over the last `minutes`; a feed gone silent throws. */
 export async function fetchFiringAlerts(
 	get: DashGet,
 	minutes: number,
@@ -79,7 +74,6 @@ export async function fetchFiringAlerts(
 	return currentAlerts(rows);
 }
 
-/** An alert that asks for someone degrades the card; info and none do not. */
 export function alertsStatus(firing: FiringAlert[]): ServiceStatus {
 	return firing.every((a) => /^(info|none)$/i.test(a.severity)) ? 'ok' : 'degraded';
 }
@@ -99,12 +93,10 @@ export function severityTone(severity: string): SeverityTone {
 	}
 }
 
-/** Why a read has nothing to show: the HTTP status, or null when no answer came or the feed is dead. */
 export interface AlertsFailure {
 	http: number | null;
 }
 
-/** One of the four reads. `$data` is null until it answers and again once it fails. */
 export interface AlertsPanel<T> {
 	$data: ReadableAtom<T[] | null>;
 	$status: ReadableAtom<FetchStatus>;
@@ -119,11 +111,9 @@ export interface AlertsStore {
 	severity: AlertsPanel<AlertSeverityCount>;
 	top: AlertsPanel<AlertNameCount>;
 	fetchAll: (range: AlertsRange) => Promise<void>;
-	/** Asks again for the range shown, past the cache. */
 	refresh: () => Promise<void>;
 }
 
-/** The alerts as one client sees them; each provider holds its own. */
 export function createAlertsStore(get: DashGet): AlertsStore {
 	const $range = atom<AlertsRange>('1h');
 	const caches: Map<AlertsRange, unknown>[] = [];
@@ -152,7 +142,6 @@ export function createAlertsStore(get: DashGet): AlertsStore {
 				show(rows);
 			} catch (e) {
 				const http = e instanceof ReadError ? e.status : null;
-				// No session is a visitor who is not signed in, not a fault.
 				if (http !== 401) console.warn(`[alerts] ${route} failed:`, e);
 				if ($range.get() !== range) return;
 				$data.set(null);
@@ -163,7 +152,6 @@ export function createAlertsStore(get: DashGet): AlertsStore {
 		return { $data, $status, $failure, fetch };
 	}
 
-	// Watchdog is in every window, so an empty answer is a dead feed here too.
 	const some = <T>({ rows }: { rows: T[] }): T[] => {
 		if (rows.length === 0) throw new FeedStoppedError();
 		return rows;
@@ -190,7 +178,6 @@ export function createAlertsStore(get: DashGet): AlertsStore {
 	return { $range, firing, recent, severity, top, fetchAll, refresh };
 }
 
-/** The status a card shows for the firing alerts; 'denied' is a refused account. */
 export function alertsCardStatus(
 	firing: FiringAlert[] | null,
 	failure: AlertsFailure | null,

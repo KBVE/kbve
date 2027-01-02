@@ -37,15 +37,12 @@ export const ROWS_RANGE_KEYS = Object.keys(ROWS_RANGES) as RowsRange[];
 
 export const ROWS_POLL_MS = 30_000;
 
-// Under the poll, or every other poll answers from here.
 const CACHE_TTL_MS = 20_000;
 
-/** Why the last read failed: the HTTP status, or null when no answer came. */
 export interface RowsFailure {
 	http: number | null;
 }
 
-/** One of the four reads. A failed poll keeps `$data` for its range and sets `$failure`. */
 export interface RowsPanel<T> {
 	$data: ReadableAtom<T[] | null>;
 	$status: ReadableAtom<FetchStatus>;
@@ -59,11 +56,9 @@ export interface RowsTelemetryStore {
 	endpoints: RowsPanel<RowsEndpoint>;
 	errors: RowsPanel<RowsError>;
 	fetchAll: (range: RowsRange) => Promise<void>;
-	/** Asks again for the range shown, past the cache. */
 	refresh: () => Promise<void>;
 }
 
-/** The game API's traced requests as one client sees them; each provider holds its own. */
 export function createRowsTelemetryStore(get: DashGet): RowsTelemetryStore {
 	const $range = atom<RowsRange>('1h');
 	const caches: Map<RowsRange, unknown>[] = [];
@@ -80,7 +75,6 @@ export function createRowsTelemetryStore(get: DashGet): RowsTelemetryStore {
 		const cache = new Map<RowsRange, { at: number; rows: T[] }>();
 		caches.push(cache);
 
-		// Figures from another range must not stand under the new range's label.
 		$range.listen(() => {
 			$data.set(null);
 			$failure.set(null);
@@ -104,7 +98,6 @@ export function createRowsTelemetryStore(get: DashGet): RowsTelemetryStore {
 				show(rows);
 			} catch (e) {
 				const http = e instanceof ReadError ? e.status : null;
-				// No session is a visitor who is not signed in, not a fault.
 				if (http !== 401) console.warn(`[rows-telemetry] ${route} failed:`, e);
 				if ($range.get() !== range) return;
 				$failure.set({ http });
@@ -133,8 +126,6 @@ export function createRowsTelemetryStore(get: DashGet): RowsTelemetryStore {
 	return { $range, requests, statuses, endpoints, errors, fetchAll, refresh };
 }
 
-/** The status a card shows; 'denied' is a refused account. A window without one
- *  traced request vouches for nothing, so it is not an all-clear. */
 export function rowsCardStatus(
 	requests: RowsRequestRate[] | null,
 	failure: RowsFailure | null,

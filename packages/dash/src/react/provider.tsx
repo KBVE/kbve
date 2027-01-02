@@ -5,7 +5,6 @@ import { createRowsTelemetryStore, type RowsTelemetryStore } from '../rowsTeleme
 
 interface Dash {
 	get: DashGet;
-	/** The store `create` makes for this client, made on first use. */
 	store: <T>(create: (get: DashGet) => T) => T;
 }
 
@@ -22,7 +21,6 @@ function dashOf(get: DashGet): Dash {
 	};
 }
 
-/** Gives the shared components their client; `get` must keep its identity, or their data starts over. */
 export function DashProvider({ get, children }: { get: DashGet; children: ReactNode }) {
 	const value = useMemo(() => dashOf(get), [get]);
 	return <DashContext value={value}>{children}</DashContext>;

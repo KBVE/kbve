@@ -25,7 +25,6 @@ import {
 } from '../rowsTelemetry';
 import { useRowsTelemetry } from './provider';
 
-/** Reads the requests now and every 30 seconds while the page is on screen. */
 export function usePollRowsTelemetry(): RowsTelemetryStore {
 	const rows = useRowsTelemetry();
 	const range = useStore(rows.$range);
@@ -47,7 +46,6 @@ function usePanel<T>(panel: RowsPanel<T>) {
 		rows,
 		loading: status === 'loading',
 		failed: status === 'error',
-		/** What stands in for the rows; `none` only once an answer says so. */
 		empty: (none: string) => (failure ? 'Could not load' : rows ? none : 'Loading…'),
 	};
 }
@@ -96,7 +94,6 @@ const TOOLTIP = {
 
 const NO_REQUESTS = 'No requests traced in this window';
 
-/** The game API's requests as traced into ClickHouse; the caller polls with `usePollRowsTelemetry`. */
 export function RowsTelemetry({ title = 'ROWS Telemetry' }: { title?: string | null }) {
 	const store = useRowsTelemetry();
 	const range = useStore(store.$range);

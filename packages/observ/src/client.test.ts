@@ -36,8 +36,6 @@ const to = (lens: string) => posted.filter((p) => p.url.endsWith(`/${lens}`));
 
 describe('flush routing', () => {
 	it('posts each lens to its own endpoint', () => {
-		// A product event posted to the errors route is rejected as a malformed
-		// batch, taking anything batched with it.
 		const o = observer();
 		o.captureException(new Error('boom'));
 		o.trackEvent('signup_completed');
@@ -50,8 +48,6 @@ describe('flush routing', () => {
 	});
 
 	it('sends nothing for an empty queue', () => {
-		// Three routes now, so an unconditional flush would mean three empty
-		// requests per interval per page.
 		observer().flush();
 		expect(posted).toHaveLength(0);
 	});
@@ -73,8 +69,6 @@ describe('flush routing', () => {
 	});
 
 	it('empties the queue so a second flush does not resend', () => {
-		// Splicing rather than clearing after a successful post: a resend would
-		// double every count on the product lens.
 		const o = observer();
 		o.trackEvent('click');
 		o.flush();
@@ -145,8 +139,6 @@ describe('trackEvent', () => {
 	});
 
 	it('ignores an empty name', () => {
-		// The ingest drops it anyway; not queueing it saves a round trip and
-		// keeps `dropped` counting real problems.
 		const o = observer();
 		o.trackEvent('');
 		o.flush();
@@ -154,8 +146,6 @@ describe('trackEvent', () => {
 	});
 
 	it('samples product events on the same population as errors', () => {
-		// A funnel measured at a different rate than the errors beside it cannot
-		// be compared with them.
 		const o = observer({ sampleRate: 0 });
 		o.trackEvent('click');
 		o.captureException(new Error('boom'));
