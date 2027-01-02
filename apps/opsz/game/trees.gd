@@ -4,9 +4,11 @@ extends Node3D
 
 const WIDTH := 320
 const HEIGHT := 360
+const SHADOW_HEIGHT := 160
 const GROUND_ROW := 330
 const VARIANTS := 8
 const ATLAS: Texture2D = preload("res://art/trees.png")
+const SHADOW_ATLAS: Texture2D = preload("res://art/tree_shadows.png")
 
 var crowns: Array[Sprite3D] = []
 var crown_tiles: Array[Vector2i] = []
@@ -14,11 +16,16 @@ var crown_tiles: Array[Vector2i] = []
 
 func populate(tiles: Array[Vector2i]) -> void:
 	var drawings: Array[AtlasTexture] = []
+	var shades: Array[AtlasTexture] = []
 	for seed: int in VARIANTS:
 		var drawing := AtlasTexture.new()
 		drawing.atlas = ATLAS
 		drawing.region = Rect2(seed * WIDTH, 0, WIDTH, HEIGHT)
 		drawings.append(drawing)
+		var shade := AtlasTexture.new()
+		shade.atlas = SHADOW_ATLAS
+		shade.region = Rect2(seed * WIDTH, 0, WIDTH, SHADOW_HEIGHT)
+		shades.append(shade)
 	var feet: Array[Vector3] = []
 	for tile: Vector2i in tiles:
 		var foot := Vector3(
@@ -27,8 +34,18 @@ func populate(tiles: Array[Vector2i]) -> void:
 			tile.y + (_unit(tile.x, tile.y, 2) - 0.5) * 0.24
 		)
 		feet.append(foot)
+		var picked := int(_unit(tile.x, tile.y, 3) * drawings.size())
+		var shade := Sprite3D.new()
+		shade.texture = shades[picked]
+		shade.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		shade.pixel_size = 1.0 / Figures.pixels_per_metre()
+		shade.axis = Vector3.AXIS_Y
+		shade.shaded = false
+		shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		shade.position = foot + Vector3.UP * 0.015
+		add_child(shade)
 		var shown := Sprite3D.new()
-		shown.texture = drawings[int(_unit(tile.x, tile.y, 3) * drawings.size())]
+		shown.texture = drawings[picked]
 		shown.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		shown.pixel_size = 1.0 / Figures.pixels_per_metre()
 		shown.billboard = BaseMaterial3D.BILLBOARD_ENABLED
