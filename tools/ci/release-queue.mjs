@@ -21,7 +21,7 @@ export function releaseRun(run, repo) {
 export function shouldRefresh(pr, entry, runs, now) {
     const enqueuedAt = Date.parse(entry?.enqueuedAt ?? '');
     if (pr.state !== 'OPEN' || pr.isDraft || pr.reviewDecision !== 'APPROVED' ||
-        !pr.autoMergeRequest || pr.headRefName !== `release/dev-${pr.headRefOid}` ||
+        pr.headRefName !== `release/dev-${pr.headRefOid}` ||
         entry?.state !== 'AWAITING_CHECKS' || entry.position !== 1 ||
         !Number.isFinite(enqueuedAt) || now - enqueuedAt < 30_000) return false;
     const branch = `gh-readonly-queue/main/pr-${pr.number}-`;
@@ -52,7 +52,7 @@ async function run() {
     for (let i = 0; i < 10; i++) {
         const pr = pullRequest(owner, name, match.number);
         const entry = pr.mergeQueueEntry;
-        if (pr.state !== 'OPEN' || !pr.autoMergeRequest ||
+        if (pr.state !== 'OPEN' || pr.isDraft || pr.reviewDecision !== 'APPROVED' ||
             (entry && entry.state !== 'QUEUED' && entry.state !== 'AWAITING_CHECKS')) {
             return console.log('Release PR is not waiting for merge-group checks');
         }
