@@ -776,7 +776,7 @@ describe('an account\'s character', () => {
 	});
 
 	it('is told of in order: what is owed first, that of an earlier page as such, and all of it again on a new line', () => {
-		const { deeds, finds, sent, teller } = make([old(3), old(4)]);
+		const { deeds, finds, lines, sent, teller } = make([old(3), old(4)]);
 		finds(5);
 		teller.begins();
 		finds(6);
@@ -790,18 +790,23 @@ describe('an account\'s character', () => {
 		sent.length = 0;
 		teller.begins();
 		teller.tick(0.1, well);
+		expect(deeds(), 'what went before waits for the sheet').toEqual([]);
+		lines.push(`${PAGE}\t0\t\t0\t1\tcoin:0\t\t`);
+		teller.hears();
+		teller.tick(0.1, well);
 		expect(deeds()).toEqual([...all, [0, 3, 1, 'coin:7']]);
 	});
 
 	it('tells the zone the same of a deed with the mark of a browser as of one without', () => {
 		const pile: Deed['lain'] = [['7.1', 'potion', 1]];
-		const went = [{}, { brief: true as const }].map((mark) => {
+		const went = [{}, { filed: 1 as const }].map((mark) => {
 			const sent: unknown[][] = [];
-			const zone = { deed: (...all: unknown[]) => (sent.push(all), new Uint8Array(1)), vitals: () => new Uint8Array(1), owns: () => [] } as unknown as Zone;
+			const zone = { deed: (...all: unknown[]) => (sent.push(all), new Uint8Array(1)), vitals: () => new Uint8Array(1), owns: () => [`${PAGE}\t0\t\t0\t1\t\t\t`] } as unknown as Zone;
 			const tally = new Tally();
 			tally.opens({ pack: new Pack(), skills: new Skills() }, [{ ...old(3), ...mark }, { ...old(4), kind: 'laid', lain: pile, ...mark }]);
 			const teller = new Teller(zone, () => {}, tally);
 			teller.begins();
+			teller.hears();
 			teller.tick(0.1, well);
 			return sent;
 		});

@@ -97,7 +97,7 @@ export interface Deed {
 	came?: Part[];
 	/** Whether it finds or lays what never was with the player, but fell where nobody had count of it: the one goes right before the other. */
 	fell?: true;
-	brief?: true;
+	filed?: 1 | 2;
 }
 /** How much was told of as taken from places, by kind and id: of each player's own, since when the zone knew of the first, in milliseconds, and how long until there is as much again, in seconds. */
 export type Drawn = Record<string, { had: Counts; back?: number; since?: number }>;
@@ -556,6 +556,9 @@ export class Tally {
 	private waits = false;
 	/** The tables of the trades that are in the pack. */
 	private tables: readonly number[] = [];
+	filed: 0 | 1 | 2 = 0;
+	private dates: number[] = [];
+	private dropped = false;
 	/** What the zone would not have laid on the ground, which is laid where it knows of no place until there is another line. */
 	readonly shy = new Set<string>();
 	/** What an altar was paid for the way out. */
@@ -585,6 +588,7 @@ export class Tally {
 		this.loose.clear();
 		this.shy.clear();
 		this.lain = [];
+		this.dates = [];
 		// A zone that was stopped may have lost some: it tells anew which it has.
 		this.acks.clear();
 	}
@@ -627,6 +631,7 @@ export class Tally {
 		this.early = true;
 		this.lain = [];
 		this.late = false;
+		[this.filed, this.dates, this.dropped] = [0, [], false];
 		[this.deal, this.waits, this.tables] = [structuredClone(deal), false, [...settled]];
 		for (const name of BAGS) laidOut(pack.kept, name);
 		if (this.asides()) pack.news.push(words('barter.aside', { name: deal?.name ?? '?' }));
@@ -863,8 +868,16 @@ export class Tally {
 		return wrong;
 	}
 
+	drops(page: number, seq: number): void {
+		this.weighed({ page, ack: seq, refused: [], kept: seq, kept_ms: 0 });
+		this.dropped = true;
+	}
+
 	private weighed({ page, ack, refused, kept, kept_ms, sheet }: Own): boolean {
 		if (kept_ms) this.written = kept_ms;
+		if (this.dates.length ? this.dates.at(-1) !== kept_ms : sheet) this.dates.push(kept_ms);
+		if (page === PAGE && kept > 0) this.filed = 2;
+		else if (this.dates.length > 2) this.filed ||= 1;
 		if (!this.pack || !this.skills) return false;
 		this.settles();
 		if (page === PAGE) this.answers(ack, refused);
@@ -932,8 +945,8 @@ export class Tally {
 		const { wrong: off, left, spare } = rights(this.pack, this.skills.xp, sheet, owes, known, comes, plunder(this.early ? strays : () => [], went, freed), no.flatMap(({ came = [] }) => came.map(thing)));
 		swapped(swaps, spare);
 		const wrong = off || laid || back.length > 0;
-		const { late } = this;
-		[this.early, this.lain, this.late] = [false, null, false];
+		const { dropped, late } = this;
+		[this.dropped, this.early, this.lain, this.late] = [false, false, null, false];
 		this.counted();
 		// The zone has it in the bag still: that it goes from there to the player's feet is told as it is found to lie there.
 		for (const { bag, ref, count, ...of } of left) {
@@ -943,7 +956,7 @@ export class Tally {
 		}
 		if (lain.length) this.relays(lain);
 		if (traded) this.pack.news.push(words('barter.done'));
-		else if (wrong) this.pack.news.push(words(late ? 'news.late' : 'news.put_right'));
+		else if (wrong) this.pack.news.push(words(dropped ? 'news.dropped' : late ? 'news.late' : 'news.put_right'));
 		return wrong || traded;
 	}
 
