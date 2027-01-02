@@ -52,6 +52,10 @@ is set. The client cannot sign in yet.
 moon run opsz:web                        # game/export/web, to zip for itch.io
 ```
 
+`.github/workflows/opsz-itch.yml` does that and ships it to kbve.itch.io/opsz when a
+release brings a new version in `version.toml` to `main`, or when it is started by
+hand on `main`.
+
 It needs `nightly-2026-12-24` with `rust-src` and `wasm32-unknown-emscripten`,
 Emscripten 6.0.12 on `PATH`, and Godot 4.8's `web_dlink` export templates. The page
 has to send the headers for SharedArrayBuffer, which is a setting on itch.io.
