@@ -53,7 +53,6 @@ export function saveBestWave(value: number): void {
 	try {
 		window.localStorage.setItem(BEST_WAVE_KEY, String(value));
 	} catch {
-		// ignore quota / disabled storage
 	}
 }
 

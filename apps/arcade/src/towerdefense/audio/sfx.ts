@@ -111,7 +111,6 @@ export class SfxPlayer {
 		try {
 			window.localStorage.setItem(STORAGE_KEY, this.muted ? '1' : '0');
 		} catch {
-			// ignore
 		}
 		return this.muted;
 	}

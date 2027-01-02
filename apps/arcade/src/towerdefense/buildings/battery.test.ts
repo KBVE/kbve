@@ -25,7 +25,6 @@ describe('consumeBatteryCharge', () => {
 	it('returns false when total charge is below request', () => {
 		const eids = setupBatteries([5, 3]);
 		expect(consumeBatteryCharge(eids, 20)).toBe(false);
-		// must NOT drain on partial failure
 		expect(BatteryState.charge[eids[0]]).toBe(5);
 		expect(BatteryState.charge[eids[1]]).toBe(3);
 	});

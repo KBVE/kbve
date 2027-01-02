@@ -1,9 +1,3 @@
-// Barrel for the solitaire game module. Imported by the arcade route + any
-// embedding component that wants programmatic access to the scene / engine.
-//
-// The engine is byte-packed: piles are `number[]` where each element is a
-// `CardByte`. Use `toCardView(byte)` at the UI boundary to inflate.
-
 export { SolitaireScene } from './SolitaireScene';
 export { GameState, type RunRecord } from './state';
 export {

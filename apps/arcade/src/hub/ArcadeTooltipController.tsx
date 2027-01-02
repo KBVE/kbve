@@ -127,9 +127,6 @@ export default function ArcadeTooltipController() {
 					: rect.top - 12 + window.scrollY;
 			setPos({ top, left, placement });
 		};
-		// Scroll fires far faster than the compositor can present, and each
-		// call reads layout then sets state. Coalesce to one measurement per
-		// frame so a fast scroll cannot queue a reflow per event.
 		let frame = 0;
 		const schedule = () => {
 			if (frame) return;
@@ -181,7 +178,6 @@ export default function ArcadeTooltipController() {
 			}}>
 			{tip && (
 				<div className="relative isolate overflow-hidden rounded-xl border border-purple-500/40 bg-slate-950/95 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7),0_0_22px_-4px_rgba(168,85,247,0.45)] backdrop-blur-md">
-					{/* Layered arcade backdrop */}
 					<div
 						aria-hidden="true"
 						className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(circle_at_18%_15%,rgba(236,72,153,0.22)_0%,transparent_55%),radial-gradient(circle_at_82%_85%,rgba(56,189,248,0.18)_0%,transparent_55%)]"
@@ -191,7 +187,6 @@ export default function ArcadeTooltipController() {
 						className="pointer-events-none absolute inset-0 -z-10 opacity-50 mix-blend-overlay bg-[repeating-linear-gradient(to_bottom,rgba(0,0,0,0.18)_0,rgba(0,0,0,0.18)_1px,transparent_1px,transparent_3px)]"
 					/>
 
-					{/* Caret */}
 					<div
 						aria-hidden="true"
 						className={`absolute left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border border-purple-500/40 bg-slate-950 ${

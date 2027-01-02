@@ -1,7 +1,3 @@
-/** Pure rule helpers — byte primitives in, no allocations. Keeping the
- * rule layer byte-native lets the engine run headless (replay
- * verification, AI hints, etc) without dragging UI shape along. */
-
 import {
 	type CardByte,
 	getColor,
@@ -12,11 +8,6 @@ import {
 	isMonster,
 } from './cards';
 
-/** Tableau move: card(s) can land on a tableau column iff
- *   - moving card is a joker (always valid), OR
- *   - column empty AND moving card is K, OR
- *   - column top is face-up joker (always valid), OR
- *   - column top is face-up AND opposite color AND exactly one rank higher. */
 export function canDropOnTableau(moving: CardByte, column: number[]): boolean {
 	if (isMonster(moving)) return false;
 	if (isJoker(moving)) return true;
@@ -32,9 +23,6 @@ export function canDropOnTableau(moving: CardByte, column: number[]): boolean {
 	return colorOk && rankOk;
 }
 
-/** Foundation move: only single cards. Jokers REJECTED — they live in
- * tableau only. Foundations build A..K by rank; suit-lock is enforced
- * separately in `state.ts` via FOUNDATION_SUITS[idx]. */
 export function canDropOnFoundation(
 	moving: CardByte,
 	foundation: number[],
@@ -45,12 +33,6 @@ export function canDropOnFoundation(
 	return getDisplayRank(moving) === expectedRank;
 }
 
-/** A run of cards in a tableau column is "movable" iff every card from the
- * grabbed index to the bottom is face-up AND adjacent pairs satisfy the
- * tableau alternation rule (opposite color, descending rank).
- *
- * Joker handling: if either card in an adjacent pair is a joker, the pair
- * is automatically valid (joker substitutes for whatever the rule needs). */
 export function movableRun(
 	column: number[],
 	fromIndex: number,
@@ -73,8 +55,6 @@ export function movableRun(
 	return out;
 }
 
-/** Zero-alloc predicate variant — true iff `movableRun` would succeed.
- * Use for hover/hit-test paths that don't need the materialized array. */
 export function isMovableRun(column: number[], fromIndex: number): boolean {
 	const len = column.length;
 	if (fromIndex < 0 || fromIndex >= len) return false;
@@ -92,9 +72,6 @@ export function isMovableRun(column: number[], fromIndex: number): boolean {
 	return true;
 }
 
-/** All four foundations holding 13 cards = win. With jokers in the mix the
- * top of a winning foundation may be a joker (claiming K), which we count
- * as a valid 13-card stack. */
 export function isWin(foundations: number[][]): boolean {
 	if (foundations.length !== 4) return false;
 	for (let i = 0; i < 4; i++) {

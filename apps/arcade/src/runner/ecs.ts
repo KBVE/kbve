@@ -7,11 +7,6 @@ import {
 	query,
 } from '@kbve/laser';
 
-// ============================================================================
-// Components (bitecs 0.4+ - plain arrays/objects stored in world)
-// ============================================================================
-
-// SoA (Structure of Arrays) component definitions
 const Position = { x: [] as number[], y: [] as number[] };
 const Velocity = { x: [] as number[], y: [] as number[] };
 const Player = { isGrounded: [] as number[], jumpForce: [] as number[] };
@@ -21,10 +16,6 @@ const Platform = {
 	isGround: [] as number[],
 };
 const Enemy = { type: [] as number[], speed: [] as number[] };
-
-// ============================================================================
-// World Factory
-// ============================================================================
 
 export function createGameWorld() {
 	return createWorld({
@@ -40,17 +31,9 @@ export function createGameWorld() {
 
 export type GameWorld = ReturnType<typeof createGameWorld>;
 
-// ============================================================================
-// Component Accessors (get typed access from world)
-// ============================================================================
-
 export function getComponents(world: GameWorld) {
 	return world.components;
 }
-
-// ============================================================================
-// Entity Factories
-// ============================================================================
 
 export function createPlayerEntity(
 	world: GameWorld,
@@ -132,10 +115,6 @@ export function destroyEntity(world: GameWorld, eid: number) {
 	removeEntity(world, eid);
 }
 
-// ============================================================================
-// Queries
-// ============================================================================
-
 export function getPlayers(world: GameWorld) {
 	const { Position, Velocity, Player } = world.components;
 	return query(world, [Position, Velocity, Player]);
@@ -150,9 +129,5 @@ export function getEnemies(world: GameWorld) {
 	const { Position, Velocity, Enemy } = world.components;
 	return query(world, [Position, Velocity, Enemy]);
 }
-
-// ============================================================================
-// Re-exports
-// ============================================================================
 
 export { hasComponent };
