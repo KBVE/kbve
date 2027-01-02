@@ -77,7 +77,6 @@ impl JailedVmm {
         let jailer = self.jailer.wait().await?;
         let pid = self.read_vmm_pid();
         if !jailer.success() {
-            // A jailer that fails after its clone leaves firecracker running.
             if pid.is_some() {
                 self.kill_vmm().await;
             }
@@ -114,14 +113,13 @@ impl JailedVmm {
         self.vmm_pid
     }
 
+    /// SIGKILL, because the VMM is init of its PID namespace and ignores any
+    /// signal from outside that it has no handler for.
     async fn kill_vmm(&mut self) {
         let Some(pid) = self.vmm_pid else { return };
         if self.vmm_status.is_some() {
             return;
         }
-        // Unreaped, the pid cannot have been recycled. SIGKILL because the
-        // VMM is init of its namespace, and init takes from an ancestor only
-        // the signals it has a handler for, or SIGKILL.
         unsafe { libc::kill(pid, libc::SIGKILL) };
         if let Err(e) = self.wait_vmm().await {
             tracing::warn!("firecracker pid {pid} not reaped after SIGKILL: {e}");
@@ -189,7 +187,6 @@ fn pidfd_open(pid: i32) -> io::Result<std::os::fd::OwnedFd> {
 
 #[cfg(target_os = "linux")]
 async fn wait_reparented(pid: i32) -> io::Result<ExitStatus> {
-    // Kernels without pidfd_open fall back to polling.
     let pidfd = pidfd_open(pid)
         .ok()
         // SAFETY: the OwnedFd is a valid descriptor, and AsyncFd holds it until dropped.
