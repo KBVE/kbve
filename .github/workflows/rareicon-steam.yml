@@ -147,6 +147,7 @@ jobs:
             cancel-in-progress: false
         container:
             image: steamcmd/steamcmd:ubuntu-24@sha256:05a57dfec48860b3f62c08e217f2b32661629a3ad988675bf93ffb10800f4f31
+            options: --security-opt seccomp=unconfined
         defaults:
             run:
                 shell: bash

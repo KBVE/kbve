@@ -24,6 +24,7 @@ jobs:
         timeout-minutes: 10
         container:
             image: steamcmd/steamcmd:ubuntu-24@sha256:05a57dfec48860b3f62c08e217f2b32661629a3ad988675bf93ffb10800f4f31
+            options: --security-opt seccomp=unconfined
         steps:
             - name: Log in to Steam as nobody
               shell: bash
@@ -47,6 +48,7 @@ jobs:
             cancel-in-progress: false
         container:
             image: steamcmd/steamcmd:ubuntu-24@sha256:05a57dfec48860b3f62c08e217f2b32661629a3ad988675bf93ffb10800f4f31
+            options: --security-opt seccomp=unconfined
         steps:
             - uses: actions/checkout@v7
               with:
