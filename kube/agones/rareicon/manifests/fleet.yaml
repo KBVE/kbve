@@ -63,17 +63,6 @@ spec:
                         app: rareicon-server
                         app.kubernetes.io/part-of: rareicon
                 spec:
-                    # registry.gitlab.com is private, and the kubelet reads a
-                    # pull credential only from the pod's own namespace -- see
-                    # kube/rareicon/manifests/gitlab-registry-externalsecret.yaml,
-                    # which is what puts one here. It lives with the app that
-                    # owns this namespace rather than in this one, so that a
-                    # pod's ability to pull does not depend on which of the two
-                    # Applications sharing the namespace happens to be healthy.
-                    # Without this the Fleet rolls straight into
-                    # ImagePullBackOff.
-                    imagePullSecrets:
-                        - name: gitlab-registry
                     securityContext:
                         runAsNonRoot: true
                         runAsUser: 10001
@@ -83,7 +72,7 @@ spec:
                             type: RuntimeDefault
                     containers:
                         - name: rareicon-server
-                          image: registry.gitlab.com/kbve/workspace/rareicon-server:0.1.110
+                          image: ghcr.io/kbve/kbve/rareicon-server:0.1.110
                           imagePullPolicy: IfNotPresent
                           env:
                               - name: RAREICON_UDP_PORT
