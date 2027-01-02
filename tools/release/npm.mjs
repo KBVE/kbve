@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { builtinModules } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -47,6 +47,31 @@ export function publicManifest(pkg, catalog, members = new Map()) {
     };
 }
 
+const WORKER_IMPORT = /import (\w+) from '(\.[^']+)\?worker&url';/g;
+const WORKER_URL = /new URL\('(\.[^']+\.worker)\.ts', import\.meta\.url\)/g;
+
+export function pointAtWorkers(code, file, workers) {
+    const url = (source) => {
+        const path = join(dirname(file), source).replace(/(?:\.ts)?$/, '.ts');
+        const name = basename(path, '.ts');
+        if ((workers.get(name) ?? path) !== path) throw new Error(`two workers are called ${name}`);
+        workers.set(name, path);
+        return `new URL('./workers/${name}.js', import.meta.url)`;
+    };
+    return code
+        .replace(WORKER_IMPORT, (_, variable, source) => `const ${variable} = ${url(source)}.href;`)
+        .replace(WORKER_URL, (_, source) => url(source));
+}
+
+export function missingFiles(files) {
+    return [...files].filter(([path]) => path.endsWith('.js')).flatMap(([path, code]) =>
+        [...code.matchAll(/new URL\(["'`](\.[^"'`]+)["'`], import\.meta\.url\)|(?:from|import)\s*\(?["'](\.[^"']+)["']/g)]
+            .map(([, url, module]) => join(dirname(path), url ?? module))
+            .filter((target) => !files.has(target))
+            .map((target) => `${path} asks for ${target}`),
+    );
+}
+
 async function load(name) {
     const { parse } = await import('yaml');
     const { catalog } = parse(readFileSync(join(ROOT, 'pnpm-workspace.yaml'), 'utf8'));
@@ -66,23 +91,47 @@ async function pack(name) {
     rmSync(target, { recursive: true, force: true });
     mkdirSync(target, { recursive: true });
     const outside = [...Object.keys(manifest.dependencies), ...Object.keys(manifest.peerDependencies ?? {}), ...builtinModules];
-    const isOutside = (id) => id.startsWith('node:') || outside.some((d) => id === d || id.startsWith(`${d}/`));
-    await build({
+    const isOutside = (id) => /^(?:node|https?):/.test(id) || outside.some((d) => id === d || id.startsWith(`${d}/`));
+    const workers = new Map();
+    const common = {
         config: false,
         cwd: source,
-        entry: Object.fromEntries(entriesOf(pkg).map((e) => [e.name, e.source])),
-        outDir: join(target, 'dist'),
         tsconfig: existsSync(join(source, 'tsconfig.lib.json')) ? 'tsconfig.lib.json' : 'tsconfig.json',
         format: 'esm',
-        platform: 'neutral',
         target: 'es2022',
         sourcemap: false,
-        dts: { sourcemap: false },
         fixedExtension: false,
-        deps: { neverBundle: (id) => isOutside(id), alwaysBundle: (id) => !isOutside(id) },
         failOnWarn: true,
         logLevel: 'warn',
+        inputOptions: { checks: { ineffectiveDynamicImport: false, pluginTimings: false } },
+    };
+    await build({
+        ...common,
+        entry: Object.fromEntries(entriesOf(pkg).map((e) => [e.name, e.source])),
+        outDir: join(target, 'dist'),
+        platform: 'neutral',
+        dts: { sourcemap: false, tsc: { eager: true } },
+        deps: { neverBundle: (id) => isOutside(id), alwaysBundle: (id) => !isOutside(id) },
+        plugins: [{
+            name: 'workers',
+            transform: { order: 'pre', handler: (code, id) => (/\.tsx?$/.test(id) && !id.endsWith('.d.ts') ? pointAtWorkers(code, id, workers) : undefined) },
+        }],
     });
+    for (const [worker, path] of workers) {
+        await build({
+            ...common,
+            entry: { [worker]: path },
+            outDir: join(target, 'dist/workers'),
+            clean: false,
+            platform: 'browser',
+            dts: false,
+            deps: { neverBundle: (id) => /^https?:/.test(id), alwaysBundle: (id) => !/^https?:/.test(id) },
+            outputOptions: { codeSplitting: false },
+        });
+    }
+    const built = readdirSync(join(target, 'dist'), { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
+    const missing = missingFiles(new Map(built.map((path) => [path, readFileSync(path, 'utf8')])));
+    if (missing.length) throw new Error(missing.join('\n').replaceAll(`${target}/`, ''));
     writeFileSync(join(target, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
     for (const file of ['README.md', 'LICENSE']) {
         if (existsSync(join(source, file))) copyFileSync(join(source, file), join(target, file));

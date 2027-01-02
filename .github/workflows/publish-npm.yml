@@ -8,7 +8,7 @@ on:
                 description: The package in packages/ to publish.
                 type: choice
                 required: true
-                options: [laser]
+                options: [laser, devops, chat, droid]
             publish:
                 description: Upload to npm. Off only tries it. A published version can never be replaced.
                 type: boolean

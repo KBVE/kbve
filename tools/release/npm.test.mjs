@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { entriesOf, parseList, publicManifest } from './npm.mjs';
+import { entriesOf, missingFiles, parseList, pointAtWorkers, publicManifest } from './npm.mjs';
 
 const pkg = (more = {}) => ({
     name: '@kbve/a',
@@ -31,6 +31,22 @@ test('a workspace package is bundled, so what it needs is needed here', () => {
     const out = publicManifest(pkg({ dependencies: { '@kbve/b': 'workspace:*' } }), { zod: '^4.5.4' }, members);
     assert.deepEqual(out.dependencies, { zod: '^4.5.4', clsx: '^2.0.0' });
     assert.throws(() => publicManifest(pkg({ dependencies: { '@kbve/x': 'workspace:*' } }), {}), /not in packages/);
+});
+
+test('a worker is pointed at by the file it is built to', () => {
+    const workers = new Map();
+    const code = "import ws from './lib/ws-worker?worker&url';\nconst b = new URL('./mod/b.worker.ts', import.meta.url).href;";
+    assert.equal(
+        pointAtWorkers(code, '/p/src/index.ts', workers),
+        "const ws = new URL('./workers/ws-worker.js', import.meta.url).href;\nconst b = new URL('./workers/b.worker.js', import.meta.url).href;",
+    );
+    assert.deepEqual([...workers], [['ws-worker', '/p/src/lib/ws-worker.ts'], ['b.worker', '/p/src/mod/b.worker.ts']]);
+    assert.throws(() => pointAtWorkers("import x from './other/ws-worker?worker&url';", '/p/src/index.ts', workers), /two workers/);
+});
+
+test('a file the build asks for and did not write is found', () => {
+    const files = { 'dist/a.js': "import { x } from './b.js';\nnew URL('./w/c.js', import.meta.url);\nawait import('./d.js');", 'dist/b.js': '' };
+    assert.deepEqual(missingFiles(new Map(Object.entries(files))), ['dist/a.js asks for dist/w/c.js', 'dist/a.js asks for dist/d.js']);
 });
 
 test('the workflow offers exactly the listed packages', () => {

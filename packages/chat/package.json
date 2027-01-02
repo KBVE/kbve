@@ -1,6 +1,6 @@
 {
 	"name": "@kbve/chat",
-	"version": "0.0.1",
+	"version": "0.1.0",
 	"description": "Shared IRC chat-envelope codec for KBVE \u2014 parseEnvelope/formatEnvelope round-trip over the [KIND] sender@platform: content {payload} wire form, backed by the kbve.chat proto. Consumed by the chat embed, game-server bots, and laser.",
 	"keywords": [
 		"kbve",
