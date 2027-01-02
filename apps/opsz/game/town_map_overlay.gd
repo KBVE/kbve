@@ -61,8 +61,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _layout() -> void:
 	var screen := get_viewport().get_visible_rect().size
-	var width := minf(screen.x - 64.0, 720.0) if expanded else 240.0
-	width = maxf(width, 160.0)
+	var width := minf(screen.x - 32.0, 240.0)
+	if expanded:
+		width = minf(minf(screen.x - 32.0, (screen.y - 72.0) * float(world_size.x) / float(world_size.y)), 720.0)
+	width = maxf(width, 120.0)
 	var height := width * float(world_size.y) / float(world_size.x)
 	view.size = Vector2(width, height)
 	panel.size = view.size + Vector2(16, 40)
