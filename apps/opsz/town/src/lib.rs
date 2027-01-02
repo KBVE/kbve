@@ -1,8 +1,5 @@
-//! One street and three houses. The server walks by this layout and the client
-//! draws it, so a wall is always where it looks to be.
-
-pub const WIDTH: i32 = 48;
-pub const HEIGHT: i32 = 32;
+pub const WIDTH: i32 = 72;
+pub const HEIGHT: i32 = 48;
 /// Where players come in, on the road.
 pub const START: (i32, i32) = (23, 15);
 
@@ -37,7 +34,7 @@ impl House {
     }
 }
 
-pub const HOUSES: [House; 3] = [
+pub const HOUSES: [House; 6] = [
     House {
         x: 6,
         y: 3,
@@ -59,10 +56,31 @@ pub const HOUSES: [House; 3] = [
         h: 8,
         door: (21, 21),
     },
+    House {
+        x: 52,
+        y: 3,
+        w: 11,
+        h: 8,
+        door: (57, 10),
+    },
+    House {
+        x: 51,
+        y: 22,
+        w: 12,
+        h: 9,
+        door: (56, 22),
+    },
+    House {
+        x: 26,
+        y: 35,
+        w: 12,
+        h: 9,
+        door: (31, 35),
+    },
 ];
 
 /// Trees are shared scenery: their trunks stop movement and block sight.
-pub const TREES: [(i32, i32); 18] = [
+pub const TREES: [(i32, i32); 36] = [
     (2, 3),
     (3, 9),
     (19, 4),
@@ -81,6 +99,24 @@ pub const TREES: [(i32, i32); 18] = [
     (15, 11),
     (37, 12),
     (6, 12),
+    (49, 3),
+    (68, 3),
+    (64, 8),
+    (50, 11),
+    (67, 12),
+    (54, 19),
+    (64, 21),
+    (69, 25),
+    (46, 29),
+    (65, 31),
+    (59, 36),
+    (69, 39),
+    (44, 43),
+    (20, 42),
+    (9, 40),
+    (3, 45),
+    (51, 45),
+    (29, 46),
 ];
 
 pub fn inside(x: i32, y: i32) -> bool {
