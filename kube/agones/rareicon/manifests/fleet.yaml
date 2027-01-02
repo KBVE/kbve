@@ -72,8 +72,6 @@ spec:
                         fsGroup: 10001
                         seccompProfile:
                             type: RuntimeDefault
-                    imagePullSecrets:
-                        - name: gitlab-registry
                     containers:
                         - name: rareicon-server
                           image: registry.gitlab.com/kbve/workspace/rareicon-server:0.1.110
