@@ -10,9 +10,11 @@ from pathlib import Path
 
 WIDTH = 320
 HEIGHT = 360
+SHADOW_HEIGHT = 160
 GROUND = 330
 VARIANTS = 8
 OUT = Path(__file__).resolve().parents[1] / "game" / "art" / "trees.png"
+SHADOW_OUT = OUT.with_name("tree_shadows.png")
 
 WOOD = (
     (37, 53, 65, 255),
@@ -48,6 +50,9 @@ class Canvas:
         if 0 <= x < WIDTH and 0 <= y < HEIGHT:
             at = (y * WIDTH + x) * 4
             self.data[at : at + 4] = bytes(color)
+
+    def filled(self, x: int, y: int) -> bool:
+        return 0 <= x < WIDTH and 0 <= y < HEIGHT and self.data[(y * WIDTH + x) * 4 + 3] != 0
 
     def stroke(
         self,
@@ -101,16 +106,37 @@ class Canvas:
                 depth = nx * nx + ny * ny
                 if depth > rim * rim:
                     continue
-                patch = noise(x // 5, y // 5, seed + 21)
-                if depth > 0.68 and patch < 0.065:
+                patch = noise(x // 7, y // 7, seed + 21)
+                if depth > 0.66 and patch < 0.075:
                     continue
-                light = -ny * 1.25 - nx * 0.45 + (patch - 0.5) * 1.35
+                light = -ny * 1.45 - nx * 0.5 + (patch - 0.5) * 0.85
                 tone = max(0, min(5, round(2.7 + light)))
                 if not front:
                     tone = max(0, tone - 1)
-                if depth > 0.72 and noise(x // 3, y // 3, seed + 51) < 0.14:
+                if ny > 0.3 and depth > 0.55:
+                    tone = max(0, tone - 1)
+                if depth > 0.72 and noise(x // 3, y // 3, seed + 51) < 0.12:
                     tone = max(0, tone - 1)
                 self.dot(x, y, LEAF[tone])
+
+        for leaf in range(round(wide * high / 38)):
+            px = cx + (noise(seed, leaf, 61) * 1.7 - 0.85) * wide
+            py = cy + (noise(seed, leaf, 62) * 1.7 - 0.85) * high
+            nx, ny = (px - cx) / wide, (py - cy) / high
+            if nx * nx + ny * ny > 0.72:
+                continue
+            tone = max(1, min(5, round(3.3 - ny * 1.3 - nx * 0.5)))
+            if not front:
+                tone = max(1, tone - 1)
+            color = LEAF[tone]
+            length = 3 + round(noise(seed, leaf, 63) * 3)
+            direction = -1 if noise(seed, leaf, 64) < 0.5 else 1
+            for along in range(length):
+                x = round(px + direction * along)
+                y = round(py - along * 0.45)
+                for across in range(1 if along == 0 or along == length - 1 else 2):
+                    if self.filled(x, y + across):
+                        self.dot(x, y + across, color)
 
 
 def grow(seed: int) -> Canvas:
@@ -131,7 +157,7 @@ def grow(seed: int) -> Canvas:
     leaf_sites = []
     for level, height in enumerate((249, 216, 181, 149, 121)):
         y = height + (noise(seed, level, 12) - 0.5) * 20
-        side = -1 if (level + seed) % 2 == 0 else 1
+        side = -1 if noise(seed, level, 16) < 0.5 else 1
         reach = (67 + noise(seed, level, 3) * 43) * spread
         rise = (25 + noise(seed, level, 4) * 37) * lift
         start = (stem(y), y)
@@ -185,21 +211,58 @@ def chunk(label: bytes, data: bytes) -> bytes:
     return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
 
 
+def shadow(tree: Canvas) -> bytearray:
+    mask = bytearray(WIDTH * SHADOW_HEIGHT)
+    leaf_colors = {bytes(color) for color in LEAF}
+    for y in range(0, 265):
+        for x in range(WIDTH):
+            at = (y * WIDTH + x) * 4
+            if bytes(tree.data[at : at + 4]) not in leaf_colors:
+                continue
+            projected_x = round(x + (GROUND - y) * 0.19 - 18)
+            projected_y = round(80 + (y - 135) * 0.48)
+            if 0 <= projected_x < WIDTH and 0 <= projected_y < SHADOW_HEIGHT:
+                mask[projected_y * WIDTH + projected_x] = 1
+    pixels = bytearray(WIDTH * SHADOW_HEIGHT * 4)
+    for y in range(SHADOW_HEIGHT):
+        for x in range(WIDTH):
+            filled = 0
+            for ny in range(max(0, y - 2), min(SHADOW_HEIGHT, y + 3)):
+                for nx in range(max(0, x - 2), min(WIDTH, x + 3)):
+                    filled += mask[ny * WIDTH + nx]
+            if filled:
+                at = (y * WIDTH + x) * 4
+                pixels[at : at + 4] = bytes((12, 26, 28, round(59 * filled / 25)))
+    return pixels
+
+
+def write_png(path: Path, width: int, height: int, pixels: bytearray) -> None:
+    stride = width * 4
+    raw = b"".join(b"\0" + pixels[y * stride : (y + 1) * stride] for y in range(height))
+    png = b"\x89PNG\r\n\x1a\n"
+    png += chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+    png += chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(png)
+
+
 def save() -> None:
     atlas = bytearray(WIDTH * VARIANTS * HEIGHT * 4)
+    shadows = bytearray(WIDTH * VARIANTS * SHADOW_HEIGHT * 4)
     for variant in range(VARIANTS):
-        image = grow(variant).data
+        tree = grow(variant)
+        image = tree.data
+        shade = shadow(tree)
         for y in range(HEIGHT):
             source = y * WIDTH * 4
             target = (y * WIDTH * VARIANTS + variant * WIDTH) * 4
             atlas[target : target + WIDTH * 4] = image[source : source + WIDTH * 4]
-    stride = WIDTH * VARIANTS * 4
-    raw = b"".join(b"\0" + atlas[y * stride : (y + 1) * stride] for y in range(HEIGHT))
-    png = b"\x89PNG\r\n\x1a\n"
-    png += chunk(b"IHDR", struct.pack(">IIBBBBB", WIDTH * VARIANTS, HEIGHT, 8, 6, 0, 0, 0))
-    png += chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_bytes(png)
+        for y in range(SHADOW_HEIGHT):
+            source = y * WIDTH * 4
+            target = (y * WIDTH * VARIANTS + variant * WIDTH) * 4
+            shadows[target : target + WIDTH * 4] = shade[source : source + WIDTH * 4]
+    write_png(OUT, WIDTH * VARIANTS, HEIGHT, atlas)
+    write_png(SHADOW_OUT, WIDTH * VARIANTS, SHADOW_HEIGHT, shadows)
 
 
 if __name__ == "__main__":
