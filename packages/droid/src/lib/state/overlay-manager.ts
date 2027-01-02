@@ -15,14 +15,6 @@ interface OverlayManagerConfig {
 	canvasWorker?: Remote<CanvasWorkerAPI>;
 }
 
-/**
- * Unified overlay manager that routes to DOM or Canvas rendering.
- *
- * - 'dom': Uses nanostores → React components (Phases 1–6)
- * - 'canvas': Uses CanvasUIRenderer in canvas-worker (Phase 9)
- * - 'auto': Uses canvas if OffscreenCanvas is available AND a canvas worker
- *           is bound, otherwise falls back to DOM
- */
 export class OverlayManager {
 	private path: RenderPath;
 	private canvasWorker: Remote<CanvasWorkerAPI> | null;
@@ -43,10 +35,6 @@ export class OverlayManager {
 		return 'dom';
 	}
 
-	/**
-	 * Bind a <canvas> element for off-thread overlay rendering.
-	 * Must be called before canvas path can be used.
-	 */
 	async bindCanvas(
 		canvasEl: HTMLCanvasElement,
 		dbGet: (key: string) => Promise<string | null>,
@@ -60,14 +48,10 @@ export class OverlayManager {
 		this.canvasBound = true;
 	}
 
-	// ── Toast ──
-
 	toast(payload: ToastPayload): void {
 		if (this.effectivePath === 'canvas') {
 			void this.canvasWorker?.addCanvasToast(payload);
 		}
-		// Always update DOM state (nanostores) so event listeners and
-		// any DOM-rendered components stay in sync
 		addToast(payload);
 	}
 
@@ -77,8 +61,6 @@ export class OverlayManager {
 		}
 		removeToast(id);
 	}
-
-	// ── Tooltip ──
 
 	showTooltip(payload: TooltipPayload): void {
 		if (this.effectivePath === 'canvas') {
@@ -94,8 +76,6 @@ export class OverlayManager {
 		closeTooltip(id);
 	}
 
-	// ── Modal ──
-
 	showModal(payload: ModalPayload): void {
 		if (this.effectivePath === 'canvas') {
 			void this.canvasWorker?.showCanvasModal(payload);
@@ -110,12 +90,10 @@ export class OverlayManager {
 		closeModal(id);
 	}
 
-	/** Switch rendering path at runtime */
 	setPath(path: RenderPath): void {
 		this.path = path;
 	}
 
-	/** Unbind canvas and clean up */
 	async destroy(): Promise<void> {
 		if (this.canvasBound && this.canvasWorker) {
 			await this.canvasWorker.unbindUICanvas();

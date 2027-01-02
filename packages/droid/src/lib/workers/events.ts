@@ -37,7 +37,6 @@ class DroidEventBus {
 			}
 		}
 
-		// Lazy callers can land after a test's jsdom is gone, or in a worker.
 		if (typeof window !== 'undefined') {
 			window.dispatchEvent(new CustomEvent(event, { detail: payload }));
 		}
@@ -67,7 +66,5 @@ class DroidEventBus {
 
 export const DroidEvents = new DroidEventBus();
 
-// Lets code that must not import droid (it drags zod) reach the bus only when
-// something else already loaded it; see astro's clientRouter.
 (globalThis as { __kbveDroidEvents?: unknown }).__kbveDroidEvents =
 	DroidEvents;

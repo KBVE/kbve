@@ -121,11 +121,9 @@ export class VirtualJoystick {
 	}
 
 	private angleToDirection(angle: number): GridDirection {
-		// Convert to degrees [0, 360)
 		let deg = (angle * 180) / Math.PI;
 		if (deg < 0) deg += 360;
 
-		// 8-way direction mapping with 45-degree sectors
 		if (deg >= 337.5 || deg < 22.5) return 'right';
 		if (deg >= 22.5 && deg < 67.5) return 'down-right';
 		if (deg >= 67.5 && deg < 112.5) return 'down';
@@ -133,7 +131,7 @@ export class VirtualJoystick {
 		if (deg >= 157.5 && deg < 202.5) return 'left';
 		if (deg >= 202.5 && deg < 247.5) return 'up-left';
 		if (deg >= 247.5 && deg < 292.5) return 'up';
-		return 'up-right'; // 292.5 to 337.5
+		return 'up-right';
 	}
 
 	private resetThumb(): void {

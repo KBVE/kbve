@@ -1,4 +1,3 @@
-// Core
 export { LaserEventBus, laserEvents } from './lib/core/events';
 export type { LaserEventRecord } from './lib/core/events';
 export {
@@ -21,14 +20,11 @@ export type {
 	NotificationEventData,
 } from './lib/core/types';
 
-// Spatial
 export { Quadtree } from './lib/spatial/quadtree';
 
-// Tile prediction — BFS pathing that mirrors the server grid
 export { findTilePath } from './lib/tile/path';
 export type { TileXY } from './lib/tile/path';
 
-// WebGL context-loss guard (framework-agnostic; shared across WebGL games)
 export {
 	isWebGLAvailable,
 	installWebGLContextGuard,
@@ -39,10 +35,8 @@ export type {
 	ContextGuardHandlers,
 } from './lib/webgl/context-guard';
 
-// ECS (bitecs) — full re-export of bitecs core API
 export * from './lib/ecs/bitecs';
 
-// ECS helpers (spatial queries, side-map for managed refs)
 export {
 	SideMap,
 	nearestInRange,
@@ -51,8 +45,6 @@ export {
 	type PositionLike,
 } from './lib/ecs/helpers';
 
-// ECS shared components + managed entity store (canonical home; game clients
-// import these instead of redefining a local world wrapper)
 export * from './lib/ecs/components';
 export {
 	EntityStore,
@@ -62,7 +54,6 @@ export {
 	type UpdateData,
 } from './lib/ecs/store';
 
-// Determinism — RNG primitives mirrored byte-for-byte by simgrid rng.rs
 export { Domain, mix32, mulberry32, stream, rollPct } from './lib/determ';
 export {
 	heightAt,
@@ -76,7 +67,6 @@ export {
 	type RiverSampler,
 } from './lib/determ/heightfield';
 
-// Combat — attack geometry mirrored byte-for-byte by simgrid combat.rs
 export {
 	AttackShape,
 	MELEE_RANGE,
@@ -86,7 +76,6 @@ export {
 	aoeTiles,
 } from './lib/combat';
 
-// Net — shared reconnecting socket + connection state machine
 export { ReconnectingSocket, defaultCloseReason } from './lib/net/connection';
 export type {
 	ConnectionStatus,
@@ -95,7 +84,6 @@ export type {
 	ReconnectingSocketHandlers,
 } from './lib/net/connection';
 
-// Net — WS client speaking the simgrid JSON wire
 export { GameClient } from './lib/net/game-client';
 export { RealmChatClient } from './lib/net/realm-chat-client';
 export type {
@@ -228,8 +216,6 @@ export type {
 	DecodedCard,
 } from './lib/net/protocol';
 
-// Game auth — session -> { jwt, username, wsUrl } glue shared by KBVE Phaser
-// games. The Supabase client is injected (laser stays dep-free).
 export {
 	usernameFromToken,
 	createNetConfig,
@@ -245,9 +231,6 @@ export type {
 	ChatConfig,
 } from './lib/auth/game-auth';
 
-// Embed — Discord Activity / embedded-SDK helpers shared across game clients:
-// an external-link opener registry (sandbox-safe outbound links) + the boot-time
-// hardware-acceleration prompt.
 export {
 	setExternalOpener,
 	getExternalOpener,
@@ -261,13 +244,11 @@ export {
 } from './lib/embed/discord-external';
 export type { DiscordExternalSdk } from './lib/embed/discord-external';
 
-// Ads — framework-agnostic cross-promo model + boot-screen card + rotation pool
 export { AdCard } from './lib/promo/PromoCard';
 export type { AdCardProps } from './lib/promo/PromoCard';
 export { pickAd, AdRegistry, laserAds } from './lib/promo/registry';
 export type { AdCreative } from './lib/promo/types';
 
-// i18n — framework-agnostic translation store + React provider/hook
 export {
 	I18nStore,
 	laserI18n,

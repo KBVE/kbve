@@ -5,12 +5,6 @@ export interface LazyWorkerPoolConfig {
 	workerUrl: string | URL;
 }
 
-/**
- * The DB pool only serves from.* and rpc calls, and session readiness never
- * needs it, so its workers are not spawned until the first such call. Starting
- * them in init() put N unused worker boots on the critical path of every
- * signed-in page.
- */
 export class LazyWorkerPool {
 	private pool?: WorkerPool;
 	private starting?: Promise<WorkerPool>;
@@ -59,8 +53,6 @@ export class LazyWorkerPool {
 				this.pool = pool;
 				return pool;
 			} catch (err) {
-				// A half-started pool would leak workers and a cached
-				// rejection would make one failure permanent.
 				pool.terminate();
 				throw err;
 			} finally {

@@ -65,6 +65,16 @@ The skeleton decides where every joint is, and the art what there is between the
   scripts put them where Manny has them.
   A face has its eyes, nose, mouth and chin where the skull has them: see `head.rs`.
 
+- **A skeleton** is the same bones with nothing on them. `skeleton.rs` hangs a small
+  model of each bone on its joint and draws it point by point, nearest first, so
+  nothing in it can be in the wrong order. Its colours are the `Bone` part of each
+  scheme. It goes and cuts as the player does, and one in five of the horde is one.
+  `bake/skeleton.py` makes `skeleton.bin` from ChuckRPG's, with its hands closed:
+  `git lfs pull -I 'apps/chuckrpg/game/public/models/*.glb' -X ''`, and then
+  `blender -b --factory-startup -P skeleton.py -- <folder of the GLB> ../src/skeleton.bin`.
+  It is CreativeMachine's, under CC BY 4.0, so the credit in `game/CREDITS.txt` and
+  in the help panel has to stay for as long as it is used.
+
 - **The goal** is the art put together as painted. `moon run opsz:goal -- <file> 2`
   draws it beside how people stand in the game. Sizes across a piece and
   its colours have to match; lengths are the skeleton's. Look at it after any change here.

@@ -31,7 +31,6 @@ export function reportWebGLEvent(
 			new CustomEvent('kbve:webgl', { detail: payload }),
 		);
 	} catch {
-		/* best-effort telemetry */
 	}
 }
 

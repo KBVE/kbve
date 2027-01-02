@@ -28,7 +28,6 @@ import { observeThemeChanges } from '../state/theme-sync';
 import { OverlayManager } from '../state/overlay-manager';
 import { showWelcomeToast } from '../state/welcome-toast';
 
-/** Messages emitted from workers to the main thread for UI side-effects. */
 type WorkerUIMessage =
 	| { type: 'injectVNode'; vnode: VirtualNode }
 	| { type: 'toast'; payload: unknown }
@@ -43,7 +42,6 @@ const EXPECTED_DB_VERSION = '1.0.3';
 let initialized = false;
 let _initPromise: Promise<void> | null = null;
 
-// --- Scale State ---
 export type DroidScaleLevel = 'full' | 'minimal';
 
 interface DroidWorkerRefs {
@@ -57,20 +55,10 @@ interface DroidWorkerRefs {
 let _scaleLevel: DroidScaleLevel = 'full';
 const _workerRefs: DroidWorkerRefs = {};
 
-/**
- * Returns the current droid scale level.
- */
 export function getScaleLevel(): DroidScaleLevel {
 	return _scaleLevel;
 }
 
-/**
- * Downscale droid to minimal mode: terminates canvas worker, mod workers,
- * gateway worker pool, and overlay manager. Keeps DB SharedWorker + WS
- * SharedWorker alive for session/auth persistence.
- *
- * Call this before loading heavy WASM/pthread workloads.
- */
 export async function downscale(): Promise<void> {
 	if (_scaleLevel === 'minimal') {
 		console.log('[DROID] Already in minimal mode');
@@ -79,7 +67,6 @@ export async function downscale(): Promise<void> {
 
 	console.log('[DROID] Downscaling to minimal mode...');
 
-	// 1. Destroy overlay manager (unbinds canvas)
 	if (window.kbve?.overlay) {
 		try {
 			await (window.kbve.overlay as OverlayManager).destroy();
@@ -89,7 +76,6 @@ export async function downscale(): Promise<void> {
 		delete window.kbve.overlay;
 	}
 
-	// 2. Terminate all mods
 	if (window.kbve?.mod) {
 		const mod = window.kbve.mod as ModManager;
 		for (const handle of Object.values(mod.registry)) {
@@ -101,7 +87,6 @@ export async function downscale(): Promise<void> {
 		}
 	}
 
-	// 3. Terminate gateway (worker pool + strategy workers)
 	if (window.kbve?.gateway) {
 		try {
 			(window.kbve.gateway as SupabaseGateway).terminate();
@@ -111,7 +96,6 @@ export async function downscale(): Promise<void> {
 		delete window.kbve.gateway;
 	}
 
-	// 4. Terminate canvas worker
 	if (_workerRefs.canvasWorkerRaw) {
 		try {
 			_workerRefs.canvasWorkerRaw.terminate();
@@ -135,12 +119,6 @@ export async function downscale(): Promise<void> {
 	console.log('[DROID] Downscaled to minimal mode (DB + WS workers active)');
 }
 
-/**
- * Upscale droid back to full mode: re-initializes canvas worker, mod manager,
- * overlay manager, and gateway.
- *
- * Call this when the heavy workload is done and you want full droid features.
- */
 export async function upscale(): Promise<void> {
 	if (_scaleLevel === 'full') {
 		console.log('[DROID] Already in full mode');
@@ -150,7 +128,6 @@ export async function upscale(): Promise<void> {
 	console.log('[DROID] Upscaling to full mode...');
 
 	try {
-		// 1. Re-init canvas worker
 		const canvasWorker = initDedicatedWorker(
 			'canvas-worker',
 			_workerRefs.canvasWorkerOpts,
@@ -164,19 +141,16 @@ export async function upscale(): Promise<void> {
 				canvasProxy;
 		}
 
-		// 2. Re-init mod manager
 		if (window.kbve?.mod) {
 			const mod = await getModManager(_workerRefs.modInitOpts?.resolver);
 			window.kbve.mod = mod;
 		}
 
-		// 3. Re-init gateway if we had one
 		if (_workerRefs.gatewayConfig) {
 			const gateway = new SupabaseGateway(_workerRefs.gatewayConfig);
 			window.kbve.gateway = gateway;
 		}
 
-		// 4. Re-init overlay manager
 		const overlay = new OverlayManager({
 			preferredPath: 'auto',
 			canvasWorker: canvasProxy,
@@ -211,12 +185,6 @@ export function resolveWorkerURL(name: string, fallback?: string): string {
 	return fallback ?? `/workers/${name}`;
 }
 
-// --- Worker Init Helpers ---
-
-/**
- * Simplified worker init — tries provided ref/URL, then falls back to
- * resolveWorkerURL which checks window.kbveWorkerURLs or /workers/{name}.
- */
 function initSharedWorker(
 	name: string,
 	opts?: { workerRef?: SharedWorker; workerURL?: string },
@@ -230,7 +198,6 @@ function initSharedWorker(
 	const worker = new SharedWorker(url, { type: 'module' });
 	worker.port.start();
 
-	// Notify worker to clean up this port on tab close/reload
 	window.addEventListener('beforeunload', () => {
 		worker.port.postMessage({ type: 'close' });
 	});
@@ -328,8 +295,6 @@ async function finalize(
 	return api;
 }
 
-// --- UIUX ---
-
 const uiuxState = persistentMap<{
 	panelManager: Record<
 		PanelId,
@@ -392,7 +357,6 @@ export const uiux = {
 		uiuxState.setKey('themeManager', { theme });
 	},
 
-	/** @deprecated Use addToast() from '@kbve/droid' state exports instead. */
 	addToast(id: string, data: unknown) {
 		console.warn(
 			'[KBVE] uiux.addToast is deprecated. Use addToast() from @kbve/droid.',
@@ -401,7 +365,6 @@ export const uiux = {
 		uiuxState.setKey('toastManager', toasts);
 	},
 
-	/** @deprecated Use removeToast() from '@kbve/droid' state exports instead. */
 	removeToast(id: string) {
 		console.warn(
 			'[KBVE] uiux.removeToast is deprecated. Use removeToast() from @kbve/droid.',
@@ -432,7 +395,6 @@ export const uiux = {
 	},
 
 	emitFromWorker(msg: WorkerUIMessage) {
-		// Existing: VNode injection
 		if (msg.type === 'injectVNode') {
 			const vnode = msg.vnode as VirtualNode | undefined;
 			if (!vnode) return;
@@ -457,7 +419,6 @@ export const uiux = {
 			return;
 		}
 
-		// Toast from worker
 		if (msg.type === 'toast' && msg.payload) {
 			const parsed = ToastPayloadSchema.safeParse(msg.payload);
 			if (!parsed.success) {
@@ -476,7 +437,6 @@ export const uiux = {
 			return;
 		}
 
-		// Tooltip from worker
 		if (msg.type === 'tooltip-open' && msg.payload) {
 			const parsed = TooltipPayloadSchema.safeParse(msg.payload);
 			if (!parsed.success) {
@@ -495,7 +455,6 @@ export const uiux = {
 			return;
 		}
 
-		// Modal from worker
 		if (msg.type === 'modal-open' && msg.payload) {
 			const parsed = ModalPayloadSchema.safeParse(msg.payload);
 			if (!parsed.success) {
@@ -517,8 +476,6 @@ export const uiux = {
 		console.warn('[KBVE] Unknown worker UI message type:', msg.type);
 	},
 };
-
-// --- i18n ---
 
 const i18nStore = persistentMap<Record<string, string>>(
 	'i18n-cache',
@@ -591,7 +548,6 @@ function initSWComlink() {
 	channel.port1.start();
 }
 
-// --- MAIN ---
 export async function main(opts?: {
 	workerURLs?: Record<string, string>;
 	workerRefs?: {
@@ -627,10 +583,6 @@ export async function main(opts?: {
 		!window.kbve?.api || !window.kbve?.i18n || !window.kbve?.uiux;
 
 	if (needsInit) {
-		// Fire welcome toast early — it only depends on $auth (set by
-		// initSupa/bootAuth in the NavBar island) and must not wait for
-		// the full worker-init chain which can hang if a SharedWorker
-		// fails to respond (Comlink calls have no timeout).
 		showWelcomeToast();
 
 		_initPromise = (async () => {
@@ -644,7 +596,6 @@ export async function main(opts?: {
 				const { proxy: canvas, raw: canvasRaw } =
 					await initCanvasComlink(canvasOpts);
 
-				// Store refs for downscale/upscale
 				_workerRefs.canvasWorkerRaw = canvasRaw;
 				_workerRefs.canvasWorkerProxy = canvas;
 				_workerRefs.canvasWorkerOpts = canvasOpts;
@@ -687,14 +638,10 @@ export async function main(opts?: {
 					});
 				}
 
-				// ws-worker → db-worker storage now happens directly via
-				// BroadcastChannel ('kbve_ws_data'), no main-thread bridge needed.
-
 				const data = scopeData;
 				i18n.api = api;
 				i18n.ready = i18n.hydrateLocale('en');
 
-				// Initialize SupabaseGateway if config is provided
 				let gateway: SupabaseGateway | undefined;
 				if (opts?.gateway) {
 					console.log('[DROID] Initializing SupabaseGateway...');
@@ -723,7 +670,6 @@ export async function main(opts?: {
 					...(gateway ? { gateway } : {}),
 				};
 
-				// Sync theme CSS vars to Dexie for worker access
 				observeThemeChanges(api);
 
 				await i18n.ready;

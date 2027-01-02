@@ -12,10 +12,11 @@ use crate::rig::{ARMS, Bone, LEGS, Pose};
 pub enum Look {
     Operative,
     Zombie,
+    Skeleton,
 }
 
 impl Look {
-    pub const ALL: [Look; 2] = [Look::Operative, Look::Zombie];
+    pub const ALL: [Look; 3] = [Look::Operative, Look::Zombie, Look::Skeleton];
 }
 
 /// The art's own colours, from nothing on, and then three for the plain cloth under clothes.
@@ -30,9 +31,31 @@ type Scheme = [&'static [(usize, u32)]; PARTS];
 const SICK: [(usize, u32); 2] = [(7, 0x6f8f5e), (8, 0xa3bd7f)];
 const ASHEN: [(usize, u32); 2] = [(7, 0x7c8798), (8, 0xb0bcc4)];
 
+const IVORY: [(usize, u32); 5] = [
+    (1, 0x54424f),
+    (2, 0x94826f),
+    (3, 0xcdbb98),
+    (4, 0xf3e9cb),
+    (6, 0xff4a3c),
+];
+const OLD: [(usize, u32); 5] = [
+    (1, 0x3f2c2b),
+    (2, 0x77583f),
+    (3, 0xa98659),
+    (4, 0xd6b982),
+    (6, 0xffb13c),
+];
+const MOSSY: [(usize, u32); 5] = [
+    (1, 0x35403f),
+    (2, 0x6b7a5c),
+    (3, 0xa3ab82),
+    (4, 0xd8dbb9),
+    (6, 0x6cf0c2),
+];
+
 /// The first three are for the living and the last three for the dead.
 pub const SCHEMES: [Scheme; 6] = [
-    [&[], &[], &[], &[], &[]],
+    [&[], &[], &[], &[], &IVORY, &[]],
     [
         &[(2, 0x3a2a20), (3, 0x6b4630), (1, 0x2a1c18)],
         &[
@@ -44,6 +67,7 @@ pub const SCHEMES: [Scheme; 6] = [
         ],
         &[],
         &[(1, 0x1b2340), (2, 0x2a3560), (10, 0xffa62e), (11, 0xffd35c)],
+        &IVORY,
         &[(10, 0xffa62e), (11, 0xffd35c)],
     ],
     [
@@ -63,6 +87,7 @@ pub const SCHEMES: [Scheme; 6] = [
         ],
         &[(7, 0x9a5f45), (8, 0xc98a63)],
         &[(1, 0x22301f), (2, 0x354a30)],
+        &IVORY,
         &[],
     ],
     [
@@ -87,6 +112,7 @@ pub const SCHEMES: [Scheme; 6] = [
         ],
         &SICK,
         &[(1, 0x252a38), (2, 0x343c50), (10, 0x8d3038), (11, 0x8d3038)],
+        &IVORY,
         &[],
     ],
     [
@@ -111,6 +137,7 @@ pub const SCHEMES: [Scheme; 6] = [
         ],
         &ASHEN,
         &[(1, 0x33291f), (2, 0x4a3c2c), (10, 0x8d3038), (11, 0x8d3038)],
+        &OLD,
         &[],
     ],
     [
@@ -135,6 +162,7 @@ pub const SCHEMES: [Scheme; 6] = [
         ],
         &SICK,
         &[(1, 0x22262a), (2, 0x343a3f), (10, 0x8d1f28), (11, 0x8d1f28)],
+        &MOSSY,
         &[],
     ],
 ];
@@ -188,7 +216,7 @@ const UPRIGHT: f32 = 0.96;
 
 /// What the skeleton says of a bone: the way it points on screen, and how much of its length
 /// is seen, against one that hangs straight down.
-fn aim(camera: &Camera, a: Vec3, b: Vec3, least: f32) -> (Vec2, f32) {
+pub(crate) fn aim(camera: &Camera, a: Vec3, b: Vec3, least: f32) -> (Vec2, f32) {
     let seen = camera.see(b) - camera.see(a);
     let full = a.distance(b) * SCALE * TILT.cos();
     (
@@ -201,7 +229,7 @@ fn aim(camera: &Camera, a: Vec3, b: Vec3, least: f32) -> (Vec2, f32) {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct View {
     side: Side,
-    over: bool,
+    pub(crate) over: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -402,7 +430,10 @@ impl Stance {
 
     fn posed(&self, flatter: f32) -> Pose {
         let camera = Camera::new(self.yaw);
-        let mut pose = self.build.fit(self.pose, &camera, flatter);
+        let mut pose = match self.look {
+            Look::Skeleton => self.pose,
+            _ => self.build.fit(self.pose, &camera, flatter),
+        };
         if self.look != Look::Zombie {
             uncurl(&mut pose);
         }
@@ -600,10 +631,17 @@ fn face_middle() -> Vec2 {
 
 pub fn dress(stance: &Stance) -> Cell {
     let mut cell = Cell::default();
+    paint(&mut cell, stance);
+    cell
+}
+
+pub(crate) fn paint(cell: &mut Cell, stance: &Stance) {
+    if stance.look == Look::Skeleton {
+        return crate::skeleton::paint(cell, stance);
+    }
     for (_, piece, lay) in &arrange(stance) {
         cell.lay(piece, lay);
     }
-    cell
 }
 
 /// The pieces of someone as they are laid, the furthest first.

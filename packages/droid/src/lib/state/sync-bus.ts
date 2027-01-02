@@ -32,16 +32,7 @@ function getChannel(): BroadcastChannel | null {
 	return channel;
 }
 
-/**
- * Subscribe to cross-context cache refresh messages. The service
- * worker / shared worker / other tabs can post `SyncBusMessage`
- * values to update the persistent stores. localStorage `storage`
- * events already handle cross-tab sync for the persistentAtom
- * itself; this bus exists so workers (which have no localStorage)
- * can drive writes through.
- */
 const noop = (): void => {
-	/* no-op cleanup */
 };
 
 export function installSyncBusListener(): () => void {

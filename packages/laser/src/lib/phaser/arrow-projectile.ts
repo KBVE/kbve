@@ -9,11 +9,6 @@ export interface ArrowPoolOptions {
 	depth?: number;
 }
 
-/**
- * Build a reuse pool of rectangle "arrow" visuals for a scene. Hold the returned
- * pool on the scene and pass it to animateArrowProjectile per shot — the rect is
- * recycled instead of created/destroyed, cutting GC churn during sustained fire.
- */
 export function createArrowPool(
 	scene: Phaser.Scene,
 	{ width = 7, height = 2, depth = 0 }: ArrowPoolOptions = {},
@@ -35,11 +30,6 @@ export interface ArrowShot {
 	duration?: number;
 }
 
-/**
- * Fly a pooled arrow visual from `from` to `to`: acquire a rect, colour + rotate
- * it along the travel vector, tween it across, and release it back to the pool on
- * arrival. Returns the rect (already tweening) for callers that want to track it.
- */
 export function animateArrowProjectile(
 	scene: Phaser.Scene,
 	pool: ArrowPool,

@@ -46,11 +46,11 @@ float there(vec2 along, vec2 sole, bool right) {
 	vec2 at = foot + vec2(wide, -high) + sole * low;
 	float it = what(at);
 	// What is below the ground is the sole. Air before a body may be before either leg.
-	if (high < 0.0 || it > 127.5 != right && it < 204.5) {
+	if (high < 0.0 || it > 127.5 != right && it < 220.5) {
 		return 0.0;
 	}
 	// The air behind a blade, which is the last three colors of gear, lets the light by.
-	return it < 0.5 || (it > 76.5 && it < 79.5) ? 0.0 : 1.0;
+	return it < 0.5 || (it > 92.5 && it < 95.5) ? 0.0 : 1.0;
 }
 
 varying flat vec3 stand;

@@ -72,10 +72,6 @@ export interface ApiClientConfig {
 		| undefined
 		| Promise<string | null | undefined>;
 	defaultOptions?: Omit<RequestOptions, 'method' | 'body'>;
-	/**
-	 * Override the transport (default: the built-in `request`). Pass the worker
-	 * pool's request here to run fetch + parse off the main thread on web.
-	 */
 	fetch?: RequestFn;
 }
 

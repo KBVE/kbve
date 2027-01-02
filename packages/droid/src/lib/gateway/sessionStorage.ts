@@ -1,5 +1,3 @@
-// The sign-in store shared with AuthBridge and the SharedWorker, read from the main thread.
-
 import Dexie, { type Table } from 'dexie';
 import { copied, isLaterRefresh, local, parseSession } from './localSession';
 
@@ -15,14 +13,11 @@ class AuthDB extends Dexie {
 	}
 }
 
-/** IndexedDB first; localStorage then memory where IndexedDB cannot be opened. */
 export class SessionStorage {
-	/** Sessions in use that IndexedDB does not hold. */
 	private memory = new Map<string, string>();
 	private opening: Promise<AuthDB | null> | null = null;
 	private signingOut = false;
 
-	/** `sessionKey` is the session's key where `auth.storageKey` renames it. */
 	constructor(private readonly sessionKey?: string) {}
 
 	private isSessionKey(key: string) {
@@ -71,7 +66,6 @@ export class SessionStorage {
 		}
 	}
 
-	/** Whether a worker can keep `key`'s session: IndexedDB takes writes and holds any this page reads. */
 	async workerCanKeep(key: string): Promise<boolean> {
 		const value = await this.getItem(key);
 		const db = await this.open();
@@ -91,7 +85,6 @@ export class SessionStorage {
 		this.opening = null;
 	}
 
-	/** With the store unreadable, one already copied may have been signed out of. */
 	private unreadable(key: string): string | null {
 		const held = this.memory.get(key);
 		if (held) return held;
@@ -101,11 +94,6 @@ export class SessionStorage {
 		return raw;
 	}
 
-	/**
-	 * Copies a localStorage session in when the store has none, or holds an
-	 * earlier refresh of it. Each one is considered once, so a sign-out made
-	 * elsewhere cannot be undone by it.
-	 */
 	private async adoptLocal(
 		db: AuthDB,
 		key: string,
@@ -114,7 +102,6 @@ export class SessionStorage {
 		const raw = local.get(key);
 		if (!raw || !parseSession(raw)) return found;
 		const later = isLaterRefresh(raw, found);
-		// The store still holding that session means nobody signed out of it.
 		if (copied.has(raw) && !later) return found;
 		let value = found;
 		if (!found || later) {
@@ -142,7 +129,6 @@ export class SessionStorage {
 		});
 	}
 
-	/** A refresh made while the store would not open has spent the token it holds. */
 	private async catchUp(key: string, value: string): Promise<void> {
 		const db = await this.tryOpen();
 		if (!db) return;
@@ -175,13 +161,11 @@ export class SessionStorage {
 			return;
 		}
 		this.memory.delete(key);
-		// An older release reads localStorage, and would present a spent refresh token.
 		if (local.get(key) !== null && local.set(key, value)) {
 			copied.mark(value);
 		}
 	}
 
-	/** Keeps a session the store refused, unless the one it holds would be read instead. */
 	private async keepLocally(
 		db: AuthDB,
 		key: string,
@@ -195,12 +179,10 @@ export class SessionStorage {
 		if (held && !isLaterRefresh(value, held)) return false;
 		if (!local.set(key, value)) return false;
 		this.memory.set(key, value);
-		// Unmarked only where no row held it, or a sign-out elsewhere could be undone.
 		if (held !== null) copied.mark(value);
 		return true;
 	}
 
-	/** Runs a sign-out the user asked for, which also drops the localStorage session. */
 	async whileSigningOut<T>(run: () => Promise<T>): Promise<T> {
 		this.signingOut = true;
 		try {
@@ -224,7 +206,6 @@ export class SessionStorage {
 		}
 	}
 
-	/** auth-js also removes a session whose refresh failed; another one may be live. */
 	private dropLocal(key: string, removed: string | null) {
 		const other = this.isSessionKey(key) ?parseSession(local.get(key)) : null;
 		if (

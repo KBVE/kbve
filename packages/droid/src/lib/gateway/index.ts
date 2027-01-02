@@ -1,5 +1,3 @@
-// Main exports for Supabase Gateway
-
 export { SupabaseGateway } from './SupabaseGateway';
 export { WorkerPool } from './WorkerPool';
 export { getWorkerCommunication, WorkerCommunication } from './WorkerCommunication';

@@ -5,21 +5,11 @@ const ACCENT = '#6ea8ff';
 
 export interface AdCardProps {
 	creative: AdCreative;
-	/**
-	 * Click override. Discord Activities can't open a bare new tab — the host
-	 * passes this to route through the embedded SDK's openExternalLink instead.
-	 * When set, default anchor navigation is suppressed.
-	 */
 	onOpen?: (creative: AdCreative) => void;
 	style?: CSSProperties;
 	className?: string;
 }
 
-/**
- * Renders one {@link AdCreative} as a compact clickable card. Pure inline styles
- * so it drops onto any boot/loading screen (Phaser canvas overlay, React shell)
- * without a stylesheet. Content-agnostic: every label comes from the creative.
- */
 export function AdCard({ creative, onOpen, style, className }: AdCardProps) {
 	const accent = creative.accent ?? ACCENT;
 	return (

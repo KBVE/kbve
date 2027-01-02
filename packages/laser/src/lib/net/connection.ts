@@ -1,9 +1,3 @@
-/**
- * Shared reconnecting WebSocket + connection state machine. Both the simgrid
- * GameClient and the RealmChatClient build on this so reconnect/backoff and
- * status reporting live in exactly one place.
- */
-
 export type ConnectionStatus =
 	| 'connecting'
 	| 'connected'
@@ -12,26 +6,18 @@ export type ConnectionStatus =
 
 export interface ConnectionState {
 	status: ConnectionStatus;
-	/** Human-readable reason, set on drops/rejections. */
 	reason?: string;
-	/** Reconnect attempts made since the last clean open. */
 	attempts: number;
-	/** Delay until the next reconnect, when status is `reconnecting`. */
 	nextRetryMs?: number;
 }
 
 export interface ReconnectingSocketOptions {
-	/** URL string, or a factory invoked per attempt to refresh tokens/query. */
 	url: string | (() => string);
-	/** Subprotocols to offer, asked for per attempt like `url`. */
 	protocols?: () => string[];
-	/** Max reconnect attempts before going terminal. 0 = retry forever. */
 	maxAttempts?: number;
 	baseDelayMs?: number;
 	maxDelayMs?: number;
-	/** Derive a human reason from the close event. */
 	closeReason?: (code: number, reason: string, everOpened: boolean) => string;
-	/** Return false to stop reconnecting (e.g. a terminal server rejection). */
 	shouldReconnect?: () => boolean;
 }
 
@@ -44,11 +30,6 @@ export interface ReconnectingSocketHandlers {
 const DEFAULT_BASE_DELAY = 1000;
 const DEFAULT_MAX_DELAY = 15000;
 
-/**
- * Browsers never expose the rejected HTTP status of a failed WS handshake, so
- * an auth/bad-request reject and an unreachable host both surface as code 1006
- * with no opened socket. Split on `everOpened` for the best hint available.
- */
 export function defaultCloseReason(
 	code: number,
 	reason: string,
@@ -104,8 +85,6 @@ export class ReconnectingSocket {
 
 	connect(): void {
 		if (this.ws) return;
-		// An explicit connect() is an intent to (re)open — clear a prior deliberate
-		// close() so a reconnect after a clean shutdown actually reconnects.
 		this.closed = false;
 		this.everOpened = false;
 		this.setState({
@@ -119,8 +98,6 @@ export class ReconnectingSocket {
 				? this.opts.url()
 				: this.opts.url;
 		const ws = new WebSocket(url, this.opts.protocols?.());
-		// Binary frames (postcard) arrive as ArrayBuffer rather than Blob, so the
-		// message handler can decode them synchronously.
 		ws.binaryType = 'arraybuffer';
 		this.ws = ws;
 

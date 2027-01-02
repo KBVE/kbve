@@ -1,11 +1,5 @@
-// Framework-agnostic social-embed / <meta> builder. Returns a flat list of tag
-// descriptors; a renderer (web <Seo> via react-helmet, or an SSR template)
-// turns them into <meta>/<title>/<link> elements.
-
 export interface MetaTag {
-	/** <meta name="..."> */
 	name?: string;
-	/** <meta property="..."> (Open Graph) */
 	property?: string;
 	content: string;
 }
@@ -13,9 +7,7 @@ export interface MetaTag {
 export interface SeoInput {
 	title: string;
 	description: string;
-	/** Canonical absolute URL. */
 	url: string;
-	/** Absolute OG image URL (e.g. the axum /og/*.svg route). */
 	image?: string;
 	siteName?: string;
 	type?: 'website' | 'article' | 'profile';

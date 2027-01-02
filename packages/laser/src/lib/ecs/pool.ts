@@ -1,9 +1,5 @@
 import { query, type World } from './bitecs';
 
-// Reconciling object pool: keeps a Map<eid, T> in sync with the entities matching
-// `terms`. On reconcile, entities that newly match get a created T; entities that
-// stopped matching get their T destroyed. Subclasses supply create/destroy and
-// own whatever render object T is — the base stays render-agnostic.
 export abstract class EntityPool<T> {
 	protected items = new Map<number, T>();
 

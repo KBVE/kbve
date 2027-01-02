@@ -121,8 +121,6 @@ export function hasKind(kind: number, flag: number): boolean {
 	return (kind & flag) === flag;
 }
 
-//	Redis Helpers
-
 export function wrapRedisSet(key: string, value: string): Uint8Array {
 	return wrapEnvelope(
 		{ key, value },

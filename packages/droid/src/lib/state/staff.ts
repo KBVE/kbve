@@ -84,11 +84,6 @@ export async function fetchAndCacheStaffPermissions(
 	return bitmask;
 }
 
-/**
- * Apply STAFF flag to `$auth` if the cached staff permissions for
- * `userId` are non-zero. Returns the bitmask (or null when no cache /
- * stale / non-matching user).
- */
 export function applyStaffFlagFromCache(userId: string): number | null {
 	const bitmask = getStaffPermsFromCache(userId);
 	if (bitmask === null) return null;
@@ -101,11 +96,6 @@ export function applyStaffFlagFromCache(userId: string): number | null {
 	return bitmask;
 }
 
-/**
- * Compose: synchronously paint STAFF flag from cache, then refresh in
- * the background. Caller decides whether to await the returned
- * promise.
- */
 export function bootStaffPermissions(opts: {
 	userId: string;
 	token: string;

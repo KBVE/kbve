@@ -166,6 +166,7 @@ pub fn muster(
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub fn fight(
     clock: Res<SimClock>,
+    registry: Res<KindRegistry>,
     map: Res<WalkableMap>,
     duels: Res<Duels>,
     out: Res<Outbound>,
@@ -182,7 +183,7 @@ pub fn fight(
         Without<Zombie>,
     >,
     mut zombies: Query<
-        (Entity, &GridPos, &mut Health),
+        (Entity, &GridPos, &mut Health, &EntityKind),
         (With<Zombie>, Without<Companion>, Without<PlayerSlotTag>),
     >,
     mut commands: Commands,
@@ -207,13 +208,13 @@ pub fn fight(
         };
         let foe = zombies
             .iter()
-            .filter(|(_, z, hp)| {
+            .filter(|(_, z, hp, _)| {
                 hp.hp > 0
                     && z.tile.chebyshev(owner.tile) <= GUARD
                     && world::sees(owner.tile, z.tile)
             })
-            .min_by_key(|(_, z, _)| z.tile.chebyshev(here))
-            .map(|(e, z, _)| (e, z.tile));
+            .min_by_key(|(_, z, ..)| z.tile.chebyshev(here))
+            .map(|(e, z, ..)| (e, z.tile));
         let goal = match foe {
             Some((foe, at)) if at.chebyshev(here) <= 1 && world::sees(here, at) => {
                 if step.target.is_none()
@@ -222,7 +223,7 @@ pub fn fight(
                     pos.facing = dir.facing();
                 }
                 if clock.tick >= companion.hits
-                    && let Ok((_, _, mut hp)) = zombies.get_mut(foe)
+                    && let Ok((_, _, mut hp, kind)) = zombies.get_mut(foe)
                 {
                     companion.hits = clock.tick + HIT_TICKS;
                     let dmg = roster
@@ -238,7 +239,7 @@ pub fn fight(
                     let blow = proto::CombatEvent {
                         attacker: me.index_u32(),
                         target: foe.index_u32(),
-                        target_ref: Some(world::ZOMBIE.into()),
+                        target_ref: registry.ref_of(kind.0).map(Into::into),
                         dmg,
                         crit: false,
                         died,

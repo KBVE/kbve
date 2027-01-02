@@ -9,32 +9,6 @@ declare const self: SharedWorkerGlobalScope;
 
 let ws: WebSocket | null = null;
 
-// ---------------------------------------------------------------------------
-// Transport channels
-//
-// `kbve_ws_data`   — raw WebSocket payloads for the db-worker to persist.
-//                    Payload: { type: 'ws.store', format, data, ts }
-//
-// `kbve_ws_events` — status + message events for UI consumers (chat service,
-//                    presence, overlays, etc.).
-//                    Payload:
-//                      { type: 'status',  status: string }
-//                      { type: 'message', format: 'text',   data: string, id, ts }
-//                      { type: 'message', format: 'binary', data: Uint8Array, id, ts }
-//                    `id` is the frame's, the same in every tab, so tabs that
-//                    each persist what they parse write the same rows.
-//
-// Keeping persistence and UI on separate channels means each consumer only
-// sees what it cares about, and a new subscriber (e.g. cross-tab presence)
-// drops in without filtering db-bound payloads.
-//
-// Historical note: an earlier design exposed onMessage(cb) / onStatus(cb)
-// through Comlink. That failed with DataCloneError because Comlink forwards
-// method args via postMessage, and functions are not structured-cloneable.
-// If a future strategy wants a different transport (SharedArrayBuffer,
-// MessagePort, proxied-Comlink callbacks), add it alongside — don't remove
-// the BroadcastChannel path, it's the fallback that works everywhere.
-// ---------------------------------------------------------------------------
 const dbChannel =
 	typeof BroadcastChannel !== 'undefined'
 		? new BroadcastChannel('kbve_ws_data')
@@ -45,24 +19,13 @@ const eventsChannel =
 		? new BroadcastChannel('kbve_ws_events')
 		: null;
 
-// Heartbeat
 let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
 let lastPongTime = 0;
 const HEARTBEAT_INTERVAL_MS = 30000;
 const HEARTBEAT_TIMEOUT_MS = 60000;
 
-// Server-side idle close. The gateway closes with this code when it has seen
-// no frame from us for its idle window — a throttled background tab, a slept
-// machine, a dead network. Auto-reconnecting from a worker that can't see the
-// document would just burn retries while nobody is looking, so we surface it
-// as its own status and let the page reconnect when the user comes back.
 const IDLE_CLOSE_CODE = 4001;
 
-// Every page using the socket holds this lock shared. The worker outlives
-// those pages while any other tab of the site keeps it alive, and a socket
-// nobody reads never answers the server's PING: ergo drops it, the worker
-// redials with the stored token, and a session that never joins a channel
-// cycles for as long as the browser is open.
 const WS_CONSUMER_LOCK = 'kbve-ws-consumer';
 
 async function hasConsumers(): Promise<boolean> {
@@ -160,19 +123,8 @@ function attemptReconnect() {
 	}, delay);
 }
 
-// ---------------------------------------------------------------------------
-// WebSocket API exposed via Comlink
-//
-// Only commands that carry structured-cloneable data cross this bridge
-// (strings, typed arrays). Event subscription is deliberately NOT here —
-// it lives on the BroadcastChannel side to avoid DataCloneError when a
-// caller passes a raw function.
-// ---------------------------------------------------------------------------
 const wsInstanceAPI = {
-	/** `protocols` may carry the sign-in token, so they are never logged. */
 	async connect(url: string, protocols: string[] = []) {
-		// A second tab arriving mid-handshake must not tear down the first's
-		// socket; it learns the outcome from the status broadcast.
 		if (
 			ws &&
 			(ws.readyState === WebSocket.OPEN ||
@@ -183,7 +135,6 @@ const wsInstanceAPI = {
 			return;
 		}
 
-		// Clean up any existing connection
 		if (ws) {
 			ws.onclose = null;
 			ws.close();
@@ -207,7 +158,6 @@ const wsInstanceAPI = {
 
 		ws.onmessage = (e) => {
 			try {
-				// Handle JSON pong responses
 				if (typeof e.data === 'string') {
 					try {
 						const parsed = JSON.parse(e.data);
@@ -216,16 +166,12 @@ const wsInstanceAPI = {
 							return;
 						}
 					} catch {
-						// Not JSON, pass through
 					}
 				}
 
 				const ts = Date.now();
 				const id = `${ts}-${++frameSeq}`;
 
-				// Fan out to db-worker (persistence pipeline).
-				// Structured-cloneable payloads only — strings and
-				// Uint8Array are both safe across BroadcastChannel.
 				if (dbChannel) {
 					if (typeof e.data === 'string') {
 						dbChannel.postMessage({
@@ -244,8 +190,6 @@ const wsInstanceAPI = {
 					}
 				}
 
-				// Fan out to UI consumers (chat service, presence, etc.).
-				// Same structured-cloneable constraint applies.
 				if (eventsChannel) {
 					if (typeof e.data === 'string') {
 						eventsChannel.postMessage({
@@ -298,12 +242,6 @@ const wsInstanceAPI = {
 
 	async send(payload: Uint8Array) {
 		if (ws?.readyState === WebSocket.OPEN) {
-			// Cast narrows Uint8Array<ArrayBufferLike> to BufferSource for
-			// WebSocket.send. Newer TS DOM lib parameterizes Uint8Array over
-			// ArrayBuffer | SharedArrayBuffer, but send() only accepts
-			// ArrayBuffer-backed views. Every caller here posts a freshly
-			// encoded payload (Uint8Array from TextEncoder or similar), so
-			// the backing buffer is always a plain ArrayBuffer.
 			ws.send(payload as BufferSource);
 		} else {
 			console.warn('[WS] Tried to send while disconnected');

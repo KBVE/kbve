@@ -40,10 +40,14 @@ func _run() -> void:
 	if near >= size or eye.size <= near:
 		return _end("a trackpad does not zoom: %s, %s, %s" % [size, near, eye.size])
 	var drawn := 0
+	var bare := 0
 	for body: Node3D in main.crowd.bodies.values():
-		drawn += int(body.get_meta("kind") == "zombie")
+		drawn += int(body.get_meta("kind") in main.crowd.FOES)
+		bare += int(body.get_meta("kind") == "skeleton")
 	if drawn < 30:
-		return _end("only %d zombies are drawn" % drawn)
+		return _end("only %d of the horde are drawn" % drawn)
+	if bare < 5:
+		return _end("only %d skeletons are drawn" % bare)
 	var id: int = main.crowd.bodies.keys().filter(
 		func(at: int) -> bool: return main.crowd.bodies[at].get_meta("kind") == "zombie"
 	)[0]
@@ -72,7 +76,7 @@ func _run() -> void:
 		main.link.steer(Vector2(ahead, 0), true)
 		await create_timer(1.5).timeout
 		ahead = -ahead
-	print("%d zombies drawn, and one bit" % drawn)
+	print("%d of the horde drawn, %d of them skeletons, and one bit" % [drawn, bare])
 	_end("")
 
 

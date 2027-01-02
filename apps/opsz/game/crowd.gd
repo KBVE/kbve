@@ -5,7 +5,8 @@ extends Node3D
 signal met(id: int)
 
 ## The color schemes of each kind of person: the first, and how many.
-const PEOPLE := {"player": [0, 3], "zombie": [3, 3]}
+const PEOPLE := {"player": [0, 3], "zombie": [3, 3], "skeleton": [3, 3]}
+const FOES: Array[String] = ["zombie", "skeleton"]
 const TALL := 1.7
 const BOTS := {
 	"bot": {color = Color(0.95, 0.72, 0.2), tall = 0.7, wide = 0.28},
@@ -136,7 +137,7 @@ func _meet() -> void:
 	var near := TOUCH
 	for id: int in bodies:
 		var body := bodies[id]
-		if body.get_meta("kind") != "zombie" or body.doomed or not in_reach(id, STRIKES):
+		if body.get_meta("kind") not in FOES or body.doomed or not in_reach(id, STRIKES):
 			continue
 		var off := 0.0 if id == aimed and _off_blade(id) < TOUCH else _off_blade(id)
 		if off < near:
@@ -151,14 +152,14 @@ func _meet() -> void:
 	met.emit(at)
 
 
-func nearest(kind: String, to: Vector3, reach: float) -> int:
+func nearest(kinds: Array[String], to: Vector3, reach: float) -> int:
 	var found := -1
 	for id: int in bodies:
 		var body := bodies[id]
 		var off := Vector2(body.position.x - to.x, body.position.z - to.z).length()
 		if body is Figure and body.doomed:
 			continue
-		if body.get_meta("kind") == kind and off < reach:
+		if body.get_meta("kind") in kinds and off < reach:
 			reach = off
 			found = id
 	return found
@@ -172,11 +173,11 @@ func foe(reach: float) -> int:
 	var near := reach
 	for id: int in bodies:
 		var body := bodies[id]
-		if body.get_meta("kind") != "zombie" or body.doomed or not in_reach(id, near):
+		if body.get_meta("kind") not in FOES or body.doomed or not in_reach(id, near):
 			continue
 		near = Vector2(body.position.x - me.position.x, body.position.z - me.position.z).length()
 		found = id
-	return found if found >= 0 else nearest("zombie", me.position, reach)
+	return found if found >= 0 else nearest(FOES, me.position, reach)
 
 
 func struck(blow: Dictionary) -> void:
@@ -267,7 +268,7 @@ func _body(kind: String, called: String, id: int) -> Node3D:
 	var tall := TALL
 	if kind in PEOPLE:
 		var schemes: Array = PEOPLE[kind]
-		var which := Figures.OPERATIVE if kind == "player" else Figures.ZOMBIE
+		var which: int = {"player": Figures.OPERATIVE, "zombie": Figures.ZOMBIE, "skeleton": Figures.SKELETON}[kind]
 		body = Figure.make(cast, paint, dark, which, schemes[0] + posmod(id, schemes[1]))
 		# The server does not know this of anyone yet, so others are as their number has it.
 		body.male = floori(id / 3.0) % 2 == 1

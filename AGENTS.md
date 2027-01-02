@@ -179,6 +179,9 @@ privately right away; do not open an issue about it.
 - The only comments allowed are ones a tool reads or a licence requires: linter
   and compiler directives, `# Safety` where clippy asks for it, `///` that becomes
   `--help` text, editor tags such as `/* wgsl */`, and copyright headers.
+- CI fails a PR that adds or rewords one: `node tools/ci/comments.mjs` lists them.
+  Delete an old comment that no longer fits instead of rewording it. A folder moving
+  from GitLab with its comments goes in `tools/ci/comments-allowed.txt`.
 - Old comments are leaving one small folder per PR. Keep that apart from other
   changes, and leave generated files and applied SQL migrations as they are.
 - Never edit generated files by hand; change the source and run its generator.

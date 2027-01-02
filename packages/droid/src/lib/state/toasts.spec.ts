@@ -5,7 +5,6 @@ import type { ToastPayload } from '../types/ui-event-types';
 
 beforeEach(() => {
 	$toasts.set({});
-	// Reset the toast queue
 	(window as Record<string, unknown>).__kbveToastQueue = undefined;
 });
 
@@ -61,7 +60,6 @@ describe('addToast', () => {
 		addToast(makeToast('t1'));
 
 		expect((window as Record<string, unknown>).__kbveToastQueue).toBeNull();
-		// But the nanostore should still have it
 		expect($toasts.get()).toHaveProperty('t1');
 	});
 });

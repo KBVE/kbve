@@ -39,7 +39,7 @@ func fade_around(foot: Vector3) -> void:
 	for i in crown_tiles.size():
 		var tile := crown_tiles[i]
 		var distance := here.distance_to(Vector2(tile.x, tile.y))
-		crowns[i].transparency = 1.0 - clampf((distance - 0.5) / 2.5, 0.28, 1.0)
+		crowns[i].set_instance_shader_parameter("crown_fade", clampf((distance - 0.5) / 2.5, 0.28, 1.0))
 
 
 func _unit(x: int, y: int, salt: int) -> float:

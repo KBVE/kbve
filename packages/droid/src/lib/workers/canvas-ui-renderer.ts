@@ -128,7 +128,6 @@ export class CanvasUIRenderer {
 		const { width, height } = this.canvas;
 		this.ctx.clearRect(0, 0, width, height);
 
-		// Auto-dismiss expired toasts
 		const now = Date.now();
 		this.toasts = this.toasts.filter((t) => {
 			if (
@@ -142,7 +141,6 @@ export class CanvasUIRenderer {
 		});
 		this.recalcPositions();
 
-		// Animate toasts
 		for (const toast of this.toasts) {
 			if (toast.opacity < 1)
 				toast.opacity = Math.min(1, toast.opacity + 0.05);
@@ -150,7 +148,6 @@ export class CanvasUIRenderer {
 			this.drawToast(toast, width);
 		}
 
-		// Draw modal backdrop + content
 		if (this.modal) {
 			this.drawModal(width, height);
 		}
@@ -168,23 +165,19 @@ export class CanvasUIRenderer {
 
 		ctx.globalAlpha = toast.opacity;
 
-		// Background
 		ctx.fillStyle = colors.bg;
 		this.roundRect(ctx, x, y, w, h, 8);
 		ctx.fill();
 
-		// Border
 		ctx.strokeStyle = colors.border;
 		ctx.lineWidth = 1.5;
 		this.roundRect(ctx, x, y, w, h, 8);
 		ctx.stroke();
 
-		// Text
 		ctx.fillStyle = colors.text;
 		ctx.font = '14px system-ui, -apple-system, sans-serif';
 		ctx.fillText(toast.message, x + 12, y + 24, w - 24);
 
-		// Severity label
 		ctx.font = 'bold 10px system-ui, sans-serif';
 		ctx.fillStyle = colors.border;
 		ctx.fillText(toast.severity.toUpperCase(), x + 12, y + 48);
@@ -196,11 +189,9 @@ export class CanvasUIRenderer {
 		if (!this.ctx || !this.modal) return;
 		const ctx = this.ctx;
 
-		// Backdrop
 		ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
 		ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-		// Modal box
 		const w = Math.min(500, canvasWidth - 40);
 		const h = 300;
 		const x = (canvasWidth - w) / 2;
@@ -215,14 +206,12 @@ export class CanvasUIRenderer {
 		this.roundRect(ctx, x, y, w, h, 12);
 		ctx.stroke();
 
-		// Title
 		if (this.modal.title) {
 			ctx.fillStyle = this.theme.text;
 			ctx.font = 'bold 18px system-ui, sans-serif';
 			ctx.fillText(this.modal.title, x + 20, y + 36, w - 40);
 		}
 
-		// ID label
 		ctx.fillStyle = this.theme.textAccent;
 		ctx.font = '12px system-ui, sans-serif';
 		ctx.fillText(this.modal.id, x + 20, y + 60, w - 40);

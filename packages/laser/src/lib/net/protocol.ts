@@ -41,17 +41,12 @@ export const DUEL_PROMPT_EXPIRED = 2;
 export const DUEL_PROMPT_ACCEPTED = 3;
 export const DUEL_PROMPT_SENT = 4;
 
-// PetTurn action codes — must match proto.rs PET_ACT_* constants. `arg` is the move
-// slot (MOVE) or the reserve index to send out (SWAP).
 export const PET_ACT_MOVE = 0;
 export const PET_ACT_SWAP = 1;
 export const PET_ACT_ITEM = 2;
 export const PET_ACT_RUN = 3;
-/** Throw a ball at a wild pet. Refused outside a wild duel or without a ball. */
 export const PET_ACT_CATCH = 4;
 
-// Pet battle replay event kinds (the `kind` byte on PetBattleWireEvent). Must match
-// proto.rs PB_* constants.
 export const PB_USED = 0;
 export const PB_DAMAGE = 1;
 export const PB_MISS = 2;
@@ -68,10 +63,6 @@ export const PB_INFO = 12;
 export const PB_CAUGHT = 13;
 export const PB_CATCH_FAILED = 14;
 
-// On a PB_USED event the server packs the move's element index into `value` and the
-// move category into `flag` (bits 0-1: 0 physical/1 special/2 status) plus a ranged bit
-// (bit 2) — so the client can fire the right elemental projectile for either side.
-// ELEMENT_NAMES MUST match simgrid `Element::idx` order.
 export const ELEMENT_NAMES = [
 	'none',
 	'fire',
@@ -89,7 +80,6 @@ export const ELEMENT_NAMES = [
 export const PB_USED_CATEGORY_MASK = 0b11;
 export const PB_USED_RANGED = 0b100;
 
-/** One pet in a battle replay (active battler + reserves). */
 export interface PetBattler {
 	species_ref: string;
 	nickname: string;
@@ -98,8 +88,6 @@ export interface PetBattler {
 	max_hp: number;
 }
 
-/** One flattened battle event. `side` is the affected pet (target for damage); `flag`
- * packs bit0=crit, bits1-2=effectiveness; `hp` is the affected active's remaining HP. */
 export interface PetBattleWireEvent {
 	kind: number;
 	side: number;
@@ -109,7 +97,6 @@ export interface PetBattleWireEvent {
 	text: string;
 }
 
-/** A simulated battle replay: both teams + the ordered event stream to animate. */
 export interface PetBattleReplay {
 	player: PetBattler[];
 	enemy: PetBattler[];
@@ -117,8 +104,6 @@ export interface PetBattleReplay {
 	outcome: string;
 }
 
-/** One selectable move on the active pet. `category` 0 physical/1 special/2 status;
- * `accuracy` is a percent (101 = never-miss); `pp`/`max_pp` are the per-move cost. */
 export interface PetMoveOption {
 	slot: number;
 	name: string;
@@ -130,9 +115,6 @@ export interface PetMoveOption {
 	max_pp: number;
 }
 
-/** A turn-by-turn snapshot of an interactive pet battle: teams, active indices, the
- * player's move menu, the events of the turn just resolved (to animate), the outcome,
- * and whether the server is `awaiting` the player's next action. */
 export interface PetBattleState {
 	player: PetBattler[];
 	enemy: PetBattler[];
@@ -146,46 +128,27 @@ export interface PetBattleState {
 	phase: string;
 	deadline_ms: number;
 	opponent: string;
-	/** Whether this viewer may throw a ball this turn — true only for the human side of a
-	 * wild duel, so trainer and PvP duels never offer Catch. */
 	can_catch: boolean;
 }
 
-/** One move slot on an owned pet, with its remaining PP. */
 export interface PetMoveView {
 	ability_id: string;
 	pp: number;
 	max_pp: number;
 }
 
-/** One owned pet in the roster. Pets never appear in the spatial snapshot — they sync
- * only through the roster event and the battle events. */
-/** The six stats an individual pet varies in, in the order `PetView.ivs` arrives.
- * Mirrors Rust `simgrid::genes::GeneStat`. */
 export const GENE_STATS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'] as const;
 
-/** Highest individual value a roll can produce. */
 export const IV_MAX = 31;
 
-/** Total of a perfect six-stat roll — the denominator for an "IV %" readout. */
 export const IV_TOTAL_MAX = IV_MAX * GENE_STATS.length;
 
-/** The five stats a nature can shift, in nature-index order. HP is absent: no nature moves it.
- * Mirrors Rust `simgrid::genes::NATURE_STATS`. */
 export const NATURE_STATS = ['Atk', 'Def', 'SpA', 'SpD', 'Spe'] as const;
 
-/** How many distinct natures exist — 5 boosted x 5 lowered, of which 5 are neutral. */
 export const NATURE_COUNT = 25;
 
-/** Friendship at or above which a pet deals 10% more damage. Mirrors Rust
- * `simgrid::pets::FRIENDSHIP_DEVOTED`. */
 export const FRIENDSHIP_DEVOTED = 200;
 
-/** Which stat a nature raises and which it lowers, or `null` on both for a neutral nature.
- *
- * The `boosted * 5 + lowered` encoding is a wire detail, not game math — the server sends the
- * byte and this decodes it, which is why the roster payload does not carry two more fields.
- * The five diagonal values raise and lower the same stat and so cancel. */
 export function natureEffect(nature: number): {
 	up: (typeof NATURE_STATS)[number] | null;
 	down: (typeof NATURE_STATS)[number] | null;
@@ -197,7 +160,6 @@ export function natureEffect(nature: number): {
 	return { up: NATURE_STATS[up], down: NATURE_STATS[down] };
 }
 
-/** Display glyph for a `PetView.gender` byte. Empty for genderless. */
 export function genderGlyph(gender: number): string {
 	return gender === 1 ? '\u2642' : gender === 2 ? '\u2640' : '';
 }
@@ -208,20 +170,11 @@ export interface PetView {
 	nickname: string;
 	level: number;
 	xp: number;
-	/** XP still needed for the next level, so a progress bar needs no client-side copy of
-	 * the growth curves. 0 at the level ceiling. */
 	xp_to_next: number;
-	/** Item refs that would evolve this pet, so the hub can offer them without a client-side
-	 * copy of npcdb. Empty once the pet has evolved — evolution is one-way and one-time. */
 	evolve_items: string[];
-	/** Nature byte, 0..24. Decode with {@link natureEffect} rather than reimplementing the
-	 * `boosted * 5 + lowered` arithmetic. */
 	nature: number;
-	/** The six individual values, 0..31, in {@link GENE_STATS} order. */
 	ivs: number[];
-	/** 0 genderless, 1 male, 2 female. */
 	gender: number;
-	/** Owner attachment 0..255. At or above {@link FRIENDSHIP_DEVOTED} the pet hits 10% harder. */
 	friendship: number;
 	hp: number;
 	max_hp: number;
@@ -233,16 +186,11 @@ export interface PetView {
 	moves: PetMoveView[];
 }
 
-/** Full roster snapshot pushed to the owner on join and after any roster mutation.
- * `active` is the index of the lead pet, or null when the roster has no lead. */
 export interface PetRosterSync {
 	pets: PetView[];
 	active: number | null;
 }
 
-/** A one-line result for a pet action with no state of its own — an elixir refused, a
- * healer out of range, a roster restored. `ok` picks the toast styling; a successful
- * restore also pushes a fresh roster sync carrying the new vitals. */
 export interface PetNotice {
 	ok: boolean;
 	text: string;
@@ -253,12 +201,6 @@ export const PET_LEARN_LEARNED = 1;
 export const PET_LEARN_DECLINED = 2;
 export const PET_LEARN_EXPIRED = 3;
 
-/** A pet levelled into a new move but already knows the maximum, so the owner has to pick
- * one to forget. `status` is one of the PET_LEARN_* constants: exactly one terminal status
- * follows every OFFER, so a prompt never has to be guessed stale.
- *
- * `known` is the pet's current moves at offer time — carried here rather than joined
- * against the roster, since an offer and a roster sync can arrive in either order. */
 export interface PetLearnOffer {
 	status: number;
 	pet_id: string;
@@ -266,12 +208,9 @@ export interface PetLearnOffer {
 	ability_id: string;
 	ability_name: string;
 	known: string[];
-	/** Milliseconds left to answer; 0 on the terminal statuses. */
 	deadline_ms: number;
 }
 
-/** A duel challenge/response prompt shown to the challenged player. `status` is one
- * of the DUEL_PROMPT_* constants; `other_slot`/`other_name` identify the other side. */
 export interface DuelPrompt {
 	status: number;
 	other_slot: number;
@@ -388,13 +327,9 @@ export interface EntityDelta {
 	hp: number;
 	max_hp: number;
 	destroyed: boolean;
-	/** Dungeon floor (z-axis). Absent/0 = ground floor (single-floor games). */
 	z?: number;
 	effects?: StatusView[];
-	/** For a PLAYER: the eid of the ship it is piloting, or 0 on foot. Clients hide
-	 * the body + float the nameplate over that ship so others see who is flying it. */
 	piloting?: number;
-	/** Nameplate pools — appended after `piloting` (positional postcard wire). */
 	mp?: number;
 	max_mp?: number;
 	energy?: number;
@@ -432,9 +367,6 @@ export interface Ephemeral {
 }
 
 export interface InventoryItem {
-	/** ULID instance identity for the stack (stable across moves; mint timestamp
-	 * embedded). Present on a real inventory stack; omitted for ref+qty display lines
-	 * that aren't instances (corpse-loot rows, trade-offer lines). */
 	id?: string;
 	ref: string;
 	count: number;
@@ -449,7 +381,6 @@ export interface TradeSide {
 	accepted: boolean;
 }
 
-/** Trade window state for both participants; a closed trade has empty sides. */
 export interface TradeStateView {
 	status: string;
 	with: number;
@@ -457,7 +388,6 @@ export interface TradeStateView {
 	them: TradeSide;
 }
 
-/** Result of a spell cast; `reason` set only on failure. */
 export interface SpellResult {
 	caster: number;
 	target: number | null;
@@ -494,8 +424,6 @@ export interface ProjectileEvent {
 	hit: boolean;
 }
 
-/** The local player changed dungeon floor (took a stair). The client re-streams
- * the destination floor and snaps the body to `tile` on floor `z`. */
 export interface FloorChangeEvent {
 	z: number;
 	tile: { x: number; y: number };
@@ -506,8 +434,6 @@ export interface PickupEvent {
 	count: number;
 }
 
-/** A corpse's current loot, pushed to the player who has it open (and re-pushed
- * after each take). `items` are [ref, count] in slot order; take a slot by index. */
 export interface CorpseContents {
 	corpse: number;
 	items: [string, number][];
@@ -565,9 +491,7 @@ export interface BlackjackSeatView {
 	username: string;
 	bet: number;
 	insurance: number;
-	/** One entry per playable hand; more than one after a split. */
 	hands: BlackjackHandView[];
-	/** Player is offline; the seat is held open for a reconnect. */
 	disconnected?: boolean;
 }
 
@@ -578,13 +502,10 @@ export interface BlackjackStateView {
 	dealer_hand: number[];
 	dealer_hidden: boolean;
 	active_slot: number | null;
-	/** Index of the active hand within the active seat (for split turns). */
 	active_hand: number | null;
 	your_balance: number;
 	deadline_ms: number | null;
-	/** Provable fairness: SHA-256 of the round seed, published before the deal. */
 	commitment?: string;
-	/** The round seed (decimal string), revealed only once the round settles. */
 	seed?: string | null;
 }
 
@@ -629,7 +550,6 @@ const CARD_RANKS: CardRank[] = [
 ];
 const CARD_RANK_POINTS = [11, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10];
 
-/** Decode a server card byte (6-bit: `suit << 4 | rank`) for rendering. */
 export function decodeCard(byte: number): DecodedCard {
 	const rankIndex = byte & 0b1111;
 	const suitIndex = (byte >> 4) & 0b11;
@@ -641,11 +561,6 @@ export function decodeCard(byte: number): DecodedCard {
 	};
 }
 
-// ---- Provable fairness ----
-// Mirror of the server's splitmix64 RNG + Fisher–Yates shuffle (blackjack.rs), so a
-// client holding the revealed round seed can replay the exact shoe and confirm it
-// matches the dealt cards. u64 maths are done in BigInt.
-
 const U64_MASK = (1n << 64n) - 1n;
 
 function bjMix(z: bigint): bigint {
@@ -654,7 +569,6 @@ function bjMix(z: bigint): bigint {
 	return z ^ (z >> 31n);
 }
 
-/** The full 4-deck shoe order a round seed produces (top of shoe is the last byte). */
 export function bjShoeOrder(seed: string): number[] {
 	const shoe: number[] = [];
 	for (let deck = 0; deck < 4; deck++) {
@@ -673,7 +587,6 @@ export function bjShoeOrder(seed: string): number[] {
 	return shoe;
 }
 
-/** Recompute SHA-256 of the revealed seed and check it equals the committed hash. */
 export async function verifyBlackjackCommitment(
 	seed: string,
 	commitment: string,

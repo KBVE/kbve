@@ -22,13 +22,6 @@ import {
 	MonsterTag,
 } from './components';
 
-/**
- * Entity category as a numeric tag matching the wire protocol's `KindEntry.cat`
- * (0..3, server-authoritative). Kept numeric — not a string union — so it crosses
- * a worker / WASM boundary as a plain int (shared/transferable typed arrays, no
- * structured-clone or encode/decode marshalling) and compares as a branchless
- * integer on the hot sim paths.
- */
 export const Cat = {
 	Player: 0,
 	Npc: 1,
@@ -63,10 +56,6 @@ export class EntityStore<R> {
 	private toServer = new Map<number, number>();
 	private sideRefs = new SideMap<R>();
 	private effectsMap = new Map<number, StatusView[]>();
-	// Spatial index: packed tile key -> eids occupying that tile. Maintained on
-	// spawn/update/despawn so at() is an O(bucket) lookup instead of an O(n) scan
-	// over every entity (it runs several times per frame: cursor, pickup, click,
-	// arrow hit-test).
 	private byTile = new Map<number, Set<number>>();
 
 	private indexAdd(eid: number, x: number, y: number): void {
@@ -156,9 +145,6 @@ export class EntityStore<R> {
 		if (eid === undefined) return undefined;
 		const refs = this.sideRefs.delete(eid);
 		this.indexRemove(eid, Position.x[eid], Position.y[eid]);
-		// Reset possession before the eid is recycled, so a future entity reusing
-		// this bitecs slot never inherits a stale host/kind (covers the space-mode
-		// off-grid handoff, where the piloting player despawns and later respawns).
 		Possession.host[eid] = 0;
 		Possession.kind[eid] = 0;
 		removeEntity(this.world, eid);
@@ -203,9 +189,6 @@ export class EntityStore<R> {
 		return eid === undefined ? -1 : Owner.slot[eid];
 	}
 
-	/** Attach this entity to a host (ship/mount/object) that now represents it, or
-	 * clear it (host 0, kind 0). `kind` discriminates the host type so renderers
-	 * resolve the right sprite. The single source of truth for possession state. */
 	setPossession(serverEid: number, host: number, kind: number): void {
 		const eid = this.toEid.get(serverEid);
 		if (eid === undefined) return;
@@ -213,13 +196,11 @@ export class EntityStore<R> {
 		Possession.kind[eid] = kind;
 	}
 
-	/** Server eid of the entity representing this one (ship/mount), or 0 = none. */
 	possessionHost(serverEid: number): number {
 		const eid = this.toEid.get(serverEid);
 		return eid === undefined ? 0 : Possession.host[eid];
 	}
 
-	/** Possession kind: 0 none, 1 ship (2 mount, 3 object — future). */
 	possessionKind(serverEid: number): number {
 		const eid = this.toEid.get(serverEid);
 		return eid === undefined ? 0 : Possession.kind[eid];
