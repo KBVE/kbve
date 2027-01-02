@@ -7,6 +7,8 @@ const GRASS := 0
 
 var crowns: Array[MeshInstance3D] = []
 var crown_tiles: Array[Vector2i] = []
+var trunks: Array[Node3D] = []
+var bounds: Array[AABB] = []
 
 
 func populate(tiles: Array[Vector2i]) -> void:
@@ -41,14 +43,34 @@ func populate(tiles: Array[Vector2i]) -> void:
 		tree.add_child(leaves)
 		crowns.append(leaves)
 		crown_tiles.append(tile)
+		trunks.append(tree)
+		bounds.append(wood.get_aabb().merge(leaves.get_aabb()))
 
 
-func fade_around(foot: Vector3) -> void:
+func fade_around(foot: Vector3, room: AABB, eye: Camera3D) -> void:
 	var here := Vector2(foot.x, foot.z)
+	var room_on_screen := Rect2()
+	if room.size.x > 0.0:
+		room_on_screen = _screen_bounds(room, Transform3D.IDENTITY, eye)
 	for i in crown_tiles.size():
 		var tile := crown_tiles[i]
 		var distance := here.distance_to(Vector2(tile.x, tile.y))
 		crowns[i].set_instance_shader_parameter("crown_fade", clampf((distance - 0.5) / 2.5, 0.28, 1.0))
+		var overlaps_room := room.size.x > 0.0 and _screen_bounds(bounds[i], trunks[i].global_transform, eye).intersects(room_on_screen)
+		trunks[i].visible = not overlaps_room
+
+
+func _screen_bounds(box: AABB, transform: Transform3D, eye: Camera3D) -> Rect2:
+	var low := Vector2(INF, INF)
+	var high := Vector2(-INF, -INF)
+	for corner in 8:
+		var point := box.position + box.size * Vector3(
+			float(corner & 1), float((corner >> 1) & 1), float((corner >> 2) & 1)
+		)
+		var screen := eye.unproject_position(transform * point)
+		low = low.min(screen)
+		high = high.max(screen)
+	return Rect2(low, high - low)
 
 
 func _unit(x: int, y: int, salt: int) -> float:
