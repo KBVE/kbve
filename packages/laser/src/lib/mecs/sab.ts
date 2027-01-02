@@ -1,10 +1,3 @@
-// SharedArrayBuffer-backed ECS store + query, gated feature beside bitecs. Entity
-// membership (alive + per-component present bitsets) lives INSIDE the buffer, so a
-// query runs identically on any thread that maps the same buffer — the worker owns
-// all structural writes, the main thread reads transforms/queries zero-copy. Works
-// on a plain ArrayBuffer too (single-thread fallback), so callers gate purely on
-// which buffer they hand in. Framework-free: no three/react/rapier here.
-
 export type FieldType = 'f32' | 'i32' | 'u32' | 'u8' | 'i16' | 'u16';
 
 export type Schema = Record<string, Record<string, FieldType>>;
@@ -23,8 +16,6 @@ type Stores<S extends Schema> = {
 
 type Masks<S extends Schema> = { [C in keyof S]: Uint32Array };
 
-// Header slots (Int32). MAGIC + CAP validate a re-attached buffer; GEN is the
-// seqlock (even = stable, odd = write in progress) for tear-free reads.
 const H_MAGIC = 0;
 const H_CAP = 1;
 const H_ALIVE = 2;
@@ -34,7 +25,7 @@ const H_RUNNING = 5;
 const H_READY = 6;
 const HEADER_I32 = 16;
 const HEADER_BYTES = HEADER_I32 * 4;
-const MAGIC = 0x5342_4543; // 'SBEC'
+const MAGIC = 0x5342_4543;
 
 const BYTES: Record<FieldType, number> = {
 	f32: 4,
@@ -85,9 +76,6 @@ function align(n: number, a: number): number {
 	return (n + a - 1) & ~(a - 1);
 }
 
-// Deterministic layout: header, alive bitset, per-component mask block, then each
-// field's SoA region 4B-aligned. Component + field order come from the schema's
-// own key order, so every thread that imports the same schema literal agrees.
 function plan(schema: Schema, cap: number): Layout {
 	const comps = Object.keys(schema);
 	const words = Math.ceil(cap / 32);
@@ -116,8 +104,6 @@ function plan(schema: Schema, cap: number): Layout {
 	};
 }
 
-// Byte size a buffer must be to hold this schema at this capacity. Callers size a
-// SharedArrayBuffer (or ArrayBuffer) with it before createSabWorld.
 export function sabBytes(schema: Schema, cap: number): number {
 	return plan(schema, cap).bytes;
 }
@@ -156,10 +142,6 @@ export interface SabWorld<S extends Schema> {
 	step(): number;
 }
 
-// Map (or create) an ECS world over `buffer`. First caller with a zeroed buffer
-// stamps the header; later attachers (e.g. the worker on the same SharedArrayBuffer)
-// validate MAGIC/CAP and reuse it. Views are constructed once; reads/writes go
-// straight to the backing memory.
 export function createSabWorld<S extends Schema>(
 	buffer: ArrayBufferLike,
 	schema: S,
@@ -255,8 +237,6 @@ export function createSabWorld<S extends Schema>(
 			return testBit(alive, eid);
 		},
 
-		// Wipe all membership (entities + component bits) and reset the tick, keeping
-		// the buffer + MAGIC/CAP. Component data is left as-is; spawn() overwrites it.
 		clear(): void {
 			alive.fill(0);
 			for (const m of maskArr) m.fill(0);
@@ -264,7 +244,6 @@ export function createSabWorld<S extends Schema>(
 			Atomics.store(header, H_TICK, 0);
 		},
 
-		// Walk alive words, AND every requested component mask, yield surviving eids.
 		query(comps: (keyof S)[]): number[] {
 			const out: number[] = [];
 			const ms = comps.map((c) => mask[c]);
@@ -297,8 +276,6 @@ export function createSabWorld<S extends Schema>(
 			return header[H_ALIVE];
 		},
 
-		// Seqlock: odd gen = write in progress. Readers can snapshot gen(), read,
-		// then re-read gen() and retry if it changed or is odd.
 		beginWrite(): void {
 			Atomics.add(header, H_GEN, 1);
 		},

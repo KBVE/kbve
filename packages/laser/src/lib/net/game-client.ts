@@ -105,7 +105,6 @@ export interface GameClientOptions {
 	url: string;
 	jwt: string;
 	kbveUsername: string;
-	/** Max reconnect attempts before going terminal. Default 3. */
 	maxReconnects?: number;
 }
 
@@ -164,13 +163,11 @@ export class GameClient {
 		this.socket.connect();
 	}
 
-	/** Stop reconnecting — the server turned us away for good. */
 	markTerminal(): void {
 		this.terminal = true;
 	}
 
 	private handleMessage(ev: MessageEvent): void {
-		// Postcard-only wire: every frame is COBS-framed postcard (ArrayBuffer).
 		if (!(ev.data instanceof ArrayBuffer)) return;
 		let msg: ServerEvent;
 		try {
@@ -247,7 +244,6 @@ export class GameClient {
 	}
 
 	private send(msg: ClientMessage): void {
-		// Postcard-only: Binary frames; the server follows suit off the first one.
 		this.socket.send(encodeClientMessage(msg));
 	}
 
@@ -285,56 +281,38 @@ export class GameClient {
 		this.sendInputs([{ UseItem: { item_ref: itemRef } }]);
 	}
 
-	/** Debug: ask the server to START an interactive 5v5 mechamutt battle. The server
-	 * replies with a `petBattleState` (awaiting the player's first action). */
 	simPetBattle(): void {
 		this.sendInputs(['SimPetBattle']);
 	}
 
-	/** Commit one action for the active interactive pet battle: `action` is a
-	 * PET_ACT_* code, `arg` the move slot (MOVE) or reserve index (SWAP). */
 	petTurn(action: number, arg: number): void {
 		this.sendInputs([{ PetTurn: { action, arg } }]);
 	}
 
-	/** Make roster slot `idx` the battle lead. The server answers with a `petRoster`
-	 * sync whether it applied the change or rejected it (e.g. mid-duel). */
 	setActivePet(idx: number): void {
 		this.sendInputs([{ SetActivePet: { idx } }]);
 	}
 
-	/** Release roster slot `idx`. Irreversible — the pet entity is despawned. */
 	releasePet(idx: number): void {
 		this.sendInputs([{ ReleasePet: { idx } }]);
 	}
 
-	/** Rename roster slot `idx`. The server trims and clamps `name`, and the resulting
-	 * `petRoster` sync carries the name it actually applied. */
 	renamePet(idx: number, name: string): void {
 		this.sendInputs([{ RenamePet: { idx, name } }]);
 	}
 
-	/** Spend one pet elixir on roster slot `idx`. The server answers with a `petNotice`
-	 * either way, plus a `petRoster` sync when it actually restored something. */
 	usePetElixir(idx: number): void {
 		this.sendInputs([{ UsePetElixir: { idx } }]);
 	}
 
-	/** Ask healer NPC `npc` (its server eid) to restore the whole roster. */
 	healPets(npc: number): void {
 		this.sendInputs([{ HealPets: { npc } }]);
 	}
 
-	/** Spend evolution item `itemRef` on roster slot `idx`. The server refuses (with a
-	 * `petNotice`) unless the item is held and the pet's species lists it as a trigger; on
-	 * success the `petRoster` sync carries the new species, stats and moves. */
 	evolvePet(idx: number, itemRef: string): void {
 		this.sendInputs([{ EvolvePet: { idx, item_ref: itemRef } }]);
 	}
 
-	/** Answer an outstanding `petLearnOffer` for pet instance `petId`. `slot` is the index
-	 * into the pet's known moves to overwrite; `null` declines and keeps the current four.
-	 * The server replies with a terminal `petLearnOffer` status either way. */
 	respondLearnMove(petId: string, slot: number | null): void {
 		this.sendInputs([{ RespondLearnMove: { pet_id: petId, slot } }]);
 	}
@@ -355,24 +333,18 @@ export class GameClient {
 		this.sendInputs([{ EquipItem: { item_ref: itemRef } }]);
 	}
 
-	/** Board `ship` (its server eid) and become its pilot. */
 	enterShip(ship: number): void {
 		this.sendInputs([{ EnterShip: { ship } }]);
 	}
 
-	/** Leave the ship currently being piloted. */
 	exitShip(): void {
 		this.sendInputs(['ExitShip']);
 	}
 
-	/** Launch the flying ship off-planet into the solo 3D space instance. The server
-	 * plays the leaving cutscene then takes the ship + pilot off-grid. */
 	launchSpace(): void {
 		this.sendInputs(['LaunchSpace']);
 	}
 
-	/** Return from the space instance — the server re-materialises the ship at the
-	 * launch tile and plays the entering cutscene back into flight. */
 	returnSpace(): void {
 		this.sendInputs(['ReturnSpace']);
 	}
@@ -381,7 +353,6 @@ export class GameClient {
 		this.sendInputs([{ PlaceItem: { item_ref: itemRef, tile, rot } }]);
 	}
 
-	/** Open a corpse's loot panel — server replies with a `corpse` event. */
 	openCorpse(corpse: number): void {
 		this.sendInputs([{ OpenCorpse: { corpse } }]);
 	}
@@ -398,7 +369,6 @@ export class GameClient {
 		this.sendInputs([{ DuelRespond: { accept } }]);
 	}
 
-	/** Take one slot from an open corpse — server re-sends the updated `corpse`. */
 	takeFromCorpse(corpse: number, slot: number): void {
 		this.sendInputs([{ TakeFromCorpse: { corpse, slot } }]);
 	}

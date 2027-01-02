@@ -115,7 +115,6 @@ export class LaserEventBus<
 				try {
 					h(err, event, data);
 				} catch {
-					/* swallow */
 				}
 			}
 		} else {

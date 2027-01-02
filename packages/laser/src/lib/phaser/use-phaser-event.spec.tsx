@@ -112,7 +112,6 @@ describe('usePhaserEvent', () => {
 		const ref: PhaserGameRef = { game: null, status: 'idle' };
 		const handler = vi.fn();
 
-		// Should not throw
 		renderHook(() => usePhaserEvent('event', handler), {
 			wrapper: makeWrapper(ref),
 		});
@@ -132,13 +131,10 @@ describe('usePhaserEvent', () => {
 			},
 		);
 
-		// Grab the callback that was registered
 		const registeredCallback = gameEvents.on.mock.calls[0][1];
 
-		// Rerender with a new handler
 		rerender({ handler: handler2 });
 
-		// The registered callback should forward to the latest handler
 		registeredCallback('arg1', 'arg2');
 		expect(handler1).not.toHaveBeenCalled();
 		expect(handler2).toHaveBeenCalledWith('arg1', 'arg2');

@@ -3,13 +3,6 @@ export interface TileXY {
 	y: number;
 }
 
-/**
- * BFS shortest path over a 4-neighbour grid, mirroring the server
- * (simgrid grid.rs find_path): neighbour order up/down/left/right, capped
- * length — identical inputs and tie-breaking keep client prediction and
- * server routes in sync. Returns the steps after `from` (excluding it), or
- * an empty array when the target is blocked or unreachable.
- */
 export function findTilePath(
 	from: TileXY,
 	to: TileXY,
@@ -29,9 +22,6 @@ export function findTilePath(
 		[-1, 0],
 		[1, 0],
 	];
-	// The grid is conceptually unbounded here (callers only supply a blocked
-	// predicate), so cap explored nodes to the reachable diamond for maxLen —
-	// otherwise an unreachable target would expand the open plane forever.
 	const explorationCap = (maxLen * 2 + 1) ** 2;
 	let explored = 0;
 	let found = false;
