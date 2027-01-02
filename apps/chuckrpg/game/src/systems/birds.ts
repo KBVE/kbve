@@ -10,7 +10,7 @@ import { file } from '../files';
 import { INKED, inkAt, inks } from '../gear';
 import { Shards } from '../shards';
 import { Falling, carried, whole } from '../spill';
-import { BOWL, CLIPS, along, depart, live, robin, roosting, type Clip, type Home, type Land, type Robin, type Spot, type Threat } from '../bird';
+import { BOWL, CLIPS, along, depart, live, robin, roosting, type Clip, type Home, type Land, type Robin, type Spot, type Threat, type Trip } from '../bird';
 import { eggs, forest, nestPage, woven, type Nest } from '../nest';
 import { surface } from '../psx';
 import { casts as shades } from '../shadow';
@@ -53,7 +53,7 @@ const random = Math.random;
 const at = new Vector3();
 const ground = (x: number, z: number) => footing.ground(at.set(x, 0, z), 0, -Infinity);
 /** Whether nothing stands there, nor over it, nor water. */
-function free(x: number, z: number): boolean {
+export function free(x: number, z: number): boolean {
 	if (flooded(x, z) > 0) return false;
 	const low = ground(x, z);
 	if (footing.ground(at, 0, Infinity) > low + 0.05) return false;
@@ -62,12 +62,16 @@ function free(x: number, z: number): boolean {
 	return Math.abs(at.x - x) + Math.abs(at.z - z) < 1e-6;
 }
 /** Whether a way that high and wide goes into nothing. */
-function clear(from: Spot, to: Spot): boolean {
+export function clear(from: Spot, to: Spot, open = free, every = 1): boolean {
 	const far = Math.hypot(to.x - from.x, to.z - from.z);
-	const trip = { from, to, high: 0.8 + far * 0.1, wide: 0, long: 1, t: 0 };
+	return clears({ from, to, high: 0.8 + far * 0.1, wide: 0, long: 1, t: 0 }, open, every);
+}
+/** Whether a flight goes into nothing, looked at so often, in metres. */
+export function clears(trip: Trip, open = free, every = 1): boolean {
+	const far = Math.hypot(trip.to.x - trip.from.x, trip.to.z - trip.from.z) / every;
 	for (let i = 1; i < far; i++) {
 		const p = along(trip, i / far);
-		if (p.y < ground(p.x, p.z) + OVER && !free(p.x, p.z)) return false;
+		if (p.y < ground(p.x, p.z) + OVER && !open(p.x, p.z)) return false;
 	}
 	return true;
 }

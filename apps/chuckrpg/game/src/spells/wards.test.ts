@@ -1,10 +1,14 @@
-import { Vector3 } from 'three';
+import { createWorld } from 'bitecs';
+import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
+import { Boons } from '../boons';
 import { DAY } from '../clock';
+import type { Game } from '../game';
 import { Life } from '../health';
 import { spelldb } from '../rows';
+import { VENOM } from '../spider';
 import { Skin } from './barrier';
-import { HOLDS, Shelter } from './holy-shield';
+import { HOLDS, Shelter, holyShield } from './holy-shield';
 import { looked, share } from './laid';
 import { runs, unseen } from './rally';
 
@@ -50,6 +54,20 @@ describe('a holy shield', () => {
 	it('softens each blow by its power, and never all of it', () => {
 		const ward = new Shelter(4, 10);
 		expect([10, 5, 4, 1, 0.5, 0].map((harm) => ward.softens(harm))).toEqual([6, 1, 1, 1, 0.5, 0]);
+	});
+	it('keeps weak venom from taking hold for as long as it lasts, and not what is worse', () => {
+		const life = new Life();
+		expect(life.shuns(VENOM)).toBe(false);
+		life.wards.set('holy-shield', new Shelter(4, 10));
+		expect([VENOM, { much: 2, left: 6 }, { much: 2.1, left: 6 }].map((v) => life.shuns(v))).toEqual([true, true, false]);
+		life.fades(10);
+		expect(life.shuns(VENOM)).toBe(false);
+	});
+	it('ends weak venom that already works in whom it is laid on, and nothing else that ails them', () => {
+		const game = { life: new Life(), boons: new Boons(), ecs: createWorld(), feet: new Vector3(), fellows: [], stage: { camera: new PerspectiveCamera() } } as unknown as Game;
+		game.boons.ails.set('venom', { ...VENOM }).set('raw', { much: 0.4, left: 25 });
+		holyShield.does(game, null as never, null as never).looses!({ own: true, power: 1, foot: game.feet } as never, null as never);
+		expect([...game.boons.ails.keys()]).toEqual(['raw']);
 	});
 	it('shows how much of its time is left', () => {
 		const ward = new Shelter(4, 10);

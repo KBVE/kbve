@@ -122,8 +122,8 @@ export const cellAt = ({ x, z }: Spot): Cell => [Math.floor(x / CELL), Math.floo
 const WINDS = 9;
 const FOUR: readonly Cell[] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-/** The shortest way over the floor from one cell to another, both with it, or null. */
-export function trail(open: (x: number, z: number) => boolean, from: Cell, to: Cell): Cell[] | null {
+/** The shortest way over the floor from one cell to another, both with it, or null. `leads` says whether one can walk between two cells side by side, either way. */
+export function trail(open: (x: number, z: number) => boolean, from: Cell, to: Cell, leads: (x: number, z: number, dx: number, dz: number) => boolean = () => true): Cell[] | null {
 	const [x0, z0] = [Math.min(from[0], to[0]) - WINDS, Math.min(from[1], to[1]) - WINDS];
 	const wide = Math.abs(from[0] - to[0]) + WINDS * 2 + 1;
 	const deep = Math.abs(from[1] - to[1]) + WINDS * 2 + 1;
@@ -135,7 +135,7 @@ export function trail(open: (x: number, z: number) => boolean, from: Cell, to: C
 		const [x, z] = [queue[k] % wide, Math.floor(queue[k] / wide)];
 		for (const [dx, dz] of FOUR) {
 			const [nx, nz] = [x + dx, z + dz];
-			if (nx < 0 || nz < 0 || nx >= wide || nz >= deep || back[nz * wide + nx] >= 0 || !open(nx + x0, nz + z0)) continue;
+			if (nx < 0 || nz < 0 || nx >= wide || nz >= deep || back[nz * wide + nx] >= 0 || !open(nx + x0, nz + z0) || !leads(x + x0, z + z0, dx, dz)) continue;
 			back[nz * wide + nx] = queue[k];
 			queue.push(nz * wide + nx);
 		}

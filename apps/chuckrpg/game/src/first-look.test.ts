@@ -74,10 +74,11 @@ it.each([['a villager', 'smith', 'bandit', 'foe'], ['a raider', 'raider', 'skele
 	}
 });
 
-it.each(['wolf', 'horse', 'robin', 'bee'] as const)('a %s can be too, and so can each copy of it', async (name) => {
-	const [{ wolves }, { horses }, { birds }, { insects }] = await Promise.all([import('./systems/wolves'), import('./systems/horses'), import('./systems/birds'), import('./systems/insects')]);
+it.each(['wolf', 'horse', 'robin', 'bee', 'bat', 'spider', 'eagle', 'butterfly1'] as const)('a %s can be too, and so can each copy of it', async (name) => {
+	const [{ wolves }, { horses }, { birds }, { insects }, { bats }, { spiders }, { fowls }, { butterflies }] = await Promise.all([import('./systems/wolves'), import('./systems/horses'), import('./systems/birds'), import('./systems/insects'), import('./systems/bats'), import('./systems/spiders'), import('./systems/fowls'), import('./systems/butterflies')]);
 	const scene = new Scene();
-	const run = { wolf: () => wolves(game, scene), horse: () => horses(game, scene), robin: () => birds(game, scene, []), bee: () => insects(game, scene) }[name]!();
+	const below = { ...game, warren: { footing: game.ground }, stage: { ...game.stage, world: scene } } as unknown as Game;
+	const run = { wolf: () => wolves(game, scene), horse: () => horses(game, scene), robin: () => birds(game, scene, []), bee: () => insects(game, scene), bat: () => bats(below), spider: () => spiders(below), eagle: () => fowls(game, scene), butterfly1: () => butterflies(game, scene) }[name]!();
 	run(1 / 60, 0);
 	await vi.waitFor(() => expect(loaded.has(name)).toBe(true), 20_000);
 	await new Promise((r) => setTimeout(r, 50));

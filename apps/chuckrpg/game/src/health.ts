@@ -21,6 +21,8 @@ export interface Ward {
 	softens(harm: number): number;
 	/** How much of it is left to be shown, 0 to 1. */
 	share?(): number;
+	/** The worst venom it keeps from taking hold, by the health that takes in all. */
+	readonly venom?: number;
 }
 
 /** The player's health. */
@@ -52,6 +54,11 @@ export class Life {
 			this.wards.clear();
 		}
 		return true;
+	}
+
+	/** Whether venom that works `left` seconds and takes `much` in each is kept from taking hold. */
+	shuns({ much, left }: { much: number; left: number }): boolean {
+		return [...this.wards.values()].some((w) => w.left > 0 && much * left <= (w.venom ?? 0));
 	}
 
 	/** Gives back health, unless none is missing. */

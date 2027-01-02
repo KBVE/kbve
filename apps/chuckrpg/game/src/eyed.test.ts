@@ -1,8 +1,10 @@
 import { Object3D, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { eyed, heaped } from './eyed';
+import { eyed, faced, heaped } from './eyed';
 import { Limb } from './limbs';
 import { type Prop, PROPS } from './props';
+import { rig } from './rig.fixture';
+import { Spider } from './spider';
 import { Warren } from './warren';
 
 /** An arm lying between two places. */
@@ -27,6 +29,32 @@ function stood(far: number): { w: Warren; p: Prop; eye: Vector3; on: Vector3 }[]
 	);
 }
 const toward = (eye: Vector3, at: Vector3) => at.clone().sub(eye).normalize();
+
+describe('whoever is looked at', () => {
+	const eye = new Vector3(0, 1.62, 0);
+	const one = (y: number, z: number, high: number): Parameters<typeof faced>[2][number] => ({ at: new Vector3(0, y, z), middle: new Vector3(0, y + high, z), fallen: null });
+	const at = (all: Parameters<typeof faced>[2], y: number, z: number) => faced(eye, toward(eye, new Vector3(0, y, z)), all, 9, () => true);
+
+	it('is one behind a spider that hangs over the way, but for a look up at that', async () => {
+		const { body, clips } = await rig('spider');
+		const figure = body();
+		figure.position.set(0, 0, -3);
+		const spider = new Spider(figure, clips, {} as never, 3.4);
+		const bandit = one(0, -5, 1);
+		for (const all of [[spider, bandit], [bandit, spider]]) {
+			expect(at(all, 1.3, -5)).toBe(bandit);
+			expect(at(all, 3.3, -3)).toBe(spider);
+		}
+		expect(at([spider], 1.3, -5)).toBe(null);
+	});
+
+	it('is the nearest of those who stand, anywhere from head to foot', () => {
+		const [near, far] = [one(0, -3, 0.1), one(0, -5, 1)];
+		for (const y of [0, 1.6, 3]) expect(at([far, near], y, -5)).toBe(near);
+		expect(at([{ ...near, fallen: true }, far], 1, -5)).toBe(far);
+		expect(at([one(0, -10, 1)], 1, -5)).toBe(null);
+	});
+});
 
 describe('a heap of bones', () => {
 	const eye = new Vector3(0, 1.62, 0);

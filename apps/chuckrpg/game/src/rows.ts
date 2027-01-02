@@ -3959,6 +3959,25 @@ export const npcdb = {
 			"armor": 3
 		}
 	},
+	"cave-spider": {
+		"name": "Cave Spider",
+		"stats": {
+			"hp": 14,
+			"max_hp": 14,
+			"attack": 3,
+			"defense": 0,
+			"speed": 7,
+			"armor": 0
+		},
+		"abilities": [
+			{
+				"id": "poison",
+				"name": "Venomous Bite",
+				"damage": 3,
+				"cooldown_turns": 2
+			}
+		]
+	},
 	"timber-wolf": {
 		"name": "Timber Wolf",
 		"stats": {

@@ -26,7 +26,7 @@ const BREAKS = { skeleton: { size: 0.07, out: 0.6 }, 'bone-triceratops': { size:
 
 /** What a blow at `at` breaks off one who is all bone: splinters, and often the rib or the small bone that it met. */
 export function chip(game: Game, hit: Target, at: Vector3, way: Vector3, much = 1): void {
-	if (hit.bleeds || hit.kind === 'bandit' || hit.kind === 'timber-wolf') return;
+	if (hit.bleeds || (hit.kind !== 'skeleton' && hit.kind !== 'bone-triceratops')) return;
 	const { bones, figures } = game;
 	const of = Body[Struck.indexOf(hit)];
 	const map = hit.kind === 'skeleton' ? figures.shapes.skeleton.skin : figures.beast.skin;

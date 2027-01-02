@@ -84,13 +84,14 @@ export class Boons {
 			this.part = 0;
 			return [];
 		}
-		let each = this.ails.size ? 0 : this.much('regen');
+		let owed = this.ails.size ? 0 : this.much('regen') * Math.min(dt, this.all.get('regen')?.long ?? 0);
 		for (const [of, a] of this.ails) {
-			each -= a.much;
+			owed -= a.much * Math.min(dt, a.left);
 			if ((a.left -= dt) <= 0) this.ails.delete(of);
 		}
-		this.part = each ? this.part + each * dt : 0;
-		const whole = Math.trunc(this.part);
+		this.part = owed ? this.part + owed : 0;
+		// Its last point may come out a hair short of whole.
+		const whole = Math.trunc(this.part + Math.sign(this.part) * 1e-6);
 		if (whole) this.part -= whole;
 		if (whole > 0) life.heal(whole);
 		else if (whole < 0) life.now = Math.max(Math.min(1, life.now), life.now + whole);

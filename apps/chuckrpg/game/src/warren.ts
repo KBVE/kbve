@@ -6,7 +6,7 @@ import { AROUND, halled, landing } from './modules';
 import { PIER } from './joinery';
 import { block } from './layout';
 import { bed, inside, LID, SHELF } from './hollow';
-import { half } from './masonry';
+import { half, sags, vaulted } from './masonry';
 import { scaled } from './painting';
 import { bars, blocks, type Fixture, type Slab, stands, surround } from './fixture';
 import { jut, type Lode } from './lode';
@@ -290,6 +290,13 @@ export class Warren {
 	};
 	/** The rock of those levels that are caves. */
 	readonly rock = new Rock(this.open, (x, z) => !!this.stair(x, z) || !!this.lift(x, z), (bx, bz) => stairs(this.seed, bx, bz).length > 0 || (!!this.shaft && bz === this.shaft.bz && inLevel(bx) === this.shaft.own), (x, z, at) => this.bed(x, z, at), (x, z) => this.lid(x, z), (x, z) => this.dip(x, z));
+
+	/** How high the ceiling is drawn over a place. Built ones sag, and `footing.roof` does not know of it. */
+	ceiling(at: Spot): number {
+		const [x, z] = [Math.floor(at.x / CELL), Math.floor(at.z / CELL)];
+		const over = vaulted(this, this.high(x, z), wild(x, z));
+		return this.footing.roof!(at) - (over(x, z) ? sags(over, at.x, at.z) : 0);
+	}
 
 	/** How far the floor of a cave is worn down by water, in metres. */
 	private dip(x: number, z: number): number {
@@ -617,6 +624,11 @@ export class Warren {
 		this.last = null;
 		const keep = new Set(by.flatMap((at) => this.near(at, KEPT)).map((b) => key(b.bx, b.bz)));
 		for (const k of this.blocks.keys()) if (!keep.has(k)) this.blocks.delete(k);
+	}
+
+	/** Whether a block is laid out, so that asking for its cells costs nothing. */
+	laid(bx: number, bz: number): boolean {
+		return this.blocks.has(key(bx, bz));
 	}
 
 	get held(): number {
