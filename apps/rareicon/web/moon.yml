@@ -55,7 +55,7 @@ tasks:
     test:
         command: 'vitest run --root astro --config vitest.config.ts'
         toolchains: ['node']
-        deps: ['~:proto', '~:server-test']
+        deps: ['~:proto', '~:server-test', '~:agree', '~:unit-e2e']
         inputs: ['astro/src/**/*', 'astro/vitest.config.ts', '@group(packages)']
 
     # `astro check` does not see the Playwright suite.
@@ -106,6 +106,58 @@ tasks:
         env:
             STATIC_DIR: 'apps/rareicon/web/astro/dist'
             STATIC_PRECOMPRESSED: 'false'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    agree:
+        script: 'sh apps/rareicon/web/e2e/agree.sh && sh apps/rareicon/web/e2e/agree.test.sh'
+        toolchains: ['system']
+        inputs: ['/apps/rareicon/game/game-worker.js', '/apps/rareicon/game/wasm.sh', '/apps/rareicon/game/src/offscreen/mod.rs', 'astro/src/pages/play.astro', 'e2e/agree*.sh']
+        options:
+            runFromWorkspaceRoot: true
+
+    unit-e2e:
+        command: 'vitest run --root e2e --fsModuleCachePath node_modules/.vitest-cache hitches.test rust.test suites.test'
+        toolchains: ['node']
+        inputs:
+            - 'e2e/**/*.ts'
+            - 'astro/src/lib/play-hitches.ts'
+            - 'astro/src/pages/play.astro'
+            - 'server/version.toml'
+            - '/crates/mmorpg_net/src/{lib,dim2}.rs'
+            - '/crates/rareicon_world/src/sheet.rs'
+
+    e2e-netplay:
+        command: 'playwright test --config=e2e/playwright.netplay.config.ts'
+        toolchains: ['node']
+        deps: ['rareicon:game-wasm', '~:build']
+        options:
+            cache: false
+            runInCI: false
+
+    e2e-frames:
+        command: 'playwright test --config=e2e/playwright.frames.config.ts'
+        toolchains: ['node']
+        deps: ['rareicon:game-wasm', '~:build']
+        options:
+            cache: false
+            runInCI: false
+
+    e2e-hitches:
+        command: 'playwright test --config=e2e/playwright.hitches.config.ts'
+        toolchains: ['node']
+        deps: ['rareicon:game-wasm-clock', '~:build']
+        options:
+            cache: false
+            runInCI: false
+
+    share:
+        command: 'sh apps/rareicon/web/share.sh'
+        toolchains: ['rust', 'node']
+        deps: ['rareicon:game-wasm', '~:build']
+        preset: 'server'
         options:
             runFromWorkspaceRoot: true
             cache: false

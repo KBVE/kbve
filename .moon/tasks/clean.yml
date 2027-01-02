@@ -1,0 +1,15 @@
+$schema: 'https://moonrepo.dev/schemas/tasks.json'
+
+inheritedBy:
+    file: 'package.json'
+
+tasks:
+    clean:
+        type: 'run'
+        script: |
+            find . \( -name .pnpm -o -name target -o -name .git \) -prune -o -type d \( -name .astro -o -name .vite -o -name .vite-temp -o -name .vitest-cache \) -prune -exec rm -rf {} +
+            find . -depth -type d -path '*/node_modules*' -empty -delete
+        toolchains: ['system']
+        options:
+            cache: false
+            runInCI: false

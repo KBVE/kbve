@@ -123,3 +123,12 @@ tasks:
         toolchains: ['rust']
         deps: ['game-assets']
         options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    game-wasm-clock:
+        command: 'sh apps/rareicon/game/wasm.sh'
+        toolchains: ['rust']
+        env:
+            FEATURES: 'clock'
+            OUT_DIR: 'dist/rareicon/hitches/build'
+            SKIP_GL2: '1'
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }

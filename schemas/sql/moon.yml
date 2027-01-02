@@ -90,3 +90,33 @@ tasks:
         command: 'bash schemas/sql/dbmate/seed-smoke.sh'
         toolchains: ['system']
         options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
+
+    kilobase-up:
+        script: 'python3 schemas/sql/dbmate/cluster-config.py && docker compose -f schemas/sql/dbmate/kilobase-docker-compose.yml up -d'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    kilobase-down:
+        script: 'docker compose -f schemas/sql/dbmate/kilobase-docker-compose.yml down'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    kilobase-reset:
+        script: 'python3 schemas/sql/dbmate/cluster-config.py && docker compose -f schemas/sql/dbmate/kilobase-docker-compose.yml down -v && docker compose -f schemas/sql/dbmate/kilobase-docker-compose.yml up -d'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    migrate-up:
+        command: 'bash schemas/sql/dbmate/migrate-local.sh up'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    migrate-status:
+        command: 'bash schemas/sql/dbmate/migrate-local.sh status'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    test-changed-names:
+        command: 'python3 schemas/sql/dbmate/test_test_changed.py'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }

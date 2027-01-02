@@ -14,7 +14,7 @@ language: 'bash'
 # its own format.
 workspace:
     inheritedTasks:
-        exclude: ['format']
+        exclude: ['format', 'clean']
 
 tasks:
     # scc if it is installed, cloc otherwise. Neither is a repository

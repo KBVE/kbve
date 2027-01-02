@@ -172,13 +172,13 @@ query buys the browser nothing. Do less, cheap tests before costly ones; or
 
 A claim about what the client does online — a body that slides after a key comes
 up, a companion that jumps between updates — is a number, and the number is
-behind a link. `web/e2e` has the harness: `moon run rareicon:web-e2e-netplay`
+behind a link. `web/e2e` has the harness: `moon run rareicon-web:e2e-netplay`
 runs the browser game against a server built from this tree, behind a relay that
 makes the link as long as a transatlantic one, and `net::probe` puts one row per
 simulation tick on the page for the suite to read. See
 `apps/rareicon/web/e2e/README.md`.
 
-For frames rather than the link, `moon run rareicon:web-e2e-frames` walks the
+For frames rather than the link, `moon run rareicon-web:e2e-frames` walks the
 offline game for thirty seconds and prints what each `GameSet` spent, including
 on the worst one percent of frames -- which is the line worth reading, since a
 set that is fine on average and enormous when it is slow does not show up in a

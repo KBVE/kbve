@@ -41,3 +41,13 @@ tasks:
         options:
             cache: false
             runInCI: false
+
+    run:
+        script: 'docker run --rm --init -p 127.0.0.1:9000:9000 -e JWT_SECRET -e VERIFY_JWT -e SUPABASE_URL -e SUPABASE_ANON_KEY -e SUPABASE_SERVICE_ROLE_KEY kbve/edge:local start --main-service /home/deno/functions/main -p 9000'
+        deps: ['~:image']
+        preset: 'server'
+
+    run-dev:
+        command: 'sh dev.sh'
+        deps: ['~:image']
+        preset: 'server'
