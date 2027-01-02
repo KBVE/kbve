@@ -5,7 +5,11 @@ set -eu
 
 docker run --rm --entrypoint kbve-graph "$1" --help >/dev/null
 docker run --rm --entrypoint sh "$1" -c 'mkdir -p /tmp/r/.moon && cd /tmp/r &&
-    echo "projects: []" > .moon/workspace.yml && moon query projects' | grep -q '"projects"'
+    echo "projects: []" > .moon/workspace.yml && python -c "
+from pathlib import Path
+from kbve_graph.projects import query_moon
+assert query_moon(Path(\".\")) == []
+"'
 
 name="graph-smoke-$$"
 trap 'docker rm -f "$name" >/dev/null 2>&1' EXIT
