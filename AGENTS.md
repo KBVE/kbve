@@ -124,7 +124,9 @@ gh pr create --draft --base dev
 - The scope is a moon project id, or one from `tools/commit/scopes.yml`.
 - PRs go to `dev`. Never open one to `main`: the release workflow takes a fixed
   snapshot of `dev` for each main PR, and a maintainer merges it as a merge
-  commit. Later dev commits go into the next release.
+  commit. Later dev commits go into the next release. Once it is switched on,
+  `release-approve.yml` approves a release that holds only @h0lybyte's own pull
+  requests; any other waits for a person.
 - In the PR, say what changed, what you ran and how it ended, and what you could
   not check.
 - **`All passed`** is the check that counts. Do not merge while it is red.

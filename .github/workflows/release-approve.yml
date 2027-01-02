@@ -1,0 +1,48 @@
+name: Approve release
+
+on:
+    workflow_run:
+        workflows: ['Dev to main']
+        types: [completed]
+    schedule:
+        - cron: '37 * * * *'
+    workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+    group: release-approve
+    cancel-in-progress: false
+
+jobs:
+    approve:
+        name: Approve the owner's release
+        if: github.ref == 'refs/heads/main' && github.ref_protected
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        environment: release-approve
+        permissions:
+            actions: read
+            contents: read
+            pull-requests: read
+        env:
+            GH_TOKEN: ${{ github.token }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: main
+                  persist-credentials: false
+                  sparse-checkout: tools/ci
+            - if: vars.RELEASE_AUTO_APPROVE != 'true'
+              run: node tools/ci/release-approve.mjs --dry-run
+            - id: app
+              if: vars.RELEASE_AUTO_APPROVE == 'true'
+              uses: actions/create-github-app-token@v3
+              with:
+                  app-id: ${{ vars.RELEASE_APP_ID }}
+                  private-key: ${{ secrets.RELEASE_APP_KEY }}
+                  permission-pull-requests: write
+            - if: vars.RELEASE_AUTO_APPROVE == 'true'
+              run: node tools/ci/release-approve.mjs
+              env:
+                  APPROVE_TOKEN: ${{ steps.app.outputs.token }}
