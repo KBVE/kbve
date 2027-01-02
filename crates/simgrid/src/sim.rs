@@ -49,6 +49,10 @@ pub struct SimConfig {
     pub player_kind: u16,
     pub player_hp: i32,
     pub player_attack: i32,
+    /// How far a melee blow carries, in tiles and as the crow flies, from where the
+    /// attacker is between tiles to where they saw the target. Walls stop it.
+    /// `None` goes by whole tiles: whoever is on one next to the attacker's.
+    pub melee_reach: Option<f32>,
     pub spawn: Tile,
     pub ticks_per_tile: u8,
     /// Hostiles won't target players within this Chebyshev distance of
@@ -69,6 +73,7 @@ impl Default for SimConfig {
             player_kind: PLAYER_KIND,
             player_hp: 100,
             player_attack: 5,
+            melee_reach: None,
             spawn: Tile::new(0, 0),
             ticks_per_tile: 4,
             starting_inventory: Vec::new(),
@@ -2062,9 +2067,45 @@ const POS_HISTORY_LEN: usize = 16;
 /// RTT precision is a refinement.
 const LAG_COMP_TICKS: usize = 5;
 
+/// Where someone is: their tile, and where they are between it and the next.
+#[derive(Clone, Copy)]
+struct Stood {
+    tile: Tile,
+    at: (f32, f32),
+}
+
+impl Stood {
+    fn on(tile: Tile) -> Self {
+        Self {
+            tile,
+            at: (tile.x as f32, tile.y as f32),
+        }
+    }
+
+    /// A float body says itself where it is, and who steps from tile to tile is as far
+    /// along as their step.
+    fn of(
+        tile: Tile,
+        float: Option<&FloatMove>,
+        step: Option<&MoveTarget>,
+        speed: Option<&MoveSpeed>,
+    ) -> Self {
+        let mut it = Self::on(tile);
+        if let Some(f) = float {
+            it.at = (f.body.x, f.body.y);
+        } else if let Some((m, to)) = step.and_then(|m| Some((m, m.target?))) {
+            let span = speed.map_or(1, |s| s.ticks_per_tile).max(1) as f32;
+            let much = (m.progress as f32 / span).min(1.0);
+            it.at.0 += (to.x - tile.x) as f32 * much;
+            it.at.1 += (to.y - tile.y) as f32 * much;
+        }
+        it
+    }
+}
+
 #[derive(Component)]
 pub struct PosHistory {
-    ring: [Tile; POS_HISTORY_LEN],
+    ring: [Stood; POS_HISTORY_LEN],
     head: usize,
     len: usize,
 }
@@ -2072,7 +2113,7 @@ pub struct PosHistory {
 impl Default for PosHistory {
     fn default() -> Self {
         Self {
-            ring: [Tile::new(0, 0); POS_HISTORY_LEN],
+            ring: [Stood::on(Tile::new(0, 0)); POS_HISTORY_LEN],
             head: 0,
             len: 0,
         }
@@ -2084,24 +2125,28 @@ impl PosHistory {
     /// resolve to the spawn position instead of a zeroed ring.
     fn at(tile: Tile) -> Self {
         let mut h = Self::default();
-        h.record(tile);
+        h.record(Stood::on(tile));
         h
     }
 
-    /// Record this tick's tile in the most-recent slot.
-    fn record(&mut self, tile: Tile) {
+    /// Record where they are this tick in the most-recent slot.
+    fn record(&mut self, stood: Stood) {
         if self.len == 0 {
-            self.ring = [tile; POS_HISTORY_LEN];
+            self.ring = [stood; POS_HISTORY_LEN];
             self.head = 0;
             self.len = POS_HISTORY_LEN;
             return;
         }
         self.head = (self.head + 1) % POS_HISTORY_LEN;
-        self.ring[self.head] = tile;
+        self.ring[self.head] = stood;
     }
 
     /// Tile `ticks` ago (0 = most recent), clamped to the recorded window.
     fn ago(&self, ticks: usize) -> Tile {
+        self.stood(ticks).tile
+    }
+
+    fn stood(&self, ticks: usize) -> Stood {
         let back = ticks.min(self.len.saturating_sub(1));
         let idx = (self.head + POS_HISTORY_LEN - back) % POS_HISTORY_LEN;
         self.ring[idx]
@@ -2795,6 +2840,7 @@ fn apply_drops(
 pub struct ActionTargets<'w, 's> {
     items: Query<'w, 's, (&'static GridPos, &'static GroundItem)>,
     history: Query<'w, 's, &'static PosHistory>,
+    floats: Query<'w, 's, &'static FloatMove>,
     profiles: Query<'w, 's, &'static MoveProfile>,
     #[allow(clippy::type_complexity)]
     corpses: Query<
@@ -2855,17 +2901,17 @@ fn apply_actions(
                 else {
                     continue;
                 };
-                let (attacker_tile, attack) = (pos.tile, stats.attack);
+                let attack = stats.attack;
+                let from = Stood::of(pos.tile, targets.floats.get(player_entity).ok(), None, None);
                 let az = a_floor.map(|f| f.0).unwrap_or(0);
                 // Mob target first; else a PvP player target (dungeon-floor only).
                 if let Ok((mob_pos, ..)) = q_mobs.get(target_entity) {
                     // Lag-comp: adjudicate against where the attacker SAW the mob.
-                    let target_tile = targets
+                    let to = targets
                         .history
                         .get(target_entity)
-                        .map(|h| h.ago(LAG_COMP_TICKS))
-                        .unwrap_or(mob_pos.tile);
-                    if combat::in_range_adjacent(attacker_tile, target_tile, combat::MELEE_RANGE) {
+                        .map_or(Stood::on(mob_pos.tile), |h| h.stood(LAG_COMP_TICKS));
+                    if in_melee(from, to, config.melee_reach, &map, az) {
                         resolve_attack_hit(
                             player_entity,
                             target_entity,
@@ -2891,18 +2937,11 @@ fn apply_actions(
                     Err(_) => None,
                 } {
                     // Lag-comp: adjudicate against where the shooter SAW the target.
-                    let target_tile = targets
+                    let to = targets
                         .history
                         .get(target_entity)
-                        .map(|h| h.ago(LAG_COMP_TICKS))
-                        .unwrap_or(live_tile);
-                    if pvp_allowed(az, tz)
-                        && combat::in_range_adjacent(
-                            attacker_tile,
-                            target_tile,
-                            combat::MELEE_RANGE,
-                        )
-                    {
+                        .map_or(Stood::on(live_tile), |h| h.stood(LAG_COMP_TICKS));
+                    if pvp_allowed(az, tz) && in_melee(from, to, config.melee_reach, &map, az) {
                         resolve_pvp_hit(
                             player_entity,
                             target_entity,
@@ -4257,10 +4296,31 @@ fn facing_from_vel(vx: f32, vy: f32) -> proto::Facing {
 /// Snapshot each combatant's tile (players and mobs) into its `PosHistory` ring
 /// every tick (after the float advance), so lag-compensated hit checks can rewind
 /// a target to where the shooter saw it.
-fn record_pos_history(mut q: Query<(&GridPos, &mut PosHistory)>) {
-    for (pos, mut h) in q.iter_mut() {
-        h.record(pos.tile);
+#[allow(clippy::type_complexity)]
+fn record_pos_history(
+    mut q: Query<(
+        &GridPos,
+        Option<&FloatMove>,
+        Option<&MoveTarget>,
+        Option<&MoveSpeed>,
+        &mut PosHistory,
+    )>,
+) {
+    for (pos, float, step, speed, mut h) in q.iter_mut() {
+        h.record(Stood::of(pos.tile, float, step, speed));
     }
+}
+
+/// Whether a melee blow gets from one to the other.
+fn in_melee(from: Stood, to: Stood, reach: Option<f32>, map: &WalkableMap, z: i32) -> bool {
+    let Some(reach) = reach else {
+        return combat::in_range_adjacent(from.tile, to.tile, combat::MELEE_RANGE);
+    };
+    let off = (to.at.0 - from.at.0).hypot(to.at.1 - from.at.1);
+    off <= reach
+        && combat::line_cast(from.tile, to.tile, i32::MAX, |t| !map.is_walkable_z(z, t))
+            .last()
+            .is_none_or(|t| *t == to.tile)
 }
 
 fn advance_movement(
@@ -5138,6 +5198,90 @@ mod tests {
             }
         }
         assert!(saw, "non-player entity missing from snapshot");
+    }
+
+    #[test]
+    fn a_blow_with_a_reach_goes_by_where_both_are_between_tiles() {
+        let hits = |reach: Option<f32>,
+                    me: (f32, f32),
+                    mob: (i32, i32),
+                    on_to: Option<(i32, i32)>,
+                    wall: bool| {
+            let (mut app, _rx, input_tx, roster) = harness(11);
+            app.world_mut().resource_mut::<SimConfig>().melee_reach = reach;
+            if wall {
+                app.world_mut()
+                    .resource_mut::<WalkableMap>()
+                    .block_tile(Tile::new(9, 8));
+            }
+            let slot = join(&roster, "fighter");
+            let kind = app
+                .world()
+                .resource::<KindRegistry>()
+                .kind_of("training-dummy")
+                .unwrap();
+            app.update();
+            let player = player_for_slot(&mut app, slot);
+            place_player(&mut app, player, Tile::new(8, 8), None);
+            app.world_mut().get_mut::<FloatMove>(player).unwrap().body =
+                crate::float_move::FloatBody::at(me.0, me.1);
+            let tile = Tile::new(mob.0, mob.1);
+            let mob = app
+                .world_mut()
+                .spawn((
+                    EntityKind(kind),
+                    GridPos::at(tile),
+                    MoveTarget {
+                        target: on_to.map(|t| Tile::new(t.0, t.1)),
+                        progress: 100,
+                    },
+                    MoveSpeed {
+                        ticks_per_tile: 200,
+                    },
+                    PosHistory::at(tile),
+                    Health { hp: 50, max_hp: 50 },
+                ))
+                .id();
+            for _ in 0..LAG_COMP_TICKS + 2 {
+                app.update();
+            }
+            input_tx
+                .send((
+                    slot,
+                    Input::Action {
+                        id: proto::ACTION_ATTACK,
+                        target: Some(proto::EntityId(mob.index_u32())),
+                    },
+                ))
+                .unwrap();
+            for _ in 0..2 {
+                app.update();
+            }
+            app.world().get::<Health>(mob).unwrap().hp < 50
+        };
+        let reach = Some(1.6);
+        assert!(hits(reach, (8.0, 8.0), (9, 8), None, false));
+        assert!(
+            !hits(reach, (7.6, 7.6), (9, 9), None, false),
+            "next tile, but 2 off"
+        );
+        assert!(hits(None, (7.6, 7.6), (9, 9), None, false), "whole tiles");
+        assert!(
+            hits(reach, (8.45, 8.0), (10, 8), None, false),
+            "two tiles on, but 1.55 off"
+        );
+        assert!(
+            !hits(None, (8.45, 8.0), (10, 8), None, false),
+            "whole tiles"
+        );
+        assert!(
+            hits(reach, (8.0, 8.0), (10, 8), Some((9, 8)), false),
+            "half way here"
+        );
+        assert!(
+            !hits(reach, (8.45, 8.0), (10, 8), None, true),
+            "a wall between"
+        );
     }
 
     #[test]

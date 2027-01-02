@@ -43,6 +43,7 @@ func _ready() -> void:
 	link.joined.connect(func(_slot: int) -> void: hud.say(""))
 	link.parted.connect(_parted)
 	link.struck.connect(crowd.struck)
+	crowd.met.connect(link.strike)
 	link.duelled.connect(hud.duel)
 	link.mustered.connect(hud.muster)
 	link.noted.connect(func(_ok: bool, text: String) -> void: hud.note(text))
@@ -164,8 +165,6 @@ func _strike_when_rested(dt: float) -> void:
 	asking = 0.0
 	rested = 0.0
 	crowd.swing(asked, asked_at)
-	if crowd.in_reach(asked, STRIKE_REACH):
-		link.strike(asked)
 
 
 func challenge(id: int) -> void:

@@ -250,7 +250,7 @@ struct Art {
 
 /// Pixels of the eightfold picture to one as drawn, and to one of `pieces.bin`, and where that
 /// starts in it.
-const STEP: f32 = 4.0;
+pub(crate) const STEP: f32 = 4.0;
 const GRAIN: f32 = 2.0;
 const CORNER: Vec2 = Vec2::new(6.0, 5.0);
 

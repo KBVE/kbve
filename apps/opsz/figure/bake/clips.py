@@ -1,7 +1,11 @@
 """Takes the motion out of Quaternius's Universal Animation Libraries 1 and 2
-(Standard, CC0), as where each bone is at 30 frames a second.
+(CC0), as where each bone is at 30 frames a second.
 
-    python3 clips.py <AnimationLibrary_Godot_Standard.glb> <UAL2_Standard.glb> ../src/clips.bin
+    python3 clips.py <AnimationLibrary_Godot_Standard.glb> <UAL2_Standard.glb> \\
+        <UAL1.glb> <UAL2.glb> ../src/clips.bin
+
+The first two are the Standard libraries, and the others the Source ones, which
+have more in them. What both have differs a little, so a clip keeps to its own.
 
 https://quaternius.com/packs/universalanimationlibrary.html
 
@@ -18,9 +22,11 @@ import sys
 import numpy as np
 
 FPS = 30
+# A blade goes a third of the way round in a thirtieth of a second.
+FINE = 120
 TALL = 1.7
 
-# Name, library, and whether it is a step cycle, a loop, or played once.
+# Name, library, and whether it is a step cycle, a loop, played once, or a cut and what comes after it.
 CLIPS = [
     ("Idle_Loop", 0, "loop"),
     ("Walk_Loop", 0, "cycle"),
@@ -31,6 +37,16 @@ CLIPS = [
     ("Zombie_Idle_Loop", 1, "loop"),
     ("Zombie_Walk_Fwd_Loop", 1, "cycle"),
     ("Zombie_Scratch", 1, "once"),
+    ("Zombie_Run_Fwd_Loop", 3, "cycle"),
+    ("Zombie_Bite", 3, "once"),
+    ("Death02", 2, "once"),
+    ("Hit_Chest", 2, "once"),
+    ("Hit_Head", 2, "once"),
+    ("Hit_Stomach", 2, "once"),
+    ("Hit_Shoulder_L", 2, "once"),
+    ("Hit_Shoulder_R", 2, "once"),
+    ("Sword_Light_A", 3, "cut"),
+    ("Sword_Light_B", 3, "cut"),
 ]
 
 BONES = ["pelvis", "spine_01", "spine_03", "neck_01", "head"]
@@ -107,14 +123,14 @@ class Library:
             world(i)
         return out
 
-    def sample(self, name):
+    def sample(self, name, fps=FPS):
         clip = self.clips[name]
         tracks = []
         for c in clip["channels"]:
             s = clip["samplers"][c["sampler"]]
             tracks.append((c["target"]["node"], c["target"]["path"], self.read(s["input"])[:, 0], self.read(s["output"])))
         start, end = min(t[2][0] for t in tracks), max(t[2][-1] for t in tracks)
-        frames = round((end - start) * FPS) + 1
+        frames = round((end - start) * fps) + 1
         out = []
         for time in np.linspace(start, end, frames):
             moved = {}
@@ -160,7 +176,10 @@ def main():
     libraries = [Library(p) for p in paths]
     data = b""
     for name, which, kind in CLIPS:
-        points, seconds = libraries[which].sample(name)
+        points, seconds = libraries[which].sample(name, FINE if kind == "cut" else FPS)
+        if kind == "cut":
+            after, more = libraries[which].sample(name + "_Rec", FINE)
+            points, seconds = np.concatenate([points, after[1:]]), seconds + more
         points[:, :, [0, 2]] -= points[0, 0, [0, 2]] * (kind != "cycle")
         along = 0.0
         if kind == "cycle":
@@ -171,7 +190,7 @@ def main():
         elif kind == "loop":
             points = points[:-1]
         # Each clip stands at a height of its own, and their feet are to agree.
-        if kind != "once":
+        if kind not in ("once", "cut"):
             balls = [BONES.index("ball_l"), BONES.index("ball_r")]
             points[:, :, 1] += 0.02 - points[:, balls, 1].min()
         print(f"{name}: {len(points)} frames, {seconds:.2f} s, {along:.2f} m, {along / seconds:.2f} m/s, "

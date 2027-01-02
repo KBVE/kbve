@@ -86,6 +86,7 @@ apps/godot/**/addons/**/bin/**/*.wasm  filter=lfs diff=lfs merge=lfs -text
 # OPSZ — the painted pieces of its people, which are the artist's and not for the public.
 # Without them the game draws plain ones of its own.
 apps/opsz/figure/src/pieces.bin filter=lfs diff=lfs merge=lfs -text
+apps/opsz/figure/src/gaits.bin filter=lfs diff=lfs merge=lfs -text
 
 # ARPG — apps/arpg/web standalone vite client game art (sprites + ground)
 # Pointer files live in this repo; blobs live on git.kbve.com/KBVE/workspace.git
