@@ -9,7 +9,6 @@ import { useSession } from '@kbve/astro/auth/useSession';
 import { bootStaffPermissions } from '@kbve/droid';
 import { SUPABASE_ANON_KEY, SUPABASE_URL, accessToken } from './session';
 
-// Bits of the staff_permissions bitmask.
 export const StaffPermission = {
 	ADMIN: 0x4,
 	DASHBOARD_MANAGE: 0x200,
@@ -23,7 +22,6 @@ export interface StaffState {
 	has: (bit: number) => boolean;
 }
 
-// Resolved once per session and shared, so the gate and the shell never re-run the RPC.
 const StaffContext = createContext<StaffState | null>(null);
 
 function useStaffPermissions(): StaffState {

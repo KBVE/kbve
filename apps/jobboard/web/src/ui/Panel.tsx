@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { gradients, ui, type GradientName } from './gradients';
 
-// Card surface: CSS gradient, generous radius, hairline border and soft shadow.
 export function Panel({
 	gradient,
 	radius = 20,

@@ -36,7 +36,6 @@ function UsernameSetup() {
 	);
 }
 
-/** The sign-in form, or the username step for a new account. */
 export function LoginPanel() {
 	const { needsUsername } = useKbveSession();
 	return needsUsername ? <UsernameSetup /> : <LoginForm />;

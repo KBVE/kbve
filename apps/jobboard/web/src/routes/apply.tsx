@@ -50,9 +50,6 @@ const CAP_POSTER = Capability.CAPABILITY_POSTER;
 
 const STATUS_LABEL = ['Pending review', 'Approved', 'Rejected'] as const;
 
-// Empty string is allowed (optional row). Non-empty must be https:// — matches
-// the server CHECK (is_valid_profile_links) so the client never sends a URL the
-// DB will reject.
 const optionalUrl = z
 	.string()
 	.trim()
@@ -70,7 +67,6 @@ const applicationSchema = z.object({
 		.trim()
 		.min(1, { message: 'Tell us a bit about yourself' })
 		.max(5000, { message: 'Max 5000 characters' }),
-	// Kept as a string (number input) so an empty field is valid; range-checked.
 	years: z
 		.string()
 		.refine((v) => v === '' || /^\d{1,3}$/.test(v), {
@@ -267,7 +263,6 @@ function ApplicationForm({
 	);
 	const listsReady = !!verticalItems && (!isTaker || !!disciplineItems);
 
-	// The API refuses an application that names an id it does not know.
 	const [dropped, setDropped] = useState({
 		verticalIds: false,
 		disciplineIds: false,
@@ -320,8 +315,6 @@ function ApplicationForm({
 			discipline_ids: taker ? v.disciplineIds : [],
 		};
 
-		// Pre-flight against the SQL CHECK mirror so a bad shape surfaces here
-		// instead of as a server rejection.
 		const parsed = profileDraftSchema.safeParse(draft);
 		if (!parsed.success) {
 			setDraftError(parsed.error.issues[0]?.message ?? 'Invalid profile');
@@ -351,7 +344,6 @@ function ApplicationForm({
 				className="mt-6 space-y-6"
 				onSubmit={handleSubmit(onSubmit)}
 				noValidate>
-				{/* Capabilities */}
 				<div>
 					<span className={labelCls}>I want to…</span>
 					<div className="flex flex-wrap gap-2">
@@ -386,7 +378,6 @@ function ApplicationForm({
 					/>
 				)}
 
-				{/* Disciplines — takers pick their expertise */}
 				{isTaker && <ListPending query={taxonomy} what="disciplines" />}
 				{isTaker && disciplineItems && disciplineItems.length > 0 && (
 					<ChipGroup
@@ -440,7 +431,6 @@ function ApplicationForm({
 					<FieldMessage error={errors.about} />
 				</div>
 
-				{/* Structured profile links */}
 				<div>
 					<span className={labelCls}>Profiles & socials</span>
 					<div className="space-y-2">
@@ -485,7 +475,6 @@ function ApplicationForm({
 					</div>
 				</div>
 
-				{/* Free-form project / work links */}
 				<div>
 					<span className={labelCls}>Project / work links</span>
 					<div className="space-y-2">

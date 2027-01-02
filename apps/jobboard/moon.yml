@@ -1,21 +1,9 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
-# jobs.kbve.com — one project, one deployable.
-#
-#   astro/    the site: static pages with React islands
-#   web/      what the islands are built from: api client, auth, components
-#   server/   axum API, which embeds astro/dist with rust-embed
-#
-# The site is compiled into the binary, so every server task depends on the
-# build: rust-embed resolves astro/dist at compile time and fails without it.
-#
-# moon has no per-task working directory, so astro is pointed at astro/ by
-# --root and cargo selects with -p.
 layer: 'application'
 language: 'typescript'
 stack: 'frontend'
 
-# Every workspace package this builds from, theirs included.
 fileGroups:
     packages:
         [
@@ -88,7 +76,6 @@ tasks:
         options:
             runFromWorkspaceRoot: true
 
-    # `lint`, `test` and `check` are the names CI runs, so the server goes by them too.
     lint:
         command: 'cargo clippy -p jobboard --all-targets -- -D warnings'
         toolchains: ['rust']
@@ -118,8 +105,6 @@ tasks:
         options:
             runFromWorkspaceRoot: true
 
-    # JOBBOARD_WEB_DIR serves the build from disk rather than the embedded
-    # copy, so a rebuilt site shows without recompiling the server.
     server-dev:
         command: 'cargo run -p jobboard'
         toolchains: ['rust']

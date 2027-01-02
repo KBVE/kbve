@@ -1,7 +1,5 @@
 import { createEffect } from '@kbve/fx';
 
-// Purple/pink/blue aurora tuned to the dashboard accent palette — slow,
-// low-contrast bands meant to sit behind the dashboard at low opacity.
 export const auroraGold = createEffect({
 	helpers: /* wgsl */ `
 fn band(uv: vec2f, t: f32, off: f32, speed: f32) -> f32 {

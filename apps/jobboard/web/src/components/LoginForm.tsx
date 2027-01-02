@@ -25,7 +25,6 @@ interface Provider {
 	Icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
 }
 
-// GitHub's own black would vanish on this dark card.
 const PROVIDERS: Provider[] = ALL_PROVIDERS.map((id) => ({
 	id,
 	label: AUTH_PROVIDERS[id].label,
@@ -81,7 +80,6 @@ export function LoginForm() {
 		setNotice(null);
 	};
 
-	// The user solves the inline widget; submit stays gated until it has a token.
 	const clearToken = () => setCaptchaToken(null);
 
 	const submit = async (e: React.FormEvent) => {
@@ -119,7 +117,6 @@ export function LoginForm() {
 					: (err as { message?: string })?.message || 'Sign-in failed',
 			);
 		} finally {
-			// A token is single-use: reset the widget so the user re-checks.
 			setCaptchaToken(null);
 			captchaRef.current?.resetCaptcha();
 			setBusy(false);
@@ -203,8 +200,6 @@ export function LoginForm() {
 					</label>
 				)}
 
-				{/* Human check — solve before sign in. The inline widget manages
-				    its own challenge popup; canSubmit stays false until solved. */}
 				<div className="flex min-h-[78px] justify-center">
 					<HCaptcha
 						ref={captchaRef}

@@ -7,7 +7,6 @@ const subscribe = (onChange: () => void) => {
 	return () => window.removeEventListener('resize', onChange);
 };
 
-// phone < 768 <= tablet < 1024 <= desktop
 export function useBreakpoint(): {
 	bp: Breakpoint;
 	width: number;

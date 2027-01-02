@@ -1,7 +1,3 @@
-// "How the board works" — a two-sided flow with a For hiring / For finding work
-// toggle (à la Upwork). Each side is a connected three-step quest line; the
-// finding-work side ends on the real reputation ladder so the claim is concrete.
-
 import { type ReactNode, useState } from 'react';
 import {
 	FilePlus2,
@@ -103,7 +99,6 @@ export function HowItWorks() {
 					</h2>
 				</div>
 
-				{/* For hiring / For finding work toggle */}
 				<div className="flex rounded-full border border-zinc-700 bg-zinc-900/60 p-1 text-sm">
 					{(
 						[
@@ -127,7 +122,6 @@ export function HowItWorks() {
 			</div>
 
 			<div className="relative grid gap-10 lg:grid-cols-3 lg:gap-6">
-				{/* connecting path behind the nodes (desktop) */}
 				<div className="absolute left-[16.6%] right-[16.6%] top-7 hidden h-px bg-linear-to-r from-quest-700/0 via-quest-600/60 to-quest-700/0 lg:block" />
 
 				{steps.map((s) => (

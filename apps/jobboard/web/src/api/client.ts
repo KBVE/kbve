@@ -1,5 +1,3 @@
-// The site's one way to the Axum API.
-
 import { z } from 'zod';
 import {
 	AdminApplicationSchema,
@@ -36,13 +34,9 @@ export class ApiError extends Error {
 	}
 }
 
-/** The API answered that there is no such thing; an id it cannot read is a 400. */
 export const isMissing = (error: unknown): boolean =>
 	error instanceof ApiError && (error.status === 404 || error.status === 400);
 
-// Supabase access token, registered once by <AuthBridge/> (main.tsx). Attached
-// as a bearer on every API call when signed in; authed routes (/applications,
-// /admin/*) require it, public routes ignore it.
 let tokenGetter: (() => Promise<string | null>) | null = null;
 export function setAuthTokenGetter(fn: () => Promise<string | null>): void {
 	tokenGetter = fn;
@@ -95,10 +89,6 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 	}
 }
 
-/** Validate a fetched payload against a generated zod schema before it reaches a
- * component. A backend contract drift (renamed/missing field, wrong shape) is
- * surfaced here as a typed ApiError instead of an undefined deref deep in the
- * tree. Reusable across verticals as their handlers land. */
 export function parseJson<T>(
 	schema: z.ZodType<T>,
 	data: unknown,
@@ -119,7 +109,6 @@ export interface Meta {
 	dev: boolean;
 }
 
-/** Server runtime metadata (public). `dev` drives the dev-mode banner. */
 export function fetchMeta(): Promise<Meta> {
 	return api<Meta>('/meta');
 }
@@ -132,8 +121,6 @@ const qs = <T extends object>(params: T): string => {
 	const s = sp.toString();
 	return s ? `?${s}` : '';
 };
-
-// ── Query surface ──────────────────────────────────────────────────────
 
 export function fetchVerticals(): Promise<{ verticals: Vertical[] }> {
 	return api('/verticals');
@@ -163,7 +150,6 @@ export function createGig(input: CreateGigInput): Promise<Gig> {
 	return api('/gigs', { method: 'POST', body: JSON.stringify(input) });
 }
 
-/** The caller's own gigs, in every state. */
 export function fetchMyGigs(cursor?: string): Promise<GigList> {
 	return api(`/me/gigs${qs({ cursor })}`);
 }
@@ -174,14 +160,12 @@ export function fetchMyPortfolio(): Promise<{
 	return api('/me/portfolio');
 }
 
-/** The caller's own applications, or the one to `gigId`. */
 export function fetchMyGigApplications(
 	query: { gig_id?: string; cursor?: string } = {},
 ): Promise<GigApplicationList> {
 	return api(`/me/gig-applications${qs(query)}`);
 }
 
-/** Who applied to a gig, for its poster. */
 export function fetchGigApplications(
 	gigId: string,
 	cursor?: string,
@@ -216,8 +200,6 @@ export function applyToGig(
 			});
 }
 
-// ── Identity (always live — real endpoint, auth required) ──
-
 export interface AuthMe {
 	user_id: string;
 	username: string | null;
@@ -229,13 +211,6 @@ export interface AuthMe {
 export function fetchAuthMe(): Promise<AuthMe> {
 	return api('/auth/me');
 }
-
-// ── Membership / vetting (always live — real endpoints, auth required) ──
-//
-// Responses are runtime-validated against the proto-generated zod schemas so a
-// backend contract drift fails loudly at the boundary. The submit/decision
-// acknowledgements have no generated message, so their tiny shapes are declared
-// inline.
 
 const SubmitResultSchema = z.object({
 	id: z.string(),

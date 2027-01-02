@@ -1,7 +1,3 @@
-// Admin vetting queue — pending membership applications with the submitted
-// profile draft + approve/reject. Staff-gated by DashboardShell; the backend
-// re-checks staff permission too.
-
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {

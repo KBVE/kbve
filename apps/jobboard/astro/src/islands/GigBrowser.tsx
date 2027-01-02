@@ -189,7 +189,6 @@ function FacetGroup({
 	onToggle: (name: string) => void;
 }) {
 	if (!items.length && !loading) return null;
-	// Beside the list a group fills in below the rest; above it, on a phone, its row is held.
 	return (
 		<div className={loading ? 'max-lg:visible invisible' : ''} aria-busy={loading}>
 			<h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">

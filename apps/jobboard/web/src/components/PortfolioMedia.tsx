@@ -1,7 +1,3 @@
-// Portfolio media renderer — the portfolio-first, "show the work" core feature.
-// Heavy embeds (YouTube / itch.io builds) are click-to-play so the profile stays
-// fast and we don't hammer third parties on load (itch.io's own pattern).
-
 import { useState } from 'react';
 import type { Media, PortfolioItem } from '../api/types';
 import { TagRow } from './ui';
