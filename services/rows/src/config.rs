@@ -116,8 +116,6 @@ impl Default for ReaperKnobs {
 /// subset. `ReaperKnobs::merged_with` applies these field-by-field (DB wins when present).
 #[derive(Debug, Clone, Default, sqlx::FromRow)]
 pub struct ReaperConfigOverride {
-    // Postgres folds the unquoted DDL identifiers to concatenated lowercase (e.g. `NeverReported`
-    // -> `neverreported`), matching the rest of the ows schema; map them back to snake_case fields.
     pub enabled: Option<bool>,
     #[sqlx(rename = "neverreported")]
     pub never_reported: Option<bool>,
@@ -224,7 +222,6 @@ impl ReaperKnobs {
             stale_secs: ov.stale_secs.unwrap_or(self.stale_secs),
             min_empty_secs: ov.min_empty_secs.unwrap_or(self.min_empty_secs),
             empty_fresh_secs: ov.empty_fresh_secs.unwrap_or(self.empty_fresh_secs),
-            // Env-only (no per-tenant DB override column): carried through from the baseline.
             stamp_empty_shutdown_annotation: self.stamp_empty_shutdown_annotation,
         }
     }
@@ -238,8 +235,6 @@ impl ReaperKnobs {
         if self.min_empty_secs <= 0 {
             return 0;
         }
-        // ceil(min_empty_secs / 60), at least 1. saturating_add so an absurd value near i64::MAX
-        // can't overflow the `+ 59`.
         ((self.min_empty_secs.saturating_add(59) / 60) as i32).max(1)
     }
 }
@@ -311,6 +306,7 @@ pub struct RowsConfig {
 }
 
 impl RowsConfig {
+    /// Refuses the nil GUID, which stands for the game-wide admission scope.
     pub fn from_env() -> anyhow::Result<Self> {
         let environment = match std::env::var("OWS_ENV") {
             Ok(raw) => Environment::parse(&raw)?,
@@ -336,11 +332,6 @@ impl RowsConfig {
             }
         };
 
-        // L2 (mandatory): the global admission sentinel is the all-zeros GUID. A tenant configured
-        // with the nil GUID would alias the sentinel — `WHERE customerguid = tenant OR = global`
-        // collapses and a tenant freeze silently becomes a game-wide freeze (or vice-versa). Fail
-        // fast at startup with a clear message rather than mid-request. (Uuid::new_v4 above can never
-        // produce nil, so this only guards an explicitly-set OWS_API_KEY.)
         if customer_guid == Uuid::nil() {
             return Err(anyhow!(
                 "OWS_API_KEY (tenant customer_guid) must not be the all-zeros GUID \
@@ -350,9 +341,6 @@ impl RowsConfig {
 
         let slug = std::env::var("OWS_TENANT_SLUG").unwrap_or_else(|_| "default".into());
 
-        // Route DB/MQ URLs through require_or_default like the other tenant-critical vars: dev gets
-        // the localhost default, but beta/release ERROR on a missing secret instead of silently
-        // connecting to localhost (a confusing failure when a secret is misconfigured).
         let database_url = require_or_default(
             "DATABASE_URL",
             "postgres://postgres:postgres@localhost:5432/ows",
@@ -398,8 +386,6 @@ impl RowsConfig {
             stamp_empty_shutdown_annotation: env_bool("ROWS_STAMP_EMPTY_SHUTDOWN_ANNOTATION", true),
         };
 
-        // Admission gate env baseline. Defaults `true` (accept new joins) so the gate ships inert —
-        // a freeze requires either an env override or an `admission_control` DB row.
         let accept_new_joins = env_bool("ROWS_ACCEPT_NEW_JOINS", true);
 
         let fleet_restart_stall_secs = env_i64("ROWS_FLEET_RESTART_STALL_SECS", 1800);
@@ -435,7 +421,6 @@ impl RowsConfig {
 mod tests {
     use super::*;
 
-    // No DB override row -> the env/default baseline is used unchanged.
     #[test]
     fn merge_empty_override_keeps_baseline() {
         let base = ReaperKnobs::default();
@@ -447,31 +432,29 @@ mod tests {
         assert_eq!(merged.min_empty_secs, 300);
     }
 
-    // A per-tenant row overrides each present field; absent fields fall back to baseline.
     #[test]
     fn merge_applies_present_fields_only() {
         let base = ReaperKnobs::default();
         let ov = ReaperConfigOverride {
             enabled: Some(true),
             never_reported: Some(true),
-            require_heartbeat: None, // not overridden -> baseline (true)
+            require_heartbeat: None,
             boot_grace_secs: Some(60),
             buffer_secs: None,
             stale_secs: Some(120),
             min_empty_secs: None,
-            empty_fresh_secs: None, // not overridden -> baseline (180)
+            empty_fresh_secs: None,
         };
         let merged = base.merged_with(&ov);
-        assert!(merged.enabled); // overridden
-        assert!(merged.never_reported); // overridden
-        assert!(merged.require_heartbeat); // baseline kept
-        assert_eq!(merged.boot_grace_secs, 60); // overridden
-        assert_eq!(merged.buffer_secs, 30); // baseline kept
-        assert_eq!(merged.stale_secs, 120); // overridden
-        assert_eq!(merged.min_empty_secs, 300); // baseline kept
+        assert!(merged.enabled);
+        assert!(merged.never_reported);
+        assert!(merged.require_heartbeat);
+        assert_eq!(merged.boot_grace_secs, 60);
+        assert_eq!(merged.buffer_secs, 30);
+        assert_eq!(merged.stale_secs, 120);
+        assert_eq!(merged.min_empty_secs, 300);
     }
 
-    // A tenant can disable the heartbeat auto-gate explicitly even when env defaults it on.
     #[test]
     fn merge_can_disable_require_heartbeat() {
         let base = ReaperKnobs::default();
@@ -482,8 +465,6 @@ mod tests {
         assert!(!base.merged_with(&ov).require_heartbeat);
     }
 
-    // Admission gate closes if EITHER scope (tenant or global) is explicitly false; otherwise the
-    // present scope wins, falling back to the env baseline when both are absent.
     #[test]
     fn admission_gate_closed_if_either_scope_false() {
         let off = AdmissionOverride {
@@ -493,15 +474,13 @@ mod tests {
             accept_new_joins: Some(true),
         };
         let none = AdmissionOverride::default();
-        assert!(!effective_accept_new_joins(true, &off, &none)); // tenant closed
-        assert!(!effective_accept_new_joins(true, &none, &off)); // global closed
-        assert!(effective_accept_new_joins(true, &on, &none)); // open
-        assert!(effective_accept_new_joins(true, &none, &none)); // env baseline
-        assert!(!effective_accept_new_joins(false, &none, &none)); // env off
-        // A `false` in either scope wins over a `true` in the other: a tenant cannot reopen a global
-        // freeze, and a global `true` cannot override a tenant freeze.
-        assert!(!effective_accept_new_joins(true, &on, &off)); // tenant true, global frozen
-        assert!(!effective_accept_new_joins(true, &off, &on)); // tenant frozen, global true
+        assert!(!effective_accept_new_joins(true, &off, &none));
+        assert!(!effective_accept_new_joins(true, &none, &off));
+        assert!(effective_accept_new_joins(true, &on, &none));
+        assert!(effective_accept_new_joins(true, &none, &none));
+        assert!(!effective_accept_new_joins(false, &none, &none));
+        assert!(!effective_accept_new_joins(true, &on, &off));
+        assert!(!effective_accept_new_joins(true, &off, &on));
     }
 
     #[test]
@@ -536,7 +515,6 @@ mod tests {
         }
     }
 
-    // the annotation floor is ceil(min_empty_secs / 60), at least 1; 0 disables it.
     #[test]
     fn empty_shutdown_minutes_floor_ceils_and_clamps() {
         let floor = |secs: i64| {
@@ -546,11 +524,11 @@ mod tests {
             }
             .empty_shutdown_minutes_floor()
         };
-        assert_eq!(floor(300), 5); // exact
-        assert_eq!(floor(301), 6); // ceils up
-        assert_eq!(floor(59), 1); // sub-minute clamps to 1
-        assert_eq!(floor(30), 1); // at least 1 when floor enabled
-        assert_eq!(floor(0), 0); // floor disabled -> no minimum
-        assert_eq!(floor(-5), 0); // negative treated as disabled
+        assert_eq!(floor(300), 5);
+        assert_eq!(floor(301), 6);
+        assert_eq!(floor(59), 1);
+        assert_eq!(floor(30), 1);
+        assert_eq!(floor(0), 0);
+        assert_eq!(floor(-5), 0);
     }
 }

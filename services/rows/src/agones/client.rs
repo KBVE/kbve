@@ -146,7 +146,6 @@ impl AgonesClient {
         }
     }
 
-    // Allocation breaker (player-facing hot path).
     pub(crate) fn check_circuit(&self) -> Result<(), super::AgonesError> {
         self.alloc_breaker.check()
     }
@@ -159,7 +158,6 @@ impl AgonesClient {
         self.alloc_breaker.record_failure();
     }
 
-    // Deallocation breaker — isolated so backstop teardown failures can't deny player allocations.
     pub(crate) fn check_circuit_dealloc(&self) -> Result<(), super::AgonesError> {
         self.dealloc_breaker.check()
     }

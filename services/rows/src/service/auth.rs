@@ -111,8 +111,10 @@ impl OWSService {
     }
 
     /// DashMap fast path; falls back to a DB lookup and writes through to the cache.
+    ///
+    /// The cached entry is cloned out: `refuse_expired` removes it, which deadlocks under a held
+    /// guard.
     pub async fn resolve_session(&self, session_guid: Uuid) -> Result<CachedSession, RowsError> {
-        // Cloned out: refuse_expired removes the entry, which deadlocks under a held map guard.
         let cached = self.state.sessions.get(&session_guid).map(|c| c.clone());
         if let Some(cached) = cached {
             self.refuse_expired(session_guid, cached.age())?;

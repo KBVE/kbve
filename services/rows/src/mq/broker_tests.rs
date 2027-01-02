@@ -165,7 +165,6 @@ async fn consumer_count(ch: &Channel, queue: &str) -> Option<u32> {
 async fn assert_one_consumer(broker: &Broker) {
     let end = Instant::now() + Duration::from_secs(90);
     loop {
-        // A passive declare of a missing queue closes the channel.
         let (_conn, ch) = broker.client().await;
         let count = consumer_count(&ch, "rows.shutdown.0").await;
         if count == Some(1) {
@@ -245,12 +244,10 @@ async fn the_consumer_comes_back_without_a_producer() {
     let broker = Broker::new();
     broker.run("start");
     spawn_consumer(&broker.url(), 0, service()).await;
-    // rabbitmqctl as root before the server is up leaves it a cookie it cannot read.
     until("the broker starts", || {
         docker(&["logs", &broker.name]).contains("Server startup complete")
     })
     .await;
-    // `client` would declare the exchanges, so ask the broker itself.
     until("the consumer starts", || {
         let out = docker(&["exec", &broker.name, "rabbitmqctl", "-q", "list_consumers"]);
         out.contains("rows.shutdown.0")
@@ -267,7 +264,6 @@ async fn a_closed_channel_is_replaced() {
     until("the producer connects", || producer.is_connected()).await;
 
     let old = producer.link.borrow().clone().unwrap().channel;
-    // The broker closes the channel on a publish to an exchange it does not have.
     let err = producer.send("no.such.exchange", "x", b"{}").await;
     assert!(
         matches!(err, Err(PublishError::Unconfirmed(_))),
@@ -386,7 +382,6 @@ async fn publishes_at_the_same_time_each_get_their_own_answer() {
         let answer = answer.map_or_else(|e| e.result_label(), |()| "confirmed");
         *tally.entry((server, answer)).or_insert(0) += 1;
     }
-    // A loaded machine may leave some without an answer in time, never with another's.
     assert!(
         tally.contains_key(&(7, "confirmed")) && tally.contains_key(&(999, "unroutable")),
         "{tally:?}"
@@ -590,7 +585,6 @@ async fn a_spin_up_from_an_older_pod_starts_no_server() {
         assert!(matches!(err, PublishError::Unroutable(_)), "{err}");
     }
 
-    // A shut-down sent after them is handled, so they would have been too.
     svc.state().zone_servers.insert(ZONE, "gs-1".into());
     let stop = ShutDownMessage {
         customer_guid: guid,

@@ -212,7 +212,6 @@ impl MqProducer {
             Ok(Ok(Confirmation::Ack(Some(_)))) => {
                 Err(PublishError::Unroutable(routing_key.to_owned()))
             }
-            // Sent when a queue process fails, which can be after it delivered the message.
             Ok(Ok(Confirmation::Nack(_))) => Err(PublishError::Unconfirmed(
                 "RabbitMQ failed to handle the message".into(),
             )),
@@ -339,6 +338,9 @@ pub async fn spawn_consumer(url: &str, world_server_id: i32, svc: Arc<OWSService
 }
 
 /// Returns once the consumer has ended, which only happens when the channel or connection does.
+///
+/// Single active consumer, not exclusive: a rolling update's new pod waits instead of being
+/// refused. Durable, because RabbitMQ 4 refuses transient queues that are not exclusive.
 async fn consume(
     conn: &Connection,
     world_server_id: i32,
@@ -347,10 +349,6 @@ async fn consume(
     let channel = conn.create_channel().await?;
     declare_exchanges(&channel).await?;
 
-    // One pod consumes a world server's queue at a time. Single-active-consumer rather than
-    // exclusive, so a rolling update's new pod waits as a standby instead of being refused
-    // RESOURCE_LOCKED. Durable because RabbitMQ 4 refuses transient non-exclusive queues
-    // (transient_nonexcl_queues); auto_delete still drops it once no pod consumes.
     let queue = format!("rows.shutdown.{world_server_id}");
     let mut queue_args = FieldTable::default();
     queue_args.insert("x-single-active-consumer".into(), AMQPValue::Boolean(true));

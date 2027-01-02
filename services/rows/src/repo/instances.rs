@@ -40,15 +40,15 @@ pub fn join_candidate_key(
     player_count: i32,
 ) -> Option<(u8, i32)> {
     match drain_state {
-        None => Some((0, player_count)), // healthy -> preferred tier
-        Some(2) => None,                 // saving -> excluded
+        None => Some((0, player_count)),
+        Some(2) => None,
         Some(_) => {
             let asap = drain_urgency.unwrap_or(0) == 1;
             let will_drop = drain_drop_players.unwrap_or(false);
             if asap || will_drop {
-                None // asap / drop -> excluded
+                None
             } else {
-                Some((1, player_count)) // when_able, non-drop -> eligible but below healthy
+                Some((1, player_count))
             }
         }
     }
@@ -85,7 +85,7 @@ pub fn drain_severity(
     drain_drop_players: Option<bool>,
 ) -> i32 {
     match drain_state {
-        None => -1, // not draining -> lowest
+        None => -1,
         Some(s) => {
             (s as i32) * 100
                 + (drain_urgency.unwrap_or(0) as i32) * 10
@@ -138,6 +138,8 @@ impl<'a> InstanceRepo<'a> {
         Ok(())
     }
 
+    /// Only an exact 0 starts the empty timer. A negative count is a glitch and must not make a
+    /// live server look empty.
     pub async fn update_number_of_players(
         &self,
         customer_guid: Uuid,
@@ -145,9 +147,6 @@ impl<'a> InstanceRepo<'a> {
         number_of_players: i32,
     ) -> Result<(), RowsError> {
         sqlx::query(
-            // GREATEST($3, 0): a bogus negative count must not be stored, nor start the empty
-            // timer and make a live server look reap-eligible. Only an exact 0 (genuine empty)
-            // stamps the marker; a negative is treated as a glitch and leaves it untouched.
             "UPDATE mapinstances
              SET numberofreportedplayers = GREATEST($3, 0),
                  lastupdatefromserver = NOW(),
@@ -169,20 +168,15 @@ impl<'a> InstanceRepo<'a> {
 
     /// Core of `GetServerToConnectTo`: returns the connection info for an existing ready instance,
     /// or a pending placeholder telling the caller to spin one up.
+    ///
+    /// Falls back to a query without the drain columns, as an image can ship before their
+    /// migration.
     pub async fn join_map_by_char_name(
         &self,
         customer_guid: Uuid,
         _char_name: &str,
         zone_name: &str,
     ) -> Result<JoinMapResult, RowsError> {
-        // Fetch the ready candidates for the zone and pick the winner with the pure, unit-tested
-        // `join_candidate_key` — drain eligibility/ranking lives in Rust, not SQL, so it can't
-        // silently mis-rank. Bounded by `ORDER BY … LIMIT` so a pathological zone (a spin-up storm
-        // leaving hundreds of `status=2` rows) can't make this hot path transfer/allocate unbounded
-        // rows. The ORDER mirrors `join_candidate_key`'s tiers — healthy first (`drainstate IS NULL`
-        // sorts before NOT NULL), then fewest players — so truncation only ever drops rows Rust
-        // would also rank last. The explicit drain columns make this read migration-gated (see the
-        // drain migration); that ordering is the operator procedure.
         let candidates: Result<Vec<JoinCandidateRow>, sqlx::Error> = sqlx::query_as(
             "SELECT ws.serverip AS server_ip,
                     ws.internalserverip AS world_server_ip,
@@ -228,12 +222,6 @@ impl<'a> InstanceRepo<'a> {
                 })
                 .min_by_key(|(key, _)| *key)
                 .map(|(_, c)| c.into_result()),
-            // Migration-vs-image ordering guard (mirrors `spin_up_server_instance_ready`): the dbmate
-            // runner is decoupled from the rows image rollout, so a rows image can ship before the
-            // drain-column migration lands. The drain-aware SELECT above then fails with SQLSTATE
-            // 42703 (undefined_column) and EVERY join would error player-facing. Degrade to the
-            // pre-drain query (no drain columns; until the migration lands every instance is
-            // "healthy") so routing still reuses the least-loaded ready instance.
             Err(e) if is_undefined_column(&e) => {
                 warn!(
                     zone = zone_name,
@@ -513,6 +501,9 @@ impl<'a> InstanceRepo<'a> {
     /// `maps` row was deleted (orphan), making it unreapable forever. With LEFT JOIN it stays a
     /// candidate; `COALESCE(m.minutestoshutdownafterempty, 1)` mirrors the column's own `DEFAULT 1`
     /// for the orphan (and the `min_empty_secs` floor still applies in `reap_decision`).
+    ///
+    /// Falls back to a query without the drain columns, as an image can ship before their
+    /// migration.
     pub async fn get_active_reap_candidates(
         &self,
         customer_guid: Uuid,
@@ -533,12 +524,6 @@ impl<'a> InstanceRepo<'a> {
         .await;
         match rows {
             Ok(rows) => Ok(rows),
-            // Migration-vs-image ordering guard (mirrors `spin_up_server_instance_ready`): if the
-            // rows image ships before the drain-column migration, this SELECT fails with SQLSTATE
-            // 42703 (undefined_column) and the reaper would stall EVERY cycle, leaking empty/stale
-            // GameServers. Degrade to the pre-drain SELECT; `ReapRow`'s drain fields are `#[sqlx(
-            // default)]` so they map to `None` -> `is_draining = false` -> the pre-drain reap policy
-            // runs unchanged until the migration lands.
             Err(e) if is_undefined_column(&e) => {
                 warn!(
                     "mapinstances drain columns missing (migration not yet applied) — reaping via \
@@ -841,6 +826,8 @@ impl<'a> InstanceRepo<'a> {
 
     /// Inserts with `status=2` (ready) because Agones-allocated servers are already running;
     /// contrast `spin_up_server_instance` which leaves the row at `status=1`.
+    ///
+    /// Falls back to an insert without `gameservername`, as an image can ship before its migration.
     pub async fn spin_up_server_instance_ready(
         &self,
         customer_guid: Uuid,
@@ -866,13 +853,6 @@ impl<'a> InstanceRepo<'a> {
 
         match full {
             Ok(row) => Ok(row.map(|r| r.0).unwrap_or(0)),
-            // Migration-vs-image ordering guard: migrations apply via the dbmate runner job,
-            // decoupled from the rows image rollout. If a rows image ships before the
-            // `gameservername` column migration lands, the INSERT above fails with SQLSTATE 42703
-            // (undefined_column) and every scale-from-0 allocation would error player-facing.
-            // Degrade to a column-less INSERT so allocation still succeeds; the reaper's DB-name
-            // fallback that reads this column ships gated OFF, so a transiently-absent value is
-            // harmless until the migration runs and later allocations persist it again.
             Err(e) if is_undefined_column(&e) => {
                 warn!(
                     zone = zone_name,
@@ -1026,7 +1006,6 @@ impl<'a> InstanceRepo<'a> {
         customer_guid: Uuid,
         instance_id: i32,
     ) -> Result<(), RowsError> {
-        // FK from charonmapinstance → mapinstances forces this two-step delete.
         sqlx::query(
             "DELETE FROM charonmapinstance
              WHERE mapinstanceid = $1 AND customerguid = $2",
@@ -1354,7 +1333,7 @@ impl<'a> InstanceRepo<'a> {
                 .await;
         match result {
             Ok(_) => Ok(()),
-            Err(e) if is_undefined_table(&e) => Ok(()), // feature dark — nothing to track
+            Err(e) if is_undefined_table(&e) => Ok(()),
             Err(e) => Err(e.into()),
         }
     }
@@ -1629,11 +1608,10 @@ mod tests {
             .await
             .expect("connect to TEST_DATABASE_URL");
 
-        let tenant = Uuid::new_v4(); // isolated synthetic tenant
+        let tenant = Uuid::new_v4();
         let char_on_instance: i32 = 100_001;
         let char_fresh: i32 = 100_002;
 
-        // Seed (committed so the method, which reads via the pool, sees the rows).
         let map_instance_id: i32 = sqlx::query_scalar(
             "INSERT INTO ows.mapinstances (customerguid, worldserverid, mapid, port, status)
              VALUES ($1, 1, 1, 7777, 2) RETURNING mapinstanceid",
@@ -1653,7 +1631,6 @@ mod tests {
         .await
         .expect("insert charonmapinstance");
 
-        // Exercise the real method.
         let repo = InstanceRepo(&pool);
         let on_active = repo
             .is_character_on_active_instance(tenant, char_on_instance)
@@ -1662,7 +1639,6 @@ mod tests {
             .is_character_on_active_instance(tenant, char_fresh)
             .await;
 
-        // Clean up the synthetic tenant's seed BEFORE asserting, so a failed assert can't leak rows.
         let _ = sqlx::query("DELETE FROM ows.charonmapinstance WHERE customerguid = $1")
             .bind(tenant)
             .execute(&pool)
@@ -1696,7 +1672,6 @@ mod tests {
 
     #[test]
     fn validate_drain_request_rejects_out_of_domain() {
-        // state 0 (the dead semantic the migration CHECK forbids) and 3 -> BadRequest, not a DB 500
         assert!(matches!(
             validate_drain_request(0, 0),
             Err(RowsError::BadRequest(_))
@@ -1705,7 +1680,6 @@ mod tests {
             validate_drain_request(3, 0),
             Err(RowsError::BadRequest(_))
         ));
-        // urgency out of {0,1} -> BadRequest (the DB has no CHECK for urgency at all)
         assert!(matches!(
             validate_drain_request(1, 2),
             Err(RowsError::BadRequest(_))
@@ -1718,15 +1692,12 @@ mod tests {
 
     #[test]
     fn drain_severity_state_dominates_urgency() {
-        // The regression that motivated this: saving(2) outranks draining(1) EVEN at higher urgency,
-        // so the monotonic guard rejects a saving -> draining walk-back at equal-or-any urgency.
         let saving = drain_severity(Some(2), Some(0), Some(false));
         let draining_asap = drain_severity(Some(1), Some(1), Some(true));
         assert!(
             saving > draining_asap,
             "saving must outrank any draining tier"
         );
-        // equal-urgency downgrade saving -> draining is a strict severity DROP (guard would reject)
         assert!(
             drain_severity(Some(2), Some(0), Some(false))
                 > drain_severity(Some(1), Some(0), Some(false))
@@ -1735,9 +1706,7 @@ mod tests {
 
     #[test]
     fn drain_severity_orders_within_state() {
-        // not draining is the floor
         assert_eq!(drain_severity(None, None, None), -1);
-        // urgency escalates, then drop escalates
         assert!(
             drain_severity(Some(1), Some(0), Some(false))
                 < drain_severity(Some(1), Some(0), Some(true))
@@ -1746,7 +1715,6 @@ mod tests {
             drain_severity(Some(1), Some(0), Some(true))
                 < drain_severity(Some(1), Some(1), Some(false))
         );
-        // NULL urgency/drop default to the lowest within the state (matches the SQL COALESCE weights)
         assert_eq!(
             drain_severity(Some(1), None, None),
             drain_severity(Some(1), Some(0), Some(false))
@@ -1756,7 +1724,6 @@ mod tests {
     #[test]
     fn healthy_is_preferred_and_orders_by_players() {
         assert_eq!(join_candidate_key(None, None, None, 5), Some((0, 5)));
-        // healthy always outranks any draining (tier 0 < tier 1) regardless of player count
         assert!(
             join_candidate_key(None, None, None, 99)
                 < join_candidate_key(Some(1), Some(0), Some(false), 0)
@@ -1769,7 +1736,6 @@ mod tests {
             join_candidate_key(Some(1), Some(0), Some(false), 3),
             Some((1, 3))
         );
-        // among two when_able drains, fewer players wins
         assert!(
             join_candidate_key(Some(1), Some(0), Some(false), 2)
                 < join_candidate_key(Some(1), Some(0), Some(false), 8)
@@ -1778,15 +1744,14 @@ mod tests {
 
     #[test]
     fn asap_drop_saving_are_excluded() {
-        assert_eq!(join_candidate_key(Some(1), Some(1), Some(false), 0), None); // asap
-        assert_eq!(join_candidate_key(Some(1), Some(0), Some(true), 0), None); // drop_players
-        assert_eq!(join_candidate_key(Some(2), Some(0), Some(false), 0), None); // saving
-        assert_eq!(join_candidate_key(Some(2), Some(1), Some(true), 0), None); // saving + asap + drop
+        assert_eq!(join_candidate_key(Some(1), Some(1), Some(false), 0), None);
+        assert_eq!(join_candidate_key(Some(1), Some(0), Some(true), 0), None);
+        assert_eq!(join_candidate_key(Some(2), Some(0), Some(false), 0), None);
+        assert_eq!(join_candidate_key(Some(2), Some(1), Some(true), 0), None);
     }
 
     #[test]
     fn null_urgency_and_drop_default_to_eligible_when_able() {
-        // a state=1 drain with NULL urgency/drop is treated as when_able, non-drop -> eligible fallback
         assert_eq!(join_candidate_key(Some(1), None, None, 4), Some((1, 4)));
     }
 }

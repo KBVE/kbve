@@ -80,7 +80,6 @@ impl AgonesClient {
 
         match resp {
             Ok(_) => Ok(()),
-            // Already gone — idempotent success, not a failure (see `is_not_found`).
             Err(e) if is_not_found(&e) => {
                 info!(
                     game_server_name,
