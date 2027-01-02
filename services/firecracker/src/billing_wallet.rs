@@ -247,7 +247,6 @@ mod tests {
             place_hold(None, account, "fc-1", 2, 512, 600, 0).await,
             Ok(HoldOutcome::Skipped)
         ));
-        // Skipped before the account is even looked at: no wallet, no charge.
         assert!(matches!(
             place_hold(None, None, "fc-1", 2, 512, 600, 0).await,
             Ok(HoldOutcome::Skipped)
@@ -255,7 +254,6 @@ mod tests {
 
         assert!(settle(None, "fc-1", 1_000).await.is_none());
 
-        // These two return (), so reaching the next line is the assertion.
         record_deployment(
             None,
             account,
@@ -276,8 +274,6 @@ mod tests {
 
     #[test]
     fn hold_outcome_and_error_are_inspectable() {
-        // The variants cross a module boundary into main.rs's match arms, so
-        // their Debug output is what a failing log line will carry.
         assert!(format!("{:?}", HoldOutcome::Placed { amount: 42 }).contains("42"));
         assert!(format!("{:?}", HoldError::MissingAccount).contains("MissingAccount"));
         assert!(
@@ -344,7 +340,6 @@ mod tests {
             "settle must report no result rather than propagate"
         );
 
-        // Returns (), so reaching the next line is the assertion.
         mark_destroyed(
             Some(&ctx),
             true,
@@ -425,7 +420,6 @@ mod tests {
     async fn the_journal_ignores_enabled_but_still_requires_an_account() {
         let ctx = BillingContext::new(unreachable_wallet(), false);
 
-        // No account: returns before touching the unreachable wallet.
         record_deployment(
             Some(&ctx),
             None,
@@ -449,7 +443,6 @@ mod tests {
         )
         .await;
 
-        // With an account it does dial, and absorbs the failure.
         record_deployment(
             Some(&ctx),
             Some(Uuid::new_v4()),
