@@ -42,7 +42,7 @@ spec:
                             type: RuntimeDefault
                     containers:
                         - name: triage
-                          image: ghcr.io/kbve/kbve/metrics:0.2.16
+                          image: ghcr.io/kbve/kbve/metrics:0.2.17
                           imagePullPolicy: Always
                           args: ['triage']
                           env:

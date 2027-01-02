@@ -496,6 +496,8 @@ mod tests {
             repo: "o/r".into(),
             max_new: 2,
             max_open: 3,
+            min_events: 10,
+            min_lines: 100,
         }
     }
 
