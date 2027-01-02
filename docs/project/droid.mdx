@@ -12,7 +12,7 @@ tags:
 key: droid
 pipeline: npm
 package_name: droid
-version: "0.1.2"
+version: "0.2.0"
 source_path: packages/droid
 version_toml: packages/droid/version.toml
 author: h0lybyte
@@ -35,7 +35,7 @@ jsonld:
         - question: Is Droid an optional dependency of the Astro package?
           answer: No. packages/astro imports it throughout; it is that package's hard dependency, whatever the optional Supabase peerDependency suggests.
         - question: How do I depend on Droid?
-          answer: It is not published to npm from this repo. Workspace packages take it as "@kbve/droid" with "workspace:*" — the kbve, herbmail, discordsh, rareicon, arcade, memesh and chuckrpg sites and packages/astro do — and its CI job type-checks it and runs its vitest suite.
+          answer: Install @kbve/droid from npm. Inside this repo, workspace packages take it as "@kbve/droid" with "workspace:*" — the kbve, herbmail, discordsh, rareicon, arcade, memesh and chuckrpg sites and packages/astro do — and its CI job type-checks it and runs its vitest suite.
 bento:
     badge: npm · typescript · workers
     title: Browser runtime for workers —
