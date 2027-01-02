@@ -38,17 +38,19 @@ func _grow() -> void:
 		))
 	var trunk := {points = points, foot = 12.0, tip = 5.1, taper = 1.05, depth = -1}
 	limbs.append(trunk)
-	for i in 6:
+	for i in 7:
 		var turn := i * GOLDEN + _chance(i, 33) * 0.4
-		var reach := 15.0 + _chance(i, 34) * 8.0
-		var ray := Vector3(cos(turn), 0, sin(turn))
-		var root: Array[Vector3] = [
-			ray * 1.0 + Vector3.UP * 5.0,
-			ray * reach * 0.35 + Vector3.UP * 2.3,
-			ray * reach * 0.68 + Vector3.UP * 0.5,
-			ray * reach + Vector3.DOWN * 1.5
-		]
-		limbs.append({points = root, foot = 3.2, tip = 0.0, taper = 1.2, depth = -2})
+		var reach := 17.0 + (_chance(i, 34) - 0.5) * 9.0
+		var bend := (_chance(i, 35) - 0.5) * 0.84
+		var heft := 0.7 + _chance(i, 36) * 0.7
+		var root: Array[Vector3] = []
+		for k in 5:
+			var t := k / 4.0
+			var angle := turn + bend * t * t
+			var far := 1.2 + reach * t
+			# The buried tip leaves only a short buttress above the soil.
+			root.append(Vector3(cos(angle) * far, 4.7 * heft * pow(1 - t, 2.4) - 6 * t * t, sin(angle) * far))
+		limbs.append({points = root, foot = 2.9 * heft * 1.34, tip = 0.4, taper = 1.35, depth = -2})
 	var first := _chance(23, 0) * TAU
 	var low := 0.36 if build == 0 else 0.4
 	var top := 0.84 if build == 0 else 0.94
@@ -130,35 +132,46 @@ func _wood() -> Mesh:
 			continue
 		var points: Array[Vector3] = limb.points
 		var sides := 12 if depth == -1 else (7 if depth == 0 else 4)
-		for i in points.size() - 1:
-			var way := (points[i + 1] - points[i]).normalized()
-			var side := _square(way)
-			var other := way.cross(side)
-			var a := _width(limb, float(i) / (points.size() - 1)) * 0.5 * PIXEL
-			var b := _width(limb, float(i + 1) / (points.size() - 1)) * 0.5 * PIXEL
+		var rings: Array[Array] = []
+		var normals: Array[Array] = []
+		var guide := (points[1] - points[0]).normalized()
+		var side := _square(guide)
+		for i in points.size():
+			var tangent := (points[mini(points.size() - 1, i + 1)] - points[maxi(0, i - 1)]).normalized()
+			# Carry the frame along the wood so a bend cannot open a gap between rings.
+			side = (Quaternion(guide, tangent) * side).normalized()
+			guide = tangent
+			var other := tangent.cross(side)
+			var radius := _width(limb, float(i) / (points.size() - 1)) * 0.5 * PIXEL
 			if depth == -1 and i == 0:
-				a *= 1.5
+				radius *= 1.5
+			var center := points[i] * PIXEL
+			if depth == -1 and i == 0:
+				center.y -= 6 * PIXEL
+			var ring: Array[Vector3] = []
+			var face: Array[Vector3] = []
+			for s in sides + 1:
+				var turn := s * TAU / sides
+				var normal := side * cos(turn) + other * sin(turn)
+				ring.append(center + normal * radius)
+				face.append(normal)
+			rings.append(ring)
+			normals.append(face)
+		var circumference: float = limb.foot * PI * PIXEL / 1.2
+		for i in points.size() - 1:
+			var v0 := points[i].y * PIXEL / 1.2 + depth * 3.7
+			var v1 := points[i + 1].y * PIXEL / 1.2 + depth * 3.7
 			for s in sides:
-				var t0 := s * TAU / sides
-				var t1 := (s + 1) * TAU / sides
-				var n0 := side * cos(t0) + other * sin(t0)
-				var n1 := side * cos(t1) + other * sin(t1)
-				var p0 := points[i] * PIXEL + n0 * a
-				var p1 := points[i] * PIXEL + n1 * a
-				var p2 := points[i + 1] * PIXEL + n0 * b
-				var p3 := points[i + 1] * PIXEL + n1 * b
-				var circumference: float = limb.foot * PI * PIXEL / 1.2
-				var u0: float = float(s) / sides * circumference
-				var u1: float = float(s + 1) / sides * circumference
-				var v0 := points[i].y * PIXEL / 1.2 + depth * 3.7
-				var v1 := points[i + 1].y * PIXEL / 1.2 + depth * 3.7
-				for vertex: int in 6:
-					var point: Vector3 = [p0, p2, p1, p1, p2, p3][vertex]
-					var uv: Vector2 = [Vector2(u0, v0), Vector2(u0, v1), Vector2(u1, v0), Vector2(u1, v0), Vector2(u0, v1), Vector2(u1, v1)][vertex]
-					draw.set_uv(uv)
+				var u0 := float(s) / sides * circumference
+				var u1 := float(s + 1) / sides * circumference
+				var corners: Array[Vector2i] = [Vector2i(i, s), Vector2i(i + 1, s), Vector2i(i, s + 1), Vector2i(i, s + 1), Vector2i(i + 1, s), Vector2i(i + 1, s + 1)]
+				var uvs: Array[Vector2] = [Vector2(u0, v0), Vector2(u0, v1), Vector2(u1, v0), Vector2(u1, v0), Vector2(u0, v1), Vector2(u1, v1)]
+				for vertex in 6:
+					var corner := corners[vertex]
+					draw.set_uv(uvs[vertex])
+					draw.set_normal(normals[corner.x][corner.y])
 					draw.set_color(Color(0.9, 0.88, 0.83) if s % 3 else Color(0.77, 0.75, 0.72))
-					draw.add_vertex(point)
-	draw.generate_normals()
+					draw.add_vertex(rings[corner.x][corner.y])
 	var mesh := draw.commit()
 	var bark := StandardMaterial3D.new()
 	bark.albedo_texture = BARK
