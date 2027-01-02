@@ -1,4 +1,3 @@
-/** A view-transition-name shared by a record's card and its page, so the router morphs one into the other. */
 export function vtName(
 	kind: string,
 	key: string,

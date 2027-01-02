@@ -12,7 +12,6 @@ const LABELS: Record<
 	4: { label: 'Withdrawn', tone: 'text-zinc-400' },
 };
 
-/** Where an application stands and, once accepted, its contract. */
 export function ApplicationState({
 	application,
 }: {

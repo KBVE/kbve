@@ -1,6 +1,5 @@
 import type { Rank, RankTier } from '../api/types';
 
-/** The reputation ladder, low to high. */
 export const RANKS: Record<RankTier, Rank> = {
 	recruit: { tier: 'recruit', label: 'Recruit', min_reputation: 0 },
 	adventurer: {

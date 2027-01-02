@@ -53,7 +53,6 @@ function gigHead(gig: Gig) {
 	};
 }
 
-/** A held gig exists only for its poster and staff, so a missing one is asked for again as them. */
 async function readGig(id: string): Promise<Gig> {
 	try {
 		return await fetchGig(id);
@@ -65,7 +64,6 @@ async function readGig(id: string): Promise<Gig> {
 	}
 }
 
-/** A gig: read from the url by the shell. */
 export const GigDetail = withQuery(function GigDetail() {
 	const id = usePathParam();
 	const { data: gig, error } = useQuery({
@@ -202,8 +200,6 @@ function Meta({ label, value }: { label: string; value: string }) {
 	);
 }
 
-// Minimal, safe inline markdown: paragraphs split on blank lines; **bold** and
-// *italic* spans. No HTML injection — we build React nodes, never dangerouslySet.
 function Markdown({ text }: { text: string }) {
 	const paragraphs = text.trim().split(/\n{2,}/);
 	return (

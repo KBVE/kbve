@@ -4,10 +4,6 @@ import type { CSSProperties } from 'react';
 import type { EffectInit } from '@kbve/fx';
 import { gradients } from '../ui/gradients';
 
-// Browser WebGPU host for the @kbve effect system. Reuses EffectInit as-is; the
-// only difference from the RN host is no context.present() (the browser
-// presents on queue.submit). Renders a fixed full-viewport layer behind the
-// app; falls back to a CSS gradient when WebGPU is unavailable.
 export function WebGpuCanvas({
 	effect,
 	intensity = 0.55,
@@ -82,7 +78,6 @@ export function WebGpuCanvas({
 					});
 					raf = requestAnimationFrame(loop);
 				} catch {
-					// surface lost; stop quietly
 				}
 			};
 			loop();

@@ -1,6 +1,3 @@
-// Presentation helpers — turn the API's integer enums + minor-unit money into
-// human strings. Pure functions, no React.
-
 import { RANK_ORDER, RANKS } from './ranks';
 import type {
 	GigApplication,
@@ -30,7 +27,6 @@ export const AVAILABILITY_TONE: Record<Availability, string> = {
 	2: 'text-zinc-400',
 };
 
-/** Minor units → localized currency, dropping cents when whole. */
 export function formatMoney(minor: number, currency = 'USD'): string {
 	const major = minor / 100;
 	return new Intl.NumberFormat('en-US', {
@@ -63,13 +59,8 @@ export function formatBudget(gig: Gig): string {
 	}
 }
 
-/** The peg the server proposes contracts at: $1 = 1,000,000 credits. */
 const CREDITS_PER_CENT = 10_000;
 
-/**
- * What the budget contracts for, or null when no amount in dollars is named.
- * `compact` is for a card, and gives way to the full figure where it would round.
- */
 export function formatCredits(
 	gig: Pick<Gig, 'budget_type' | 'budget_min' | 'budget_max' | 'currency'>,
 	compact = false,
@@ -128,16 +119,13 @@ export function relativeTime(iso: string | null): string {
 	return `${Math.round(d / 30)}mo ago`;
 }
 
-// ── Reputation ladder ──────────────────────────────────────────────────
-
 export interface RankProgress {
 	tier: RankTier;
 	label: string;
 	next: RankTier | null;
 	nextLabel: string | null;
-	/** 0–1 toward the next tier (1 when maxed). */
 	pct: number;
-	toNext: number; // reputation remaining to next tier (0 when maxed)
+	toNext: number;
 }
 
 export function rankProgress(reputation: number, tier: RankTier): RankProgress {

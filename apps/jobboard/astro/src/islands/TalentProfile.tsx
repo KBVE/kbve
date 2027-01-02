@@ -98,7 +98,6 @@ function TalentProfileSkeleton() {
 	);
 }
 
-/** A profile: read from the url by the shell. */
 export const TalentProfile = withQuery(function TalentProfile() {
 	const handle = usePathParam();
 	const { data: t, error } = useQuery({
@@ -206,7 +205,6 @@ export const TalentProfile = withQuery(function TalentProfile() {
 				</div>
 
 				<aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
-					{/* Reputation ladder — progression earned from real signals. */}
 					<div className="panel p-5">
 						<h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
 							Reputation

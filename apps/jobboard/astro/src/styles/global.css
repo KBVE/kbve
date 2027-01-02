@@ -1,17 +1,9 @@
 @import 'tailwindcss';
 @source '../../../web/src';
 
-/* ─────────────────────────────────────────────────────────────────────────
-   Blended theme: dev's "aurora gold" dark base + our "quest" violet/amber
-   accents. Gold is the ambient/base (background glow, gold token for trim);
-   violet (quest) drives primary actions/links; amber (loot) marks rewards
-   (budgets, XP). Tokens below become Tailwind utilities (bg-quest-500,
-   text-gold-400, text-loot-400, font-display, etc.).
-   ───────────────────────────────────────────────────────────────────────── */
 @theme {
 	--font-display: var(--font-space-grotesk);
 
-	/* Quest violet — primary accent (our identity) */
 	--color-quest-50: #f2effe;
 	--color-quest-100: #e6e0fd;
 	--color-quest-200: #ccc2fb;
@@ -23,13 +15,11 @@
 	--color-quest-800: #48239d;
 	--color-quest-900: #3c217e;
 
-	/* Aurora gold — dev's house accent, now the ambient/base trim color */
 	--color-gold-300: #dcc08a;
 	--color-gold-400: #c9a56a;
 	--color-gold-500: #a67d43;
 	--color-gold-600: #7a5a2e;
 
-	/* Loot amber — reward highlights (budgets, XP) */
 	--color-loot-400: #fbbf24;
 	--color-loot-500: #f59e0b;
 }
@@ -41,8 +31,6 @@
 	html {
 		color-scheme: dark;
 	}
-	/* Gold-dark base (dev #121312) with a warm gold aurora glow top-right and a
-	   subtle violet glow bottom-left — the blend, in one backdrop. */
 	body {
 		background-color: #121312;
 		background-image:
@@ -61,14 +49,12 @@
 }
 
 @layer components {
-	/* Warm dark panel that reads on the brown-black base, with a faint gold hairline. */
 	.panel {
 		@apply rounded-xl border bg-zinc-900/40 backdrop-blur-sm;
 		border-color: color-mix(in oklab, var(--color-gold-400) 14%, transparent);
 	}
 }
 
-/* Gentle idle bob for the login mascot. */
 @keyframes mascot-float {
 	0%,
 	100% {

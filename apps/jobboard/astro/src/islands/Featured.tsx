@@ -7,7 +7,6 @@ import { TalentCard } from './TalentCard';
 import { NoGigs, NoTalent } from './empty';
 import { useHydrated, withQuery } from './query';
 
-/** One row of cards; past the second, a phone leaves them to the full list. */
 function Row({
 	cards,
 	count,
@@ -17,7 +16,6 @@ function Row({
 }: {
 	cards: ReactNode[] | undefined;
 	count: number;
-	/** What the cards take up, held while they load and when there are none. */
 	height: string;
 	className: string;
 	none: ReactNode;

@@ -2,9 +2,6 @@ import { useEffect, useRef } from 'react';
 import type { FieldValues, UseFormReset, UseFormWatch } from 'react-hook-form';
 import { jobboardStore } from './persister';
 
-// Keeps a react-hook-form's values in droid storage so a half-filled form
-// refills after a reload; clearDraft() drops it after a successful submit.
-
 interface FormDraftOptions<T extends FieldValues> {
 	key: string;
 	watch: UseFormWatch<T>;
@@ -30,7 +27,6 @@ export function useFormDraft<T extends FieldValues>({
 		if (!enabled) return;
 		let active = true;
 		void jobboardStore.get<Partial<T>>(draftKey).then((saved) => {
-			// Droid can boot after the user starts typing; their input wins.
 			if (active && saved && !cleared.current && !edited.current) {
 				reset({ ...defaults, ...saved });
 			}
