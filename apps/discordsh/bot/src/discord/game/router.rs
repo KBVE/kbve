@@ -27,7 +27,6 @@ pub async fn handle_game_component(
     let sid = parts[1];
     let action_str = parts[2];
 
-    // Look up session
     let session_handle = match data.app.sessions.get(sid) {
         Some(h) => h,
         None => {
@@ -35,7 +34,6 @@ pub async fn handle_game_component(
         }
     };
 
-    // Try to acquire per-session lock (non-blocking)
     let mut session = match session_handle.try_lock() {
         Ok(guard) => guard,
         Err(_) => {
@@ -50,7 +48,6 @@ pub async fn handle_game_component(
             &component.data.kind
         {
             if let Some(value) = values.first() {
-                // Value format: "item_id|qty"
                 let item_id = value.split('|').next().unwrap_or(value);
                 GameAction::UseItem(item_id.to_owned(), None)
             } else {
@@ -60,7 +57,6 @@ pub async fn handle_game_component(
             return send_ephemeral(component, ctx, "Invalid select menu interaction.").await;
         }
     } else if action_str == "buy" {
-        // Merchant buy select menu
         if let serenity::ComponentInteractionDataKind::StringSelect { values } =
             &component.data.kind
         {
@@ -117,7 +113,6 @@ pub async fn handle_game_component(
             return send_ephemeral(component, ctx, "Invalid select menu interaction.").await;
         }
     } else if action_str == "heal" {
-        // Cleric heal ally — user_id from parts[3]
         let uid_str = parts.get(3).unwrap_or(&"0");
         match uid_str.parse::<u64>() {
             Ok(uid) => GameAction::HealAlly(PlayerId::new(uid)),
@@ -196,7 +191,6 @@ pub async fn handle_game_component(
             return send_ephemeral(component, ctx, "Invalid interaction.").await;
         }
     } else if action_str == "craft" {
-        // Crafting — item_ref from select menu value
         if let serenity::ComponentInteractionDataKind::StringSelect { values } =
             &component.data.kind
         {
@@ -206,7 +200,6 @@ pub async fn handle_game_component(
                 return send_ephemeral(component, ctx, "No recipe selected.").await;
             }
         } else {
-            // Button fallback: item_ref from parts[3]
             let item_ref = parts.get(3).unwrap_or(&"").to_string();
             if item_ref.is_empty() {
                 return send_ephemeral(component, ctx, "No recipe specified.").await;
@@ -502,7 +495,6 @@ mod tests {
 
     #[test]
     fn test_parse_action_all_variants() {
-        // Verify all valid parse_action mappings
         assert_eq!(parse_action("atk"), Some(GameAction::Attack));
         assert_eq!(parse_action("def"), Some(GameAction::Defend));
         assert_eq!(parse_action("explore"), Some(GameAction::Explore));
@@ -510,7 +502,6 @@ mod tests {
         assert_eq!(parse_action("rest"), Some(GameAction::Rest));
         assert_eq!(parse_action("item"), Some(GameAction::ToggleItems));
 
-        // Unknown strings should return None
         assert_eq!(parse_action("xyz"), None);
         assert_eq!(parse_action("attack"), None);
         assert_eq!(parse_action("defend"), None);
@@ -520,7 +511,6 @@ mod tests {
 
     #[test]
     fn test_parse_action_case_sensitivity() {
-        // Parser is case-sensitive — only lowercase works
         assert!(parse_action("ATK").is_none(), "ATK should not match");
         assert!(parse_action("Atk").is_none(), "Atk should not match");
         assert!(parse_action("aTk").is_none(), "aTk should not match");
@@ -534,7 +524,6 @@ mod tests {
         assert!(parse_action("REST").is_none(), "REST should not match");
         assert!(parse_action("ITEM").is_none(), "ITEM should not match");
 
-        // Confirm lowercase still works
         assert!(parse_action("atk").is_some());
         assert!(parse_action("def").is_some());
         assert!(parse_action("explore").is_some());
@@ -547,7 +536,6 @@ mod tests {
     fn test_parse_action_inv_and_map() {
         assert_eq!(parse_action("inv"), Some(GameAction::ViewInventory));
         assert_eq!(parse_action("map"), Some(GameAction::ViewMap));
-        // Case sensitivity
         assert!(parse_action("INV").is_none());
         assert!(parse_action("Inv").is_none());
         assert!(parse_action("MAP").is_none());
@@ -560,17 +548,14 @@ mod tests {
         // using: value.split('|').next().unwrap_or(value)
         // Simulate the same parsing logic used in handle_game_component
 
-        // "bomb|1" — item_id should be "bomb"
         let value = "bomb|1";
         let item_id = value.split('|').next().unwrap_or(value);
         assert_eq!(item_id, "bomb");
 
-        // "potion|" — item_id should be "potion"
         let value = "potion|";
         let item_id = value.split('|').next().unwrap_or(value);
         assert_eq!(item_id, "potion");
 
-        // "ward|0" — item_id should be "ward"
         let value = "ward|0";
         let item_id = value.split('|').next().unwrap_or(value);
         assert_eq!(item_id, "ward");

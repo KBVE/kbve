@@ -27,8 +27,6 @@ const CACHE_TTL: Duration = Duration::from_secs(300);
 /// redb table name for the persistent profile L2 cache.
 const REDB_PROFILE_TABLE: &str = "discordsh:profiles";
 
-// ── Types ───────────────────────────────────────────────────────────────
-
 /// Persistent player profile (mirrors SQL `discordsh.dungeon_profiles`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DungeonProfile {
@@ -96,8 +94,6 @@ struct CachedProfile {
     profile: DungeonProfile,
     fetched_at: Instant,
 }
-
-// ── ProfileStore ────────────────────────────────────────────────────────
 
 pub struct ProfileStore {
     client: Option<SupabaseClient>,
@@ -169,7 +165,6 @@ impl ProfileStore {
 
     /// Load a profile. Path: in-mem LRU → redb L2 → Supabase RPC.
     pub async fn load(&self, discord_id: u64) -> Option<DungeonProfile> {
-        // L0: in-mem LRU
         {
             let mut cache = self.cache.lock().await;
             if let Some(entry) = cache.get(&discord_id)
@@ -184,7 +179,6 @@ impl ProfileStore {
             return Some(profile);
         }
 
-        // L2: Supabase RPC
         let client = self.client.as_ref()?;
         let params = serde_json::json!({ "p_discord_id": discord_id as i64 });
 
@@ -374,7 +368,6 @@ impl ProfileStore {
         force: bool,
     ) -> Result<ModeLockGuard, String> {
         let Some(client) = self.client.as_ref() else {
-            // No Supabase: return a no-op guard
             return Ok(ModeLockGuard {
                 client: None,
                 discord_id,
@@ -442,7 +435,6 @@ impl ProfileStore {
             }
             Err(e) => {
                 warn!(error = %e, discord_id, "service_claim_mode RPC failed");
-                // Network/transport error — assume no lock acquired
                 Ok(ModeLockGuard {
                     client: None,
                     discord_id,
@@ -522,8 +514,6 @@ impl ProfileStore {
         self.cache.lock().await.pop(&discord_id);
     }
 }
-
-// ── ModeLockGuard ──────────────────────────────────────────────────────
 
 /// RAII guard for the play mode lock.
 ///
@@ -611,8 +601,6 @@ impl Drop for ModeLockGuard {
     }
 }
 
-// ── Profile ↔ PlayerState conversion ────────────────────────────────────
-
 /// Apply a loaded profile onto a fresh PlayerState and QuestJournal.
 pub fn apply_profile_to_player(
     profile: &DungeonProfile,
@@ -631,7 +619,6 @@ pub fn apply_profile_to_player(
     player.weapon = profile.weapon.clone();
     player.armor_gear = profile.armor_gear.clone();
 
-    // Restore inventory from JSONB
     if let Ok(slots) = serde_json::from_value::<Vec<InventorySlot>>(profile.inventory.clone()) {
         for slot in slots {
             inv_add_qty(&mut player.inventory, &slot.item_id, slot.qty as u32);
@@ -646,7 +633,6 @@ pub fn apply_profile_to_player(
         player.skills = sp;
     }
 
-    // Restore faction standing from JSONB
     if !profile.faction_standing.is_null()
         && profile.faction_standing != serde_json::json!({})
         && let Ok(factions) = serde_json::from_value::<std::collections::HashMap<String, i32>>(
@@ -656,7 +642,6 @@ pub fn apply_profile_to_player(
         player.faction_standing = factions;
     }
 
-    // Restore completed quests
     for ref_slug in &profile.completed_quests {
         if !journal.is_completed(ref_slug) {
             journal.completed.push(ref_slug.clone());
@@ -692,7 +677,6 @@ pub fn extract_save_payload(
     let base_victories = snapshot.map_or(0, |s| s.lifetime_victories);
     let base_escapes = snapshot.map_or(0, |s| s.lifetime_escapes);
 
-    // Run-level deltas
     let run_kills = (player.lifetime_kills as i32).saturating_sub(base_kills);
     let run_gold = (player.lifetime_gold_earned as i32).saturating_sub(base_gold_earned);
     let run_rooms = (player.lifetime_rooms_cleared as i32).saturating_sub(base_rooms);
@@ -724,7 +708,6 @@ pub fn extract_save_payload(
         inventory_to_json(&player.inventory)
     };
 
-    // Lifetime stats always increment
     let lifetime_kills = base_kills + run_kills.max(0);
     let lifetime_gold_earned = base_gold_earned + run_gold.max(0);
     let lifetime_rooms = base_rooms + run_rooms.max(0);
@@ -738,7 +721,6 @@ pub fn extract_save_payload(
         GameOverReason::Escaped => (base_deaths, base_victories, base_escapes + 1),
     };
 
-    // Duration
     let duration_secs = session.created_at.elapsed().as_secs() as i32;
 
     let profile = DungeonProfile {
@@ -807,7 +789,6 @@ pub fn save_all_players(
         profiles.release_mode_async(uid.get(), session.short_id.clone());
     }
 
-    // Invalidate cache for all players
     let profiles = profiles.clone();
     let uids: Vec<u64> = session.players.keys().map(|uid| uid.get()).collect();
     tokio::spawn(async move {
@@ -816,8 +797,6 @@ pub fn save_all_players(
         }
     });
 }
-
-// ── Helpers ─────────────────────────────────────────────────────────────
 
 fn class_from_id(id: i16) -> ClassType {
     match id {
@@ -946,7 +925,6 @@ mod tests {
 
         let journal = QuestJournal::default();
 
-        // Build a minimal session for duration
         let session = make_test_session();
 
         let (profile, run) = extract_save_payload(

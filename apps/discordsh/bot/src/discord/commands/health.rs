@@ -58,7 +58,6 @@ pub async fn health(ctx: Context<'_>) -> Result<(), Error> {
         .footer(serenity::CreateEmbedFooter::new(branding::footer_text()))
         .timestamp(serenity::Timestamp::now());
 
-    // Health history chart button
     let chart_row = serenity::CreateActionRow::Buttons(vec![
         serenity::CreateButton::new("chart|health|history")
             .label("History")

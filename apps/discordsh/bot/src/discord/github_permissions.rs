@@ -19,8 +19,6 @@ use tracing::info;
 use crate::discord::access::{self, Denied};
 use crate::discord::bot::{Context, Error};
 
-// ── Command Tiers ───────────────────────────────────────────────────
-
 /// Permission tiers for `/github` subcommands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CommandTier {
@@ -59,8 +57,6 @@ impl CommandTier {
         }
     }
 }
-
-// ── Command Rate Limiter ─────────────────────────────────────────────
 
 /// Sliding-window rate limiter keyed by Discord user ID.
 pub struct CommandRateLimiter {
@@ -107,8 +103,6 @@ impl CommandRateLimiter {
             .retain(|_, (start, _)| now.duration_since(*start).as_secs() < cutoff);
     }
 }
-
-// ── GitHub Command Guard ─────────────────────────────────────────────
 
 /// Bundles per-user rate limiting + tiered Discord permission requirements
 /// for `/github` subcommands.
@@ -207,8 +201,6 @@ fn parse_permissions(s: &str) -> serenity::Permissions {
     }
     perms
 }
-
-// ── Poise Check Functions ────────────────────────────────────────────
 
 /// Rate-limit check applied to all `/github` subcommands via the parent command.
 pub async fn github_permission_check(ctx: Context<'_>) -> Result<bool, Error> {

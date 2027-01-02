@@ -225,7 +225,6 @@ async fn join(
         }
     };
 
-    // Membership lookup for joining player
     let member_status_raw = ctx.data().app.members.lookup(user.get()).await;
     let (joiner_name, joiner_tag) = match &member_status_raw {
         MemberStatus::Member(profile) => (
@@ -290,7 +289,6 @@ async fn join(
         ..PlayerState::default()
     };
 
-    // Load persisted profile for joining player
     let saved_profile = ctx.data().app.profiles.load(user.get()).await;
     if let Some(ref profile) = saved_profile {
         persistence::apply_profile_to_player(
@@ -321,7 +319,6 @@ async fn join(
     )
     .await?;
 
-    // One-time guest notice for joining player
     if let MemberStatus::Guest { notified } = &member_status_raw
         && !notified
     {
@@ -374,7 +371,6 @@ async fn leave(ctx: Context<'_>) -> Result<(), Error> {
         ctx.send(poise::CreateReply::default().content("Session ended (owner left)."))
             .await?;
     } else {
-        // Save the leaving player's progress (escaped)
         if let Some(player) = session.players.get(&pid(user)) {
             let (profile, run) = persistence::extract_save_payload(
                 user.get(),
@@ -433,7 +429,6 @@ async fn status(ctx: Context<'_>) -> Result<(), Error> {
     let session_clone = session.clone();
     drop(session);
 
-    // Render game card PNG
     let fontdb = ctx.data().app.fontdb.clone();
     let card_png = card::render_game_card(&session_clone, fontdb).await;
     if let Err(ref e) = card_png {
@@ -487,7 +482,6 @@ async fn end(ctx: Context<'_>) -> Result<(), Error> {
         return Ok(());
     }
 
-    // Save all players before ending
     persistence::save_all_players(&ctx.data().app.profiles, &session, &GameOverReason::Escaped);
 
     drop(session);

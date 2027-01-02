@@ -20,8 +20,6 @@ const VAULT_TOKEN_MAX_ATTEMPTS: u32 = 5;
 const VAULT_TOKEN_BACKOFF_BASE: Duration = Duration::from_secs(1);
 const VAULT_TOKEN_BACKOFF_CAP: Duration = Duration::from_secs(8);
 
-// ── Poise type aliases ──────────────────────────────────────────────────
-
 /// Shared state available to all commands via `ctx.data()`.
 pub struct Data {
     /// Central application state shared with the HTTP server.
@@ -33,8 +31,6 @@ pub type Error = Box<dyn std::error::Error + Send + Sync>;
 
 /// Convenience alias used by all command functions.
 pub type Context<'a> = poise::Context<'a, Data, Error>;
-
-// ── Token resolution ────────────────────────────────────────────────────
 
 /// Resolve the Discord bot token from environment or Supabase Vault.
 ///
@@ -110,8 +106,6 @@ fn backoff_delay(attempt: u32) -> Duration {
         .min(VAULT_TOKEN_BACKOFF_CAP)
 }
 
-// ── Event handler ───────────────────────────────────────────────────────
-
 /// Global event handler for poise. Routes component interactions and
 /// handles lifecycle events (ready, guild join/leave).
 async fn event_handler(
@@ -121,7 +115,6 @@ async fn event_handler(
     data: &Data,
 ) -> Result<(), Error> {
     match event {
-        // ── Component interactions ──────────────────────────────────
         serenity::FullEvent::InteractionCreate {
             interaction: serenity::Interaction::Component(component),
         } => {
@@ -158,7 +151,6 @@ async fn event_handler(
             }
         }
 
-        // ── Bot ready ──────────────────────────────────────────────
         serenity::FullEvent::Ready { data_about_bot } => {
             let guild_count = ctx.cache.guild_count();
             let shard_id = ctx.shard_id.0;
@@ -215,7 +207,6 @@ async fn event_handler(
                     )
                     .await;
 
-                // Spawn periodic heartbeat
                 let tracker_clone = data.app.clone();
                 let cache = ctx.cache.clone();
                 tokio::spawn(async move {
@@ -232,7 +223,6 @@ async fn event_handler(
             }
         }
 
-        // ── Guild events ───────────────────────────────────────────
         serenity::FullEvent::GuildCreate { guild, is_new } => {
             if is_new.unwrap_or(false) {
                 info!(guild = %guild.name, id = %guild.id, "Joined new guild");
@@ -302,8 +292,6 @@ async fn event_handler(
 
     Ok(())
 }
-
-// ── Bot startup ─────────────────────────────────────────────────────────
 
 pub async fn start(app_state: Arc<AppState>) -> Result<()> {
     let token = match resolve_token().await? {
@@ -392,7 +380,6 @@ pub async fn start(app_state: Arc<AppState>) -> Result<()> {
         .ok()
         .and_then(|s| s.parse::<u32>().ok())
         .or_else(|| {
-            // StatefulSet pods have HOSTNAME like "<name>-<ordinal>"
             std::env::var("HOSTNAME")
                 .ok()
                 .and_then(|h| h.rsplit('-').next().and_then(|s| s.parse::<u32>().ok()))
@@ -416,7 +403,6 @@ pub async fn start(app_state: Arc<AppState>) -> Result<()> {
         }
     }
 
-    // Clear shared state on exit
     *app_state.shard_manager.write().await = None;
     *app_state.bot_http.write().await = None;
 

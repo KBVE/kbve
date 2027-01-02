@@ -7,8 +7,6 @@ use std::collections::BTreeMap;
 
 use crate::discord::branding;
 
-// ── Task Status ─────────────────────────────────────────────────────
-
 #[derive(Debug, Clone, Copy)]
 pub enum TaskStatus {
     Open,
@@ -33,8 +31,6 @@ impl TaskStatus {
         }
     }
 }
-
-// ── Task Item ───────────────────────────────────────────────────────
 
 /// A single task derived from a GitHub issue.
 pub struct TaskItem {
@@ -65,8 +61,6 @@ impl TaskItem {
         }
     }
 }
-
-// ── Embed Builder ───────────────────────────────────────────────────
 
 /// Build a task board embed grouping issues by department label.
 pub fn build_task_board_embed(
@@ -109,7 +103,6 @@ pub fn build_task_board_embed(
         embed = embed.field(dept.to_string(), value, false);
     }
 
-    // Summary counts
     let open = items
         .iter()
         .filter(|i| matches!(i.status, TaskStatus::Open))
@@ -133,8 +126,6 @@ pub fn tasks_from_issues(issues: &[GitHubIssue]) -> Vec<TaskItem> {
     issues.iter().map(TaskItem::from_issue).collect()
 }
 
-// ── Helpers ─────────────────────────────────────────────────────────
-
 const DEPARTMENTS: &[&str] = &[
     "programming",
     "3d art",
@@ -151,7 +142,6 @@ fn extract_department(labels: &[jedi::entity::github::GitHubLabel]) -> String {
         let lower = label.name.to_lowercase();
         for dept in DEPARTMENTS {
             if lower.contains(dept) {
-                // Capitalize first letter
                 let mut chars = dept.chars();
                 match chars.next() {
                     Some(c) => {
@@ -229,8 +219,6 @@ mod tests {
         }
     }
 
-    // ── TaskStatus ───────────────────────────────────────────────────
-
     #[test]
     fn status_open() {
         let issue = make_issue(1, "open", vec![]);
@@ -242,8 +230,6 @@ mod tests {
         let issue = make_issue(1, "closed", vec![]);
         assert!(matches!(TaskStatus::from_issue(&issue), TaskStatus::Closed));
     }
-
-    // ── Department extraction ────────────────────────────────────────
 
     #[test]
     fn extract_dept_programming() {
@@ -286,8 +272,6 @@ mod tests {
         assert_eq!(extract_department(&[]), "General");
     }
 
-    // ── TaskItem ─────────────────────────────────────────────────────
-
     #[test]
     fn task_from_issue_fields() {
         let issue = make_issue(42, "open", vec!["programming"]);
@@ -297,8 +281,6 @@ mod tests {
         assert_eq!(task.department, "Programming");
         assert!(matches!(task.status, TaskStatus::Open));
     }
-
-    // ── tasks_from_issues ────────────────────────────────────────────
 
     #[test]
     fn tasks_from_issues_maps_all() {
@@ -312,8 +294,6 @@ mod tests {
         assert!(matches!(tasks[1].status, TaskStatus::Closed));
         assert_eq!(tasks[2].department, "General");
     }
-
-    // ── build_task_board_embed ────────────────────────────────────────
 
     #[test]
     fn task_board_empty_shows_no_tasks() {
@@ -347,11 +327,8 @@ mod tests {
         let tasks = tasks_from_issues(&issues);
         let embed = build_task_board_embed(&tasks, "Test", "", "https://github.com/t/r");
         let json = serde_json::to_string(&embed).unwrap();
-        // 2 closed out of 3 total
         assert!(json.contains("2/3 completed"));
     }
-
-    // ── truncate helpers ─────────────────────────────────────────────
 
     #[test]
     fn truncate_short() {

@@ -5,8 +5,6 @@ use sysinfo::{ProcessesToUpdate, System};
 use tokio::sync::RwLock;
 use tracing::{info, warn};
 
-// ── Health status ────────────────────────────────────────────────────
-
 /// Health assessment based on memory and CPU thresholds.
 ///
 /// Thresholds:
@@ -51,8 +49,6 @@ impl HealthStatus {
     }
 }
 
-// ── Health snapshot ──────────────────────────────────────────────────
-
 /// Serializable snapshot of health metrics.
 #[derive(Debug, Clone, Serialize)]
 pub struct HealthSnapshot {
@@ -85,8 +81,6 @@ impl HealthSnapshot {
         format!("{}{}", fill.repeat(filled), empty.repeat(width - filled))
     }
 }
-
-// ── Health monitor ───────────────────────────────────────────────────
 
 /// Background health monitor that periodically collects system metrics.
 ///
@@ -301,7 +295,6 @@ mod tests {
             health_status: HealthStatus::Healthy,
         };
         let bar = snap.memory_bar(10);
-        // 30% of 10 = 3 filled
         assert!(bar.contains("\u{1F7E9}")); // green squares
         assert!(bar.contains("\u{2B1B}")); // black squares
     }

@@ -3,8 +3,6 @@ use poise::serenity_prelude as serenity;
 use super::types::*;
 use crate::discord::branding;
 
-// ── Colors ──────────────────────────────────────────────────────────
-
 const COLOR_SAFE: u32 = 0x2ECC71; // green
 const COLOR_COMBAT: u32 = 0xE67E22; // orange
 const COLOR_CRITICAL: u32 = 0xE74C3C; // red
@@ -28,8 +26,6 @@ fn phase_color(session: &SessionState) -> u32 {
         _ => COLOR_SAFE,
     }
 }
-
-// ── HP bar ──────────────────────────────────────────────────────────
 
 /// Render an HP bar like `♥♥♥♥♡` **32/50**
 ///
@@ -74,8 +70,6 @@ pub fn progress_bar(label: &str, current: i32, max: i32, width: usize) -> String
     )
 }
 
-// ── Intent description ──────────────────────────────────────────────
-
 pub fn intent_description(intent: &Intent) -> String {
     match intent {
         Intent::Attack { dmg } => format!("\u{2660} Attack ({dmg} dmg)"),
@@ -101,8 +95,6 @@ pub fn intent_description(intent: &Intent) -> String {
         Intent::HealSelf { amount } => format!("\u{2764} Heal Self (+{amount} HP)"),
     }
 }
-
-// ── Effect display ──────────────────────────────────────────────────
 
 fn format_effects(effects: &[EffectInstance]) -> Option<String> {
     if effects.is_empty() {
@@ -130,8 +122,6 @@ fn format_effects(effects: &[EffectInstance]) -> Option<String> {
         .collect();
     Some(parts.join(", "))
 }
-
-// ── Embed builder ───────────────────────────────────────────────────
 
 /// Build the main game embed from session state.
 ///
@@ -168,12 +158,10 @@ pub fn render_embed(session: &SessionState, with_card: bool) -> serenity::Create
         .description(description)
         .color(phase_color(session));
 
-    // Attach game card image when available
     if with_card {
         embed = embed.image("attachment://game_card.png");
     }
 
-    // Game Over stats summary
     if matches!(session.phase, GamePhase::GameOver(_)) {
         let owner = session.owner_player();
         let mut stats = vec![
@@ -268,7 +256,6 @@ pub fn render_embed(session: &SessionState, with_card: bool) -> serenity::Create
         );
     }
 
-    // Enemy fields (multi-enemy support)
     for enemy in &session.enemies {
         let enrage_tag = if enemy.enraged { " \u{1F525}" } else { "" };
         let strike_tag = if enemy.first_strike { " \u{26A1}" } else { "" };
@@ -292,7 +279,6 @@ pub fn render_embed(session: &SessionState, with_card: bool) -> serenity::Create
         embed = embed.field(label, enemy_lines.join("\n"), true);
     }
 
-    // Waiting for actions indicator (party mode)
     if session.phase == GamePhase::WaitingForActions {
         let pending: Vec<String> = session
             .alive_player_ids()
@@ -306,7 +292,6 @@ pub fn render_embed(session: &SessionState, with_card: bool) -> serenity::Create
         }
     }
 
-    // Room modifiers + hazards
     let mut room_effects: Vec<String> = session
         .room
         .modifiers
@@ -340,7 +325,6 @@ pub fn render_embed(session: &SessionState, with_card: bool) -> serenity::Create
         embed = embed.field("-- Room Effects --", room_effects.join("\n"), false);
     }
 
-    // Merchant/City stock
     if matches!(session.phase, GamePhase::Merchant | GamePhase::City)
         && !session.room.merchant_stock.is_empty()
     {
@@ -374,7 +358,6 @@ pub fn render_embed(session: &SessionState, with_card: bool) -> serenity::Create
         embed = embed.field(label, stock_lines.join("\n"), false);
     }
 
-    // City inn info
     if session.phase == GamePhase::City {
         let inn_cost = 10 + (session.room.index as i32 * 2);
         embed = embed.field(
@@ -397,7 +380,6 @@ pub fn render_embed(session: &SessionState, with_card: bool) -> serenity::Create
         embed = embed.field("-- Choices --", choice_lines.join("\n"), false);
     }
 
-    // Adventure log (last 5 entries)
     if !session.log.is_empty() {
         let (label, prefix) = if with_card {
             ("-- Adventure Log --", "> ")
@@ -438,7 +420,6 @@ pub fn render_embed(session: &SessionState, with_card: bool) -> serenity::Create
         .collect();
     embed = embed.field("\u{2014} Party \u{2014}", roster_parts.join("\n"), false);
 
-    // Footer — turn/session only
     embed = embed.footer(serenity::CreateEmbedFooter::new(format!(
         "Turn {}  //  Session {}  //  {}",
         session.turn,
@@ -448,8 +429,6 @@ pub fn render_embed(session: &SessionState, with_card: bool) -> serenity::Create
 
     embed
 }
-
-// ── Component builders ──────────────────────────────────────────────
 
 /// Build the direction navigation buttons row.
 /// Each direction is Primary if the current tile has that exit, otherwise disabled Secondary.
@@ -562,7 +541,6 @@ fn direction_buttons(session: &SessionState) -> serenity::CreateActionRow {
         })
         .collect();
 
-    // Map toggle button
     buttons.push(
         serenity::CreateButton::new(format!("dng|{sid}|map"))
             .label("Map")
@@ -607,7 +585,6 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
     if is_exploring_phase && !game_over {
         let mut rows = vec![direction_buttons(session)];
 
-        // Item select menu (if toggled)
         if session.show_items {
             let options: Vec<serenity::CreateSelectMenuOption> = owner
                 .inventory_as_legacy()
@@ -637,7 +614,6 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
             }
         }
 
-        // Utility buttons row: Items + Inv
         let util_buttons = vec![
             serenity::CreateButton::new(format!("dng|{sid}|item|"))
                 .label("Items")
@@ -649,7 +625,6 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
         ];
         rows.push(serenity::CreateActionRow::Buttons(util_buttons));
 
-        // Gear equip select menu
         let legacy_inv = owner.inventory_as_legacy();
         let gear_items: Vec<_> = legacy_inv
             .iter()
@@ -679,7 +654,6 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
             }
         }
 
-        // Gear unequip select menu
         build_unequip_menu(owner, sid, &mut rows);
 
         return rows;
@@ -714,7 +688,6 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
 
     let mut rows = vec![serenity::CreateActionRow::Buttons(buttons)];
 
-    // Multi-enemy target select menu
     if in_combat && session.enemies.len() > 1 && !game_over {
         let target_options: Vec<serenity::CreateSelectMenuOption> = session
             .enemies
@@ -740,7 +713,6 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
         }
     }
 
-    // City rest button + Inv button
     if in_city && !game_over {
         let city_buttons = vec![
             serenity::CreateButton::new(format!("dng|{sid}|rest|"))
@@ -752,14 +724,12 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
         ];
         rows.push(serenity::CreateActionRow::Buttons(city_buttons));
     } else if !game_over {
-        // Inv button for non-city, non-exploring phases
         let inv_button = serenity::CreateButton::new(format!("dng|{sid}|inv"))
             .label("Inv")
             .style(serenity::ButtonStyle::Secondary);
         rows.push(serenity::CreateActionRow::Buttons(vec![inv_button]));
     }
 
-    // City hospital — revive dead party members
     if in_city && !game_over && session.mode == SessionMode::Party {
         let dead_members: Vec<(PlayerId, &PlayerState)> = session
             .roster()
@@ -806,7 +776,6 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
                 if let Some(def) = super::content::find_item(&stack.item_id) {
                     let is_damage = matches!(def.use_effect, Some(UseEffect::DamageEnemy { .. }));
                     if is_damage {
-                        // One option per alive enemy
                         for enemy in &session.enemies {
                             targeted_options.push(
                                 serenity::CreateSelectMenuOption::new(
@@ -833,7 +802,6 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
                 }
             }
 
-            // Targeted items use useitem_t action
             if !targeted_options.is_empty() {
                 let select = serenity::CreateSelectMenu::new(
                     format!("dng|{sid}|useitem_t|select"),
@@ -845,7 +813,6 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
                 rows.push(serenity::CreateActionRow::SelectMenu(select));
             }
 
-            // Non-damage items use regular useitem action
             if !untargeted_options.is_empty() {
                 let select = serenity::CreateSelectMenu::new(
                     format!("dng|{sid}|useitem|select"),
@@ -888,7 +855,6 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
         }
     }
 
-    // Gear equip select menu
     let legacy_inv_main = owner.inventory_as_legacy();
     let gear_items: Vec<_> = legacy_inv_main
         .iter()
@@ -918,7 +884,6 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
         }
     }
 
-    // Gear unequip select menu
     if !game_over {
         build_unequip_menu(owner, sid, &mut rows);
     }
@@ -956,7 +921,6 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
         }
     }
 
-    // Merchant/City buy select menu
     if matches!(session.phase, GamePhase::Merchant | GamePhase::City) && !game_over {
         let buy_options: Vec<serenity::CreateSelectMenuOption> = session
             .room
@@ -1009,7 +973,6 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
         }
     }
 
-    // Sell select menu at merchant/city
     if matches!(session.phase, GamePhase::Merchant | GamePhase::City) && !game_over {
         let sell_options: Vec<serenity::CreateSelectMenuOption> = owner
             .inventory_as_legacy()
@@ -1087,7 +1050,6 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
         }
     }
 
-    // Story choice buttons
     if session.phase == GamePhase::Event
         && !game_over
         && let Some(ref event) = session.room.story_event
@@ -1595,8 +1557,6 @@ mod tests {
         );
     }
 
-    // ── HP bar edge cases ─────────────────────────────────────────
-
     #[test]
     fn hp_bar_max_zero() {
         // max_hp = 0 should not panic (division by zero guard)
@@ -1626,12 +1586,9 @@ mod tests {
     fn hp_bar_one_point_per_heart() {
         let bar = hp_bar(3, 5, 1);
         assert!(bar.contains("3/5"));
-        // 3 filled, 2 empty
         assert!(bar.contains("\u{2665}\u{2665}\u{2665}"));
         assert!(bar.contains("\u{2661}\u{2661}"));
     }
-
-    // ── Progress bar edge cases ───────────────────────────────────
 
     #[test]
     fn progress_bar_max_zero() {
@@ -1658,8 +1615,6 @@ mod tests {
         let bar = progress_bar("XP", 100, 100, 10);
         assert!(bar.contains("100/100"));
     }
-
-    // ── Intent description — all variants ─────────────────────────
 
     #[test]
     fn intent_description_heavy_attack() {
@@ -1707,8 +1662,6 @@ mod tests {
         assert!(desc.contains("Heal"));
     }
 
-    // ── Format effects edge cases ─────────────────────────────────
-
     #[test]
     fn format_effects_multi_stacked() {
         let effects = vec![
@@ -1733,7 +1686,6 @@ mod tests {
         assert!(result.contains("x2"));
         assert!(result.contains("Burning"));
         assert!(result.contains("Sharp"));
-        // Effects are comma-separated
         assert_eq!(result.matches(',').count(), 2);
     }
 
@@ -1801,12 +1753,9 @@ mod tests {
             turns_left: 3,
         }];
         let result = format_effects(&effects).unwrap();
-        // stacks=1 should NOT show "x1"
         assert!(!result.contains("x1"));
         assert!(result.contains("3 turns"));
     }
-
-    // ── Render embed — phase coverage ─────────────────────────────
 
     #[test]
     fn render_embed_merchant() {
@@ -1886,7 +1835,6 @@ mod tests {
     #[test]
     fn render_embed_with_card_flag() {
         let session = test_session();
-        // Both paths should not panic
         let _without = render_embed(&session, false);
         let _with = render_embed(&session, true);
     }
@@ -1942,7 +1890,6 @@ mod tests {
         for i in 0..10 {
             session.log.push(format!("Log entry {}", i));
         }
-        // Should only display last 5
         let _embed = render_embed(&session, false);
     }
 
@@ -1973,8 +1920,6 @@ mod tests {
         ];
         let _embed = render_embed(&session, false);
     }
-
-    // ── Render components — phase coverage ────────────────────────
 
     #[test]
     fn render_components_merchant_has_buy_menu() {
@@ -2082,8 +2027,6 @@ mod tests {
         );
     }
 
-    // ── Phase color additional coverage ───────────────────────────
-
     #[test]
     fn phase_color_trap_is_combat() {
         let mut session = test_session();
@@ -2125,8 +2068,6 @@ mod tests {
         session.phase = GamePhase::GameOver(GameOverReason::Escaped);
         assert_eq!(phase_color(&session), COLOR_GAME_OVER);
     }
-
-    // ── Inventory button tests ──────────────────────────────────────
 
     #[test]
     fn render_components_exploring_has_inv_button() {
@@ -2199,8 +2140,6 @@ mod tests {
         );
     }
 
-    // ── Roster / embed field format tests ───────────────────────────
-
     /// Build roster parts the same way render_embed does, for testing.
     fn build_roster_parts(session: &SessionState) -> Vec<String> {
         session
@@ -2268,7 +2207,6 @@ mod tests {
             username: "leader".to_owned(),
         };
 
-        // Add party member (guest)
         let p2 = PlayerId::new(2);
         let player2 = PlayerState {
             name: "GuestBob".to_owned(),
@@ -2278,7 +2216,6 @@ mod tests {
         session.players.insert(p2, player2);
         session.party.push(p2);
 
-        // Add party member (member)
         let p3 = PlayerId::new(3);
         let mut player3 = PlayerState {
             name: "MemberAlice".to_owned(),
@@ -2293,23 +2230,18 @@ mod tests {
         let parts = build_roster_parts(&session);
         assert_eq!(parts.len(), 3);
 
-        // Owner is always [1]
         assert!(parts[0].starts_with("[1]"));
         assert!(parts[0].contains("Leader"));
         assert!(parts[0].contains("kbve.com/@leader"));
 
-        // Second player is [2] guest
         assert!(parts[1].starts_with("[2]"));
         assert!(parts[1].contains("GuestBob"));
         assert!(parts[1].contains("(Guest)"));
 
-        // Third player is [3] member
         assert!(parts[2].starts_with("[3]"));
         assert!(parts[2].contains("MemberAlice"));
         assert!(parts[2].contains("kbve.com/@alice"));
     }
-
-    // ── Gift select menu tests ──────────────────────────────────────
 
     fn party_session_for_gift() -> SessionState {
         let member = PlayerId::new(2);
@@ -2451,7 +2383,6 @@ mod tests {
         session.phase = GamePhase::City;
         let components = render_components(&session);
         let all_json = format!("{:?}", components);
-        // Value format is "item_id|target_uid"
         let member_id = PlayerId::new(2).get();
         let expected_value = format!("potion|{}", member_id);
         assert!(

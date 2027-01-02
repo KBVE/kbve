@@ -35,8 +35,6 @@ pub const GH_TASK: u32 = 0x3498DB;
 /// Light gray — labels listing
 pub const GH_LABELS: u32 = 0xE8EAED;
 
-// ── Footer helpers ──────────────────────────────────────────────────
-
 /// Build the standard footer text: `discordsh-bot v0.1.3`
 pub fn footer_text() -> String {
     format!("{BOT_NAME} v{BOT_VERSION}")

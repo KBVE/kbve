@@ -85,7 +85,6 @@ async fn main() -> anyhow::Result<()> {
         }
     }
 
-    // Let health server wind down
     health_http.abort();
 
     if let Some(e) = fatal {
