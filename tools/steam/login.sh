@@ -109,7 +109,21 @@ HOME=$tmp steamcmd +@ShutdownOnFailedCommand 1 +@NoPromptForPassword 1 +login "$
 grep -iE 'logging in user|expires' "$tmp/log" || true
 [ -z "$check" ] || { echo "==> login works; CI is unchanged (--check)"; exit 0; }
 
-args=(secret set STEAM_LOGIN_ENV_CONFIG_VDF --repo "$repo" --env steam-login)
-gh "${args[@]}" < "$tmp/value" > "$tmp/answer" 2>&1 ||
-    { echo "login.sh: GitHub refused the update" >&2; cat "$tmp/answer" >&2; exit 1; }
-echo "==> STEAM_LOGIN_ENV_CONFIG_VDF set on $repo, environment steam-login"
+put() {
+    gh secret set "$1" --repo "$repo" --env steam-login > "$tmp/answer" 2>&1 ||
+        { echo "login.sh: GitHub refused the update" >&2; cat "$tmp/answer" >&2; exit 1; }
+    echo "==> $1 set on $repo, environment steam-login"
+}
+put STEAM_LOGIN_ENV_CONFIG_VDF < "$tmp/value"
+printf '%s' "$account" | put STEAM_LOGIN_ENV_USERNAME
+
+key=${STEAM_WEB_API_KEY:-}
+if [ -z "$key" ] && [ -t 0 ]; then
+    read -r -s -p "Steamworks publisher key, or Enter to leave it as it is: " key
+    echo
+fi
+key=$(printf '%s' "$key" | tr -d '[:space:]')
+if [ -n "$key" ]; then
+    [[ $key =~ ^[0-9A-Fa-f]{32}$ ]] || die "a publisher key is 32 hex characters; the login is set, the key is not"
+    printf '%s' "$key" | put STEAM_LOGIN_ENV_WEB_API_KEY
+fi
