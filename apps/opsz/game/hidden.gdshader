@@ -20,7 +20,11 @@ bool body(ivec2 at) {
 }
 
 void fragment() {
-	vec4 before = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(seen, SCREEN_UV).r, 1.0);
+	float depth = texture(seen, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	depth = depth * 2.0 - 1.0;
+#endif
+	vec4 before = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
 	if (before.z / before.w < VERTEX.z + nearer) {
 		discard;
 	}
