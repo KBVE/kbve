@@ -7,7 +7,6 @@ import { SessionStorage } from '../gateway/sessionStorage';
 import { getWorkerCommunication } from '../gateway/WorkerCommunication';
 
 const stored = { access_token: 'a', refresh_token: 'r', user: { id: 'u' } };
-// auth-js drops a session with no expiry.
 const live = { ...stored, expires_at: Math.floor(Date.now() / 1000) + 3600 };
 
 const real = vi.hoisted(() => ({
@@ -51,7 +50,6 @@ afterEach(() => {
 });
 
 describe('as a plain Worker', () => {
-	// The script's `self` is this jsdom window, so it runs as the one worker.
 	class PlainWorker {
 		onmessage: ((e: { data: unknown }) => void) | null = null;
 		private ready: Promise<unknown>;
@@ -161,7 +159,6 @@ describe('as a plain Worker', () => {
 		const { createClient } = await vi.importActual<
 			typeof import('@supabase/supabase-js')
 		>('@supabase/supabase-js');
-		// Built as AuthBridge builds its own.
 		const bridge = createClient('https://ref.supabase.co', 'anon', {
 			auth: { storage: new SessionStorage(), autoRefreshToken: false },
 		});
@@ -217,7 +214,6 @@ describe('as a plain Worker', () => {
 			'fetch',
 			vi.fn(async () => new Response(null, { status: 204 })),
 		);
-		// One channel keeps its order, so a first-load null would land before this.
 		const later = vi.fn();
 		const off = getWorkerCommunication().on('worker-error', later);
 		await tell({ id: '2', type: 'ws.send', payload: { data: 'x' } });

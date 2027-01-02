@@ -16,7 +16,11 @@ fn main() {
         .map_or(1, |t| t.parse().expect("a whole number of times"));
     let palette = palette();
     let quarter = std::f32::consts::FRAC_PI_4;
-    for (look, scheme, fast) in [(Look::Operative, 0, 6.6), (Look::Zombie, 3, 2.5)] {
+    for (look, scheme, fast) in [
+        (Look::Operative, 0, 6.6),
+        (Look::Zombie, 3, 2.5),
+        (Look::Skeleton, 3, 2.5),
+    ] {
         // What they do, its speed, its facing, and how many sixtieths from one picture to the next.
         let rows: [(&str, f32, f32, usize); 9] = [
             ("idle", 0.0, 0.0, 9),
@@ -55,7 +59,7 @@ fn main() {
             }
         }
         let picture = image::RgbaImage::from_fn(w as u32 * times, h as u32 * times, |x, y| {
-            let pixel = mask[(y / times) as usize * w + (x / times) as usize] as usize;
+            let pixel = (mask[(y / times) as usize * w + (x / times) as usize] & 127) as usize;
             if pixel == 0 {
                 return image::Rgba([0x6a, 0x76, 0x6c, 255]);
             }
@@ -69,9 +73,11 @@ fn main() {
             ))
             .expect("a picture");
     }
-    let (start, actor) = (std::time::Instant::now(), Actor::new(Look::Operative, 0));
-    for _ in 0..1000 {
-        std::hint::black_box(actor.draw());
+    for look in Look::ALL {
+        let (start, actor) = (std::time::Instant::now(), Actor::new(look, 0));
+        for _ in 0..1000 {
+            std::hint::black_box(actor.draw());
+        }
+        println!("{:?} to draw one {look:?}", start.elapsed() / 1000);
     }
-    println!("{:?} to draw one", start.elapsed() / 1000);
 }

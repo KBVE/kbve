@@ -1,5 +1,3 @@
-// Shared types for all gateway strategies
-
 export interface SupabaseConfig {
 	url: string;
 	anonKey: string;
@@ -24,19 +22,15 @@ export interface WebSocketStatus {
 	error?: string;
 }
 
-// Unified API that all strategies must implement
 export interface ISupabaseStrategy {
-	// Lifecycle
 	init(
 		url: string,
 		anonKey: string,
 		options?: Record<string, unknown>,
 	): Promise<SessionResponse>;
 
-	// Event handling
 	on(event: string, callback: (payload: unknown) => void): () => void;
 
-	// Auth
 	getSession(): Promise<SessionResponse>;
 	signInWithPassword(
 		email: string,
@@ -44,7 +38,6 @@ export interface ISupabaseStrategy {
 	): Promise<SessionResponse>;
 	signOut(): Promise<void>;
 
-	// Database
 	select(table: string, opts?: SelectOptions): Promise<unknown[]>;
 	insert(
 		table: string,
@@ -62,7 +55,6 @@ export interface ISupabaseStrategy {
 	delete(table: string, match: Record<string, unknown>): Promise<unknown[]>;
 	rpc(fn: string, args?: Record<string, unknown>): Promise<unknown>;
 
-	// WebSocket
 	connectWebSocket(wsUrl?: string): Promise<WebSocketStatus>;
 	disconnectWebSocket(): Promise<void>;
 	sendWebSocketMessage(data: unknown): Promise<void>;
@@ -70,7 +62,6 @@ export interface ISupabaseStrategy {
 	onWebSocketMessage(callback: (message: unknown) => void): () => void;
 	onWebSocketStatus(callback: (status: WebSocketStatus) => void): () => void;
 
-	// Cleanup
 	terminate(): void;
 }
 
@@ -80,7 +71,6 @@ export interface SelectOptions {
 	limit?: number;
 }
 
-// Worker communication messages
 export interface WorkerMessage {
 	id: string;
 	type: string;
@@ -92,12 +82,9 @@ export interface WorkerResponse {
 	ok: boolean;
 	data?: unknown;
 	error?: string;
-	/** The Postgres / PostgREST code, so a caller can tell a refused call
-	 * (42501) from a missing function (PGRST202) after the worker hop. */
 	code?: string;
 }
 
-// BroadcastChannel event types
 export interface BroadcastEvent {
 	type:
 		| 'auth'
@@ -108,10 +95,8 @@ export interface BroadcastEvent {
 	data?: unknown;
 }
 
-// Strategy types
 export type StrategyType = 'shared-worker' | 'web-worker' | 'direct';
 
-// Browser capabilities
 export interface BrowserCapabilities {
 	hasSharedWorker: boolean;
 	hasWorker: boolean;
@@ -120,7 +105,6 @@ export interface BrowserCapabilities {
 	isSafari: boolean;
 }
 
-// Gateway configuration
 export interface GatewayConfig {
 	workerUrls?: {
 		sharedWorker?: string | URL;

@@ -1,5 +1,3 @@
-// Strategy for desktop browsers with SharedWorker support
-
 import type {
 	ISupabaseStrategy,
 	SelectOptions,
@@ -8,7 +6,6 @@ import type {
 } from '../types';
 import { LazyWorkerPool } from '../LazyWorkerPool';
 
-/** Union of all possible messages arriving on the SharedWorker port. */
 interface SharedWorkerEvent {
 	id?: string;
 	type?: string;
@@ -20,16 +17,6 @@ interface SharedWorkerEvent {
 	payload?: unknown;
 }
 
-/**
- * SharedWorkerStrategy: Uses SharedWorker for WebSocket + DB Worker Pool
- *
- * Architecture:
- * - SharedWorker handles WebSocket and auth (cross-tab sharing)
- * - Worker pool (3 workers) handles database operations (parallel execution)
- * - BroadcastChannel connects SharedWorker to worker pool
- *
- * Best for: Desktop Chrome, Firefox, Edge
- */
 const REQUEST_TIMEOUT_MS = 20_000;
 
 export class SharedWorkerStrategy implements ISupabaseStrategy {
@@ -47,7 +34,6 @@ export class SharedWorkerStrategy implements ISupabaseStrategy {
 	private sharedWorkerUrl: string | URL;
 	private dbWorkerUrl: string | URL;
 	private poolSize: number;
-	/** Sent with every request, so a worker the browser restarted can rebuild its client. */
 	private config?: {
 		url: string;
 		anonKey: string;
@@ -142,7 +128,6 @@ export class SharedWorkerStrategy implements ISupabaseStrategy {
 		}
 	}
 
-	/** A fresh worker holds none of this tab's state; ask it for what the tab still wants. */
 	private replay() {
 		if (this.wsIntent) {
 			this.send('ws.connect', this.wsIntent).catch(() => undefined);
@@ -191,13 +176,6 @@ export class SharedWorkerStrategy implements ISupabaseStrategy {
 		this.listeners.get(event)?.forEach((cb) => cb(payload));
 	}
 
-	// Auth (via SharedWorker)
-	/**
-	 * The DB pool is stateless, so each request carries the session's current
-	 * access token; the worker uses it as the bearer (anon when signed out).
-	 */
-	// The pool is resolved by the caller first, so a call before init still
-	// throws synchronously as it always did.
 	private async withToken<T>(
 		pool: LazyWorkerPool,
 		send: (pool: LazyWorkerPool, token: string | null) => Promise<T>,
@@ -206,7 +184,6 @@ export class SharedWorkerStrategy implements ISupabaseStrategy {
 		try {
 			token = (await this.getSession())?.session?.access_token ?? null;
 		} catch {
-			// No session to read: the request goes out as anon.
 		}
 		return send(pool, token);
 	}
@@ -229,7 +206,6 @@ export class SharedWorkerStrategy implements ISupabaseStrategy {
 		return this.send('signOut');
 	}
 
-	// Database (via worker pool, spawned on first call)
 	private pool(): LazyWorkerPool {
 		if (!this.workerPool) throw new Error('Worker pool not initialized');
 		return this.workerPool;
@@ -269,7 +245,6 @@ export class SharedWorkerStrategy implements ISupabaseStrategy {
 		return this.withToken(this.pool(), (pool, token) => pool.send('rpc', { fn, args, token }));
 	}
 
-	// WebSocket (via SharedWorker)
 	connectWebSocket(wsUrl?: string): Promise<WebSocketStatus> {
 		this.wsIntent = { wsUrl };
 		return this.send<WebSocketStatus>('ws.connect', { wsUrl });
@@ -300,7 +275,6 @@ export class SharedWorkerStrategy implements ISupabaseStrategy {
 
 	terminate() {
 		if (this.port) {
-			// The page cannot stop a SharedWorker; it closes once its last tab leaves.
 			this.port.onmessage = null;
 			this.port.postMessage({ type: 'leave' });
 			this.port = undefined;

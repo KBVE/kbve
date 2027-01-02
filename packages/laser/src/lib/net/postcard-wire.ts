@@ -1,7 +1,3 @@
-// Protocol <-> postcard mapping. Discriminants + field order MUST match proto.rs
-// exactly (postcard is positional). NB: the JSON `Input` union here lists UseItem
-// before CastSpell, but Rust declares CastSpell=5, UseItem=6 — the maps below use
-// the RUST order, which is authoritative for the wire.
 import type {
 	BjActionKind,
 	ClientMessage,
@@ -68,7 +64,6 @@ function writeTile(w: PostcardWriter, t: Tile): void {
 	w.i32(t.y);
 }
 
-/** Option<EntityId> — tag then the u32 newtype when present. */
 function writeOptEid(w: PostcardWriter, eid: number | null): void {
 	if (eid === null || eid === undefined) {
 		w.option(false);
@@ -231,7 +226,6 @@ function writeInput(w: PostcardWriter, inp: Input): void {
 	} else if ('RespondLearnMove' in inp) {
 		w.variant(41);
 		w.string(inp.RespondLearnMove.pet_id);
-		// Option<u32>: a tag byte, then the value only when present. `null` declines.
 		const slot = inp.RespondLearnMove.slot;
 		if (slot === null) {
 			w.option(false);
@@ -241,10 +235,6 @@ function writeInput(w: PostcardWriter, inp: Input): void {
 		}
 	}
 }
-
-// --- ServerEvent decode (Binary postcard -> the externally-tagged shape the
-// client already dispatches on: { Welcome } | { Snapshot } | { Ephemeral } |
-// { Reject }). Enum discriminants map back to their Rust order. ---
 
 const FACING_NAME: Facing[] = ['Down', 'Up', 'Left', 'Right'];
 const STATUS_NAME: StatusKind[] = ['Poison', 'Regen', 'Haste', 'Burn'];
@@ -283,9 +273,6 @@ function readEntityDelta(r: PostcardReader): EntityDelta {
 	const z = r.i32();
 	const effects: StatusView[] = [];
 	for (let n = r.seqLen(); n > 0; n--) effects.push(readStatusView(r));
-	// Appended trailing field (postcard positional). A player piloting a ship carries
-	// that ship's eid here; 0 = on foot. serde(default) on the server keeps old
-	// encodings decodable, but server+client ship together so the byte is present.
 	const piloting = r.u32();
 	const mp = r.i32();
 	const max_mp = r.i32();
@@ -332,7 +319,6 @@ function readSnapshot(r: PostcardReader): Snapshot {
 	return { tick, server_time_ms, input_ack, players, entities, keyframe };
 }
 
-/** Decode a COBS-framed postcard ServerEvent (received as Binary). */
 export function decodeServerEvent(frame: Uint8Array): ServerEvent {
 	const r = new PostcardReader(cobsDecode(frame));
 	const variant = r.variant();
@@ -371,12 +357,6 @@ function readProjectile(r: PostcardReader): ProjectileEvent {
 	return { attacker, from, to, kind, hit };
 }
 
-/**
- * Decode an EPHEMERAL_PROJECTILE payload (raw postcard, NOT COBS — the outer
- * ServerEvent frame was already COBS-decoded and the payload bytes handed over
- * verbatim). Field order MUST match `proto::ProjectileEvent`. Every ephemeral
- * payload now rides postcard — see the decoders below for the rest.
- */
 export function decodeProjectile(payload: number[]): ProjectileEvent {
 	return readProjectile(new PostcardReader(Uint8Array.from(payload)));
 }
@@ -387,7 +367,6 @@ function readFloorChange(r: PostcardReader): FloorChangeEvent {
 	return { z, tile };
 }
 
-/** Decode an EPHEMERAL_FLOOR payload. Field order matches `proto::FloorChangeEvent`. */
 export function decodeFloorChange(payload: number[]): FloorChangeEvent {
 	return readFloorChange(new PostcardReader(Uint8Array.from(payload)));
 }
@@ -398,7 +377,6 @@ function readPickup(r: PostcardReader): PickupEvent {
 	return { item_ref, count };
 }
 
-/** Decode an EPHEMERAL_PICKUP payload. Field order matches `proto::PickupEvent`. */
 export function decodePickup(payload: number[]): PickupEvent {
 	return readPickup(new PostcardReader(Uint8Array.from(payload)));
 }
@@ -424,7 +402,6 @@ function readPetBattleEvent(r: PostcardReader): PetBattleWireEvent {
 	};
 }
 
-/** Decode an EPHEMERAL_PET_BATTLE_LOG payload. Matches `proto::PetBattleReplay`. */
 export function decodePetBattleReplay(payload: number[]): PetBattleReplay {
 	const r = new PostcardReader(Uint8Array.from(payload));
 	const player: PetBattler[] = [];
@@ -450,7 +427,6 @@ function readPetMoveOption(r: PostcardReader): PetMoveOption {
 	};
 }
 
-/** Decode an EPHEMERAL_PET_BATTLE_STATE payload. Matches `proto::PetBattleState`. */
 export function decodePetBattleState(payload: number[]): PetBattleState {
 	const r = new PostcardReader(Uint8Array.from(payload));
 	const player: PetBattler[] = [];
@@ -537,8 +513,6 @@ function readPetView(r: PostcardReader): PetView {
 	};
 }
 
-/** Decode an EPHEMERAL_PET_ROSTER payload. Matches `proto::PetRosterSync`: a seq of
- * `PetView`, then an Option<u32> lead index (tag byte 0 = None, 1 = Some). */
 export function decodePetRosterSync(payload: number[]): PetRosterSync {
 	const r = new PostcardReader(Uint8Array.from(payload));
 	const pets: PetView[] = [];
@@ -547,14 +521,11 @@ export function decodePetRosterSync(payload: number[]): PetRosterSync {
 	return { pets, active };
 }
 
-/** Decode an EPHEMERAL_PET_NOTICE payload. Matches `proto::PetNotice`. */
 export function decodePetNotice(payload: number[]): PetNotice {
 	const r = new PostcardReader(Uint8Array.from(payload));
 	return { ok: r.bool(), text: r.string() };
 }
 
-/** Decode an EPHEMERAL_PET_LEARN payload. Matches `proto::PetLearnOffer`: status u8, three
- * strings, a seq of known ability ids, then the countdown. */
 export function decodePetLearnOffer(payload: number[]): PetLearnOffer {
 	const r = new PostcardReader(Uint8Array.from(payload));
 	const status = r.u8();
@@ -576,7 +547,6 @@ export function decodePetLearnOffer(payload: number[]): PetLearnOffer {
 	};
 }
 
-/** Decode an EPHEMERAL_DUEL_PROMPT payload. Matches `proto::DuelPrompt`. */
 export function decodeDuelPrompt(payload: number[]): DuelPrompt {
 	const r = new PostcardReader(Uint8Array.from(payload));
 	const status = r.u8();
@@ -586,8 +556,6 @@ export function decodeDuelPrompt(payload: number[]): DuelPrompt {
 	return { status, other_slot, other_name, deadline_ms };
 }
 
-/** Decode an EPHEMERAL_CORPSE payload (raw postcard). Field order matches
- * `proto::CorpseContents`: corpse u32, then a seq of (item_ref, count). */
 export function decodeCorpse(payload: number[]): CorpseContents {
 	const r = new PostcardReader(Uint8Array.from(payload));
 	const corpse = r.u32();
@@ -602,12 +570,10 @@ function readItemUsed(r: PostcardReader): ItemUsedEvent {
 	return { item_ref, heal };
 }
 
-/** Decode an EPHEMERAL_ITEM_USED payload. Field order matches `proto::ItemUsedEvent`. */
 export function decodeItemUsed(payload: number[]): ItemUsedEvent {
 	return readItemUsed(new PostcardReader(Uint8Array.from(payload)));
 }
 
-/** Option<String> — present tag then the string. */
 function readOptString(r: PostcardReader): string | null {
 	return r.option() ? r.string() : null;
 }
@@ -622,7 +588,6 @@ function readCombat(r: PostcardReader): CombatEvent {
 	return { attacker, target, target_ref, dmg, crit, died };
 }
 
-/** Decode an EPHEMERAL_COMBAT payload. Field order matches `proto::CombatEvent`. */
 export function decodeCombat(payload: number[]): CombatEvent {
 	return readCombat(new PostcardReader(Uint8Array.from(payload)));
 }
@@ -635,7 +600,6 @@ function readEquipped(r: PostcardReader): EquippedEvent {
 	return { item_ref, slot, attack, defense };
 }
 
-/** Decode an EPHEMERAL_EQUIPPED payload. Field order matches `proto::EquippedEvent`. */
 export function decodeEquipped(payload: number[]): EquippedEvent {
 	return readEquipped(new PostcardReader(Uint8Array.from(payload)));
 }
@@ -652,7 +616,6 @@ function readStats(r: PostcardReader): StatsEvent {
 	return { level, xp, xp_next, max_hp, attack, kills, mp, max_mp };
 }
 
-/** Decode an EPHEMERAL_STATS payload. Field order matches `proto::StatsEvent`. */
 export function decodeStats(payload: number[]): StatsEvent {
 	return readStats(new PostcardReader(Uint8Array.from(payload)));
 }
@@ -665,7 +628,6 @@ function readItemPlaced(r: PostcardReader): ItemPlacedEvent {
 	return { item_ref, tile, ok, reason };
 }
 
-/** Decode an EPHEMERAL_ITEM_PLACED payload. Field order matches `proto::ItemPlacedEvent`. */
 export function decodeItemPlaced(payload: number[]): ItemPlacedEvent {
 	return readItemPlaced(new PostcardReader(Uint8Array.from(payload)));
 }
@@ -677,7 +639,6 @@ function readStatus(r: PostcardReader): StatusEvent {
 	return { kind, magnitude, remaining };
 }
 
-/** Decode an EPHEMERAL_STATUS payload. Field order matches `proto::StatusEvent`. */
 export function decodeStatus(payload: number[]): StatusEvent {
 	return readStatus(new PostcardReader(Uint8Array.from(payload)));
 }
@@ -693,7 +654,6 @@ function readInventory(r: PostcardReader): InventorySync {
 	return { items };
 }
 
-/** Decode an EPHEMERAL_INVENTORY payload. Field order matches `proto::InventorySync`. */
 export function decodeInventory(payload: number[]): InventorySync {
 	return readInventory(new PostcardReader(Uint8Array.from(payload)));
 }
@@ -708,7 +668,6 @@ function readShop(r: PostcardReader): ShopResult {
 	return { action, item_ref, qty, ok, reason, balance };
 }
 
-/** Decode an EPHEMERAL_SHOP payload. Field order matches `proto::ShopResult`. */
 export function decodeShop(payload: number[]): ShopResult {
 	return readShop(new PostcardReader(Uint8Array.from(payload)));
 }
@@ -766,7 +725,6 @@ function readBlackjack(r: PostcardReader): BlackjackStateView {
 	};
 }
 
-/** Decode an EPHEMERAL_BLACKJACK payload. Field order matches `proto::BlackjackStateView`. */
 export function decodeBlackjack(payload: number[]): BlackjackStateView {
 	return readBlackjack(new PostcardReader(Uint8Array.from(payload)));
 }
@@ -791,7 +749,6 @@ function readTrade(r: PostcardReader): TradeStateView {
 	return { status, with: withSlot, you, them };
 }
 
-/** Decode an EPHEMERAL_TRADE payload. Field order matches `proto::TradeStateView`. */
 export function decodeTrade(payload: number[]): TradeStateView {
 	return readTrade(new PostcardReader(Uint8Array.from(payload)));
 }
@@ -807,12 +764,10 @@ function readSpell(r: PostcardReader): SpellResult {
 	return { caster, target, spell_ref, effect, amount, ok, reason };
 }
 
-/** Decode an EPHEMERAL_SPELL payload. Field order matches `proto::SpellResult`. */
 export function decodeSpell(payload: number[]): SpellResult {
 	return readSpell(new PostcardReader(Uint8Array.from(payload)));
 }
 
-/** Encode a ClientMessage to a COBS-framed postcard buffer (sent as Binary). */
 export function encodeClientMessage(msg: ClientMessage): Uint8Array {
 	const w = new PostcardWriter();
 	if ('JoinMatch' in msg) {

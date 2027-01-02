@@ -30,6 +30,8 @@ const SEEN: usize = 12;
 
 const HIDDEN: usize = 5;
 const FLICKERS: usize = 150;
+const BONES_APART: usize = 12;
+const VERTEBRA: usize = 3;
 
 struct Move {
     name: &'static str,
@@ -156,24 +158,29 @@ impl Laid {
     }
 
     fn loose(&self) -> usize {
-        let mut left: Vec<bool> = self.on.iter().map(|on| *on > 0).collect();
-        let mut sizes = Vec::new();
-        for start in 0..left.len() {
-            let (mut next, mut size) = (vec![start], 0);
-            while let Some(i) = next.pop() {
-                if !std::mem::take(&mut left[i]) {
-                    continue;
-                }
-                size += 1;
-                let (x, y) = (i % WIDTH, i / WIDTH);
-                for y in y.saturating_sub(1)..(y + 2).min(HEIGHT) {
-                    next.extend((x.saturating_sub(1)..(x + 2).min(WIDTH)).map(|x| y * WIDTH + x));
-                }
-            }
-            sizes.push(size);
-        }
-        sizes.iter().sum::<usize>() - sizes.iter().max().unwrap_or(&0)
+        apart(self.on.iter().map(|on| *on > 0).collect(), 1)
     }
+}
+
+fn apart(mut left: Vec<bool>, reach: usize) -> usize {
+    let mut sizes = Vec::new();
+    for start in 0..left.len() {
+        let (mut next, mut size) = (vec![start], 0);
+        while let Some(i) = next.pop() {
+            if !std::mem::take(&mut left[i]) {
+                continue;
+            }
+            size += 1;
+            let (x, y) = (i % WIDTH, i / WIDTH);
+            for y in y.saturating_sub(reach)..(y + reach + 1).min(HEIGHT) {
+                next.extend(
+                    (x.saturating_sub(reach)..(x + reach + 1).min(WIDTH)).map(|x| y * WIDTH + x),
+                );
+            }
+        }
+        sizes.push(size);
+    }
+    sizes.iter().sum::<usize>() - sizes.iter().max().unwrap_or(&0)
 }
 
 fn parts(on: u16) -> impl Iterator<Item = usize> {
@@ -404,4 +411,66 @@ fn nothing_cuts_through_anything() {
         "{hidden} are hidden in {told}"
     );
     assert!(flickers < FLICKERS, "{flickers} flickers in {told}");
+}
+
+#[test]
+fn no_bone_of_a_skeleton_comes_away() {
+    let told: Vec<String> = std::thread::scope(|scope| {
+        let sides: Vec<_> = (0..SIDES)
+            .map(|side| scope.spawn(move || bared_from(side)))
+            .collect();
+        sides.into_iter().flat_map(|s| s.join().unwrap()).collect()
+    });
+    assert!(told.is_empty(), "{}", told.join("\n"));
+}
+
+fn bared_from(side: usize) -> Vec<String> {
+    let first = TURN + side as f32 * PI / 8.0;
+    let mut told = Vec::new();
+    let mut look = |stance: &Stance, what: String| {
+        let mut cell = Cell::default();
+        let bare = Stance {
+            gaze: stance.gaze,
+            ..Stance::new(Look::Skeleton, stance.pose, stance.yaw)
+        };
+        paint(&mut cell, &bare);
+        let loose = apart(cell.0.iter().map(|c| *c > 0).collect(), VERTEBRA);
+        if loose >= BONES_APART {
+            told.push(format!("{loose} pixels: {what}"));
+        }
+        let off = crate::skeleton::off_joints(&bare.bones());
+        if off > 0.001 {
+            told.push(format!("{off} m off a joint: {what}"));
+        }
+    };
+    for way in &MOVES {
+        let mut actor = Actor::new(Look::Skeleton, 0);
+        let (mut yaw, mut at) = (first, Vec2::ZERO);
+        for i in 0..140 {
+            if way.strikes && (i == 60 || i == 87) {
+                actor.strike();
+            }
+            if way.hit && i == 64 {
+                actor.hit(Vec2::new(yaw.sin(), yaw.cos()));
+            }
+            if i >= 60 {
+                yaw += way.spin * DT;
+            }
+            at += Vec2::new(yaw.sin(), yaw.cos()) * way.speed * DT;
+            actor.step(DT, at, yaw);
+            if i >= 60 && i % 4 == 0 {
+                look(
+                    &actor.stance(),
+                    format!("{} from side {side} at {i}", way.name),
+                );
+            }
+        }
+    }
+    for clip in Clip::ALL {
+        for t in 0..6 {
+            let stance = Stance::new(Look::Skeleton, clip.at(t as f32 / 6.0), first);
+            look(&stance, format!("{clip:?} from side {side} at {t}/6"));
+        }
+    }
+    told
 }

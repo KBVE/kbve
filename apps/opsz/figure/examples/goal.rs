@@ -37,6 +37,15 @@ fn main() {
         let pose = Clip::DeadWalk.at(eighth as f32 / 8.0);
         cells.push((dress(&Stance::new(Look::Zombie, pose, yaw)), 3 + eighth % 3));
     }
+    for eighth in 0..8 {
+        let yaw = TURN + eighth as f32 * std::f32::consts::FRAC_PI_4;
+        let clip = if eighth < 4 { Clip::Idle } else { Clip::Jog };
+        let stance = Stance {
+            wear: Wear::ALL,
+            ..Stance::new(Look::Skeleton, clip.at(eighth as f32 / 8.0), yaw)
+        };
+        cells.push((dress(&stance), 3 + eighth % 3));
+    }
     const ACROSS: usize = 6;
     const TRIM: usize = 40;
     let (w, h) = (WIDTH - 2 * TRIM, HEIGHT - TRIM);

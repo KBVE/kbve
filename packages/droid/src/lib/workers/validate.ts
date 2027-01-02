@@ -24,14 +24,6 @@ export interface ValidatedWorkerMessage {
 	payload: unknown;
 }
 
-/**
- * Validate a UI message payload BEFORE postMessage to main thread.
- * Returns the validated message or throws with a descriptive error.
- *
- * Usage (inside worker):
- *   const msg = validateUIMessage('toast', rawPayload);
- *   emitFromWorker(msg); // guaranteed valid
- */
 export function validateUIMessage(
 	type: UIMessageType,
 	payload: unknown,
@@ -46,8 +38,6 @@ export function validateUIMessage(
 		}
 		return { type, payload: result.data };
 	}
-	// Types without full schemas (toast-remove, tooltip-close, modal-close)
-	// only require an id field
 	if (
 		type === 'toast-remove' ||
 		type === 'tooltip-close' ||

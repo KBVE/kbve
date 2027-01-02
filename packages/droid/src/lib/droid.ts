@@ -14,7 +14,6 @@ export async function droid(opts?: {
 	};
 	i18nPath?: string;
 	dataPath?: string;
-	/** Maximum time (ms) to wait for worker initialization before rejecting. Default: no timeout. */
 	initTimeout?: number;
 }): Promise<{ initialized: boolean }> {
 	console.log('[DROID]: droid<T>');

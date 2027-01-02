@@ -1,6 +1,4 @@
 /// <reference lib="webworker" />
-// Supabase SharedWorker: Handles auth and WebSocket connections
-// Shared across tabs via MessagePort, or one per tab as a plain Worker
 
 import {
 	createClient,
@@ -94,14 +92,12 @@ type Res =
 
 const ports = new Set<MessagePort>();
 
-// A closed tab's port neither throws nor says goodbye, so a leave asks the rest who is still there.
 const PROBE_MS = 1_000;
 let unanswered: Set<MessagePort> | null = null;
 let probing: ReturnType<typeof setTimeout> | undefined;
 let dropped = false;
 let idle = false;
 
-// A frozen tab may still wake, so once one was dropped the worker stops refreshing rather than close under it.
 function rest() {
 	clearTimeout(probing);
 	unanswered = null;
@@ -137,7 +133,6 @@ function probe() {
 	}, PROBE_MS);
 }
 
-/** Emit a worker-error event via BroadcastChannel so the main thread can surface it. */
 function broadcastError(operation: string, err: unknown) {
 	const message = err instanceof Error ? err.message : String(err);
 	console.error(`[SharedWorker] ${operation}:`, message);
@@ -152,7 +147,6 @@ function broadcastError(operation: string, err: unknown) {
 	});
 }
 
-/** Post to all connected ports, removing dead ones on failure */
 function safeBroadcast(msg: unknown) {
 	for (const p of ports) {
 		try {
@@ -164,7 +158,6 @@ function safeBroadcast(msg: unknown) {
 	}
 }
 
-// ---- IDB-backed auth storage using Dexie 4 ----
 interface KVPair {
 	key: string;
 	value: string;
@@ -181,7 +174,6 @@ class AuthDB extends Dexie {
 	}
 }
 
-// Sessions signed out on a page. A refresh that was in flight may still answer.
 const endedSessions = new Set<string>();
 
 function liveSession(session: Session | null): Session | null {
@@ -216,7 +208,6 @@ class IDBStorage {
 		await this.db.kv.delete(key);
 	}
 
-	/** Deletes what is stored of ended sessions; true if a live one is there. */
 	async dropEnded(): Promise<boolean> {
 		return this.db.transaction('rw', this.db.kv, async () => {
 			let live = false;
@@ -231,21 +222,17 @@ class IDBStorage {
 	}
 }
 
-// ---- Supabase management ----
 let client: SupabaseClient | null = null;
-/** Names the Supabase project to tabs sharing the origin's event channel. */
 let project: string | null = null;
 const storage = new IDBStorage();
 const comm = getWorkerCommunication();
 
-// ---- WebSocket management ----
 let ws: WebSocket | null = null;
 let wsReconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let wsReconnectAttempts = 0;
 const WS_MAX_RECONNECT_ATTEMPTS = 5;
 const WS_RECONNECT_DELAY_MS = 3000;
 
-// ---- Heartbeat management ----
 let wsHeartbeatTimer: ReturnType<typeof setInterval> | null = null;
 let wsLastPongTime = 0;
 const WS_HEARTBEAT_INTERVAL_MS = 30000;
@@ -342,7 +329,6 @@ async function connectWebSocket(wsUrl?: string) {
 			wsReconnectAttempts++;
 			wsReconnectTimer = setTimeout(() => {
 				connectWebSocket(wsUrl).catch(() => {
-					/* reconnect best-effort */
 				});
 			}, WS_RECONNECT_DELAY_MS);
 		}
@@ -442,14 +428,12 @@ async function ensureClient(
 
 	client.auth.onAuthStateChange(async (event, session) => {
 		if (session && !liveSession(session)) return;
-		// What this worker's first load found, perhaps in error, changed nothing.
 		publishSession(session, event !== 'INITIAL_SESSION');
 	});
 
 	return client;
 }
 
-/** Tells every tab, and the worker pool; the JSON round-trip drops what postMessage cannot clone. */
 function publishSession(session: Session | null, toOtherTabs = true) {
 	const safe = session ? JSON.parse(JSON.stringify(session)) : null;
 	safeBroadcast({ type: 'auth', session: safe });
@@ -467,13 +451,10 @@ onSessionEnded(async (id) => {
 	if (!signedInAgain) publishSession(null);
 });
 
-/** JSON round-trip to strip non-cloneable refs (functions, circular) before postMessage. */
 function cloneSafe(obj: Res): Res {
 	try {
 		return JSON.parse(JSON.stringify(obj));
 	} catch {
-		// JSON.stringify failed (circular refs, BigInt, etc.)
-		// Return a safe error response instead of the non-cloneable original
 		return {
 			id: (obj as { id?: string }).id ?? 'unknown',
 			ok: false,
@@ -667,7 +648,6 @@ function connect(port: MessagePort) {
 	port.postMessage({ type: 'ready', instance });
 }
 
-// A plain Worker has no `onconnect`: its global scope is the port to its page.
 if ('onconnect' in self) {
 	(self as unknown as SharedWorkerGlobalScope).onconnect = (evt) =>
 		connect(evt.ports[0]);

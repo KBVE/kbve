@@ -1,8 +1,3 @@
-// Phaser subpath: every laser module that imports phaser at runtime, plus the
-// Rapier connector that only Phaser games use. Kept out of the main barrel so a
-// consumer that never boots Phaser (herbmail) does not drag those optional peers
-// into its module graph.
-
 export { PhaserGame } from './lib/phaser/PhaserGame';
 export type { PhaserGameProps, PhaserGameRef } from './lib/phaser/PhaserGame';
 export { PhaserContext, usePhaserGame } from './lib/phaser/use-phaser';

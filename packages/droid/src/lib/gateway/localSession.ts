@@ -1,6 +1,3 @@
-// The session an older release kept in localStorage, beside the IndexedDB store.
-
-// Must not contain "auth-token": sites scan localStorage for that to spot a session.
 const COPIED_STAMP_KEY = 'kbve:session-copied';
 
 interface StoredSession {
@@ -10,7 +7,6 @@ interface StoredSession {
 	user?: { id?: string };
 }
 
-// Reading the localStorage global itself throws when site data is blocked.
 export const local = {
 	get(key: string): string | null {
 		try {
@@ -31,7 +27,6 @@ export const local = {
 		try {
 			globalThis.localStorage.removeItem(key);
 		} catch {
-			// Blocked: nothing was stored there.
 		}
 	},
 	keys(): string[] {
@@ -43,7 +38,6 @@ export const local = {
 	},
 };
 
-/** Where the Supabase client for `url` keeps its session; null if `url` is not one. */
 export function sessionKey(
 	url: string,
 	options?: Record<string, unknown>,
@@ -51,7 +45,6 @@ export function sessionKey(
 	const auth = options?.['auth'] as { storageKey?: string } | undefined;
 	if (auth?.storageKey) return auth.storageKey;
 	try {
-		// supabase-js's default.
 		return `sb-${new URL(url).hostname.split('.')[0]}-auth-token`;
 	} catch {
 		return null;
@@ -68,7 +61,6 @@ export function parseSession(raw: string | null): StoredSession | null {
 	}
 }
 
-/** GoTrue's `session_id` claim, which every refresh of a session keeps. */
 function sessionId(s: StoredSession): string | null {
 	try {
 		const payload = s.access_token.split('.')[1];
@@ -79,7 +71,6 @@ function sessionId(s: StoredSession): string | null {
 	}
 }
 
-/** Whether `raw` is a later refresh of the very session `than` holds. */
 export function isLaterRefresh(raw: string | null, than: string | null) {
 	const a = parseSession(raw);
 	const b = parseSession(than);
@@ -92,7 +83,6 @@ export function isLaterRefresh(raw: string | null, than: string | null) {
 	);
 }
 
-/** Names a session without its tokens. */
 function stampOf(s: StoredSession): string {
 	return `${s.user?.id}:${s.expires_at}`;
 }
@@ -111,10 +101,6 @@ export const copied = {
 	},
 };
 
-/**
- * Carries a worker's refresh over to the localStorage copy of that session,
- * whose own refresh token is spent. Never creates a copy.
- */
 export function mirrorSession(session: unknown, ownKey?: string | null) {
 	if (!session) return;
 	const raw = JSON.stringify(session);

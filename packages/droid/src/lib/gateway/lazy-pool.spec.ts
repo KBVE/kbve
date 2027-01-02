@@ -152,7 +152,6 @@ describe('SharedWorkerStrategy lazy db pool', () => {
 });
 
 describe('SupabaseGateway fallback', () => {
-	/** Call inside the test that stalls; the result asserts the one warning. */
 	const expectStallWarning = () => {
 		const warn = vi
 			.spyOn(console, 'warn')

@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { addToast, removeToast } from './toasts';
 
-// Deliberately never imports the event bus: this is the anonymous-page path,
-// where the container's window listener is the only receiver.
 describe('toasts without the event bus loaded', () => {
 	it('still delivers added and removed to window listeners', () => {
 		const added = vi.fn();

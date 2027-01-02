@@ -8,7 +8,7 @@ use glam::{Quat, Vec2, Vec3};
 use crate::clips::Clip;
 use crate::draw::{Camera, Cell, FOOT, Piece, SCALE, SWORD, Trunk};
 use crate::head::Head;
-use crate::looks::{BLADE, Build, Look, Stance, Tread, View, Wear, arrange};
+use crate::looks::{BLADE, Build, Look, Stance, Tread, View, Wear, arrange, paint};
 use crate::rig::{ARMS, Bone, LEGS, Pose};
 
 /// Further than this in a moment is being put somewhere, and not a step.
@@ -274,7 +274,7 @@ impl Actor {
         Self {
             look,
             wear: Wear {
-                blade: look == Look::Operative,
+                blade: look != Look::Zombie,
                 ..Wear::ALL
             },
             build: Build::FEMALE,
@@ -321,7 +321,7 @@ impl Actor {
     /// The clip of a blow, where it is come in at, and how fast it goes.
     fn attack(&self) -> (Clip, f32, f32) {
         match self.look {
-            Look::Operative => (Clip::Slash, 0.0, 1.1),
+            Look::Operative | Look::Skeleton => (Clip::Slash, 0.0, 1.1),
             Look::Zombie if self.count.is_multiple_of(3) => (Clip::DeadBite, 0.3, 1.4),
             Look::Zombie => (Clip::DeadScratch, 0.5, 1.4),
         }
@@ -433,7 +433,7 @@ impl Actor {
     }
 
     fn cuts(&self) -> bool {
-        self.look == Look::Operative && self.wear.blade
+        self.look != Look::Zombie && self.wear.blade
     }
 
     /// Seconds until the blow they are in lands, or 0 if it has or there is none.
@@ -443,7 +443,7 @@ impl Actor {
         };
         let at = |i: usize| i as f32 * 0.005;
         let many = (self.blow_time() / 0.005) as usize;
-        let when = if self.look == Look::Operative {
+        let when = if self.look != Look::Zombie {
             let ahead = |t: f32| bears(&self.body(t))[1].z;
             (0..many)
                 .map(at)
@@ -547,7 +547,7 @@ impl Actor {
 
     /// How they fall: some forward, and some where they stand.
     fn end(&self) -> Clip {
-        if self.look == Look::Zombie && self.seed % 2 == 1 {
+        if self.look == Look::Skeleton || self.look == Look::Zombie && self.seed % 2 == 1 {
             Clip::Collapse
         } else {
             Clip::Fall
@@ -848,6 +848,16 @@ impl Actor {
 
     /// Notes where the blade is seen now, or was so long ago.
     fn trace(&mut self, age: f32) {
+        if self.look == Look::Skeleton {
+            let [hilt, tip, off] = crate::skeleton::blade(&self.stance());
+            self.trail.push(Trace {
+                hilt,
+                tip,
+                near: off.x > 0.0,
+                age,
+            });
+            return;
+        }
         let laid = arrange(&self.stance());
         let at = |piece: &Piece| laid.iter().find(|(_, p, _)| p.from == piece.from);
         if let (Some((sword, _, lay)), Some((body, ..))) = (at(&SWORD), at(&self.trunk().coat)) {
@@ -867,7 +877,7 @@ impl Actor {
     /// How they stand, and how they go when they are slow.
     fn stills(&self) -> (Clip, Clip) {
         match self.look {
-            Look::Operative => (Clip::Idle, Clip::Walk),
+            Look::Operative | Look::Skeleton => (Clip::Idle, Clip::Walk),
             Look::Zombie => (Clip::DeadIdle, Clip::DeadWalk),
         }
     }
@@ -886,7 +896,7 @@ impl Actor {
     /// How they go along at their speed, and the ground a cycle of it covers.
     fn gait(&self) -> (Pose, f32) {
         let steps: &[Clip] = match self.look {
-            Look::Operative => Clip::gaits(),
+            Look::Operative | Look::Skeleton => Clip::gaits(),
             Look::Zombie => &[Clip::DeadWalk, Clip::DeadRun],
         };
         let usual = |clip: Clip| clip.stride() / clip.seconds();
@@ -1171,9 +1181,7 @@ impl Actor {
     pub fn draw(&self) -> Cell {
         let mut cell = Cell::default();
         cell.smear(&self.trail, false);
-        for (_, piece, lay) in &arrange(&self.stance()) {
-            cell.lay(piece, lay);
-        }
+        paint(&mut cell, &self.stance());
         cell.smear(&self.trail, true);
         cell
     }
@@ -1552,7 +1560,10 @@ mod tests {
     #[test]
     fn nobody_is_cut_off_by_the_edge_of_their_cell() {
         // The tallest and broadest there is.
-        for look in Look::ALL {
+        for (look, seed) in Look::ALL
+            .into_iter()
+            .flat_map(|look| [(look, 0), (look, 1)])
+        {
             for eighth in 0..8 {
                 let yaw = eighth as f32 * TAU / 8.0;
                 let way = Vec2::new(yaw.sin(), yaw.cos());
@@ -1562,7 +1573,7 @@ mod tests {
                         ("in a blow", true, false),
                         ("falling", false, true),
                     ] {
-                        let mut a = Actor::new(look, 0);
+                        let mut a = Actor::new(look, seed);
                         a.build = Build::MALE;
                         for i in 0..160 {
                             if i == 60 && blow {

@@ -1,8 +1,3 @@
-// Framework-agnostic schema.org / JSON-LD builders (pure data, no deps).
-// Mirrors the shapes used by @kbve/astro/seo so web (jobboard) + astro stay
-// consistent. Builders return plain objects; render them as
-// <script type="application/ld+json"> (see the web <JsonLd> wrapper).
-
 export type SchemaNode = Record<string, unknown>;
 
 export const ref = (id: string): SchemaNode => ({ '@id': id });
@@ -78,7 +73,6 @@ export interface JobPostingInput {
 	validThrough?: string;
 	employmentType?: string;
 	hiringOrganization?: { name: string; url?: string };
-	/** Minor units (e.g. cents). Omit for "undisclosed". */
 	salaryMin?: number;
 	salaryMax?: number;
 	currency?: string;
@@ -148,7 +142,6 @@ export const itemList = (items: ListItemRef[]): SchemaNode => ({
 	})),
 });
 
-/** Wrap nodes into a single @graph document, de-duplicated by @id. */
 export const graph = (nodes: SchemaNode[]): SchemaNode => {
 	const seen = new Map<string, SchemaNode>();
 	const out: SchemaNode[] = [];

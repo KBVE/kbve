@@ -39,7 +39,6 @@ describe('postcard varint', () => {
 	});
 
 	it('zigzag maps small signeds to the reference unsigneds', () => {
-		// -1->1, 1->2, -2->3, 2->4 — pin the encoding, not just the round-trip.
 		const w = new PostcardWriter();
 		w.varI32(-1);
 		w.varI32(1);

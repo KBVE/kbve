@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 
-/** Quick hit-flash: white fill, settle to a hit colour, then clear. */
 export function flashEntity(
 	scene: Phaser.Scene,
 	sprite: Phaser.GameObjects.Sprite,
@@ -14,7 +13,6 @@ export function flashEntity(
 	});
 }
 
-/** Rising, fading combat/emote text that destroys itself when done. */
 export function floatingText(
 	scene: Phaser.Scene,
 	x: number,
@@ -44,7 +42,6 @@ export function floatingText(
 	return label;
 }
 
-/** Draw a health bar into an existing graphics object (green→amber→red). */
 export function drawHealthBar(
 	g: Phaser.GameObjects.Graphics,
 	centerX: number,
@@ -61,10 +58,6 @@ export function drawHealthBar(
 	g.fillRect(centerX - width / 2 + 0.5, topY + 0.5, (width - 1) * pct, 3);
 }
 
-/**
- * Draw a health bar only if hp/maxHp changed since last draw (cache on lastHp).
- * Returns true if drawn, false if skipped.
- */
 export function drawHealthBarCached(
 	g: Phaser.GameObjects.Graphics,
 	centerX: number,
@@ -74,9 +67,6 @@ export function drawHealthBarCached(
 	lastHp: { hp: number; maxHp: number } | undefined,
 	width = 26,
 ): { drawn: boolean; cache: { hp: number; maxHp: number } } {
-	// Follow every frame via the Graphics transform (cheap) so the bar tracks a
-	// moving entity even when hp is unchanged; the hp-cache gates only the fill
-	// redraw, which is drawn at local origin so setPosition alone places it.
 	g.setPosition(centerX, topY);
 	if (lastHp && lastHp.hp === hp && lastHp.maxHp === maxHp) {
 		return { drawn: false, cache: lastHp };
@@ -91,7 +81,6 @@ export interface CameraZoomOptions {
 	step?: number;
 }
 
-/** Wire +/- keys and the mouse wheel to clamped main-camera zoom. */
 export function attachCameraZoom(
 	scene: Phaser.Scene,
 	{ min = 0.6, max = 2.2, step = 0.2 }: CameraZoomOptions = {},

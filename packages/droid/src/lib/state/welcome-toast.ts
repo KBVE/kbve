@@ -15,7 +15,6 @@ function markShown(): void {
 	try {
 		sessionStorage.setItem(SHOWN_KEY, '1');
 	} catch {
-		/* private browsing / storage full */
 	}
 }
 
@@ -53,7 +52,6 @@ export function showWelcomeToast(): void {
 
 	if (tryShow()) return;
 
-	// Auth still loading — subscribe and wait (10s timeout)
 	const timeoutId = setTimeout(() => {
 		unsub();
 		if (!hasShown()) {

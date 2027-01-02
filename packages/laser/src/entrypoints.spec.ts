@@ -2,23 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-/**
- * Guards the entry-point split. laser is consumed as SOURCE (tsconfig path +
- * vite alias), so its bare imports resolve relative to packages/npm/laser, which
- * has no node_modules. The repo root's hoisted tree masks that locally; a
- * container's bounded install does not, and vite substitutes an optional-peer
- * stub that rollup then dies on. That failure is always CI-only, and it landed
- * four separate times (bitecs, phaser, @phaserjs/rapier-connector, drei) before
- * the barrel was split. This asserts the split statically so a fifth import
- * can't quietly re-widen an entry point.
- */
-
 const SRC = __dirname;
 
-/** Non-optional peers. They are always installed, so they can never be stubbed. */
 const ALWAYS = ['react', 'react-dom'];
 
-/** Optional peers each entry point is allowed to reach. */
 const ALLOWED: Record<string, readonly string[]> = {
 	'index.ts': ['bitecs', 'fastnoise-lite'],
 	'ecs.ts': ['bitecs'],
@@ -43,11 +30,6 @@ function resolveRelative(fromFile: string, spec: string): string | null {
 	);
 }
 
-/**
- * Bare specifiers reachable from `entry`, following relative imports. Type-only
- * imports are erased before resolution, so they can't pull a peer at runtime and
- * are excluded.
- */
 function bareImports(entry: string): Set<string> {
 	const seen = new Set<string>();
 	const bare = new Set<string>();
@@ -66,7 +48,6 @@ function bareImports(entry: string): Set<string> {
 		for (const [, clause, spec] of statements) {
 			if (/^\s*type\b/.test(clause)) continue;
 			if (BARE.test(spec)) {
-				// Subpath imports of a peer still pull the peer.
 				bare.add(
 					spec.startsWith('@')
 						? spec.split('/').slice(0, 2).join('/')

@@ -56,7 +56,6 @@ export function saveCachedGuilds(userId: string, guilds: DiscordGuild[]): void {
 		};
 		localStorage.setItem(GUILDS_CACHE_KEY, JSON.stringify(blob));
 	} catch {
-		/* non-fatal */
 	}
 }
 
@@ -107,7 +106,6 @@ export function saveCachedTokens(
 		blob.tokens_by_guild[guildId] = { tokens, cached_at: Date.now() };
 		localStorage.setItem(TOKENS_CACHE_KEY, JSON.stringify(blob));
 	} catch {
-		/* non-fatal */
 	}
 }
 
@@ -122,6 +120,5 @@ export function invalidateCachedTokens(userId: string, guildId: string): void {
 			localStorage.setItem(TOKENS_CACHE_KEY, JSON.stringify(blob));
 		}
 	} catch {
-		/* non-fatal */
 	}
 }

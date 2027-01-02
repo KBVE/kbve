@@ -1,5 +1,3 @@
-// Unified gateway for Supabase operations with automatic strategy selection
-
 import type {
 	ISupabaseStrategy,
 	SelectOptions,
@@ -21,20 +19,9 @@ import { copied, local, mirrorSession, sessionKey } from './localSession';
 import { getWorkerCommunication } from './WorkerCommunication';
 import { DroidEvents } from '../workers/events';
 
-// Vite ?worker&url imports — bundles workers as JS and returns their URL
 import defaultSharedWorkerUrl from '../workers/supabase-shared-worker?worker&url';
 import defaultDbWorkerUrl from '../workers/supabase-db-worker?worker&url';
 
-/**
- * SupabaseGateway: Unified interface for all Supabase operations
- *
- * Automatically selects the best strategy based on browser capabilities:
- * 1. SharedWorker + DB Worker Pool (desktop: Chrome, Firefox, Edge)
- * 2. WebSocket Worker + DB Worker Pool (Android, Safari)
- * 3. Direct/Main thread (fallback)
- *
- * All strategies implement the same interface, so application code is unchanged.
- */
 export class SupabaseGateway implements ISupabaseStrategy {
 	private strategy: ISupabaseStrategy;
 	private strategyType: StrategyType;
@@ -83,7 +70,6 @@ export class SupabaseGateway implements ISupabaseStrategy {
 				break;
 		}
 
-		// Forward worker-error events from BroadcastChannel to DroidEvents
 		if (typeof window !== 'undefined') {
 			const comm = getWorkerCommunication();
 			this.offWorkerError = comm.on('worker-error', (payload) => {
@@ -107,8 +93,6 @@ export class SupabaseGateway implements ISupabaseStrategy {
 	getStrategyDescription(): string {
 		return getStrategyDescription(this.strategyType);
 	}
-
-	// Delegate all methods to the selected strategy
 
 	async init(
 		url: string,
@@ -162,12 +146,9 @@ export class SupabaseGateway implements ISupabaseStrategy {
 				`[SupabaseGateway] ${previousType} init did not complete — switching to direct strategy.`,
 				err,
 			);
-			// Before the replacement reads the session: two clients refreshing
-			// one refresh token can have the sign-in revoked.
 			this.strategy.terminate();
 			this.strategy = new DirectStrategy();
 			this.strategyType = 'direct';
-			// Before init, which is what reports the stored session.
 			for (const sub of this.subscriptions) {
 				sub.off = sub.attach(this.strategy);
 			}
@@ -181,10 +162,6 @@ export class SupabaseGateway implements ISupabaseStrategy {
 		}
 	}
 
-	/**
-	 * Copies the localStorage sign-in of older releases into IndexedDB, the only
-	 * store a worker reads. False when the worker could not keep the session there.
-	 */
 	private async adoptLocalSession(
 		url: string,
 		options?: Record<string, unknown>,
@@ -208,7 +185,6 @@ export class SupabaseGateway implements ISupabaseStrategy {
 		return this.listen((strategy) => strategy.on(event, callback));
 	}
 
-	/** Subscribes now, and again on the strategy a fallback switches to. */
 	private listen(
 		attach: (strategy: ISupabaseStrategy) => () => void,
 	): () => void {
@@ -233,7 +209,6 @@ export class SupabaseGateway implements ISupabaseStrategy {
 
 	async signOut(): Promise<void> {
 		await this.strategy.signOut();
-		// A worker signs out of IndexedDB only; the copy adopted from localStorage would come back.
 		const raw = this.sessionKey ? local.get(this.sessionKey) : null;
 		if (this.sessionKey && raw && copied.has(raw)) {
 			local.remove(this.sessionKey);

@@ -68,10 +68,6 @@ export const GatewayStrategyFallbackSchema = z.object({
 	reason: z.string(),
 });
 
-// Page lifecycle — emitted by @kbve/astro's onMount/onSwap helpers so any
-// module on the bus (mods, plugins, vanilla driver) can react to navigation
-// without knowing whether the host is using ClientRouter, native cross-doc
-// view transitions, full reloads, or bfcache restores.
 export const PageLifecycleSchema = z.object({
 	timestamp: z.number(),
 	url: z.string(),

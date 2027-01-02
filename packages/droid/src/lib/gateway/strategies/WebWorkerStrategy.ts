@@ -1,5 +1,3 @@
-// Strategy for browsers without SharedWorker (Android, Safari)
-
 import type {
 	BroadcastEvent,
 	ISupabaseStrategy,
@@ -11,16 +9,6 @@ import { LazyWorkerPool } from '../LazyWorkerPool';
 import { getWorkerCommunication } from '../WorkerCommunication';
 import { sessionKey } from '../localSession';
 
-/**
- * WebWorkerStrategy: Uses dedicated WebSocket worker + DB Worker Pool
- *
- * Architecture:
- * - Dedicated WebSocket worker handles WebSocket and auth (no cross-tab)
- * - Worker pool (3 workers) handles database operations (parallel execution)
- * - BroadcastChannel connects WebSocket worker to worker pool
- *
- * Best for: Android, Safari, browsers without SharedWorker
- */
 export class WebWorkerStrategy implements ISupabaseStrategy {
 	private wsWorker?: Worker;
 	private workerPool?: LazyWorkerPool;
@@ -69,12 +57,10 @@ export class WebWorkerStrategy implements ISupabaseStrategy {
 		this.wsWorker.onerror = (err) =>
 			console.error('[WebWorkerStrategy] WebSocket worker error:', err);
 
-		// Another tab's sign-in or sign-out, which this tab's own worker never hears of.
 		const project = sessionKey(url, options);
 		this.offAuth = getWorkerCommunication().on('auth', (payload) => {
 			const heard = payload as { project?: unknown; instance?: unknown };
 			if (heard?.project !== project) return;
-			// Its own worker's changes arrive by postMessage.
 			if (heard.instance && heard.instance === this.instance) return;
 			this.emit('auth', payload);
 		});
@@ -101,7 +87,6 @@ export class WebWorkerStrategy implements ISupabaseStrategy {
 		return wsWorkerInit;
 	}
 
-	/** AuthBridge's client tells other tabs on auth-js's channel, absent in a worker. */
 	private listenToAuthJs(key: string | null) {
 		if (!key || typeof BroadcastChannel === 'undefined') return;
 		this.authJs = new BroadcastChannel(key);
@@ -179,13 +164,6 @@ export class WebWorkerStrategy implements ISupabaseStrategy {
 		this.listeners.get(event)?.forEach((cb) => cb(payload));
 	}
 
-	// Auth (via WebSocket worker)
-	/**
-	 * The DB pool is stateless, so each request carries the session's current
-	 * access token; the worker uses it as the bearer (anon when signed out).
-	 */
-	// The pool is resolved by the caller first, so a call before init still
-	// throws synchronously as it always did.
 	private async withToken<T>(
 		pool: LazyWorkerPool,
 		send: (pool: LazyWorkerPool, token: string | null) => Promise<T>,
@@ -194,7 +172,6 @@ export class WebWorkerStrategy implements ISupabaseStrategy {
 		try {
 			token = (await this.getSession())?.session?.access_token ?? null;
 		} catch {
-			// No session to read: the request goes out as anon.
 		}
 		return send(pool, token);
 	}
@@ -217,7 +194,6 @@ export class WebWorkerStrategy implements ISupabaseStrategy {
 		return this.send('signOut');
 	}
 
-	// Database (via worker pool, spawned on first call)
 	private pool(): LazyWorkerPool {
 		if (!this.workerPool) throw new Error('Worker pool not initialized');
 		return this.workerPool;
@@ -257,7 +233,6 @@ export class WebWorkerStrategy implements ISupabaseStrategy {
 		return this.withToken(this.pool(), (pool, token) => pool.send('rpc', { fn, args, token }));
 	}
 
-	// WebSocket (via dedicated worker)
 	connectWebSocket(wsUrl?: string): Promise<WebSocketStatus> {
 		return this.send<WebSocketStatus>('ws.connect', { wsUrl });
 	}

@@ -9,8 +9,6 @@ import {
 } from './game-auth';
 import { RealmChatClient } from '../net/realm-chat-client';
 
-/** Build an unsigned HS256-shaped JWT with the given payload (signature ignored
- *  by usernameFromToken — it only base64url-decodes the claims segment). */
 function fakeJwt(payload: Record<string, unknown>): string {
 	const b64u = (o: unknown) =>
 		Buffer.from(JSON.stringify(o))
@@ -39,7 +37,6 @@ describe('usernameFromToken', () => {
 	});
 
 	it('decodes base64url payloads (- and _ alphabet)', () => {
-		// A username whose JSON base64 contains + and / forces the url-alphabet path.
 		const name = 'a??b>>c';
 		expect(usernameFromToken(fakeJwt({ kbve_username: name }))).toBe(name);
 	});
@@ -132,9 +129,6 @@ describe('createChatClient', () => {
 	it('builds a RealmChatClient when a jwt is present (no socket until connect)', () => {
 		const client = createChatClient(chat, fakeJwt({ kbve_username: 'a' }));
 		expect(client).toBeInstanceOf(RealmChatClient);
-		// the constructor wires the state machine but opens no socket — the
-		// pre-connect default is 'connecting' with zero attempts. ChatPanel owns
-		// the explicit connect() call.
 		expect(client?.getState()).toEqual({
 			status: 'connecting',
 			attempts: 0,

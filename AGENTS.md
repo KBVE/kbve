@@ -124,7 +124,9 @@ gh pr create --draft --base dev
 - The scope is a moon project id, or one from `tools/commit/scopes.yml`.
 - PRs go to `dev`. Never open one to `main`: the release workflow takes a fixed
   snapshot of `dev` for each main PR, and a maintainer merges it as a merge
-  commit. Later dev commits go into the next release.
+  commit. Later dev commits go into the next release. Once it is switched on,
+  `release-approve.yml` approves a release that holds only @h0lybyte's own pull
+  requests; any other waits for a person.
 - In the PR, say what changed, what you ran and how it ended, and what you could
   not check.
 - **`All passed`** is the check that counts. Do not merge while it is red.
@@ -166,8 +168,10 @@ privately right away; do not open an issue about it.
   version, never `latest`.
 - An app's first release here also moves its image from GitLab's registry to
   ghcr.io. The two are separate builds, so check the settings it needs first.
-- Nothing publishes crates or npm packages right now, and pushing a git tag
-  releases nothing.
+- To release crates: raise `version` in `Cargo.toml` and `version.toml`, then a
+  maintainer runs the Publish crates workflow on `main`. It is a dry run unless
+  `publish` is ticked. `node tools/release/crates.mjs` lists what would go out.
+- Nothing publishes npm packages right now, and pushing a git tag releases nothing.
 
 ## Code
 

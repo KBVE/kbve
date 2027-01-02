@@ -1,8 +1,3 @@
-// React Three Fiber subpath: every laser module that imports three,
-// @react-three/fiber or @react-three/drei. Kept out of the main barrel so a
-// consumer that never renders with three (arpg) does not drag
-// those optional peers into its module graph.
-
 export { Stage } from './lib/r3f/components/Stage';
 export type { StageProps } from './lib/r3f/components/Stage';
 export { useGameLoop } from './lib/r3f/hooks/use-game-loop';

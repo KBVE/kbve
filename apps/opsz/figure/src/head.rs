@@ -18,7 +18,7 @@ const ROUND: f32 = 40.0;
 const GRID: f32 = 4.0;
 
 pub const HEART: Vec3 = Vec3::new(0.0, 0.05, 0.01);
-const EYE: Vec3 = Vec3::new(0.027, 0.047, 0.085);
+pub const EYE: Vec3 = Vec3::new(0.027, 0.047, 0.085);
 const NOSE: Vec3 = Vec3::new(0.0, 0.016, 0.105);
 const MOUTH: Vec3 = Vec3::new(0.0, -0.02, 0.1);
 const CHIN: Vec3 = Vec3::new(0.0, -0.066, 0.095);

@@ -2,15 +2,6 @@ import { atom, computed, map, onSet } from 'nanostores';
 
 export type AuthTone = 'loading' | 'auth' | 'anon' | 'error';
 
-// ---------------------------------------------------------------------------
-// Bitwise auth flags — composable visibility for UI elements.
-//
-// A guest has:  PUBLIC | ANON       = 0b0011 (3)
-// A user has:   PUBLIC | AUTH       = 0b0101 (5)
-// Staff has:    PUBLIC | AUTH | STAFF = 0b1101 (13)
-//
-// To check: (userFlags & requiredFlag) === requiredFlag
-// ---------------------------------------------------------------------------
 export const AuthFlags = {
 	NONE: 0b0000,
 	PUBLIC: 0b0001,
@@ -21,7 +12,6 @@ export const AuthFlags = {
 
 export type AuthFlag = (typeof AuthFlags)[keyof typeof AuthFlags];
 
-/** Convenience presets for common flag combinations. */
 export const AuthPresets = {
 	GUEST: AuthFlags.PUBLIC | AuthFlags.ANON,
 	USER: AuthFlags.PUBLIC | AuthFlags.AUTH,
@@ -29,7 +19,6 @@ export const AuthPresets = {
 	LOADING: AuthFlags.NONE,
 } as const;
 
-/** Check if a user's flags satisfy a required flag bitmask. */
 export function hasAuthFlag(userFlags: number, required: number): boolean {
 	return (userFlags & required) === required;
 }
@@ -98,7 +87,6 @@ function seedAuthFromStorage(): AuthState {
 			}
 		}
 	} catch {
-		/* best effort */
 	}
 
 	let flags: number = AuthPresets.USER;
@@ -115,7 +103,6 @@ function seedAuthFromStorage(): AuthState {
 			}
 		}
 	} catch {
-		/* best effort */
 	}
 
 	return {
@@ -132,7 +119,6 @@ function seedAuthFromStorage(): AuthState {
 	};
 }
 
-/** sessionStorage, so the preview ends with its tab. */
 export const VIEW_AS_KEY = 'kbve:view-as';
 
 export function viewingAsMember(): boolean {
@@ -148,7 +134,6 @@ export function viewingAsMember(): boolean {
 
 export const $auth = map<AuthState>({ ...DEFAULT_AUTH });
 
-/** The account's own standing, whatever this tab views as. */
 export const $staffAccount = atom(false);
 
 onSet($auth, ({ newValue, abort }) => {
