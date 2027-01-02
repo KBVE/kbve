@@ -154,7 +154,6 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::report::report_page_error,
         commands::report::error_reports_enabled,
         commands::report::set_error_reports_enabled,
-        // dictation: app/core
         commands::cancel_operation,
         commands::get_app_dir_path,
         commands::get_app_settings,
@@ -164,7 +163,6 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::open_log_dir,
         commands::open_app_data_dir,
         commands::reset_app_data,
-        // dictation: models
         commands::models::get_available_models,
         commands::models::get_model_info,
         commands::models::download_model,
@@ -177,7 +175,6 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::models::has_any_models_or_downloads,
         commands::models::cancel_download,
         commands::models::get_recommended_first_model,
-        // dictation: audio
         commands::audio::check_custom_sounds,
         commands::audio::update_microphone_mode,
         commands::audio::get_microphone_mode,
@@ -191,16 +188,13 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::audio::set_clamshell_microphone,
         commands::audio::get_clamshell_microphone,
         commands::audio::is_recording,
-        // dictation: transcription
         commands::transcription::set_model_unload_timeout,
         commands::transcription::get_model_load_status,
         commands::transcription::unload_model_manually,
-        // dictation: shortcuts
         shortcut::change_binding,
         shortcut::reset_binding,
         shortcut::change_ptt_setting,
         shortcut::change_paste_method_setting,
-        // onichan: assistant
         commands::onichan::onichan_enable,
         commands::onichan::onichan_disable,
         commands::onichan::onichan_is_active,
@@ -244,7 +238,6 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::onichan::onichan_start_conversation,
         commands::onichan::onichan_stop_conversation,
         commands::onichan::onichan_is_conversation_running,
-        // onichan: memory
         commands::memory::get_memory_status,
         commands::memory::query_all_memories,
         commands::memory::get_memory_count,
@@ -255,15 +248,12 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::memory::unload_memory_model,
         commands::memory::browse_recent_memories,
         commands::memory::list_memory_users,
-        // onichan: sidecar quick-config
         commands::sidecar_config::get_sidecar_quick_config,
         commands::sidecar_config::set_sidecar_quick_config_field,
         commands::sidecar_config::set_sidecar_quick_config_flag,
-        // agent voice: spoken devops feedback
         commands::agent_voice::agent_voice_set_enabled,
         commands::agent_voice::agent_voice_is_enabled,
         commands::agent_voice::agent_voice_announce,
-        // discord: voice bot + conversation
         commands::discord::discord_has_token,
         commands::discord::discord_get_token,
         commands::discord::discord_set_token,
@@ -280,11 +270,9 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::discord::discord_is_conversation_running,
         commands::discord::discord_hears_staff,
         commands::discord::discord_set_hears_staff,
-        // devops: dependencies + auth
         commands::devops::check_devops_dependencies,
         commands::devops::get_triage_issues,
         commands::devops::launch_cli_auth,
-        // devops: tmux
         commands::devops::attach_tmux_session,
         commands::devops::list_tmux_sessions,
         commands::devops::reviewer_claims,
@@ -303,7 +291,6 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::devops::is_tmux_running,
         commands::devops::start_master_session,
         commands::devops::open_tmux_terminal,
-        // devops: git worktrees
         commands::devops::list_git_worktrees,
         commands::devops::get_git_worktree_info,
         commands::devops::check_worktree_collision,
@@ -317,7 +304,6 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::devops::get_git_repo_root,
         commands::devops::get_git_default_branch,
         commands::devops::suggest_local_repo_path,
-        // devops: github
         commands::devops::check_gh_auth,
         commands::devops::gitlab_allowances,
         commands::devops::list_github_issues,
@@ -336,7 +322,6 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::devops::create_github_pr,
         commands::devops::merge_github_pr,
         commands::devops::close_github_pr,
-        // devops: agent orchestration
         commands::devops::spawn_agent,
         commands::devops::list_agent_statuses,
         commands::devops::cleanup_agent,
@@ -351,7 +336,6 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::devops::set_enabled_agents,
         commands::devops::get_sandbox_enabled,
         commands::devops::set_sandbox_enabled,
-        // devops: epics
         commands::devops::create_epic,
         commands::devops::create_sub_issues,
         commands::devops::update_epic_progress,
@@ -371,7 +355,6 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::devops::load_epic_for_recovery,
         commands::devops::update_epic_phase_status_on_github,
         commands::devops::mark_epic_phase_status,
-        // devops: epic state persistence
         commands::devops::get_active_epic_state,
         commands::devops::set_active_epic_state,
         commands::devops::set_active_epic_from_recovery,
@@ -382,7 +365,6 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::devops::on_pipeline_item_complete,
         commands::devops::merge_ready_pr,
         commands::devops::process_ready_prs,
-        // devops: docker sandbox
         commands::devops::is_docker_available,
         commands::devops::spawn_sandbox,
         commands::devops::get_sandbox_status,
@@ -390,16 +372,13 @@ fn specta_builder() -> Builder<tauri::Wry> {
         commands::devops::stop_sandbox,
         commands::devops::remove_sandbox,
         commands::devops::list_sandboxes,
-        // devops: devcontainer
         commands::devops::is_devcontainer_cli_available,
         commands::devops::setup_devcontainer,
         commands::devops::start_devcontainer,
         commands::devops::exec_in_devcontainer,
-        // devops: agent network
         commands::devops::ensure_agent_network,
         commands::devops::get_agent_network_info,
         commands::devops::list_network_containers,
-        // devops: pipeline
         commands::devops::assign_issue_to_agent_pipeline,
         commands::devops::skip_issue,
         commands::devops::list_pipeline_items,
@@ -687,7 +666,6 @@ pub fn run() {
                 ));
             discord_conversation_manager.set_memory_manager(memory_manager.clone());
 
-            // Unified voice engine + spoken agent feedback.
             let voice_engine: Arc<dyn voice::VoiceEngine> =
                 Arc::new(voice::PairedVoiceEngine::new(
                     transcription_manager.clone(),
@@ -712,7 +690,6 @@ pub fn run() {
             agent_voice::register(agent_voice_manager.clone());
             app.manage(agent_voice_manager);
 
-            // System tray reflecting recording state (idle/recording/transcribing).
             let initial_theme = tray::get_current_theme(&dict_handle);
             let initial_icon_path = tray::get_icon_path(initial_theme, tray::TrayIconState::Idle);
             if let Ok(icon_abs) = dict_handle

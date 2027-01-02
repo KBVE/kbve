@@ -579,7 +579,6 @@ impl LocalLlmManager {
         };
 
         if needs_respawn {
-            // Clear the dead sidecar if any
             let was_running = guard.is_some();
             if was_running {
                 warn!("LLM sidecar crashed, respawning...");
@@ -643,7 +642,6 @@ impl LocalLlmManager {
             };
         }
 
-        // Verify the file exists first
         if !model_path.exists() {
             let err = format!("Model file does not exist: {:?}", model_path);
             error!("{}", err);
@@ -684,7 +682,6 @@ impl LocalLlmManager {
                 error!("Failed to unload model: {}", e);
             }
         }
-        // Clear the tracked model path
         let mut model_path_guard = self.loaded_model_path.lock().unwrap();
         *model_path_guard = None;
     }

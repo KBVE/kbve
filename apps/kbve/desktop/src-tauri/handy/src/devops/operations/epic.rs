@@ -127,18 +127,15 @@ pub async fn create_epic(config: EpicConfig) -> Result<EpicInfo, String> {
     // Format epic body from template (including work_repo info)
     let body = format_epic_body(&config, &work_repo);
 
-    // Create GitHub issue
     let issue_number =
         forge::create_issue_async(&config.repo, &format!("[EPIC] {}", config.title), &body).await?;
 
-    // Add labels (include "epic" automatically)
     let mut labels = config.labels.clone();
     if !labels.contains(&"epic".to_string()) {
         labels.push("epic".to_string());
     }
     forge::add_labels_async(&config.repo, issue_number, &labels).await?;
 
-    // Return epic info
     Ok(EpicInfo {
         epic_number: issue_number,
         repo: config.repo.clone(),
@@ -220,10 +217,8 @@ pub async fn create_sub_issues(
             .clone()
             .unwrap_or_else(|| epic_work_repo.clone());
 
-        // Format sub-issue body (including work_repo)
         let body = format_sub_issue_body(epic_number, &epic_repo, &work_repo, config);
 
-        // Create GitHub issue
         let issue_number = forge::create_issue_async(&epic_repo, &config.title, &body).await?;
 
         // Add labels - only use standard labels that exist in the repo
@@ -315,7 +310,6 @@ pub async fn update_epic_progress(
     epic_number: u32,
     epic_repo: String,
 ) -> Result<EpicProgress, String> {
-    // Get epic issue
     let epic = forge::get_issue_async(&epic_repo, epic_number).await?;
 
     // Find all sub-issues (issues that reference this epic) - include closed for accurate counts
@@ -339,7 +333,6 @@ pub async fn update_epic_progress(
         .count();
     let percentage = (completed * 100).checked_div(total).unwrap_or(0);
 
-    // Update epic body (replace progress section)
     let epic_body = epic.body.as_deref().unwrap_or("");
     let updated_body = update_progress_section(epic_body, completed, total, percentage);
     forge::update_issue_body_async(&epic_repo, epic_number, &updated_body).await?;
@@ -367,7 +360,6 @@ fn update_progress_section(
     for line in lines.iter() {
         if skip_next {
             skip_next = false;
-            // Replace this line with updated progress
             result.push(format!(
                 "{}/{} sub-issues completed ({}%)",
                 completed, total, percentage
@@ -391,7 +383,6 @@ fn update_progress_section(
 /// Parses the epic's body to extract phases and metadata.
 /// Returns an EpicInfo that can be used for orchestration.
 pub async fn load_epic(repo: String, epic_number: u32) -> Result<EpicInfo, String> {
-    // Fetch the issue from GitHub
     let issue = forge::get_issue_async(&repo, epic_number).await?;
 
     // Verify it's an epic (has [EPIC] prefix or epic label)
@@ -477,13 +468,11 @@ pub async fn load_epic_for_recovery(
     let epic_issue = forge::get_issue_async(&repo, epic_number).await?;
     let epic_body = epic_issue.body.clone().unwrap_or_default();
 
-    // Load basic epic info
     let epic = load_epic(repo.clone(), epic_number).await?;
 
     // Find all sub-issues that reference this epic (include closed for historical context)
     let all_issues = forge::list_all_issues_async(&repo, vec![]).await?;
 
-    // First pass: collect basic issue info
     let basic_sub_issues: Vec<_> = all_issues
         .into_iter()
         .filter(|issue| {
@@ -496,7 +485,6 @@ pub async fn load_epic_for_recovery(
         .map(|issue| {
             // Extract phase number from body (e.g., "**Phase**: 1")
             let phase = issue.body.as_ref().and_then(|body| {
-                // Look for "**Phase**: N" pattern
                 body.lines()
                     .find(|line| line.contains("**Phase**:"))
                     .and_then(|line| {
@@ -531,7 +519,6 @@ pub async fn load_epic_for_recovery(
             // Try to find a PR that references this issue
             match forge::find_prs_for_issue_async(work_repo, issue_number).await {
                 Ok(prs) if !prs.is_empty() => {
-                    // Take the first (most recent) PR
                     let pr = &prs[0];
                     (Some(pr.url.clone()), Some(pr.number))
                 }
@@ -569,7 +556,6 @@ pub async fn load_epic_for_recovery(
         remaining: total - completed,
     };
 
-    // Find phases that have no sub-issues
     let phases_with_issues: std::collections::HashSet<u32> =
         sub_issues.iter().filter_map(|i| i.phase).collect();
 
@@ -588,7 +574,6 @@ pub async fn load_epic_for_recovery(
         .cloned()
         .collect();
 
-    // Find issues with agents in progress
     let in_progress: Vec<ExistingSubIssue> = sub_issues
         .iter()
         .filter(|i| i.has_agent_working)
@@ -633,7 +618,6 @@ fn extract_phases_from_body(body: &str) -> Vec<PhaseConfig> {
     for line in body.lines() {
         let trimmed = line.trim();
 
-        // Start of phases section
         if trimmed == "## Phases" {
             in_phases = true;
             continue;
@@ -643,21 +627,17 @@ fn extract_phases_from_body(body: &str) -> Vec<PhaseConfig> {
             continue;
         }
 
-        // Stop at next top-level section
         if trimmed.starts_with("## ") && trimmed != "## Phases" {
             break;
         }
 
-        // Phase heading: "### Phase N: Name"
         if trimmed.starts_with("### ") {
-            // Save previous phase
             if let Some(mut phase) = current_phase.take() {
                 phase.description = current_description.join(" ").trim().to_string();
                 phases.push(phase);
                 current_description.clear();
             }
 
-            // Extract phase name (after "Phase N: ")
             let name = trimmed
                 .trim_start_matches("###")
                 .trim()
@@ -678,7 +658,6 @@ fn extract_phases_from_body(body: &str) -> Vec<PhaseConfig> {
             continue;
         }
 
-        // Extract approach
         if trimmed.starts_with("**Approach**:") {
             if let Some(ref mut phase) = current_phase {
                 phase.approach = trimmed
@@ -689,18 +668,15 @@ fn extract_phases_from_body(body: &str) -> Vec<PhaseConfig> {
             continue;
         }
 
-        // Skip metadata lines and horizontal rules
         if trimmed.starts_with("**") || trimmed == "---" || trimmed.is_empty() {
             continue;
         }
 
-        // Accumulate description
         if current_phase.is_some() {
             current_description.push(trimmed);
         }
     }
 
-    // Save last phase
     if let Some(mut phase) = current_phase {
         phase.description = current_description.join(" ").trim().to_string();
         phases.push(phase);

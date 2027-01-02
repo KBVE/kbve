@@ -41,7 +41,6 @@ static SENSITIVE_PATTERNS: LazyLock<Regex> = LazyLock::new(|| {
 /// - Bearer tokens
 /// - Home directory paths (replaced with ~)
 pub fn sanitize_sensitive_data(content: &str) -> String {
-    // First, redact known sensitive patterns
     let sanitized = SENSITIVE_PATTERNS.replace_all(content, "[REDACTED]");
 
     // Replace home directory with ~ to avoid leaking username
@@ -295,7 +294,6 @@ pub fn container_name_for_issue(issue_number: u64) -> String {
 /// - The agent command started with auto-accept flags
 /// - A non-root user (required for Claude Code's --dangerously-skip-permissions)
 pub fn spawn_sandbox(config: &SandboxConfig) -> Result<SandboxResult, String> {
-    // Parse issue number from issue_ref
     let issue_number = config
         .issue_ref
         .split('#')
@@ -315,7 +313,6 @@ pub fn spawn_sandbox(config: &SandboxConfig) -> Result<SandboxResult, String> {
 
     docker::fetch(&image)?;
 
-    // Build docker run command
     let mut args = vec![
         "run".to_string(),
         "-d".to_string(), // Detached
@@ -323,7 +320,6 @@ pub fn spawn_sandbox(config: &SandboxConfig) -> Result<SandboxResult, String> {
         container_name.clone(),
         "--label".to_string(),
         sandbox.label(),
-        // Mount worktree as /workspace
         "-v".to_string(),
         format!("{}:/workspace", config.workdir),
         "-w".to_string(),
@@ -345,7 +341,6 @@ pub fn spawn_sandbox(config: &SandboxConfig) -> Result<SandboxResult, String> {
         }
     }
 
-    // Add resource limits
     if let Some(ref mem) = config.memory_limit {
         args.push("-m".to_string());
         args.push(mem.clone());
@@ -355,7 +350,6 @@ pub fn spawn_sandbox(config: &SandboxConfig) -> Result<SandboxResult, String> {
         args.push(cpu.clone());
     }
 
-    // Add network mode
     let network = config
         .network_mode
         .clone()
@@ -363,7 +357,6 @@ pub fn spawn_sandbox(config: &SandboxConfig) -> Result<SandboxResult, String> {
     args.push("--network".to_string());
     args.push(network);
 
-    // Add GitHub token
     let gh_token = config.gh_token.clone().or_else(get_gh_token);
     if let Some(token) = gh_token {
         args.push("-e".to_string());
@@ -374,20 +367,17 @@ pub fn spawn_sandbox(config: &SandboxConfig) -> Result<SandboxResult, String> {
     args.push("-e".to_string());
     args.push("KBVE_AGENT_ROLE=worker".to_string());
 
-    // Add Anthropic API key
     let anthropic_key = config.anthropic_api_key.clone().or_else(get_anthropic_key);
     if let Some(key) = anthropic_key {
         args.push("-e".to_string());
         args.push(format!("ANTHROPIC_API_KEY={}", key));
     }
 
-    // Add issue context as env vars
     args.push("-e".to_string());
     args.push(format!("HANDY_ISSUE_REF={}", config.issue_ref));
     args.push("-e".to_string());
     args.push(format!("HANDY_AGENT_TYPE={}", config.agent_type));
 
-    // Add the image
     args.push(image);
 
     // Build the agent command based on type, wrapped in a setup script
@@ -396,7 +386,6 @@ pub fn spawn_sandbox(config: &SandboxConfig) -> Result<SandboxResult, String> {
         build_sandboxed_agent_command(&config.agent_type, &config.issue_ref, config.auto_accept)?;
     let setup_script = build_nonroot_setup_script(&agent_cmd);
 
-    // Add command as shell execution
     args.push("sh".to_string());
     args.push("-c".to_string());
     args.push(setup_script);
@@ -417,7 +406,6 @@ pub fn spawn_sandbox(config: &SandboxConfig) -> Result<SandboxResult, String> {
         .collect();
     log::debug!("Spawning sandbox container: docker {}", safe_args.join(" "));
 
-    // Run docker command
     sandbox.note(&config.workdir)?;
     let container_id = match docker::start(&args) {
         Ok(out) if out.status.success() => String::from_utf8_lossy(&out.stdout).trim().to_string(),
@@ -841,7 +829,6 @@ pub fn generate_devcontainer_json(config: &DevContainerConfig) -> String {
         if feature.options.is_empty() {
             features_map.insert(feature.id.clone(), serde_json::json!({}));
         } else {
-            // Convert string options to JSON values
             let options_obj: serde_json::Map<String, serde_json::Value> = feature
                 .options
                 .iter()
@@ -889,13 +876,11 @@ pub fn setup_devcontainer_for_worktree(
     fs::create_dir_all(&devcontainer_dir)
         .map_err(|e| format!("Failed to create .devcontainer directory: {}", e))?;
 
-    // Build the config
     let mut config = DevContainerConfig {
         name: format!("Handy Agent - {}", issue_ref),
         ..Default::default()
     };
 
-    // Add environment variables for credentials
     if let Some(token) = gh_token {
         config
             .container_env
@@ -910,12 +895,10 @@ pub fn setup_devcontainer_for_worktree(
             .insert("ANTHROPIC_API_KEY".to_string(), key.to_string());
     }
 
-    // Add issue context
     config
         .container_env
         .insert("HANDY_ISSUE_REF".to_string(), issue_ref.to_string());
 
-    // Generate and write the devcontainer.json
     let json_content = generate_devcontainer_json(&config);
     fs::write(&devcontainer_file, &json_content)
         .map_err(|e| format!("Failed to write devcontainer.json: {}", e))?;
@@ -944,7 +927,6 @@ pub fn start_devcontainer(worktree_path: &str) -> Result<String, String> {
         );
     }
 
-    // Start the devcontainer
     let output = Command::new("devcontainer")
         .args(["up", "--workspace-folder", worktree_path])
         .output()
@@ -1005,7 +987,6 @@ pub struct ClaudeAuthVolumeStatus {
 
 /// Check if the Claude Code authentication volume exists and has credentials
 pub fn check_claude_auth_volume() -> Result<ClaudeAuthVolumeStatus, String> {
-    // Check if volume exists
     let output = docker::run(&["volume", "inspect", CLAUDE_AUTH_VOLUME])
         .map_err(|e| format!("Failed to inspect volume: {}", e))?;
 
@@ -1076,7 +1057,6 @@ pub fn ensure_claude_auth_volume() -> Result<(), String> {
 
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
-        // Ignore "already exists" error
         if !stderr.contains("already exists") {
             return Err(format!("Failed to create volume: {}", stderr));
         }
@@ -1091,12 +1071,10 @@ pub fn ensure_claude_auth_volume() -> Result<(), String> {
 /// This writes a shell script to /tmp and opens Terminal to run it.
 /// The script runs an interactive Docker container for Claude Code authentication.
 pub fn launch_claude_auth_in_terminal() -> Result<String, String> {
-    // Ensure the auth volume exists
     ensure_claude_auth_volume()?;
 
     let container_name = "handy-claude-auth-setup";
 
-    // Remove any existing auth container first
     let _ = docker::run(&["rm", "-f", container_name]);
 
     // Write a shell script that runs the docker command
@@ -1135,14 +1113,11 @@ echo "Done. You can close this window."
         volume = CLAUDE_AUTH_VOLUME
     );
 
-    // Write the script
     std::fs::write(script_path, &script_content)
         .map_err(|e| format!("Failed to write script: {}", e))?;
 
-    // Make it executable
     let _ = Command::new("chmod").args(["+x", script_path]).output();
 
-    // Open Terminal and run the script
     let result = Command::new("open")
         .args(["-a", "Terminal", script_path])
         .output();

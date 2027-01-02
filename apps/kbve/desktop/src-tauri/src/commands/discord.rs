@@ -94,10 +94,8 @@ pub fn discord_set_token(app: AppHandle, token: String) -> Result<(), String> {
         return Err("Invalid Discord bot token format".to_string());
     }
 
-    // Save to secure store
     save_token_to_store(&app, &token)?;
 
-    // Update the manager's in-memory token
     let manager = app.state::<Arc<DiscordManager>>();
     manager.set_token(token)?;
 
@@ -110,7 +108,6 @@ pub fn discord_set_token(app: AppHandle, token: String) -> Result<(), String> {
 pub async fn discord_clear_token(app: AppHandle) -> Result<(), String> {
     delete_token_from_store(&app)?;
 
-    // Disconnect if connected
     let manager = app.state::<Arc<DiscordManager>>().inner().clone();
     let _ = tauri::async_runtime::spawn_blocking(move || manager.disconnect()).await;
 
@@ -193,7 +190,6 @@ pub async fn discord_connect(
         Err(e) => error!("Failed to join voice channel: {}", e),
     }
 
-    // Emit state update to frontend
     let state = manager.status();
     let _ = app.emit("discord-state", state);
 
@@ -220,7 +216,6 @@ pub async fn discord_disconnect(app: AppHandle) -> Result<(), String> {
         .map_err(|e| format!("Task failed: {}", e))?
     };
 
-    // Emit state update to frontend
     let state = manager.status();
     let _ = app.emit("discord-state", state);
 

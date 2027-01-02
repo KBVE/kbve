@@ -22,7 +22,6 @@ pub fn check_auth_status() -> ForgeAuthStatus {
             let combined = format!("{}{}", stdout, stderr);
 
             if output.status.success() || combined.contains("Logged in to") {
-                // Parse username from output
                 let username = combined
                     .lines()
                     .find(|line| line.contains("Logged in to"))
@@ -33,7 +32,6 @@ pub fn check_auth_status() -> ForgeAuthStatus {
                             .map(|s| s.split_whitespace().next().unwrap_or("").to_string())
                     });
 
-                // Parse scopes
                 let scopes = combined
                     .lines()
                     .find(|line| line.contains("Token scopes:"))
@@ -121,7 +119,6 @@ pub fn list_issues(
 
     let json_str = String::from_utf8_lossy(&output.stdout);
 
-    // Parse the JSON response
     #[derive(Deserialize)]
     struct GhIssue {
         number: u64,
@@ -280,7 +277,6 @@ pub fn create_issue(
         .and_then(|s| s.parse::<u64>().ok())
         .ok_or_else(|| "Failed to parse issue number from URL".to_string())?;
 
-    // Fetch the full issue details
     get_issue(repo, number)
 }
 
@@ -443,7 +439,6 @@ pub fn update_labels(
 
 /// Close an issue with an optional comment.
 pub fn close_issue(repo: &str, number: u64, comment: Option<&str>) -> Result<(), String> {
-    // Add closing comment if provided
     if let Some(c) = comment {
         add_comment(repo, number, c)?;
     }
@@ -479,10 +474,6 @@ pub fn reopen_issue(repo: &str, number: u64) -> Result<(), String> {
 
     Ok(())
 }
-
-// ============================================================================
-// Pull Request Functions
-// ============================================================================
 
 /// List pull requests from a repository.
 pub fn list_prs(
@@ -740,7 +731,6 @@ pub fn create_pr(
         .and_then(|s| s.parse::<u64>().ok())
         .ok_or_else(|| "Failed to parse PR number from URL".to_string())?;
 
-    // Fetch the full PR details
     get_pr(repo, number)
 }
 
@@ -909,7 +899,6 @@ pub fn merge_pr(
 /// Close a pull request without merging.
 pub fn close_pr(repo: &str, number: u64, comment: Option<&str>) -> Result<(), String> {
     if let Some(c) = comment {
-        // Add comment first
         let comment_output = Command::new("gh")
             .args([
                 "pr",

@@ -46,7 +46,6 @@ pub fn is_vad_model_available(app_handle: &AppHandle) -> bool {
     match get_vad_model_path(app_handle) {
         Ok(path) => {
             if path.exists() {
-                // Optionally verify file size
                 if let Ok(metadata) = fs::metadata(&path) {
                     let size = metadata.len();
                     if size > 0 {
@@ -90,14 +89,12 @@ pub fn is_vad_model_in_fallback(app_handle: &AppHandle) -> bool {
 
 /// Get the best available VAD model path (resource or fallback)
 pub fn get_best_vad_model_path(app_handle: &AppHandle) -> Result<PathBuf> {
-    // First try the bundled resource path
     if let Ok(resource_path) = get_vad_model_path(app_handle) {
         if resource_path.exists() {
             return Ok(resource_path);
         }
     }
 
-    // Fall back to app data directory
     let fallback_path = get_vad_model_fallback_path(app_handle)?;
     if fallback_path.exists() {
         return Ok(fallback_path);
@@ -118,14 +115,12 @@ pub async fn ensure_vad_model(app_handle: &AppHandle) -> Result<PathBuf> {
         }
     }
 
-    // Check if available in fallback path
     let fallback_path = get_vad_model_fallback_path(app_handle)?;
     if fallback_path.exists() {
         info!("VAD model found in fallback location: {:?}", fallback_path);
         return Ok(fallback_path);
     }
 
-    // Need to download
     info!("VAD model not found, downloading from {}", VAD_MODEL_URL);
     download_vad_model(app_handle, &fallback_path).await?;
 
@@ -136,7 +131,6 @@ pub async fn ensure_vad_model(app_handle: &AppHandle) -> Result<PathBuf> {
 async fn download_vad_model(app_handle: &AppHandle, target_path: &PathBuf) -> Result<()> {
     let partial_path = target_path.with_extension("onnx.partial");
 
-    // Emit download start event
     let _ = app_handle.emit("vad-download-started", ());
 
     let client = reqwest::Client::new();
@@ -156,7 +150,6 @@ async fn download_vad_model(app_handle: &AppHandle, target_path: &PathBuf) -> Re
 
     let mut file = fs::File::create(&partial_path)?;
 
-    // Emit initial progress
     let _ = app_handle.emit(
         "vad-download-progress",
         VadDownloadProgress {
@@ -182,7 +175,6 @@ async fn download_vad_model(app_handle: &AppHandle, target_path: &PathBuf) -> Re
     file.flush()?;
     drop(file);
 
-    // Rename partial to final
     fs::rename(&partial_path, target_path)?;
 
     info!("VAD model downloaded successfully to {:?}", target_path);

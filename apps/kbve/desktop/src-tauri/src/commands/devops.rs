@@ -71,7 +71,6 @@ pub async fn launch_cli_auth(tool_name: String) -> Result<String, String> {
                     // Give Terminal a moment to open, then attach
                     std::thread::sleep(std::time::Duration::from_millis(500));
 
-                    // Attach using the same socket
                     let _ = std::process::Command::new("osascript")
                         .args([
                             "-e",
@@ -100,7 +99,6 @@ pub async fn launch_cli_auth(tool_name: String) -> Result<String, String> {
 #[specta::specta]
 pub async fn attach_tmux_session(session_name: String) -> Result<(), String> {
     super::blocking(move || {
-        // Open Terminal.app
         let _ = std::process::Command::new("open")
             .args(["-a", "Terminal"])
             .spawn();
@@ -394,10 +392,6 @@ pub async fn start_master_session(
         .await
 }
 
-// ============================================================================
-// Git Worktree Commands
-// ============================================================================
-
 /// List all git worktrees in a repository.
 #[tauri::command]
 #[specta::specta]
@@ -547,10 +541,8 @@ pub async fn suggest_local_repo_path(github_repo: String) -> Vec<String> {
     super::blocking(move || {
         let mut suggestions = Vec::new();
 
-        // Extract repo name from "owner/repo" format
         let repo_name = github_repo.split('/').next_back().unwrap_or(&github_repo);
 
-        // Get home directory using std::env
         let home = match std::env::var("HOME")
             .or_else(|_| std::env::var("USERPROFILE"))
             .map(std::path::PathBuf::from)
@@ -559,7 +551,6 @@ pub async fn suggest_local_repo_path(github_repo: String) -> Vec<String> {
             Err(_) => return suggestions,
         };
 
-        // Common locations to search
         let search_paths = vec![
             home.join("Documents/GitHub"),
             home.join("Documents"),
@@ -576,7 +567,6 @@ pub async fn suggest_local_repo_path(github_repo: String) -> Vec<String> {
                 continue;
             }
 
-            // Check direct match
             let direct = base_path.join(repo_name);
             if direct.exists() && direct.join(".git").exists() {
                 suggestions.push(direct.to_string_lossy().to_string());
@@ -623,10 +613,6 @@ pub async fn suggest_local_repo_path(github_repo: String) -> Vec<String> {
     })
     .await
 }
-
-// ============================================================================
-// GitHub Issue Commands
-// ============================================================================
 
 /// Check GitHub CLI authentication status.
 #[tauri::command]
@@ -777,10 +763,6 @@ pub async fn reopen_github_issue(repo: String, number: u64) -> Result<(), String
     super::blocking(move || forge::reopen_issue(&repo, number)).await
 }
 
-// ============================================================================
-// GitHub Pull Request Commands
-// ============================================================================
-
 /// List a repository's pull or merge requests, without their bodies.
 #[tauri::command]
 #[specta::specta]
@@ -873,10 +855,6 @@ pub async fn close_github_pr(
 ) -> Result<(), String> {
     super::blocking(move || forge::close_pr(&repo, number, comment.as_deref())).await
 }
-
-// ============================================================================
-// Agent Orchestration Commands
-// ============================================================================
 
 /// Spawn a new agent to work on an issue.
 ///
@@ -1030,7 +1008,6 @@ pub async fn toggle_agent_enabled(
                 app_settings.enabled_agents.push(agent_type);
             }
         } else {
-            // Remove from enabled list
             app_settings.enabled_agents.retain(|a| a != &agent_type);
         }
 
@@ -1134,8 +1111,6 @@ pub async fn launch_claude_auth_setup() -> Result<String, String> {
     super::blocking(crate::devops::docker::launch_claude_auth_in_terminal).await
 }
 
-// ===== Epic Workflow Operations =====
-
 /// Create a new epic issue with standardized structure
 #[tauri::command]
 #[specta::specta]
@@ -1223,7 +1198,6 @@ pub async fn plan_epic_from_markdown(
     app: AppHandle,
     config: crate::devops::operations::PlanFromMarkdownConfig,
 ) -> Result<crate::devops::operations::PlanResult, String> {
-    // Get enabled agents from settings
     let app_settings = crate::settings::get_settings(&app);
     let enabled_agents = app_settings.enabled_agents;
 
@@ -1245,7 +1219,6 @@ pub async fn list_epic_plan_templates(
             let current = std::env::current_dir()
                 .map_err(|e| format!("Failed to get current directory: {}", e))?;
 
-            // Check if we're in src-tauri directory
             if current.ends_with("src-tauri") {
                 current
                     .parent()
@@ -1266,8 +1239,6 @@ pub async fn list_epic_plan_templates(
     })
     .await
 }
-
-// ===== Epic Orchestration Commands =====
 
 /// Start orchestration for an epic - creates sub-issues and optionally spawns agents
 #[tauri::command]
@@ -1348,8 +1319,6 @@ pub async fn mark_epic_phase_status(
     crate::devops::operations::mark_phase_status(&epic_repo, epic_number, phase_number, &new_status)
         .await
 }
-
-// ===== Epic State Persistence Commands =====
 
 /// Get the currently active Epic state (persisted across app restarts).
 #[tauri::command]
@@ -1513,10 +1482,6 @@ pub async fn process_ready_prs(
     .await
 }
 
-// ============================================================================
-// Docker Sandbox Commands
-// ============================================================================
-
 /// Check if Docker is available and daemon is running
 #[tauri::command]
 #[specta::specta]
@@ -1661,8 +1626,6 @@ pub async fn list_network_containers() -> Result<Vec<String>, String> {
     super::blocking(crate::devops::docker::list_network_containers).await
 }
 
-// ===== Pipeline Orchestration Commands =====
-
 /// Assign an issue to an agent, creating worktree and tmux session.
 #[tauri::command]
 #[specta::specta]
@@ -1794,7 +1757,6 @@ pub async fn link_pr_to_pipeline_item(
     work_repo: String,
 ) -> Result<crate::devops::pipeline::PipelineItem, String> {
     super::blocking(move || {
-        // Fetch the PR first
         let pr = forge::get_pr(&work_repo, pr_number)?;
         crate::devops::orchestration::link_pr_to_pipeline_item(&app, &item_id, &pr)
     })

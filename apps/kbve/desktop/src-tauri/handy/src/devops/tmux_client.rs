@@ -161,7 +161,6 @@ struct Process<'a> {
 /// Whether `args`, the end of a `ps` line from the program's name on, are of a tmux run as
 /// `tmux -N ...`, which never becomes a server. Only a first `-N` is surely the flag.
 fn never_serves<'a>(mut args: impl Iterator<Item = &'a str>) -> bool {
-    // Linux names the program `tmux: client`.
     if args.next() == Some("tmux:") {
         args.next();
     }
@@ -200,7 +199,6 @@ fn bound<'a>(lsof: &'a str, pid: &str) -> Option<Vec<&'a str>> {
         match line.split_at_checked(1) {
             Some(("t", kind)) => unix = kind == "unix",
             Some(("n", name)) if unix && name.starts_with('/') => {
-                // Linux adds ` type=STREAM (LISTEN)`.
                 paths.push(name.split(" type=").next().unwrap_or(name));
             }
             _ => {}
@@ -848,7 +846,6 @@ mod tests {
         let start = |client: &[&str]| {
             let mut cmd = Command::new("/bin/sh");
             cmd.args(["-c", &script, "sh"]).args(client);
-            // As tmux makes it.
             let (app, stdin) = UnixStream::pair().unwrap();
             stdin.set_nonblocking(true).unwrap();
             cmd.stdin(OwnedFd::from(stdin)).stdout(Stdio::piped());

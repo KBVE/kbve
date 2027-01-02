@@ -69,12 +69,10 @@ pub fn list_plan_templates(repo_root: &Path) -> Result<Vec<PlanTemplate>, String
         let entry = entry.map_err(|e| format!("Failed to read directory entry: {}", e))?;
         let path = entry.path();
 
-        // Only process .md files
         if path.extension().and_then(|s| s.to_str()) != Some("md") {
             continue;
         }
 
-        // Skip README.md
         if path.file_name().and_then(|s| s.to_str()) == Some("README.md") {
             continue;
         }
@@ -88,7 +86,6 @@ pub fn list_plan_templates(repo_root: &Path) -> Result<Vec<PlanTemplate>, String
         }
     }
 
-    // Sort by title
     templates.sort_by(|a, b| a.title.cmp(&b.title));
 
     Ok(templates)
@@ -103,7 +100,6 @@ fn parse_plan_template(path: &Path) -> Result<PlanTemplate, String> {
         .parse(&content)
         .map_err(|e| format!("Failed to parse markdown: {}", e))?;
 
-    // Extract frontmatter
     let frontmatter = result
         .data
         .ok_or_else(|| "No frontmatter found".to_string())?;
@@ -147,7 +143,6 @@ fn extract_goal(markdown: &str) -> Result<String, String> {
         }
 
         if in_goal {
-            // Stop at next heading
             if line.trim().starts_with("##") {
                 break;
             }
@@ -179,7 +174,6 @@ fn extract_success_metrics(markdown: &str) -> Vec<String> {
         }
 
         if in_metrics {
-            // Stop at next heading
             if line.trim().starts_with("##") {
                 break;
             }
@@ -225,7 +219,6 @@ fn extract_phases(markdown: &str) -> Result<Vec<PhaseConfig>, String> {
             continue;
         }
 
-        // Stop at next top-level heading
         if line.trim().starts_with("## ") && line.trim() != "## Phases" {
             break;
         }
@@ -234,7 +227,6 @@ fn extract_phases(markdown: &str) -> Result<Vec<PhaseConfig>, String> {
 
         // Phase heading: "### Phase N: Name" or "### Name"
         if trimmed.starts_with("### ") {
-            // Save previous phase if exists
             if let Some(mut phase) = current_phase.take() {
                 phase.description = current_description.join(" ").trim().to_string();
                 phase.tasks = current_tasks.clone();
@@ -247,12 +239,10 @@ fn extract_phases(markdown: &str) -> Result<Vec<PhaseConfig>, String> {
                 current_deps.clear();
             }
 
-            // Reset section flags
             in_tasks = false;
             in_files = false;
             in_deps = false;
 
-            // Extract phase name
             let name = trimmed
                 .trim_start_matches("###")
                 .trim()
@@ -273,7 +263,6 @@ fn extract_phases(markdown: &str) -> Result<Vec<PhaseConfig>, String> {
             continue;
         }
 
-        // Extract approach if specified
         if trimmed.starts_with("**Approach**:") {
             if let Some(ref mut phase) = current_phase {
                 let approach = trimmed
@@ -288,7 +277,6 @@ fn extract_phases(markdown: &str) -> Result<Vec<PhaseConfig>, String> {
             continue;
         }
 
-        // Detect section headers
         if trimmed.starts_with("**Key Tasks**:") || trimmed.starts_with("**Tasks**:") {
             in_tasks = true;
             in_files = false;
@@ -320,7 +308,6 @@ fn extract_phases(markdown: &str) -> Result<Vec<PhaseConfig>, String> {
 
         // Skip horizontal rules and empty lines for description
         if trimmed == "---" || trimmed.is_empty() {
-            // Empty line ends the current section
             if in_tasks || in_files || in_deps {
                 in_tasks = false;
                 in_files = false;
@@ -329,7 +316,6 @@ fn extract_phases(markdown: &str) -> Result<Vec<PhaseConfig>, String> {
             continue;
         }
 
-        // Skip other ** metadata fields
         if trimmed.starts_with("**") {
             in_tasks = false;
             in_files = false;
@@ -343,13 +329,11 @@ fn extract_phases(markdown: &str) -> Result<Vec<PhaseConfig>, String> {
             if in_tasks && current_phase.is_some() {
                 current_tasks.push(item);
             } else if in_files && current_phase.is_some() {
-                // Clean up file paths (remove backticks)
                 let file = item.trim_matches('`').to_string();
                 current_files.push(file);
             } else if in_deps && current_phase.is_some() {
                 current_deps.push(item);
             } else if current_phase.is_some() {
-                // Regular description list items
                 current_description.push(trimmed);
             }
             continue;
@@ -361,7 +345,6 @@ fn extract_phases(markdown: &str) -> Result<Vec<PhaseConfig>, String> {
         }
     }
 
-    // Save last phase
     if let Some(mut phase) = current_phase {
         phase.description = current_description.join(" ").trim().to_string();
         phase.tasks = current_tasks;
@@ -507,7 +490,6 @@ Build the Orchestration tab UI.
         let phases = extract_phases(markdown).unwrap();
         assert_eq!(phases.len(), 2);
 
-        // Phase 1
         assert_eq!(phases[0].name, "Core Infrastructure");
         assert_eq!(phases[0].approach, "manual");
         assert_eq!(phases[0].tasks.len(), 3);
@@ -516,7 +498,6 @@ Build the Orchestration tab UI.
         assert!(phases[0].files[0].contains("pipeline.rs"));
         assert!(phases[0].dependencies.is_empty()); // "None" should result in empty vec
 
-        // Phase 2
         assert_eq!(phases[1].name, "Frontend");
         assert_eq!(phases[1].approach, "agent-assisted");
         assert_eq!(phases[1].tasks.len(), 2);

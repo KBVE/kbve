@@ -16,7 +16,6 @@ pub mod orchestration;
 pub mod plan;
 pub mod plan_parser;
 
-// Re-export for convenience
 pub use agent_lifecycle::*;
 pub use epic::*;
 pub use orchestration::*;

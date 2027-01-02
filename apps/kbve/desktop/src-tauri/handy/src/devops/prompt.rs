@@ -840,7 +840,6 @@ pub(crate) fn type_text(session: &str, text: &str) -> Result<String, Unsent> {
                 sure = true;
                 break line;
             }
-            // It may still arrive.
             Err(_) => break line,
             Ok(false) if Instant::now() >= deadline => {
                 let _ = client::run(&["delete-buffer", "-b", &buffer]);

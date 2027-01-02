@@ -83,7 +83,6 @@ impl OnichanModelManager {
 
         let mut available_models = HashMap::new();
 
-        // LLM Models
         available_models.insert(
             "llama-3.2-1b".to_string(),
             OnichanModelInfo {
@@ -144,7 +143,6 @@ impl OnichanModelManager {
             },
         );
 
-        // Uncensored/less-restricted models for more fun conversations
         available_models.insert(
             "mistral-7b-instruct".to_string(),
             OnichanModelInfo {
@@ -334,7 +332,6 @@ impl OnichanModelManager {
             },
         );
 
-        // TTS Models (Piper voices)
         available_models.insert(
             "piper-amy".to_string(),
             OnichanModelInfo {
@@ -726,7 +723,6 @@ impl OnichanModelManager {
 
         self.cancel_requested.lock().unwrap().remove(model_id);
 
-        // Mark as downloading
         {
             let mut models = self.available_models.lock().unwrap();
             if let Some(model) = models.get_mut(model_id) {
@@ -815,7 +811,6 @@ impl OnichanModelManager {
                 .unwrap_or(0);
         }
 
-        // Download config file for TTS models
         if let Some(config_url) = config_url {
             let config_path = self
                 .models_dir
@@ -835,7 +830,6 @@ impl OnichanModelManager {
             }
         }
 
-        // Update download status
         {
             let mut models = self.available_models.lock().unwrap();
             if let Some(model) = models.get_mut(model_id) {

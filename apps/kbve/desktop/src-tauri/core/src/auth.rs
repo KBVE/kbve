@@ -745,7 +745,6 @@ mod tests {
                 "500 Internal Server Error",
                 r#"{"code":500,"error_code":"session_not_found"}"#,
             ),
-            // The body is cut short.
             "HTTP/1.1 403 Forbidden\r\nContent-Length: 90\r\n\r\n{\"error_code\":\"session_not_found\"".into(),
             String::new(),
         ] {

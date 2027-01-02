@@ -16,13 +16,11 @@ use tauri::AppHandle;
 use tauri::Emitter;
 use tauri::Manager;
 
-// Shortcut Action Trait
 pub trait ShortcutAction: Send + Sync {
     fn start(&self, app: &AppHandle, binding_id: &str, shortcut_str: &str);
     fn stop(&self, app: &AppHandle, binding_id: &str, shortcut_str: &str);
 }
 
-// Transcribe Action
 struct TranscribeAction;
 
 async fn maybe_convert_chinese_variant(
@@ -56,7 +54,6 @@ impl ShortcutAction for TranscribeAction {
         let start_time = Instant::now();
         debug!("TranscribeAction::start called for binding: {}", binding_id);
 
-        // Load model in the background
         let tm = app.state::<Arc<TranscriptionManager>>();
         tm.initiate_model_load();
 
@@ -204,7 +201,6 @@ impl ShortcutAction for TranscribeAction {
     }
 }
 
-// Cancel Action
 struct CancelAction;
 
 impl ShortcutAction for CancelAction {
@@ -215,7 +211,6 @@ impl ShortcutAction for CancelAction {
     fn stop(&self, _app: &AppHandle, _binding_id: &str, _shortcut_str: &str) {}
 }
 
-// Test Action
 struct TestAction;
 
 impl ShortcutAction for TestAction {
@@ -238,7 +233,6 @@ impl ShortcutAction for TestAction {
     }
 }
 
-// Static Action Map
 pub static ACTION_MAP: LazyLock<HashMap<String, Arc<dyn ShortcutAction>>> = LazyLock::new(|| {
     let mut map = HashMap::new();
     map.insert(
