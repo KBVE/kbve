@@ -48,6 +48,15 @@ export function blocker(pr, runs, repo) {
     return ci.conclusion === 'success' ? null : `CI: ${ci.conclusion}`;
 }
 
+export const LIVE = /^(kube|\.github\/workflows)\//;
+
+export const overlap = (mine, theirs) => {
+    const changed = new Set(theirs);
+    return mine.filter((file) => LIVE.test(file) && changed.has(file));
+};
+
+const names = (files) => files.flatMap((f) => [f.filename, f.previous_filename]).filter(Boolean);
+
 function run() {
     const repo = process.env.GITHUB_REPOSITORY ?? 'KBVE/kbve';
     const dry = process.argv.includes('--dry-run');
@@ -59,6 +68,17 @@ function run() {
             .filter(Boolean)
             .map((line) => JSON.parse(line));
 
+    const untested = (pr, runs) => {
+        const mine = names(pages(`repos/${repo}/pulls/${pr.number}/files?per_page=100`, '.[]')).filter((f) => LIVE.test(f));
+        if (!mine.length) return [];
+        const ci = runs
+            .filter((r) => r.event === 'pull_request' && r.head_sha === pr.head.sha && r.path === '.github/workflows/ci.yml')
+            .sort((a, b) => b.run_number - a.run_number)[0];
+        const tested = gh('api', `repos/${repo}/commits?sha=dev&until=${ci.created_at}&per_page=1`, '--jq', '.[0].sha').trim();
+        const since = pages(`repos/${repo}/compare/${tested}...dev?per_page=100`, '.files[]?');
+        return overlap(mine, names(since));
+    };
+
     let merged = 0;
     const prs = pages(`repos/${repo}/pulls?state=open&base=dev&per_page=100`, '.[]');
     for (const pr of candidates(prs, process.env.HEAD_SHA)) {
@@ -66,6 +86,14 @@ function run() {
         const why = blocker(pr, runs, repo);
         if (why || dry) {
             console.log(`#${pr.number}: ${why ?? 'would merge'}`);
+            continue;
+        }
+        const stale = untested(pr, runs);
+        if (stale.length) {
+            const note = `\`dev\` has changed ${stale.map((f) => `\`${f}\``).join(', ')} since this was tested, so it was not merged. Press "Update branch", or merge \`dev\` in and push: it is tested again and then merges by itself.`;
+            console.log(`#${pr.number}: ${note}`);
+            const said = pages(`repos/${repo}/issues/${pr.number}/comments?per_page=100`, '.[] | .body');
+            if (!said.includes(note)) gh('pr', 'comment', String(pr.number), '-R', repo, '--body', note);
             continue;
         }
         try {
