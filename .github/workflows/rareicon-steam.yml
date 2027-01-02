@@ -176,6 +176,7 @@ jobs:
                   STEAM_PREVIEW: ${{ needs.approve.result == 'success' && '0' || '1' }}
                   STEAM_BRANCH: ${{ needs.approve.result == 'success' && 'default' || '' }}
               run: |
+                  export HOME=/root
                   for app in 2238370 3791950; do
                       STEAM_APP_ID=$app bash apps/rareicon/game/steam/upload.sh
                   done
