@@ -168,8 +168,10 @@ privately right away; do not open an issue about it.
   version, never `latest`.
 - An app's first release here also moves its image from GitLab's registry to
   ghcr.io. The two are separate builds, so check the settings it needs first.
-- Nothing publishes crates or npm packages right now, and pushing a git tag
-  releases nothing.
+- To release crates: raise `version` in `Cargo.toml` and `version.toml`, then a
+  maintainer runs the Publish crates workflow on `main`. It is a dry run unless
+  `publish` is ticked. `node tools/release/crates.mjs` lists what would go out.
+- Nothing publishes npm packages right now, and pushing a git tag releases nothing.
 
 ## Code
 
