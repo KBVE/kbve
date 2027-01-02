@@ -1,0 +1,2 @@
+# Files and folders whose new comments tools/ci/comments.mjs lets through, one per line:
+# a folder moving here from GitLab with its old comments, or text that only looks like one.
