@@ -58,3 +58,67 @@ tasks:
         command: 'uv run --project packages/kbve-py --extra blender python apps/rentearth/bake/pack_audit.py'
         toolchains: ['system']
         options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    game-flows-gate:
+        command: 'sh apps/rentearth/game/flows.sh gate'
+        toolchains: ['rust']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    fonts:
+        command: 'uv run --project packages/kbve-py --extra fonts kbve-fonts --out apps/rentearth/game/assets/fonts --said crates/kbve-registry/data/i18n/es.json crates/kbve-registry/data/i18n/hi.json crates/kbve-registry/data/i18n/ja.json crates/kbve-registry/data/i18n/pt.json schemas/i18n/locales/locales.json schemas/i18n/locales/es/game.rentearth.json schemas/i18n/locales/hi/game.rentearth.json schemas/i18n/locales/ja/game.rentearth.json schemas/i18n/locales/pt/game.rentearth.json'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    capture-status:
+        command: 'uv run --script apps/rentearth/captures/capture.py status'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    capture-shoot:
+        command: 'uv run --script apps/rentearth/captures/capture.py shoot'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    capture-frame:
+        command: 'uv run --script apps/rentearth/captures/capture.py frame'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    capture-sheet:
+        command: 'uv run --script apps/rentearth/captures/capture.py sheet'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    capture-approve:
+        command: 'uv run --script apps/rentearth/captures/capture.py approve'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    capture-publish:
+        command: 'uv run --script apps/rentearth/captures/capture.py publish'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    capture-test:
+        command: 'uv run --script apps/rentearth/captures/test_capture.py'
+        toolchains: ['system']
+        inputs: ['/apps/rentearth/captures/**/*']
+        options: { runFromWorkspaceRoot: true }
+
+    game-play-test:
+        command: 'python3 -I apps/rentearth/game/play/test_run.py'
+        toolchains: ['system']
+        inputs: ['play/**/*']
+        options: { runFromWorkspaceRoot: true }
+
+    pack-audit-test:
+        command: 'uv run --project packages/kbve-py --extra blender python apps/rentearth/bake/test_pack_audit.py'
+        toolchains: ['system']
+        inputs: ['/apps/rentearth/bake/{pack_audit,gait,test_pack_audit}.py']
+        options: { runFromWorkspaceRoot: true }
+
+    pictures-test:
+        command: 'uv run --project packages/kbve-py --extra story python apps/rentearth/bake/test_story.py'
+        toolchains: ['system']
+        inputs: ['/apps/rentearth/bake/{perform,story,held,test_story}.py', '/apps/rentearth/bake/*.json', '/packages/kbve-py/kbve/story/**/*']
+        options: { runFromWorkspaceRoot: true }

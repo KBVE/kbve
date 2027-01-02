@@ -11,8 +11,9 @@ Playwright suites that drive the shipped pair — `rareicon-web` serving
 | `playwright.frames.config.ts`   | `rareicon-web:e2e-frames`      | What a frame costs, per `GameSet` — this Mac only |
 | `playwright.hitches.config.ts`  | `rareicon-web:e2e-hitches`     | Which systems every slow frame spent itself on — this Mac only |
 
-Only the first runs from this repository today. The netplay, frame and hitch suites
-need the game's web build, which has not moved here.
+The netplay, frame and hitch suites build the game for the browser first
+(`rareicon:game-wasm`). Its art is not in this repository, so run them on a
+machine that has it.
 
 ## The frame suite
 
