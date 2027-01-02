@@ -1,7 +1,6 @@
-//! A head, as a rule for what is seen at each point of it: a ball with a face and hair on it,
-//! that turns as a ball does. Lengths are in pixels of the eightfold atlas, from its middle.
+use glam::{Vec2, Vec3};
 
-use glam::Vec2;
+use crate::draw::{SCALE, STEP};
 
 const DARK: u8 = 1;
 const HAIR_LOW: u8 = 2;
@@ -17,14 +16,18 @@ pub const MIDDLE: Vec2 = Vec2::new(44.0, 46.0);
 const ROUND: f32 = 40.0;
 /// Detail is kept to this grid, which is the painter's, so that a face does not shimmer as it moves.
 const GRID: f32 = 4.0;
-/// How far round to each side the eyes are, and how high.
-const EYES: f32 = 0.45;
-const EYE_ROW: f32 = 0.0;
+
+pub const HEART: Vec3 = Vec3::new(0.0, 0.05, 0.01);
+const EYE: Vec3 = Vec3::new(0.027, 0.047, 0.085);
+const NOSE: Vec3 = Vec3::new(0.0, 0.016, 0.105);
+const MOUTH: Vec3 = Vec3::new(0.0, -0.02, 0.1);
+const CHIN: Vec3 = Vec3::new(0.0, -0.066, 0.095);
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Head {
     /// Which way it faces: 0 is to the camera, and below 0 is to the left of the picture.
     pub facing: f32,
+    pub pitch: f32,
     /// Where the eyes look, against the head, from -1 to 1.
     pub glance: f32,
     pub shut: bool,
@@ -57,11 +60,21 @@ impl Head {
             .unwrap_or(0)
     }
 
-    /// Where on the picture something is that is so far round the head from its face, if it is on
-    /// the side that is seen.
-    fn round(&self, by: f32) -> Option<f32> {
-        let way = self.facing + by;
-        (way.cos() > 0.05).then(|| way.sin() * ROUND)
+    fn place(&self, at: Vec3) -> (Vec2, f32) {
+        let at = at - HEART;
+        let ((sin, cos), (low, high)) = (self.facing.sin_cos(), self.pitch.sin_cos());
+        let (across, near) = (at.x * cos + at.z * sin, at.z * cos - at.x * sin);
+        let down = near * low - at.y * high;
+        (Vec2::new(across, down) * SCALE * STEP, near)
+    }
+
+    fn seen(&self, at: Vec3) -> Option<Vec2> {
+        let (place, near) = self.place(at);
+        (near > 0.012).then_some(place)
+    }
+
+    fn eyes(&self) -> f32 {
+        self.place(EYE.with_x(0.0)).0.y
     }
 
     /// How far round from the face a point is.
@@ -87,35 +100,35 @@ impl Head {
 
     fn jaw(&self, at: Vec2) -> bool {
         let side = self.facing.sin();
-        let half = if at.y < 8.0 {
-            31.0
-        } else {
-            mix(31.0, 12.0, (at.y - 8.0) / 28.0)
-        };
-        let chin = side * mix(6.0, 17.0, at.y / 34.0);
-        let nose = side.abs() > 0.6 && (4.0..12.0).contains(&at.y);
+        let (chin, eyes) = (self.place(CHIN).0, self.eyes());
+        let down = (at.y - eyes) / (chin.y - eyes);
+        let half = mix(31.0, 10.0, (down - 0.05) / 0.95);
+        let middle = mix(side * 5.0, chin.x * 0.55, down);
+        let (nose, _) = self.place(NOSE);
+        let nose = side.abs() > 0.6 && (-6.0..3.0).contains(&(at.y - nose.y));
         let reach = half
-            + if nose && (at.x - chin) * side > 0.0 {
+            + if nose && (at.x - middle) * side > 0.0 {
                 4.0
             } else {
                 0.0
             };
-        at.y < 37.0 && (at.x - chin).abs() < reach
+        down < 1.0 && (at.x - middle).abs() < reach
     }
 
     fn face(&self, at: Vec2) -> Option<u8> {
         let by = self.off_face(at);
-        let line = self.hairline(by);
+        let line = self.hairline(by) + self.eyes().min(12.0);
         if self.facing.cos() < -0.35 || !self.jaw(at) || at.y < line || by.abs() > 1.75 {
             return None;
         }
         // Eyes are wider seen from before, and the lid is the dark of them.
         for side in [-1.0, 1.0] {
-            let Some(middle) = self.round(side * EYES) else {
+            let Some(middle) = self.seen(EYE * Vec3::new(side, 1.0, 1.0)) else {
                 continue;
             };
-            let wide = mix(4.0, 7.0, (self.facing + side * EYES).cos());
-            let (x, y) = (at.x - middle, at.y - EYE_ROW);
+            let middle = Vec2::new(middle.x, (middle.y / GRID).round() * GRID);
+            let wide = mix(4.0, 7.0, (self.facing + side * 0.3).cos());
+            let (x, y) = (at.x - middle.x, at.y - middle.y);
             if x.abs() < wide {
                 let lid = if self.shut { 0.0..GRID } else { -GRID..0.0 };
                 if lid.contains(&y) {
@@ -130,28 +143,31 @@ impl Head {
                 return Some(HAIR);
             }
         }
-        if let Some(middle) = self.round(0.0) {
-            let x = at.x - middle;
-            if self.dead && x.abs() < 8.0 && (18.0..28.0).contains(&at.y) {
+        if let Some(mouth) = self.seen(MOUTH) {
+            let mouth = Vec2::new(mouth.x, (mouth.y / GRID).round() * GRID);
+            let (x, y) = (at.x - mouth.x, at.y - mouth.y);
+            if self.dead && x.abs() < 8.0 && (-4.0..8.0).contains(&y) {
                 return Some(DARK);
             }
-            if x.abs() < 6.0 && (20.0..24.0).contains(&at.y) {
+            if x.abs() < 6.0 && (-GRID..0.0).contains(&y) {
                 return Some(LIP);
             }
+        }
+        if let Some(nose) = self.seen(NOSE) {
             let beside = if self.facing > 0.0 { -4.0 } else { 4.0 };
-            if (x - beside).abs() < 2.5 && (8.0..14.0).contains(&at.y) {
+            if (at.x - nose.x - beside).abs() < 2.5 && (-4.0..2.0).contains(&(at.y - nose.y)) {
                 return Some(SHADE);
             }
         }
         // What the fringe keeps the light off, and the side away from it.
         let shaded = at.y < line + 5.0
             || at.x - self.facing.sin() * 18.0 > 25.0 - at.y * 0.25
-            || at.y > 32.0;
+            || at.y > self.place(CHIN).0.y - 5.0;
         Some(if shaded { SHADE } else { SKIN })
     }
 
     fn hair(&self, at: Vec2) -> Option<u8> {
-        let low = if self.short { 11.0 } else { 46.0 };
+        let low = if self.short { 24.0 } else { 46.0 };
         let broad = if self.short { 38.0 } else { 42.0 };
         let half = if at.y < 0.0 {
             broad * (1.0 - (at.y / 46.0).powi(2)).max(0.0).sqrt()
@@ -195,7 +211,7 @@ impl Head {
     }
 
     fn neck(&self, at: Vec2) -> Option<u8> {
-        let half = if self.short { 14.0 } else { 10.0 };
+        let half = if self.short { 19.0 } else { 11.0 };
         let x = at.x - self.facing.sin() * 3.0;
         (x.abs() < half && (10.0..50.0).contains(&at.y)).then_some(SHADE)
     }
@@ -224,6 +240,29 @@ mod tests {
         };
         assert!(skin(0.0) > skin(1.3) && skin(1.3) > 20);
         assert_eq!(skin(3.1), 0);
+    }
+
+    #[test]
+    fn eyes_are_in_the_sockets_of_the_skull() {
+        for facing in [-0.9, -0.5, 0.0, 0.5, 0.9] {
+            for pitch in [-0.1, 0.2, 0.5] {
+                let head = Head {
+                    facing,
+                    pitch,
+                    ..Head::default()
+                };
+                for side in [-1.0, 1.0] {
+                    let Some(socket) = head.seen(EYE * Vec3::new(side, 1.0, 1.0)) else {
+                        continue;
+                    };
+                    let eye = (-1..=1).any(|i| {
+                        let at = socket + Vec2::new(-facing.signum() * 2.0, i as f32 * GRID / 2.0);
+                        matches!(head.at(at), DARK | WHITE)
+                    });
+                    assert!(eye, "no eye at {socket} facing {facing} from {pitch} above");
+                }
+            }
+        }
     }
 
     #[test]

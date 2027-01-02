@@ -49,14 +49,14 @@ CLIPS = [
     ("Sword_Light_B", 3, "cut"),
 ]
 
-BONES = ["pelvis", "spine_01", "spine_03", "neck_01", "head"]
+BONES = ["pelvis", "spine_03", "spine_05", "neck_01", "head"]
 for s in "lr":
     BONES += [f"clavicle_{s}", f"upperarm_{s}", f"lowerarm_{s}", f"hand_{s}"]
 for s in "lr":
     BONES += [f"thigh_{s}", f"calf_{s}", f"foot_{s}", f"ball_{s}"]
 
 # The first library names its bones as Rigify does.
-RIGIFY = {"pelvis": "DEF-hips", "spine_01": "DEF-spine.001", "spine_03": "DEF-spine.003",
+RIGIFY = {"pelvis": "DEF-hips", "spine_03": "DEF-spine.001", "spine_05": "DEF-spine.003",
           "neck_01": "DEF-neck", "head": "DEF-head"}
 for s in "lr":
     for ours, theirs in {"clavicle": "shoulder", "upperarm": "upper_arm", "lowerarm": "forearm", "hand": "hand",
@@ -74,6 +74,24 @@ def turn(q):
     ])
 
 
+SPINE_OF_OTHERS = {"spine_03": "spine_01", "spine_05": "spine_03"}
+
+NECK_BACK, SHOULDERS_DOWN = 0.03, 0.035
+
+
+def on_mannys_joints(points):
+    points = points.copy()
+    at = BONES.index
+    unit = lambda v: v / np.linalg.norm(v, axis=1, keepdims=True)
+    up = unit(points[:, at("neck_01")] - points[:, at("spine_05")])
+    left = points[:, at("upperarm_l")] - points[:, at("upperarm_r")]
+    ahead = unit(np.cross(left, up))
+    points[:, at("neck_01")] -= ahead * NECK_BACK
+    arms = [at(f"{bone}_{s}") for s in "lr" for bone in ("upperarm", "lowerarm", "hand")]
+    points[:, arms + [points.shape[1] - 1]] -= (up * SHOULDERS_DOWN)[:, None]
+    return points
+
+
 class Library:
     def __init__(self, path):
         data = open(path, "rb").read()
@@ -89,7 +107,7 @@ class Library:
         self.size = TALL / (self.top(rest) - 0.0)
 
     def find(self, bone):
-        for name in (bone, bone.capitalize(), RIGIFY.get(bone)):
+        for name in (RIGIFY.get(bone), SPINE_OF_OTHERS.get(bone, bone), SPINE_OF_OTHERS.get(bone, bone).capitalize()):
             if name in self.index:
                 return self.index[name]
         raise KeyError(bone)
@@ -146,7 +164,7 @@ class Library:
                     v = a + (b - a) * t
                 moved.setdefault(node, {})[path] = v
             out.append(self.points(self.pose(moved)))
-        return np.array(out) * self.size, end - start
+        return on_mannys_joints(np.array(out) * self.size), end - start
 
     def points(self, pose):
         at = lambda bone: pose[self.find(bone)][:3, 3]
@@ -201,4 +219,5 @@ def main():
     print(len(data), "bytes")
 
 
-main()
+if __name__ == "__main__":
+    main()
