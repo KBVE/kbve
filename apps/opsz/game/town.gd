@@ -7,9 +7,6 @@ const PAINT: Array[Color] = [
 	Color(0.62, 0.55, 0.45), Color(0.45, 0.53, 0.58), Color(0.6, 0.42, 0.38)
 ]
 const GROUND: Shader = preload("res://ground.gdshader")
-## How many tiles behind a house its walls hide.
-const SHADE := 4
-
 var houses: Array[Dictionary] = []
 var grove: TownTrees
 
@@ -191,7 +188,22 @@ func open_around(foot: Vector3) -> void:
 	grove.fade_around(foot)
 	var at := Vector2i(roundi(foot.x), roundi(foot.z))
 	for house in houses:
-		var open: bool = house.lot.grow_individual(SHADE, SHADE, 0, 0).has_point(at)
+		var open: bool = house.lot.has_point(at) and TownMap.cell(at) == 3
 		house.roof.visible = not open
 		house.front.visible = not open
 		house.sill.visible = open
+
+
+func hides_player(foot: Vector3, from: Vector3) -> bool:
+	var at := Vector2i(roundi(foot.x), roundi(foot.z))
+	for house in houses:
+		if house.lot.has_point(at):
+			continue
+		var lot: Rect2i = house.lot
+		var walls := AABB(
+			Vector3(lot.position.x - 0.5, 0, lot.position.y - 0.5),
+			Vector3(lot.size.x, WALL + 1.4, lot.size.y)
+		)
+		if walls.intersects_segment(from, foot + Vector3.UP):
+			return true
+	return false
