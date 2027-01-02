@@ -20,7 +20,7 @@ esac
 cd "$root"
 RUSTFLAGS="-C link-args=-pthread -C target-feature=+atomics -C link-args=-sSIDE_MODULE=2 \
 -C llvm-args=-enable-emscripten-cxx-exceptions=0 -Z default-visibility=hidden \
--Z link-native-libraries=no" \
+-Z link-native-libraries=no --remap-path-prefix=$HOME=/build" \
 	rustup run "$NIGHTLY" cargo build -p opsz-bridge --profile web \
 	--target wasm32-unknown-emscripten -Zbuild-std=std,panic_abort --target-dir dist/opsz-web
 
@@ -38,4 +38,8 @@ fi
 for made in index.html index.js index.wasm index.pck index.side.wasm opsz.wasm; do
 	[ -s "$out/$made" ] || { echo "the export has no $made" >&2; ls -l "$out" >&2; exit 1; }
 done
+if cat "$out"/* | LC_ALL=C grep -qaF "$HOME/"; then
+	echo "the export names this machine's folders" >&2
+	exit 1
+fi
 du -sh "$out"
