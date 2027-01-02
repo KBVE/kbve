@@ -3,6 +3,10 @@ extends Node3D
 
 const GRASS_WIND: Shader = preload("res://grass_wind.gdshader")
 
+var grass_paint: ShaderMaterial
+var flower_paints: Array[ShaderMaterial] = []
+var link: TownLink
+
 func _ready() -> void:
 	var doors := _doors()
 	_crossings(doors)
@@ -10,6 +14,15 @@ func _ready() -> void:
 	_grass()
 	_flowers()
 	_rocks()
+	link = get_parent().get_node_or_null("Link") as TownLink
+	set_process(link != null)
+
+
+func _process(_dt: float) -> void:
+	var at := link.foot() if link.placed() else Vector3(10000, 0, 10000)
+	grass_paint.set_shader_parameter("player_at", at)
+	for paint in flower_paints:
+		paint.set_shader_parameter("player_at", at)
 
 
 func _doors() -> Array[Dictionary]:
@@ -105,6 +118,7 @@ func _grass() -> void:
 	var meadow := blades.commit()
 	var paint := ShaderMaterial.new()
 	paint.shader = GRASS_WIND
+	grass_paint = paint
 	meadow.surface_set_material(0, paint)
 	var places: Array[Transform3D] = []
 	var size := TownMap.size()
@@ -177,6 +191,7 @@ func _flowers() -> void:
 		var many := MultiMesh.new()
 		many.transform_format = MultiMesh.TRANSFORM_3D
 		many.mesh = FlowerGrowth.make(kind)
+		flower_paints.append(many.mesh.surface_get_material(0) as ShaderMaterial)
 		many.instance_count = places[kind].size()
 		for i in places[kind].size():
 			many.set_instance_transform(i, places[kind][i])
