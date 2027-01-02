@@ -1,0 +1,50 @@
+name: CI - CodeQL
+
+# Keep the historical analysis key so existing alerts stay attached to this
+# configuration. The old push and PR triggers saturated the hosted runners.
+on:
+    schedule:
+        - cron: '17 6 * * 2'
+    workflow_dispatch:
+        inputs:
+            scan:
+                description: Languages to scan on main
+                type: choice
+                required: true
+                default: standard
+                options:
+                    - standard
+                    - rust
+
+permissions: {}
+
+concurrency:
+    group: codeql-${{ github.ref }}-${{ inputs.scan || 'standard' }}
+    cancel-in-progress: true
+
+jobs:
+    analyze:
+        name: Analyze (${{ matrix.language }})
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        timeout-minutes: ${{ matrix.timeout }}
+        permissions:
+            actions: read
+            contents: read
+            security-events: write
+        strategy:
+            fail-fast: false
+            matrix:
+                include: ${{ fromJSON(inputs.scan == 'rust' && '[{"language":"rust","timeout":75}]' || '[{"language":"javascript-typescript","timeout":30},{"language":"python","timeout":30}]') }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - uses: github/codeql-action/init@v4
+              with:
+                  languages: ${{ matrix.language }}
+                  build-mode: none
+                  config-file: ./.github/codeql/codeql-config.yml
+            - uses: github/codeql-action/analyze@v4
+              with:
+                  category: /language:${{ matrix.language }}
