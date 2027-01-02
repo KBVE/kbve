@@ -134,7 +134,6 @@ set_doc_version() {
 
 IMAGE=$(front image)
 VERSION_TOML=$(front version_toml)
-[ -n "$IMAGE" ] || die "$DOC has no image:"
 [ -n "$VERSION_TOML" ] || die "$DOC has no version_toml:"
 [ -f "$VERSION_TOML" ] || die "$VERSION_TOML does not exist (named by $DOC)"
 
@@ -253,6 +252,11 @@ MANIFESTS=$(fm_of "$DOC" | awk '
     list && /^ *- / { sub(/^ *- */, ""); print; next }
     list && /^[^ ]/ { list = 0 }
 ')
+if [ -z "$IMAGE" ]; then
+    [ "$MODE" = bump ] && [ -z "$MANIFESTS" ] || die "$DOC has no image:"
+    write_bump
+    exit 0
+fi
 if [ -z "$MANIFESTS" ]; then
     [ "$MODE" = bump ] || die "$DOC names no deployment_yaml"
     write_bump

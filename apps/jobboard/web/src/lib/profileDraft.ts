@@ -1,22 +1,8 @@
 import { z } from 'zod';
 import { ProfileLinkSchema } from '../api/types';
 
-// Client mirror of jobboard.is_valid_profile_draft / is_valid_profile_links
-// (packages/data/sql/dbmate/migrations/20260617200000_jobboard_profile_details.sql
-// + the host lock in 20260618000000_jobboard_link_host_lock.sql). The SQL CHECK
-// is the source of truth; this is the pre-flight so a bad shape surfaces on the
-// client instead of as a server rejection.
-//
-// Authored with the workspace zod (NOT by extending the generated
-// ProfileDraftSchema): the codegen bundle resolves a separate zod module
-// instance, and zod v4 rejects schemas from a foreign instance at runtime
-// ("expected a Zod schema"). Only LINK_KINDS is read off the generated schema
-// (plain data, no cross-instance schema composition).
-
 export const LINK_KINDS = ProfileLinkSchema.shape.kind.options;
 
-// Per-kind host lock. A kind absent here (website/other) accepts any https host.
-// Apex + subdomains are allowed (user.itch.io, gist.github.com).
 const ALLOWED_HOSTS: Partial<Record<(typeof LINK_KINDS)[number], string[]>> = {
 	github: ['github.com'],
 	linkedin: ['linkedin.com'],
@@ -35,8 +21,6 @@ export function hostMessage(kind: string): string {
 export function hostOk(kind: string, url: string): boolean {
 	const allowed = ALLOWED_HOSTS[kind as (typeof LINK_KINDS)[number]];
 	if (!allowed) return true;
-	// Same rule as jobboard.link_host_ok: userinfo or a backslash in the
-	// authority lets the shown host differ from where a browser goes.
 	const authority = url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').split(/[/?#]/)[0];
 	if (/[@\\]/.test(authority)) return false;
 	let host: string;

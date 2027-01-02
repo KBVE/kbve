@@ -8,10 +8,8 @@ import { queryClient } from '@web/lib/queryClient';
 import { jobboardTheme } from '@web/lib/theme';
 import { bootSession } from './boot';
 
-/** Changing it drops what a browser saved from an earlier build. */
 const CACHE = 'api';
 
-/** A page that needs the session: the providers the whole SPA had, around one island. */
 export function withApp<P extends object>(Inner: ComponentType<P>) {
 	return function WithApp(props: P) {
 		bootSession();

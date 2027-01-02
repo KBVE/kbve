@@ -4,7 +4,6 @@ import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 
-// Read in node: under src/ Vite rewrites import.meta.url.
 const version =
 	/^version\s*=\s*"([^"]+)"/m.exec(
 		readFileSync(
@@ -39,7 +38,6 @@ export default defineConfig({
 			__APP_VERSION__: JSON.stringify(version),
 		},
 		resolve: {
-			// api, lib and the React components the islands are built from.
 			alias: { '@web': fileURLToPath(new URL('../web/src', import.meta.url)) },
 			dedupe: ['react', 'react-dom', '@tanstack/react-query'],
 		},
@@ -50,8 +48,6 @@ export default defineConfig({
 					target: process.env.JOBBOARD_API_TARGET || 'http://127.0.0.1:5400',
 					changeOrigin: true,
 				},
-				// supabase.kbve.com and kbve.com allow only *.kbve.com origins, so
-				// dev reaches them same-origin; production calls them directly.
 				'/supabase': {
 					target: 'https://supabase.kbve.com',
 					changeOrigin: true,

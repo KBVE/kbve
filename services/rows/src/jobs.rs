@@ -1,6 +1,6 @@
 use crate::repo::InstanceRepo;
 use crate::service::OWSService;
-use sqlx::Connection; // for PgConnection::close() on the detached advisory-lock connection
+use sqlx::Connection;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -8,9 +8,6 @@ use std::time::Duration;
 use tracing::{error, info, warn};
 
 pub fn spawn_all(svc: Arc<OWSService>) {
-    // Surface destructive-reaper enablement loudly at startup so a stray env flag in a values
-    // file is visible in the logs, not silently active. `reap_never_reported` is the dangerous
-    // one (deallocates populated servers ~boot_grace after spawn if heartbeats aren't live yet).
     let reaper = &svc.state().config.reaper;
     if reaper.enabled {
         warn!(
@@ -34,10 +31,6 @@ pub fn spawn_all(svc: Arc<OWSService>) {
         );
     }
 
-    // One-shot startup check: a failed CREATE INDEX CONCURRENTLY leaves an INVALID
-    // idx_mapinstances_drainable that Postgres silently refuses to use — the fleet-restart
-    // reconcile's per-tick scan would seq-scan the hot mapinstances table with no error. Surface
-    // it loudly instead (recovery: DROP INDEX + re-create CONCURRENTLY; see the index migration).
     {
         let svc = svc.clone();
         tokio::spawn(async move {
@@ -49,7 +42,7 @@ pub fn spawn_all(svc: Arc<OWSService>) {
                     "idx_mapinstances_drainable is INVALID (failed CONCURRENTLY build) — \
                      drainable scans are seq-scanning; DROP INDEX and re-create CONCURRENTLY"
                 ),
-                Ok(_) => {} // valid, or not created yet (migration not applied)
+                Ok(_) => {}
                 Err(e) => warn!(error = %e, "failed to check idx_mapinstances_drainable validity"),
             }
         });
@@ -72,7 +65,7 @@ pub fn spawn_all(svc: Arc<OWSService>) {
 async fn deploy_state_refresh(svc: Arc<OWSService>) {
     let mut interval = tokio::time::interval(Duration::from_secs(30));
     loop {
-        interval.tick().await; // first tick fires immediately
+        interval.tick().await;
         let guid = svc.state().config.customer_guid;
         match InstanceRepo(&svc.state().db).get_deploy_state(guid).await {
             Ok(snapshot) => {
@@ -225,9 +218,6 @@ impl AdvisoryLockGuard {
 impl Drop for AdvisoryLockGuard {
     fn drop(&mut self) {
         if let Some(conn) = self.conn.take() {
-            // Reached only when the cycle neither unlocked nor detached — i.e. a panic/early exit
-            // while still holding the lock. Close the connection on a detached task so the backend
-            // session ends and Postgres releases the session lock.
             warn!(
                 "Reaper: advisory lock released via guard — closing connection (cycle did not unlock cleanly)"
             );
@@ -265,6 +255,11 @@ struct ReapTarget {
 /// deallocate the same GameServer. The lock is keyed on the tenant guid so co-tenants sharing the
 /// DB don't block each other; it's taken with `pg_try_advisory_lock` (non-blocking) and released
 /// at the end of the cycle.
+///
+/// POOLER CONSTRAINT: the lock belongs to the session, so `DATABASE_URL` must reach Postgres
+/// directly or through a session-mode pooler. Behind a transaction-mode one, lock and unlock land
+/// on different backends and nothing is guarded. When the unlock fails the connection is closed, as
+/// a pooled one would keep the lock.
 async fn empty_server_reaper(svc: Arc<OWSService>) {
     let mut interval = tokio::time::interval(Duration::from_secs(60));
     interval.tick().await;
@@ -275,9 +270,6 @@ async fn empty_server_reaper(svc: Arc<OWSService>) {
         let env_reaper = svc.state().config.reaper.clone();
         let guid = svc.state().config.customer_guid;
 
-        // Effective config = env baseline with the per-tenant `reaperconfig` override applied
-        // (DB wins per field). Read every cycle so a DB-side enable/disable/tune takes effect
-        // without a redeploy; on read failure fall back to the env baseline (which ships OFF).
         let reaper = match InstanceRepo(&svc.state().db)
             .get_reaper_config_override(guid)
             .await
@@ -289,21 +281,9 @@ async fn empty_server_reaper(svc: Arc<OWSService>) {
             }
         };
         if !reaper.enabled {
-            continue; // master kill switch — env baseline OR per-tenant override
+            continue;
         }
 
-        // Acquire a dedicated connection and try the advisory lock. Two int4 keys: a constant
-        // namespace (`'rows-empty-reaper'`) + the tenant guid hash, so the lock is per-tenant.
-        //
-        // POOLER CONSTRAINT: this is a SESSION-level advisory lock — taken here and
-        // released by the `pg_advisory_unlock` below, across two separate statements on the SAME
-        // pinned `lock_conn`. That is only sound on a session-pinned endpoint: today `DATABASE_URL`
-        // points directly at `supabase-cluster-rw:5432` (correct). If `rows` is ever migrated onto
-        // the CNPG *transaction*-mode RW pooler (`supabase-cluster-pooler-rw`, KBVE #7593), each
-        // statement may land on a different backend — the lock would be taken on one, never held,
-        // and never released, silently voiding the multi-replica double-deallocate guard. Keep this
-        // connection on the direct RW (or a session-mode pooler) regardless of where bulk traffic
-        // goes.
         let mut lock_conn = match svc.state().db.acquire().await {
             Ok(c) => c,
             Err(e) => {
@@ -325,40 +305,22 @@ async fn empty_server_reaper(svc: Arc<OWSService>) {
             }
         };
         if !locked {
-            // Another replica holds the reap lock this cycle; back off until the next tick.
-            // No lock held here, so `lock_conn` returns to the pool normally.
             continue;
         }
 
-        // We now hold the session lock. Arm the RAII guard immediately so the lock is released
-        // even if the loop body panics before the explicit unlock below runs (the guard closes
-        // the connection on drop, ending the backend session).
         let mut lock_guard = AdvisoryLockGuard::new(lock_conn);
 
-        // Run the cycle as a supervised task: a panic inside it is caught at the task boundary
-        // (JoinError) instead of killing this loop — and, critically, the advisory unlock below
-        // ALWAYS runs. A session-level lock skipped on panic would leak on the pooled connection
-        // and permanently wedge reaping for this tenant.
         if let Err(e) = tokio::spawn(run_reap_cycle(svc.clone(), guid, reaper.clone())).await {
             error!(error = %e, "Reaper: reap cycle panicked — releasing lock, loop continues");
         }
 
-        // Release explicitly: a session-level advisory lock outlives a pooled connection's return,
-        // so it must be unlocked before the connection goes back to the pool or it would leak.
         match sqlx::query("SELECT pg_advisory_unlock(hashtext('rows-empty-reaper'), hashtext($1))")
             .bind(guid.to_string())
             .execute(lock_guard.conn_mut())
             .await
         {
-            // Lock released cleanly — disarm the guard and let the connection return to the pool.
             Ok(_) => lock_guard.disarm(),
             Err(e) => {
-                // A failed unlock that nonetheless returns a HEALTHY connection to the pool
-                // leaves the session-level lock held on that pooled backend — every later cycle's
-                // pg_try_advisory_lock (on a different conn) then returns false and reaping is wedged
-                // for this tenant until that exact connection happens to be recycled. Detach the
-                // connection from the pool and close it so the backend session ends and the lock is
-                // released by Postgres, instead of trusting the unlock that just failed.
                 warn!(error = %e, "Reaper: failed to release advisory lock — closing connection to drop the session lock");
                 if let Err(e) = lock_guard.take().detach().close().await {
                     warn!(error = %e, "Reaper: error closing detached lock connection (lock still released on session end)");
@@ -373,6 +335,10 @@ async fn empty_server_reaper(svc: Arc<OWSService>) {
 /// instance, resolves GameServer names (in-memory `zone_servers` first, with the DB fallback
 /// BATCHED into one `ANY($)` query for all cache-misses so a post-restart cycle doesn't fan out to
 /// hundreds of sequential lookups), then performs deallocate-first teardown with bounded concurrency.
+///
+/// A failed name lookup leaves the rows for the next cycle; only a row that has no name goes to
+/// `status=0` without a teardown. Never-reported reaping waits until the tenant has sent a
+/// heartbeat.
 async fn run_reap_cycle(
     svc: Arc<OWSService>,
     guid: uuid::Uuid,
@@ -389,9 +355,6 @@ async fn run_reap_cycle(
     let candidates = match repo.get_active_reap_candidates(guid).await {
         Ok(c) => c,
         Err(e) => {
-            // error!, not warn!: the drain-column fallback in get_active_reap_candidates already
-            // absorbs the migration window, so reaching here means a genuine DB failure that stalls
-            // the reaper for this cycle — a multi-cycle outage leaks GameServers and must be loud.
             error!(error = %e, "Reaper: failed to load active instances — reaper cycle skipped");
             return;
         }
@@ -407,10 +370,6 @@ async fn run_reap_cycle(
         return;
     }
 
-    // Heartbeat auto-gate (`require_heartbeat`): the never-reported path is only safe once a
-    // heartbeat has *ever* been observed for this tenant. If UE isn't configured to heartbeat,
-    // none is ever seen, so we suppress never-reported entirely — a full server (pre-heartbeat
-    // indistinguishable from a dead one) is never reaped. Fail-safe: any error suppresses it.
     let allow_never_reported = if reaper.never_reported {
         if reaper.require_heartbeat {
             match repo.tenant_has_observed_heartbeat(guid).await {
@@ -433,12 +392,8 @@ async fn run_reap_cycle(
         false
     };
 
-    // Phase 1: decide, then resolve GameServer names.
     let mut targets: Vec<ReapTarget> = Vec::new();
     let mut misses: Vec<(i32, crate::agones::reaper::ReapReason)> = Vec::new();
-    // count empty servers retained purely because their heartbeat is stale vs
-    // `empty_fresh_secs`. A persistent nonzero count means `empty_fresh_secs < heartbeat_interval`,
-    // so the Empty reap silently never fires — surface it instead of looking like "nothing to reap".
     let mut retained_stale_empty: u32 = 0;
     for inst in &candidates {
         let Some(reason) = reap_decision(&crate::agones::reaper::ReapInputs {
@@ -453,7 +408,7 @@ async fn run_reap_cycle(
             min_empty_secs: reaper.min_empty_secs,
             allow_never_reported,
             empty_fresh_secs: reaper.empty_fresh_secs,
-            is_draining: inst.drain_state.is_some(), // NULL = not draining; any stored value (1|2) = draining
+            is_draining: inst.drain_state.is_some(),
             drain_deadline: inst.drain_deadline,
             now,
         }) else {
@@ -479,8 +434,6 @@ async fn run_reap_cycle(
         }
     }
     if retained_stale_empty > 0 {
-        // Rate-limited to once per STALE_EMPTY_WARN_INTERVAL_SECS: this reflects a static
-        // misconfiguration that recurs every cycle, so warn hourly instead of every 60s.
         let now_secs = now.and_utc().timestamp();
         let last = LAST_STALE_EMPTY_WARN.load(Ordering::Relaxed);
         if now_secs - last >= STALE_EMPTY_WARN_INTERVAL_SECS {
@@ -498,9 +451,6 @@ async fn run_reap_cycle(
         let ids: Vec<i32> = misses.iter().map(|(id, _)| *id).collect();
         match repo.get_gameserver_names(guid, &ids).await {
             Ok(rows) => {
-                // Partition the misses against the DB-resolved names (pure, unit-tested). Only
-                // reached on Ok — a transient DB error skips this whole block so the misses are
-                // never misclassified as unresolved and mass-flipped to status=0.
                 let resolved: HashMap<i32, Option<String>> = rows.into_iter().collect();
                 let (resolved_targets, unresolved) =
                     crate::agones::reaper::resolve_misses(misses, &resolved);
@@ -512,13 +462,6 @@ async fn run_reap_cycle(
                     });
                 }
                 for (id, reason) in unresolved {
-                    // Terminal state for the no-name case (legacy rows from before the
-                    // `gameservername` column, or a `reconcile_allocations` miss). We can't
-                    // deallocate a GameServer we can't name, so flip status=0 to drop it from
-                    // routing AND the candidate set, and surface it ONCE for manual/infra check —
-                    // instead of re-warning every 60s forever. Deliberate, narrow exception to
-                    // deallocate-first: in practice these are legacy rows whose pod is already gone;
-                    // a still-live one is flagged for `kubectl` cleanup.
                     match repo.shut_down_server_instance(guid, id).await {
                         Ok(()) => warn!(
                             instance_id = id,
@@ -531,16 +474,12 @@ async fn run_reap_cycle(
                     }
                 }
             }
-            // A transient DB error must NOT mass-flip the misses to status=0; leave them for
-            // the next cycle (still tracked, still status>0).
             Err(e) => {
                 warn!(error = %e, "Reaper: failed to batch-resolve GameServer names — retrying next cycle")
             }
         }
     }
 
-    // Phase 2 (bounded concurrency): deallocate-first teardown, up to MAX_CONCURRENT_REAPS at
-    // once, so a large batch doesn't overrun the 60s cycle.
     let mut iter = targets.into_iter();
     let mut set: JoinSet<()> = JoinSet::new();
     loop {
@@ -549,7 +488,7 @@ async fn run_reap_cycle(
             set.spawn(reap_one(svc.clone(), guid, target));
         }
         match set.join_next().await {
-            None => break, // no work left and nothing in flight
+            None => break,
             Some(Ok(())) => {}
             Some(Err(e)) => error!(error = %e, "Reaper: teardown task failed (panic/cancelled)"),
         }
@@ -558,6 +497,8 @@ async fn run_reap_cycle(
 
 /// Tears down one resolved target: deallocate FIRST, then (only on success) drop tracking and
 /// flip `status=0`. A deallocate failure leaves the row reap-eligible for the next cycle.
+///
+/// The worldserver row is deactivated too, unless another instance shares it.
 async fn reap_one(svc: Arc<OWSService>, guid: uuid::Uuid, target: ReapTarget) {
     let ReapTarget {
         instance_id,
@@ -578,11 +519,6 @@ async fn reap_one(svc: Arc<OWSService>, guid: uuid::Uuid, target: ReapTarget) {
             if let Err(e) = repo.shut_down_server_instance(guid, instance_id).await {
                 warn!(error = %e, instance_id, "Reaper: deallocated but failed to set status=0");
             }
-            // Bound the worldservers leak: the Agones path mints a fresh worldserver row
-            // per GameServer, so a reaped instance otherwise leaves its launcher row stuck at
-            // serverstatus=1 forever. Deactivate it — but only if no other active instance shares it
-            // (safe for the 1:N launcher case). Best-effort: a failure just leaves the stale row, so
-            // it never blocks teardown.
             match repo
                 .deactivate_world_server_if_last_instance(guid, instance_id)
                 .await
@@ -595,7 +531,6 @@ async fn reap_one(svc: Arc<OWSService>, guid: uuid::Uuid, target: ReapTarget) {
             }
         }
         Err(e) => {
-            // Leave status>0 + tracking intact; next cycle re-evaluates and retries.
             warn!(error = %e, gs = %gs, instance_id, "Reaper: deallocate failed — will retry next cycle");
         }
     }
@@ -617,9 +552,6 @@ const FLEET_DRAIN_CAP: i64 = 4096;
 /// verbatim: this must stay on the session-pinned direct RW endpoint, never the transaction-mode
 /// pooler. Single-flight per tenant, so >1 ROWS replica never double-fans `set_drain_state`.
 async fn fleet_restart_reconcile(svc: Arc<OWSService>) {
-    // Convergence coupling, surfaced at job start: an instance only leaves `status>0` when the
-    // reaper tears it down (`set_drain_state` rejects state=0), so a fleet restart CANNOT converge
-    // with the reaper disabled — the stall backstop below turns that into a bounded, loud stall.
     if !svc.state().config.reaper.enabled {
         info!(
             "fleet-restart: empty_server_reaper is DISABLED in the env baseline — a fleet restart \
@@ -627,20 +559,11 @@ async fn fleet_restart_reconcile(svc: Arc<OWSService>) {
              will surface this)"
         );
     }
-    // HA precondition (unenforceable from inside the pod — replica count isn't visible here):
-    // the reconcile is resume-safe and the advisory lock makes >1 replica correct, but at
-    // replicas: 1 a node drain pauses admission lifting, status polling, and the reconcile until
-    // reschedule. Surface the requirement every boot so it isn't just a YAML comment.
     warn!(
         "fleet-restart reconcile active — before relying on it in prod, run ROWS with replicas >= 2 \
          (rows-pdb is maxUnavailable:1; a single replica pauses orchestration on every node drain)"
     );
 
-    // Refuse to run at all if session-level advisory locks aren't actually session-pinned (i.e.
-    // the pool points at a transaction-mode pooler): behind one, lock and unlock land on different
-    // backends, both replicas "win" the tenant every tick, and the double fan-out / lockout races
-    // are silent. A comment can't enforce the endpoint choice — probe it. DB errors retry (the DB
-    // may just not be up yet); a definitive "not pinned" disables the job for this process.
     loop {
         match verify_session_pinned_locks(&svc.state().db).await {
             Ok(true) => break,
@@ -666,7 +589,6 @@ async fn fleet_restart_reconcile(svc: Arc<OWSService>) {
         interval.tick().await;
         let guid = svc.state().config.customer_guid;
 
-        // Pin a dedicated connection for the session-level advisory lock (see doc comment).
         let mut lock_conn = match svc.state().db.acquire().await {
             Ok(c) => c,
             Err(e) => {
@@ -684,24 +606,19 @@ async fn fleet_restart_reconcile(svc: Arc<OWSService>) {
             Ok(v) => v,
             Err(e) => {
                 warn!(error = %e, "fleet-restart: advisory-lock query failed — skipping tick");
-                continue; // no lock held; lock_conn returns to the pool normally
+                continue;
             }
         };
         if !locked {
-            continue; // another replica owns this tenant's reconcile this tick
+            continue;
         }
 
-        // Arm the RAII guard so the session lock is dropped even if the cycle panics.
         let mut lock_guard = AdvisoryLockGuard::new(lock_conn);
 
-        // Run the cycle as a supervised task so a panic is caught at the JoinError boundary and
-        // the explicit unlock below ALWAYS runs (a leaked session lock would wedge this tenant).
         if let Err(e) = tokio::spawn(run_fleet_restart_cycle(svc.clone(), guid)).await {
             error!(error = %e, "fleet-restart: cycle panicked — releasing lock, loop continues");
         }
 
-        // Release on the SAME pinned connection. On failure, detach+close so Postgres drops the
-        // session lock when the backend session ends, rather than leaking it on a pooled connection.
         match sqlx::query("SELECT pg_advisory_unlock(hashtext('rows-fleet-restart'), hashtext($1))")
             .bind(guid.to_string())
             .execute(lock_guard.conn_mut())
@@ -805,8 +722,6 @@ async fn mark_gameservers_draining(
     }
     for (id, gs) in named {
         if let Err(e) = agones.mark_draining(&gs).await {
-            // Retried next tick (the caller re-signals every still-draining instance), so a
-            // transient apiserver failure only delays the graceful drain by ~30s.
             warn!(error = %e, gs = %gs, instance_id = id,
                   "fleet-restart: failed to set draining label — retrying next tick");
         }
@@ -814,19 +729,24 @@ async fn mark_gameservers_draining(
 }
 
 /// One reconcile pass, run under the advisory lock held by the caller (mirrors `run_reap_cycle`).
+///
+/// Lifts an admission lockout only when this restart owns it (`lockoutapplied`), since other flows
+/// write the same row. Ownership is claimed before the write, so a crash between the two is
+/// repaired on the next tick.
+///
+/// Once everything has drained, the latch stops further draining; without it the new fleet would be
+/// drained too. The draining label is sent again every tick, because a server that missed it never
+/// starts to drain.
 async fn run_fleet_restart_cycle(svc: Arc<OWSService>, guid: uuid::Uuid) {
     let repo = InstanceRepo(&svc.state().db);
 
     let fr = match repo.get_fleet_restart(guid).await {
         Ok(Some(fr)) if fr.active => fr,
-        // No active restart (row present, active=false). Lift the lockout ONLY if THIS restart
-        // applied it (lockoutapplied) — never blindly NULL the shared admission_control row, which
-        // maintenance/abuse flows also write. One-shot + idempotent on cold-start resume.
         Ok(Some(fr)) => {
             if fr.lockout_applied {
                 if let Err(e) = repo.set_admission(guid, None).await {
                     warn!(error = %e, "fleet-restart: failed to lift lockout");
-                    return; // leave lockoutapplied=true; retry next tick
+                    return;
                 }
                 if let Err(e) = repo.set_fleet_lockout_applied(guid, false).await {
                     warn!(error = %e, "fleet-restart: failed to clear lockout-applied flag");
@@ -835,39 +755,25 @@ async fn run_fleet_restart_cycle(svc: Arc<OWSService>, guid: uuid::Uuid) {
             }
             return;
         }
-        Ok(None) => return, // inert: no row at all, nothing to do (and nothing we ever locked)
+        Ok(None) => return,
         Err(e) => {
             warn!(error = %e, "fleet-restart: read failed");
             return;
         }
     };
 
-    // Hold the lockout while the restart runs (travel still allowed — the admission gate only
-    // blocks *new* joins). Ownership means "the lockout exists because of THIS restart": on first
-    // application, check the shared admission_control row first — if another writer (maintenance /
-    // abuse mitigation) already holds acceptnewjoins=false, do NOT write or claim it, or the
-    // restart's clear-path would lift that writer's freeze (the exact clobber `lockoutapplied`
-    // exists to prevent). Once owned, re-assert every tick (heals a concurrent NULL-out).
     if fr.lockout {
         if fr.lockout_applied {
             if let Err(e) = repo.set_admission(guid, Some(false)).await {
                 warn!(error = %e, "fleet-restart: failed to re-assert lockout");
             }
         } else {
-            // Claim ownership FIRST, then write — if the claim lands but the write fails (or we
-            // crash between them), the next tick's `lockout_applied` branch re-asserts. The
-            // reverse order would strand an applied-but-unowned lockout (piggybacked forever).
-            // The write itself is CONDITIONAL-ATOMIC (`try_set_admission_lockout`: only
-            // transitions acceptnewjoins to false if it isn't false already), so another writer's
-            // freeze landing concurrently is detected in the same statement — no read-then-write
-            // TOCTOU — and we un-claim instead of adopting (and later lifting) their freeze.
             if let Err(e) = repo.set_fleet_lockout_applied(guid, true).await {
                 warn!(error = %e, "fleet-restart: lockout ownership claim failed — retrying next tick");
             } else {
                 match repo.try_set_admission_lockout(guid).await {
-                    Ok(true) => {} // we performed the transition — ownership stands
+                    Ok(true) => {}
                     Ok(false) => {
-                        // Another writer already holds the freeze — piggyback, never claim.
                         if let Err(e) = repo.set_fleet_lockout_applied(guid, false).await {
                             warn!(error = %e, "fleet-restart: failed to un-claim after piggyback detection");
                         }
@@ -880,11 +786,6 @@ async fn run_fleet_restart_cycle(svc: Arc<OWSService>, guid: uuid::Uuid) {
         }
     }
 
-    // Barrier latch (see `FleetRestart::drained_at`): once the restart has fully converged —
-    // no DB instances AND no Agones GameServers — the drain fan-out below must never run again
-    // for this activation. The cutover's scale-up registers NEW-version instances while the row
-    // is still `active` (the runbook clears it after a confirmed scale-up); without the latch the
-    // next tick would drain-label and fan `set_drain_state` across the fresh fleet.
     if fr.drained_at.is_some() {
         info!(
             "fleet-restart: converged (drained_at latched) — holding lockout, awaiting operator clear"
@@ -892,7 +793,6 @@ async fn run_fleet_restart_cycle(svc: Arc<OWSService>, guid: uuid::Uuid) {
         return;
     }
 
-    // Batch source: instances not yet draining. Whole-fleet if !stagger.
     let limit = if fr.stagger {
         i64::from(fr.batch_size.max(1))
     } else {
@@ -911,7 +811,7 @@ async fn run_fleet_restart_cycle(svc: Arc<OWSService>, guid: uuid::Uuid) {
             .set_drain_state(
                 guid,
                 *id,
-                1, // draining
+                1,
                 fr.urgency,
                 fr.drop_players,
                 &fr.reason,
@@ -920,22 +820,13 @@ async fn run_fleet_restart_cycle(svc: Arc<OWSService>, guid: uuid::Uuid) {
             )
             .await
         {
-            Ok(_) => {} // 0 rows = guard rejected (row gone / stricter drain in flight)
+            Ok(_) => {}
             Err(e) => {
                 warn!(error = %e, instance_id = id, "fleet-restart: set_drain_state failed")
             }
         }
     }
 
-    // UE-facing drain signal (contract obligation #4): the DB drain state only affects ROWS-side
-    // routing — the GameServer learns it is draining via the `ows.kbve.com/draining=true` label
-    // (watched through the Agones SDK). Without this, a populated server never starts its graceful
-    // drain/save and a non-aggressive restart converges only by luck. Re-signaled for EVERY
-    // still-draining instance each tick, not once at first drain: a one-shot patch lost to a
-    // transient apiserver failure (this cluster has a documented etcd-pressure history) would
-    // otherwise never be retried and the server would never begin its graceful drain. The patch is
-    // idempotent — a no-op label PATCH does not bump resourceVersion or write etcd — and the
-    // re-signal set shrinks as instances converge to status=0, so steady-state cost is zero.
     match repo.list_draining_instances(guid, FLEET_DRAIN_CAP).await {
         Ok(draining_ids) => {
             mark_gameservers_draining(&svc, &repo, guid, &draining_ids).await;
@@ -945,12 +836,6 @@ async fn run_fleet_restart_cycle(svc: Arc<OWSService>, guid: uuid::Uuid) {
         }
     }
 
-    // Escalation re-stamp: when this restart is AGGRESSIVE (deadline set), instances already
-    // drained by an earlier non-aggressive pass carry `draindeadline = NULL` and would never match
-    // the overdue query below — the operator's "escalate to aggressive" (the primary stalled-drain
-    // recovery) would silently no-op. Re-stamp them with the aggressive params; `set_drain_state`'s
-    // monotonic guard permits the escalation (severity 1/1/true > 1/0/false) and refuses downgrades,
-    // so this is idempotent and can never relax a stricter in-flight drain.
     if fr.drain_deadline.is_some() {
         match repo
             .list_deadline_restampable_instances(guid, FLEET_DRAIN_CAP)
@@ -968,7 +853,7 @@ async fn run_fleet_restart_cycle(svc: Arc<OWSService>, guid: uuid::Uuid) {
                         .set_drain_state(
                             guid,
                             *id,
-                            1, // draining
+                            1,
                             fr.urgency,
                             fr.drop_players,
                             &fr.reason,
@@ -985,9 +870,6 @@ async fn run_fleet_restart_cycle(svc: Arc<OWSService>, guid: uuid::Uuid) {
         }
     }
 
-    // Deadline + stall backstop: even the non-aggressive path bounds the join outage, so a
-    // stuck/disabled reaper (or a population that never leaves) surfaces as a loud, observable
-    // stall instead of an indefinitely-held lockout.
     enforce_drain_deadline(&svc, &repo, guid, &fr).await;
 
     let remaining = repo.count_active_instances(guid).await.unwrap_or(-1);
@@ -997,15 +879,7 @@ async fn run_fleet_restart_cycle(svc: Arc<OWSService>, guid: uuid::Uuid) {
         batch = batch.len(),
         "fleet-restart: reconcile tick"
     );
-    // remaining == 0 is the DB all-drained signal (exposed via /fleet-restart/status). It only
-    // reaches 0 once instances hit status=0, which ONLY empty_server_reaper writes
-    // (set_drain_state rejects state=0) — so convergence depends on the reaper AND the backstop.
 
-    // Latch full convergence: DB drained AND every Agones GameServer gone (the same two-level
-    // barrier as /fleet-restart/status.safe_to_roll). Requires a LIVE Agones count — an
-    // unavailable/failed LIST must never latch (fail closed), and local dev (no Agones) never
-    // latches. Once set, the next tick's early-return stops the fan-out so the post-cutover new
-    // fleet is never drained by this still-active row; the trigger upsert resets the latch.
     if remaining == 0 {
         if let Some(ref agones) = svc.state().agones {
             match agones.count_gameservers().await {
@@ -1019,7 +893,7 @@ async fn run_fleet_restart_cycle(svc: Arc<OWSService>, guid: uuid::Uuid) {
                         );
                     }
                 }
-                Ok(_) => {} // pods still terminating — latch next tick
+                Ok(_) => {}
                 Err(e) => {
                     warn!(error = %e, "fleet-restart: gameserver count failed — latch deferred")
                 }
@@ -1045,6 +919,9 @@ async fn run_fleet_restart_cycle(svc: Arc<OWSService>, guid: uuid::Uuid) {
 /// routes players onto instances (or fresh old-version spin-ups) that the deadline backstop
 /// force-deallocates on the next tick — a join-and-drop churn loop, strictly worse than the
 /// lockout. The recovery is operator action: restore Agones / clear the restart.
+///
+/// Stage 2 clears `lockout`, then admission, then ownership, so a failure part-way is retried and
+/// the lockout is not applied again.
 async fn enforce_drain_deadline(
     svc: &Arc<OWSService>,
     repo: &InstanceRepo<'_>,
@@ -1052,7 +929,6 @@ async fn enforce_drain_deadline(
     fr: &crate::config::FleetRestart,
 ) {
     if let Some(deadline) = fr.drain_deadline {
-        // Aggressive path: per-GameServer force-deallocate of overdue instances.
         if chrono::Utc::now() < deadline {
             return;
         }
@@ -1069,10 +945,6 @@ async fn enforce_drain_deadline(
         if overdue.is_empty() {
             return;
         }
-        // Aggressive stall surfacing (no auto-lift — see the doc comment): if overdue instances
-        // are still here past the stall SLA, force-deallocation is not converging (Agones down,
-        // unresolvable GameServer names). Escalate to error! so it alerts; /fleet-restart/status
-        // reports stalled=true off the same clock.
         let stalled_secs = (chrono::Utc::now() - fr.started_at).num_seconds();
         if stalled_secs > svc.state().config.fleet_restart_stall_secs {
             error!(
@@ -1094,8 +966,6 @@ async fn enforce_drain_deadline(
             overdue = overdue.len(),
             "fleet-restart: drain deadline passed — force-deallocating overdue instances"
         );
-        // Resolve GameServer names: in-memory tracking first, one batched DB fallback for misses
-        // (mirrors the reaper's resolution; a resolve failure just retries next tick).
         let mut named: Vec<(i32, String)> = Vec::new();
         let mut misses: Vec<i32> = Vec::new();
         for id in &overdue {
@@ -1122,8 +992,6 @@ async fn enforce_drain_deadline(
                 }
             }
         }
-        // Deallocate-first, serially (deadline batches are small; the reaper's concurrency budget
-        // reasoning applies — don't starve the hot path). A failure leaves the row for next tick.
         for (id, gs) in named {
             match agones.deallocate(&gs).await {
                 Ok(()) => {
@@ -1140,7 +1008,6 @@ async fn enforce_drain_deadline(
         return;
     }
 
-    // Non-aggressive path: never disconnect; bound the join outage off started_at.
     let stall_secs = svc.state().config.fleet_restart_stall_secs;
     let stalled_secs = (chrono::Utc::now() - fr.started_at).num_seconds();
     if stalled_secs <= stall_secs {
@@ -1154,23 +1021,17 @@ async fn enforce_drain_deadline(
         }
     };
     if draining == 0 {
-        return; // converged — nothing stalled
+        return;
     }
     if stalled_secs > 2 * stall_secs {
-        // Stage 2: hard join-outage cap. Auto-lift the lockout while leaving the restart active.
-        // Order matters — `lockout=false` FIRST, so the next tick's active branch (`if fr.lockout`)
-        // can never re-apply the lockout between a partial lift and its retry (lifting admission
-        // first left a one-tick null↔false flap window when the lockout clear failed). Then lift
-        // admission; then clear ownership LAST, so a failure anywhere leaves `lockoutapplied=true`
-        // and this branch (or the operator-clear branch) retries the lift next tick.
         if fr.lockout || fr.lockout_applied {
             if let Err(e) = repo.set_fleet_lockout(guid, false).await {
                 warn!(error = %e, "fleet-restart: stall auto-lift failed to clear lockout flag");
-                return; // nothing changed; retry next tick
+                return;
             }
             if let Err(e) = repo.set_admission(guid, None).await {
                 warn!(error = %e, "fleet-restart: stall auto-lift failed to lift admission");
-                return; // lockout=false already: no re-apply flap; lockoutapplied=true retries this
+                return;
             }
             if let Err(e) = repo.set_fleet_lockout_applied(guid, false).await {
                 warn!(error = %e, "fleet-restart: stall auto-lift failed to clear ownership flag");
@@ -1183,8 +1044,6 @@ async fn enforce_drain_deadline(
             );
         }
     } else {
-        // Stage 1: stall SLA breached. Drain continues; lockout still held; /fleet-restart/status
-        // reports stalled=true off the same started_at clock.
         warn!(
             stalled_secs,
             draining,
@@ -1203,7 +1062,6 @@ async fn spinup_lock_expiry(svc: Arc<OWSService>) {
         let max_age = Duration::from_secs(90);
         let mut expired = 0u32;
 
-        // DashMap forbids remove-while-iterating, so collect keys first.
         let stale_keys: Vec<String> = svc
             .state()
             .zone_spinup_locks

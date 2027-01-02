@@ -29,7 +29,6 @@ pub fn system_routes(hs: HandlerState) -> Router {
             super::service_key_or_log,
         ));
 
-    // The restart handlers check the operator token themselves and always enforce it.
     operator
         .merge(game_server)
         .route(
@@ -188,7 +187,6 @@ pub async fn fleet_restart_status(
     let fr = repo.get_fleet_restart(guid).await?;
     let active = matches!(&fr, Some(fr) if fr.active);
     let draining = repo.count_active_instances(guid).await?;
-    // Fail closed on an unknown GS count: -1 can never satisfy `== 0`.
     let gameservers = cached_gameserver_count(&hs).await.unwrap_or(-1);
     let all_drained = active && draining == 0;
     let mut drained_at = fr
@@ -1062,7 +1060,6 @@ pub async fn restart_fleet(
         }
         Ok(_) => {}
         Err(e) => {
-            // Fail closed: if we can't read the control row we can't prove no drain is in flight.
             return (
                 axum::http::StatusCode::SERVICE_UNAVAILABLE,
                 Json(serde_json::json!({
@@ -1335,14 +1332,12 @@ mod tests {
     /// legacy RestartFleet — it must fail closed on every malformed/absent input.
     #[test]
     fn token_gate_fails_closed() {
-        // No expected token configured ⇒ reject everyone, even an empty-for-empty "match".
         assert!(!fleet_restart_token_matches("", &HeaderMap::new()));
         assert!(!fleet_restart_token_matches("", &headers_with_bearer("")));
         assert!(!fleet_restart_token_matches(
             "",
             &headers_with_bearer("anything")
         ));
-        // Configured token, missing/malformed/wrong credentials.
         assert!(!fleet_restart_token_matches("s3cret", &HeaderMap::new()));
         assert!(!fleet_restart_token_matches(
             "s3cret",
@@ -1355,11 +1350,11 @@ mod tests {
         assert!(!fleet_restart_token_matches(
             "s3cret",
             &headers_with_bearer("s3cre")
-        )); // prefix
+        ));
         assert!(!fleet_restart_token_matches(
             "s3cret",
             &headers_with_bearer("s3crets")
-        )); // superstring
+        ));
         let mut no_bearer = HeaderMap::new();
         no_bearer.insert(AUTHORIZATION, HeaderValue::from_static("Basic s3cret"));
         assert!(!fleet_restart_token_matches("s3cret", &no_bearer));
@@ -1404,12 +1399,12 @@ mod tests {
     fn implausible_build_versions_rejected() {
         let too_long = "1".repeat(65);
         for v in [
-            "",                   // empty
-            "latest",             // no digit — a mutable tag, not a version
-            "0.3.46; DROP TABLE", // spaces / injection charset
-            "../0.3.46",          // path traversal shape
-            "0.3.46\n",           // control chars
-            too_long.as_str(),    // over length cap
+            "",
+            "latest",
+            "0.3.46; DROP TABLE",
+            "../0.3.46",
+            "0.3.46\n",
+            too_long.as_str(),
         ] {
             assert!(!is_plausible_build_version(v), "{v:?} should be rejected");
         }

@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 use simgrid::float_move::WALK_SPEED;
 use simgrid::proto::Tile;
-use simgrid::{FloatMove, GridPos, Health, PlayerSlotTag};
+use simgrid::{FloatMove, Floor, GridPos, Health, PlayerSlotTag};
 
 use crate::horde::Zombie;
 
@@ -32,11 +32,11 @@ impl Noises {
 #[allow(clippy::type_complexity)]
 pub fn listen(
     mut noises: ResMut<Noises>,
-    players: Query<(&GridPos, &FloatMove), With<PlayerSlotTag>>,
+    players: Query<(&GridPos, &FloatMove, Option<&Floor>), With<PlayerSlotTag>>,
     struck: Query<(&GridPos, &Health), (With<Zombie>, Changed<Health>)>,
 ) {
-    for (pos, step) in &players {
-        if step.run && step.body.speed() > WALK_SPEED * 1.1 {
+    for (pos, step, floor) in &players {
+        if floor.is_none_or(|f| f.0 == 0) && step.run && step.body.speed() > WALK_SPEED * 1.1 {
             noises.make(pos.tile, RUN);
         }
     }

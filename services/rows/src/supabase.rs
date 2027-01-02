@@ -104,9 +104,8 @@ pub struct SupabaseClaims {
     pub exp: i64,
     #[serde(default)]
     pub email: Option<String>,
-    // Top-level only: GoTrue lets a user write `user_metadata` (where its own `email_verified`
-    // lives), and with MAILER_AUTOCONFIRM on `email_confirmed_at` proves nothing either. Absent
-    // unless the access-token hook asserts it, so an account merge keyed on email fails closed.
+    /// Top-level only, because users can write `user_metadata`. Absent unless the access-token hook
+    /// sets it, so merging accounts by email fails closed.
     #[serde(default)]
     pub email_verified: bool,
     #[serde(default)]
@@ -133,6 +132,8 @@ pub struct ValidatedUser {
 
 /// Validates locally with the JWT secret. Revocation is not checked here —
 /// Supabase has no blocklist, so callers that need it must verify the DB session.
+///
+/// The audience is not checked: access depends on the role and customer GUID.
 pub fn validate_jwt(token: &str, config: &SupabaseConfig) -> Result<ValidatedUser, JwtError> {
     let claims: SupabaseClaims = match &config.verifier {
         Some(v) => v
@@ -141,8 +142,6 @@ pub fn validate_jwt(token: &str, config: &SupabaseConfig) -> Result<ValidatedUse
         None => {
             let secret = config.jwt_secret.as_ref().ok_or(JwtError::NotConfigured)?;
             let mut validation = Validation::new(Algorithm::HS256);
-            // Supabase tokens carry aud="authenticated", but ROWS authorizes on
-            // role/customer_guid, not audience — leave aud validation off.
             validation.validate_aud = false;
             let key = DecodingKey::from_secret(secret.as_bytes())
                 .map_err(|e| JwtError::Invalid(e.to_string()))?;
@@ -306,7 +305,6 @@ mod tests {
             aud: "authenticated".into(),
             role: "authenticated".into(),
             iat: 0,
-            // Year 2286 — keeps the default `exp` validation happy without wall-clock flakiness.
             exp: 9_999_999_999,
             email: Some("player@example.com".into()),
             email_verified: false,

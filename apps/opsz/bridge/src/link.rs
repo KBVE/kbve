@@ -148,9 +148,14 @@ impl TownLink {
 
     #[func]
     fn foot(&self) -> Vector3 {
-        self.mind
-            .place()
-            .map_or(Vector3::ZERO, |(x, y)| Vector3::new(x, 0.0, y))
+        self.mind.place().map_or(Vector3::ZERO, |(x, y)| {
+            Vector3::new(x, self.mind.floor() as f32 * opsz_town::STOREY_HEIGHT, y)
+        })
+    }
+
+    #[func]
+    fn floor(&self) -> i32 {
+        self.mind.floor()
     }
 
     /// The player's health and the most it can be.
@@ -192,7 +197,7 @@ impl TownLink {
                     "name" => name,
                     "foot" => Vector3::new(
                         proto::dequantize_pos(e.qx) + way.sin() * on,
-                        0.0,
+                        e.z as f32 * opsz_town::STOREY_HEIGHT,
                         proto::dequantize_pos(e.qy) + way.cos() * on,
                     ),
                     "yaw" => way,
@@ -263,7 +268,7 @@ impl TownLink {
                         vy: proto::dequantize_vel(me.qvy),
                     };
                     let ack = me.input_ack;
-                    self.mind.settle(truth, ack);
+                    self.mind.settle(truth, ack, me.z);
                 }
             }
             ServerEvent::Ephemeral { kind, payload, .. } => self.news(kind, &payload),
@@ -277,6 +282,14 @@ impl TownLink {
 
     fn news(&mut self, kind: u16, payload: &[u8]) {
         match kind {
+            proto::EPHEMERAL_FLOOR => {
+                if let Some(change) = read::<proto::FloorChangeEvent>(payload) {
+                    self.mind.transition(
+                        FloatBody::at(change.tile.x as f32, change.tile.y as f32),
+                        change.z,
+                    );
+                }
+            }
             proto::EPHEMERAL_COMBAT => {
                 if let Some(blow) = read::<proto::CombatEvent>(payload) {
                     let my = self.me().map(|m| m.eid.0);

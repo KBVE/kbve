@@ -3,9 +3,6 @@
 //!
 //! Phase 2 step 1: IP allocator. Pure logic, unit-testable without KVM.
 
-// Items in this module are built out across multiple Phase 2 PRs.
-// Suppress the transitional "never used" warnings; each item gets
-// wired in by the time Phase 2 completes (persistent VM lifecycle).
 #![allow(dead_code)]
 
 use std::collections::HashSet;
@@ -151,8 +148,6 @@ impl Ipv4Pool {
                 capacity: self.capacity as usize,
             });
         }
-        // First-free scan. Capacity is bounded (16384 for /16), and this
-        // keeps test output deterministic.
         let mut index = 0u32;
         while taken.contains(&index) {
             index += 1;
@@ -197,10 +192,6 @@ fn is_aligned(addr: Ipv4Addr, prefix_len: u8) -> bool {
     (u32::from(addr) & !mask) == 0
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -235,22 +226,18 @@ mod tests {
                 .capacity()
         );
 
-        // No slash at all.
         assert!(matches!(
             Ipv4Pool::from_cidr("172.18.0.0"),
             Err(PoolError::InvalidPrefix(0))
         ));
-        // Address half does not parse.
         assert!(matches!(
             Ipv4Pool::from_cidr("not-an-ip/16"),
             Err(PoolError::UnalignedBase(_, 0))
         ));
-        // Prefix half does not parse.
         assert!(matches!(
             Ipv4Pool::from_cidr("172.18.0.0/xx"),
             Err(PoolError::InvalidPrefix(0))
         ));
-        // Parses, but the prefix itself is out of range.
         assert!(matches!(
             Ipv4Pool::from_cidr("172.18.0.0/31"),
             Err(PoolError::InvalidPrefix(31))
@@ -274,7 +261,6 @@ mod tests {
 
     #[test]
     fn rejects_unaligned_base() {
-        // 172.18.0.1 is not aligned to /30
         assert!(matches!(
             Ipv4Pool::new(Ipv4Addr::new(172, 18, 0, 1), 30),
             Err(PoolError::UnalignedBase(_, 30))
@@ -332,11 +318,9 @@ mod tests {
         let a = pool.allocate().unwrap();
         let b = pool.allocate().unwrap();
         pool.release(&a);
-        // Next allocate should reclaim slot 0 (lowest free).
         let c = pool.allocate().unwrap();
         assert_eq!(c.host_ip, a.host_ip);
         assert_eq!(pool.in_use(), 2);
-        // b is still valid
         assert_eq!(b.host_ip, Ipv4Addr::new(172, 18, 0, 5));
     }
 
@@ -351,7 +335,6 @@ mod tests {
 
     #[test]
     fn exhausts_when_all_slots_taken() {
-        // /28 = 4 slots
         let pool = Ipv4Pool::new(Ipv4Addr::new(10, 0, 0, 0), 28).unwrap();
         for _ in 0..4 {
             pool.allocate().unwrap();
@@ -372,7 +355,6 @@ mod tests {
         let b = pool.allocate().unwrap();
         let c = pool.allocate().unwrap();
         let d = pool.allocate().unwrap();
-        // All four /30s from 10.0.0.0/28: .0, .4, .8, .12
         assert_eq!(a.cidr, Ipv4Addr::new(10, 0, 0, 0));
         assert_eq!(b.cidr, Ipv4Addr::new(10, 0, 0, 4));
         assert_eq!(c.cidr, Ipv4Addr::new(10, 0, 0, 8));
@@ -410,7 +392,6 @@ mod tests {
         use std::thread;
 
         let pool = Arc::new(Ipv4Pool::new(Ipv4Addr::new(172, 18, 0, 0), 20).unwrap());
-        // /20 = 1024 slots. 8 threads × 100 allocations should all be unique.
         let mut handles = Vec::new();
         for _ in 0..8 {
             let p = pool.clone();

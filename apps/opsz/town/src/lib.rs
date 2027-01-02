@@ -1,7 +1,44 @@
-pub const WIDTH: i32 = 72;
-pub const HEIGHT: i32 = 48;
+pub const WIDTH: i32 = 96;
+pub const HEIGHT: i32 = 64;
 /// Where players come in, on the road.
 pub const START: (i32, i32) = (23, 15);
+pub const STOREY_HEIGHT: f32 = 3.2;
+pub const LEVEL_HOUSE: usize = 1;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Stair {
+    pub floor: i32,
+    pub tile: (i32, i32),
+    pub dest_floor: i32,
+    pub dest_tile: (i32, i32),
+}
+
+pub const STAIRS: [Stair; 4] = [
+    Stair {
+        floor: 0,
+        tile: (37, 5),
+        dest_floor: 1,
+        dest_tile: (37, 5),
+    },
+    Stair {
+        floor: 1,
+        tile: (37, 5),
+        dest_floor: 0,
+        dest_tile: (37, 5),
+    },
+    Stair {
+        floor: 0,
+        tile: (31, 7),
+        dest_floor: -1,
+        dest_tile: (31, 7),
+    },
+    Stair {
+        floor: -1,
+        tile: (31, 7),
+        dest_floor: 0,
+        dest_tile: (31, 7),
+    },
+];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
@@ -34,7 +71,7 @@ impl House {
     }
 }
 
-pub const HOUSES: [House; 6] = [
+pub const HOUSES: [House; 10] = [
     House {
         x: 6,
         y: 3,
@@ -77,10 +114,38 @@ pub const HOUSES: [House; 6] = [
         h: 9,
         door: (31, 35),
     },
+    House {
+        x: 76,
+        y: 3,
+        w: 11,
+        h: 8,
+        door: (81, 10),
+    },
+    House {
+        x: 76,
+        y: 22,
+        w: 12,
+        h: 9,
+        door: (81, 22),
+    },
+    House {
+        x: 9,
+        y: 50,
+        w: 10,
+        h: 9,
+        door: (14, 50),
+    },
+    House {
+        x: 51,
+        y: 49,
+        w: 12,
+        h: 9,
+        door: (56, 49),
+    },
 ];
 
 /// Trees are shared scenery: their trunks stop movement and block sight.
-pub const TREES: [(i32, i32); 36] = [
+pub const TREES: [(i32, i32); 59] = [
     (2, 3),
     (3, 9),
     (19, 4),
@@ -117,6 +182,29 @@ pub const TREES: [(i32, i32); 36] = [
     (3, 45),
     (51, 45),
     (29, 46),
+    (75, 4),
+    (90, 5),
+    (70, 10),
+    (93, 12),
+    (73, 20),
+    (91, 21),
+    (89, 27),
+    (74, 33),
+    (84, 35),
+    (93, 37),
+    (71, 41),
+    (78, 42),
+    (88, 43),
+    (94, 49),
+    (70, 53),
+    (80, 56),
+    (90, 58),
+    (6, 53),
+    (23, 53),
+    (32, 57),
+    (42, 52),
+    (46, 61),
+    (62, 62),
 ];
 
 pub fn inside(x: i32, y: i32) -> bool {
@@ -140,6 +228,14 @@ pub fn cell(x: i32, y: i32) -> Cell {
 
 pub fn blocked(x: i32, y: i32) -> bool {
     !inside(x, y) || cell(x, y) == Cell::Wall || TREES.contains(&(x, y))
+}
+
+pub fn blocked_floor(floor: i32, x: i32, y: i32) -> bool {
+    match floor {
+        0 => blocked(x, y),
+        -1 | 1 => !HOUSES[LEVEL_HOUSE].holds(x, y) || cell(x, y) == Cell::Wall,
+        _ => true,
+    }
 }
 
 /// Whether nothing stands between two tiles. It is the same from either end.
@@ -201,5 +297,25 @@ mod tests {
             assert!(blocked(x, y));
             assert!(!TREES[..i].contains(&(x, y)));
         }
+    }
+
+    #[test]
+    fn stairs_connect_walkable_rooms_and_return() {
+        for stair in STAIRS {
+            assert!(!blocked_floor(stair.floor, stair.tile.0, stair.tile.1));
+            assert!(!blocked_floor(
+                stair.dest_floor,
+                stair.dest_tile.0,
+                stair.dest_tile.1
+            ));
+            assert!(STAIRS.iter().any(|other| {
+                other.floor == stair.dest_floor
+                    && other.tile == stair.dest_tile
+                    && other.dest_floor == stair.floor
+                    && other.dest_tile == stair.tile
+            }));
+        }
+        assert!(blocked_floor(1, START.0, START.1));
+        assert!(blocked_floor(-1, START.0, START.1));
     }
 }

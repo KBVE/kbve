@@ -7,71 +7,48 @@ import {
 } from '../ecs';
 import { NavigationSystem } from './NavigationSystem';
 
-// ============================================================================
-// AI Behavior Types
-// ============================================================================
-
 export enum AIBehavior {
-	FOLLOW_PLAYER, // Follow the player knight
-	PATROL, // Patrol back and forth
-	AGGRESSIVE, // Actively seek and attack enemies
+	FOLLOW_PLAYER,
+	PATROL,
+	AGGRESSIVE,
 }
-
-// ============================================================================
-// AI Configuration
-// ============================================================================
 
 export interface AIConfig {
 	behavior: AIBehavior;
-	followDistance: number; // Ideal distance to maintain from player
-	minDistanceFromPlayer: number; // Minimum distance - back off if closer
-	attackRange: number; // Range to detect and attack enemies
-	enemySearchRange: number; // Range to search for enemies
-	grappleChance: number; // Probability (0-1) to use grapple
-	rollChance: number; // Probability (0-1) to roll when enemy is close
-	rollCooldown: number; // Minimum time (ms) between rolls
-	combatPriority: number; // 0-1, how much to prioritize combat over following
+	followDistance: number;
+	minDistanceFromPlayer: number;
+	attackRange: number;
+	enemySearchRange: number;
+	grappleChance: number;
+	rollChance: number;
+	rollCooldown: number;
+	combatPriority: number;
 }
 
 const defaultAIConfig: AIConfig = {
 	behavior: AIBehavior.FOLLOW_PLAYER,
-	followDistance: 150, // Stay further back from player
-	minDistanceFromPlayer: 80, // Don't get closer than this
+	followDistance: 150,
+	minDistanceFromPlayer: 80,
 	attackRange: 100,
-	enemySearchRange: 300, // Look for enemies within this range
+	enemySearchRange: 300,
 	grappleChance: 0.4,
 	rollChance: 0.4,
 	rollCooldown: 2000,
-	combatPriority: 0.7, // Prioritize combat when enemies are present
+	combatPriority: 0.7,
 };
 
-// ============================================================================
-// AI State for Individual Knight
-// ============================================================================
-
 interface AIState {
-	// Movement state - persisted to reduce jitter
-	lastMoveDirection: -1 | 0 | 1; // -1 = left, 0 = stopped, 1 = right
-	// Hysteresis - once moving, keep moving until closer
+	lastMoveDirection: -1 | 0 | 1;
 	isChasing: boolean;
-	// Roll cooldown tracking
 	lastRollTime: number;
-	// Grapple cooldown
 	lastGrappleTime: number;
-	// Obstacle avoidance state
 	obstacleAhead: 'none' | 'low' | 'high' | 'blocking';
-	// Combat state
 	currentTarget: { x: number; y: number; eid: number } | null;
 	lastTargetUpdateTime: number;
-	combatMode: boolean; // True when actively engaged in combat
-	// Positioning state
-	preferredSide: 'left' | 'right' | 'any'; // Which side of player to stay on
-	tacticalPlatformEid: number | null; // Platform to use for tactical advantage
+	combatMode: boolean;
+	preferredSide: 'left' | 'right' | 'any';
+	tacticalPlatformEid: number | null;
 }
-
-// ============================================================================
-// AI System - Generates commands for AI-controlled knights
-// ============================================================================
 
 export class AISystem {
 	private world: GameWorld;
@@ -84,23 +61,14 @@ export class AISystem {
 		this.navigation = new NavigationSystem(world);
 	}
 
-	// ============================================================================
-	// Update navigation ground state (call each frame)
-	// ============================================================================
-
 	updateGroundState(groundY: number, groundBreakX: number): void {
 		this.navigation.updateGroundState(groundY, groundBreakX);
 	}
-
-	// ============================================================================
-	// Registration
-	// ============================================================================
 
 	registerKnight(knight: Knight, config: Partial<AIConfig> = {}): void {
 		const fullConfig = { ...defaultAIConfig, ...config };
 		this.configs.set(knight.eid, fullConfig);
 
-		// Assign a preferred side to spread allies out
 		const existingAllies = this.aiStates.size;
 		const preferredSide = existingAllies % 2 === 0 ? 'left' : 'right';
 
@@ -123,10 +91,6 @@ export class AISystem {
 		this.aiStates.delete(knight.eid);
 	}
 
-	// ============================================================================
-	// Command Generation
-	// ============================================================================
-
 	getCommands(
 		knight: Knight,
 		playerKnight: Knight | null,
@@ -141,7 +105,6 @@ export class AISystem {
 
 		const commands: KnightCommands = { ...emptyCommands };
 
-		// Check for obstacles ahead
 		state.obstacleAhead = this.detectObstacleAhead(
 			knight,
 			state.lastMoveDirection,
@@ -173,10 +136,8 @@ export class AISystem {
 				break;
 		}
 
-		// Handle obstacle avoidance
 		this.handleObstacleAvoidance(knight, config, state, commands, time);
 
-		// Check for grapple opportunities (follow player who is swinging, or reach platforms)
 		this.checkForGrappleOpportunity(
 			knight,
 			playerKnight,
@@ -186,15 +147,10 @@ export class AISystem {
 			time,
 		);
 
-		// Check for nearby enemies to attack or dodge
 		this.checkForEnemies(knight, config, state, commands, time);
 
 		return commands;
 	}
-
-	// ============================================================================
-	// Behaviors
-	// ============================================================================
 
 	private processFollowBehavior(
 		knight: Knight,
@@ -209,10 +165,8 @@ export class AISystem {
 		const dx = playerKnight.x - knight.x;
 		const distance = Math.abs(dx);
 
-		// Check if we have an active combat target
 		const hasEnemy = state.currentTarget !== null;
 
-		// If in combat mode, prioritize combat over following
 		if (hasEnemy && state.combatMode) {
 			this.processCombatPositioning(
 				knight,
@@ -225,8 +179,6 @@ export class AISystem {
 			return;
 		}
 
-		// Calculate ideal position based on preferred side
-		// Allies should spread out on their preferred side of the player
 		let idealOffsetX = config.followDistance;
 		if (state.preferredSide === 'left') {
 			idealOffsetX = -config.followDistance;
@@ -238,12 +190,10 @@ export class AISystem {
 		const dxToIdeal = idealX - knight.x;
 		const distToIdeal = Math.abs(dxToIdeal);
 
-		// Check if too close to player - need to back off
 		const tooClose = distance < config.minDistanceFromPlayer;
 
 		if (tooClose) {
-			// Back away from player
-			const backOffDirection = dx > 0 ? -1 : 1; // Move opposite to player
+			const backOffDirection = dx > 0 ? -1 : 1;
 			state.lastMoveDirection = backOffDirection as -1 | 1;
 
 			if (backOffDirection > 0) {
@@ -255,11 +205,9 @@ export class AISystem {
 			return;
 		}
 
-		// Hysteresis: use different thresholds for starting vs stopping movement
-		const startMoveDistance = 40; // Start moving when far from ideal
-		const stopMoveDistance = 20; // Stop when close to ideal
+		const startMoveDistance = 40;
+		const stopMoveDistance = 20;
 
-		// Update chase state with hysteresis
 		if (distToIdeal > startMoveDistance) {
 			state.isChasing = true;
 		} else if (distToIdeal < stopMoveDistance) {
@@ -267,7 +215,6 @@ export class AISystem {
 		}
 
 		if (state.isChasing) {
-			// Move toward ideal position
 			const moveDirection = dxToIdeal > 0 ? 1 : -1;
 			state.lastMoveDirection = moveDirection;
 
@@ -277,11 +224,9 @@ export class AISystem {
 				commands.moveLeft = true;
 			}
 
-			// Jump logic - only when grounded and player is grounded on higher platform
 			if (knight.isGrounded && playerKnight.isGrounded) {
 				const dy = playerKnight.y - knight.y;
 				if (dy < -60) {
-					// Player is significantly higher and grounded - look for platform to jump to
 					const movement = this.navigation.getMovementTowards(
 						knight.x,
 						knight.y,
@@ -295,7 +240,6 @@ export class AISystem {
 				}
 			}
 
-			// Self-preservation: jump over gaps
 			if (knight.isGrounded) {
 				const lookAhead = state.lastMoveDirection * 80;
 				const futureX = knight.x + lookAhead;
@@ -312,7 +256,6 @@ export class AISystem {
 		}
 	}
 
-	// Combat positioning - move to attack enemies while not blocking player
 	private processCombatPositioning(
 		knight: Knight,
 		playerKnight: Knight | null,
@@ -331,26 +274,20 @@ export class AISystem {
 		const dyToTarget = target.y - knight.y;
 		const distToTarget = Math.abs(dxToTarget);
 
-		// Check if we should use a tactical platform
 		if (state.tacticalPlatformEid !== null && !knight.isGrounded) {
-			// Currently trying to reach a platform - handled by grapple logic
 			return;
 		}
 
-		// If enemy is above us, look for a platform to get height advantage
 		if (dyToTarget < -80 && knight.isGrounded) {
 			const platform = this.findTacticalPlatform(knight, target);
 			if (platform) {
 				state.tacticalPlatformEid = platform.eid;
-				// Will try to grapple in checkForGrappleOpportunity
 			}
 		}
 
-		// Move toward enemy but stay out of player's way
 		const playerDx = playerKnight ? playerKnight.x - knight.x : 0;
 		const playerDist = Math.abs(playerDx);
 
-		// Don't block the player - if player is between us and enemy, go around
 		const playerBetweenUsAndEnemy =
 			playerKnight &&
 			((dxToTarget > 0 && playerDx > 0 && playerDx < dxToTarget) ||
@@ -362,8 +299,6 @@ export class AISystem {
 			playerBetweenUsAndEnemy &&
 			playerDist < config.minDistanceFromPlayer * 2
 		) {
-			// Player is in the way - flank around
-			// Move to opposite side briefly
 			const flankDirection = playerDx > 0 ? -1 : 1;
 			state.lastMoveDirection = flankDirection as -1 | 1;
 			if (flankDirection > 0) {
@@ -374,7 +309,6 @@ export class AISystem {
 			return;
 		}
 
-		// Approach enemy
 		if (distToTarget > config.attackRange) {
 			const moveDirection = dxToTarget > 0 ? 1 : -1;
 			state.lastMoveDirection = moveDirection;
@@ -385,7 +319,6 @@ export class AISystem {
 				commands.moveLeft = true;
 			}
 
-			// Jump over gaps
 			if (knight.isGrounded) {
 				const lookAhead = state.lastMoveDirection * 80;
 				const futureX = knight.x + lookAhead;
@@ -398,7 +331,6 @@ export class AISystem {
 				}
 			}
 		} else {
-			// In attack range - attack!
 			if (!knight.isAttacking && knight.isGrounded) {
 				commands.attack = true;
 			}
@@ -406,7 +338,6 @@ export class AISystem {
 		}
 	}
 
-	// Find a platform that gives tactical advantage over target
 	private findTacticalPlatform(
 		knight: Knight,
 		target: { x: number; y: number; eid: number },
@@ -428,20 +359,14 @@ export class AISystem {
 				Math.pow(px - knight.x, 2) + Math.pow(py - knight.y, 2),
 			);
 
-			// Must be reachable
 			if (distFromKnight > 350 || distFromKnight < 50) continue;
 
-			// Platform should be:
-			// - Above the target (height advantage)
-			// - Close enough to attack from
-			// - Not too far from target
-			const heightAboveTarget = target.y - py; // Positive = platform is above target
+			const heightAboveTarget = target.y - py;
 			const horizontalDistToTarget = Math.abs(px - target.x);
 
-			if (heightAboveTarget < 30) continue; // Must be above target
-			if (horizontalDistToTarget > 200) continue; // Must be close enough horizontally
+			if (heightAboveTarget < 30) continue;
+			if (horizontalDistToTarget > 200) continue;
 
-			// Score: higher is better, closer horizontally is better
 			const score =
 				heightAboveTarget * 2 -
 				horizontalDistToTarget * 0.5 -
@@ -462,7 +387,6 @@ export class AISystem {
 		state: AIState,
 		commands: KnightCommands,
 	): void {
-		// Simple patrol: move in current facing direction
 		if (knight.facingRight) {
 			commands.moveRight = true;
 			state.lastMoveDirection = 1;
@@ -480,14 +404,12 @@ export class AISystem {
 		commands: KnightCommands,
 		time: number,
 	): void {
-		// Find nearest enemy
 		const nearestEnemy = this.findNearestEnemy(knight);
 
 		if (nearestEnemy) {
 			const dx = nearestEnemy.x - knight.x;
 			const distance = Math.abs(dx);
 
-			// Move towards enemy
 			if (distance > 40) {
 				const moveDirection = dx > 0 ? 1 : -1;
 				state.lastMoveDirection = moveDirection;
@@ -498,7 +420,6 @@ export class AISystem {
 				}
 			}
 
-			// Attack if in range
 			if (
 				distance < config.attackRange &&
 				knight.isGrounded &&
@@ -507,7 +428,6 @@ export class AISystem {
 				commands.attack = true;
 			}
 		} else {
-			// No enemies, follow player
 			this.processFollowBehavior(
 				knight,
 				playerKnight,
@@ -518,10 +438,6 @@ export class AISystem {
 			);
 		}
 	}
-
-	// ============================================================================
-	// Enemy Detection
-	// ============================================================================
 
 	private findNearestEnemy(
 		knight: Knight,
@@ -540,7 +456,6 @@ export class AISystem {
 			const dy = ey - knight.y;
 			const dist = Math.sqrt(dx * dx + dy * dy);
 
-			// Only consider enemies within range
 			if (dist < nearestDist && dist <= maxRange) {
 				nearestDist = dist;
 				nearest = { x: ex, y: ey, eid };
@@ -557,7 +472,6 @@ export class AISystem {
 		commands: KnightCommands,
 		time: number,
 	): void {
-		// Update target periodically (every 500ms) to avoid constant switching
 		const targetUpdateInterval = 500;
 		if (time - state.lastTargetUpdateTime > targetUpdateInterval) {
 			const nearest = this.findNearestEnemy(
@@ -567,7 +481,6 @@ export class AISystem {
 			state.currentTarget = nearest;
 			state.lastTargetUpdateTime = time;
 
-			// Enter/exit combat mode based on enemy presence
 			if (nearest) {
 				const distance = Math.sqrt(
 					Math.pow(nearest.x - knight.x, 2) +
@@ -585,7 +498,6 @@ export class AISystem {
 
 		const distance = Math.abs(target.x - knight.x);
 
-		// Enemy very close - consider rolling to dodge
 		const rollDodgeRange = 60;
 		if (
 			distance < rollDodgeRange &&
@@ -597,21 +509,16 @@ export class AISystem {
 			if (canRoll && Math.random() < config.rollChance) {
 				commands.roll = true;
 				state.lastRollTime = time;
-				return; // Don't attack if we're rolling
+				return;
 			}
 		}
 
-		// Enemy in attack range - attack if able
 		if (distance < config.attackRange) {
 			if (!knight.isAttacking && knight.isGrounded) {
 				commands.attack = true;
 			}
 		}
 	}
-
-	// ============================================================================
-	// Platform/Grapple Decisions
-	// ============================================================================
 
 	shouldGrapple(
 		knight: Knight,
@@ -620,10 +527,8 @@ export class AISystem {
 		const config = this.configs.get(knight.eid);
 		if (!config) return null;
 
-		// Random chance to grapple
 		if (Math.random() > config.grappleChance) return null;
 
-		// If player is swinging, maybe follow
 		if (
 			playerKnight &&
 			playerKnight.isSwinging &&
@@ -639,7 +544,6 @@ export class AISystem {
 			}
 		}
 
-		// Find a platform above and ahead
 		const { Position } = getComponents(this.world);
 		const platforms = getPlatforms(this.world);
 
@@ -692,10 +596,6 @@ export class AISystem {
 		return nearest;
 	}
 
-	// ============================================================================
-	// Obstacle Detection
-	// ============================================================================
-
 	private detectObstacleAhead(
 		knight: Knight,
 		moveDirection: -1 | 0 | 1,
@@ -705,14 +605,13 @@ export class AISystem {
 		const { Position, Platform } = getComponents(this.world);
 		const platforms = getPlatforms(this.world);
 
-		const lookAhead = moveDirection * 60; // Check 60 pixels ahead
+		const lookAhead = moveDirection * 60;
 		const futureX = knight.x + lookAhead;
 
-		// Knight dimensions (approximate)
-		const knightHeight = 105; // KNIGHT_HITBOX.height
+		const knightHeight = 105;
 		const knightTop = knight.y - knightHeight / 2;
 		const knightBottom = knight.y + knightHeight / 2;
-		const crouchHeight = 65; // KNIGHT_CROUCH_HITBOX.height
+		const crouchHeight = 65;
 
 		for (const eid of platforms) {
 			const isGround = Platform.isGround[eid] === 1;
@@ -728,7 +627,6 @@ export class AISystem {
 			const surfaceTop = platY - platH / 2;
 			const surfaceBottom = platY + platH / 2;
 
-			// Check if platform is in path
 			const inPath =
 				(moveDirection > 0 &&
 					futureX > surfaceLeft &&
@@ -739,12 +637,9 @@ export class AISystem {
 
 			if (!inPath) continue;
 
-			// Check vertical overlap with knight
 			if (knightBottom > surfaceTop && knightTop < surfaceBottom) {
-				// Platform is blocking our path
-				const gapBelow = knightBottom - surfaceBottom; // Space below platform
+				const gapBelow = knightBottom - surfaceBottom;
 
-				// Low obstacle: can crouch under it
 				if (
 					surfaceBottom < knightTop + crouchHeight &&
 					gapBelow > crouchHeight
@@ -752,12 +647,10 @@ export class AISystem {
 					return 'low';
 				}
 
-				// High obstacle: need to jump over or grapple
 				if (surfaceTop < knightTop) {
 					return 'high';
 				}
 
-				// Otherwise it's blocking
 				return 'blocking';
 			}
 		}
@@ -774,27 +667,20 @@ export class AISystem {
 	): void {
 		switch (state.obstacleAhead) {
 			case 'low':
-				// Crouch to go under low platforms
 				commands.crouch = true;
 				break;
 			case 'high':
-				// Jump over high obstacles
 				if (knight.isGrounded && !knight.isAttacking) {
 					commands.jump = true;
 				}
 				break;
 			case 'blocking':
-				// Can't get through - try to jump or find another route
 				if (knight.isGrounded && !knight.isAttacking) {
 					commands.jump = true;
 				}
 				break;
 		}
 	}
-
-	// ============================================================================
-	// Grapple Logic
-	// ============================================================================
 
 	private checkForGrappleOpportunity(
 		knight: Knight,
@@ -804,19 +690,15 @@ export class AISystem {
 		commands: KnightCommands,
 		time: number,
 	): void {
-		// Grapple cooldown (3 seconds)
 		const grappleCooldown = 3000;
 		if (time - state.lastGrappleTime < grappleCooldown) return;
 
-		// Don't grapple if already swinging
 		if (knight.grapple.active) return;
 
-		// If we have a tactical platform target (for combat), prioritize that
 		if (state.tacticalPlatformEid !== null && state.combatMode) {
 			const { Position } = getComponents(this.world);
 			const platforms = getPlatforms(this.world);
 
-			// Check if tactical platform still exists
 			for (const eid of platforms) {
 				if (eid === state.tacticalPlatformEid) {
 					const px = Position.x[eid];
@@ -826,7 +708,6 @@ export class AISystem {
 						Math.pow(px - knight.x, 2) + Math.pow(py - knight.y, 2),
 					);
 
-					// If reachable, grapple to it
 					if (dist < 400 && dist > 50) {
 						commands.grapple = true;
 						commands.grappleTarget = {
@@ -835,26 +716,22 @@ export class AISystem {
 							platformEid: eid,
 						};
 						state.lastGrappleTime = time;
-						state.tacticalPlatformEid = null; // Clear after using
+						state.tacticalPlatformEid = null;
 						return;
 					}
 				}
 			}
-			// Platform not found or not reachable
 			state.tacticalPlatformEid = null;
 		}
 
-		// Don't grapple while grounded unless player is swinging or very far
 		const playerIsFar =
 			playerKnight && Math.abs(playerKnight.x - knight.x) > 300;
 		const playerIsSwinging = playerKnight && playerKnight.isSwinging;
 
 		if (knight.isGrounded && !playerIsFar && !playerIsSwinging) return;
 
-		// Random chance check
 		if (Math.random() > config.grappleChance) return;
 
-		// Find a good grapple target
 		const target = this.findGrappleTarget(knight, playerKnight);
 
 		if (target) {
@@ -871,13 +748,11 @@ export class AISystem {
 		const { Position, Platform } = getComponents(this.world);
 		const platforms = getPlatforms(this.world);
 
-		// If player is swinging, try to grapple to a similar location
 		if (
 			playerKnight &&
 			playerKnight.isSwinging &&
 			playerKnight.grapple.active
 		) {
-			// Find platform near player's grapple target
 			for (const eid of platforms) {
 				const isGround = Platform.isGround[eid] === 1;
 				if (isGround) continue;
@@ -894,7 +769,6 @@ export class AISystem {
 					Math.pow(px - knight.x, 2) + Math.pow(py - knight.y, 2),
 				);
 
-				// Close to player's target and reachable
 				if (
 					distToPlayerGrapple < 150 &&
 					distFromKnight < 400 &&
@@ -905,7 +779,6 @@ export class AISystem {
 			}
 		}
 
-		// Find platform above and ahead that would help navigate
 		let bestTarget: { x: number; y: number; platformEid: number } | null =
 			null;
 		let bestScore = -Infinity;
@@ -921,14 +794,11 @@ export class AISystem {
 			const dy = py - knight.y;
 			const dist = Math.sqrt(dx * dx + dy * dy);
 
-			// Must be reachable
 			if (dist > 400 || dist < 50) continue;
 
-			// Must be above or level
 			if (dy > 50) continue;
 
-			// Score: prefer platforms that are ahead and above
-			const score = dx * 0.5 - dy * 2; // Ahead is good, above is very good
+			const score = dx * 0.5 - dy * 2;
 
 			if (score > bestScore) {
 				bestScore = score;
@@ -938,10 +808,6 @@ export class AISystem {
 
 		return bestTarget;
 	}
-
-	// ============================================================================
-	// Cleanup
-	// ============================================================================
 
 	destroy(): void {
 		this.aiStates.clear();

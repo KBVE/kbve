@@ -21,8 +21,6 @@ import { useAuth } from '../lib/auth';
 
 const GAME_DEV_ID = 1;
 
-// Money fields are <input type=number> -> string in form state; allow empty,
-// otherwise require a non-negative number.
 const money = z.string().refine((v) => v === '' || Number(v) >= 0, {
 	message: 'Must be 0 or more',
 });

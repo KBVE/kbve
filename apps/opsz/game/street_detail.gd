@@ -1,8 +1,6 @@
 extends Node3D
 ## Low scenery that never changes the server's walkable tiles.
 
-const GRASS_WIND: Shader = preload("res://grass_wind.gdshader")
-
 var grass_paint: ShaderMaterial
 var flower_paints: Array[ShaderMaterial] = []
 var link: TownLink
@@ -19,7 +17,7 @@ func _ready() -> void:
 
 
 func _process(_dt: float) -> void:
-	var at := link.foot() if link.placed() else Vector3(10000, 0, 10000)
+	var at := link.foot() if link.placed() and link.floor() == 0 else Vector3(10000, 0, 10000)
 	grass_paint.set_shader_parameter("player_at", at)
 	for paint in flower_paints:
 		paint.set_shader_parameter("player_at", at)
@@ -70,14 +68,21 @@ func _crossings(doors: Array[Dictionary]) -> void:
 	add_child(shown)
 
 
-func _paths(doors: Array[Dictionary]) -> void:
-	var steps: Array[Vector3] = []
+func _stones(doors: Array[Dictionary]) -> Array[Vector2i]:
+	var stones: Array[Vector2i] = []
 	for door: Dictionary in doors:
 		for distance: int in range(1, 4):
 			var at: Vector2i = door.at + door.out * distance
 			if TownMap.cell(at) != 0:
 				break
-			steps.append(Vector3(at.x, 0.025, at.y))
+			stones.append(at)
+	return stones
+
+
+func _paths(doors: Array[Dictionary]) -> void:
+	var steps: Array[Vector3] = []
+	for at in _stones(doors):
+		steps.append(Vector3(at.x, 0.025, at.y))
 	var stone := BoxMesh.new()
 	stone.size = Vector3(0.82, 0.035, 0.82)
 	var paint := StandardMaterial3D.new()
@@ -97,60 +102,12 @@ func _paths(doors: Array[Dictionary]) -> void:
 
 
 func _grass() -> void:
-	var blades := SurfaceTool.new()
-	blades.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for blade: int in 7:
-		var angle := blade * 2.399963
-		var along := Vector3(cos(angle), 0, sin(angle))
-		var across := Vector3(-along.z, 0, along.x)
-		var width := 0.023 + (blade % 3) * 0.006
-		var offset := along * (0.014 + (blade % 2) * 0.012)
-		var height := 0.16 + (blade % 4) * 0.032
-		var left := offset - across * width
-		var right := offset + across * width
-		var middle := offset + along * (0.025 + blade * 0.004) + Vector3.UP * height * 0.58
-		var tip := offset + along * (0.08 + blade * 0.007) + Vector3.UP * height
-		for point: Vector3 in [left, right, middle - across * width * 0.55, right, middle + across * width * 0.55, middle - across * width * 0.55, middle - across * width * 0.55, middle + across * width * 0.55, tip]:
-			var rise := point.y / height
-			blades.set_color(Color(0.04, 0.085, 0.022).lerp(Color(0.1, 0.17, 0.045), rise))
-			blades.add_vertex(point)
-	blades.generate_normals()
-	var meadow := blades.commit()
-	var paint := ShaderMaterial.new()
-	paint.shader = GRASS_WIND
-	grass_paint = paint
-	meadow.surface_set_material(0, paint)
-	var places: Array[Transform3D] = []
-	var size := TownMap.size()
 	var trees := TownMap.trees()
-	for y: int in size.y:
-		for x: int in size.x:
-			var tile := Vector2i(x, y)
-			var patch := _field(x, y, 8.0, 31)
-			if TownMap.cell(tile) != 0 or _rock_tile(tile, trees) or _unit(x, y, 1) > lerpf(0.32, 0.74, patch):
-				continue
-			for clump in 2 + int(patch * 2.0):
-				var salt := clump * 11
-				var foot := Vector3(
-					x + (_unit(x, y, 2 + salt) - 0.5) * 0.76,
-					0.02,
-					y + (_unit(x, y, 3 + salt) - 0.5) * 0.76
-				)
-				var turn := _unit(x, y, 4 + salt) * TAU
-				var height := 0.75 + _unit(x, y, 5 + salt) * 0.65
-				places.append(Transform3D(
-					Basis(Vector3.UP, turn).scaled(Vector3(1, height, 1)), foot
-				))
-	var many := MultiMesh.new()
-	many.transform_format = MultiMesh.TRANSFORM_3D
-	many.mesh = meadow
-	many.instance_count = places.size()
-	for i: int in places.size():
-		many.set_instance_transform(i, places[i])
-	var shown := MultiMeshInstance3D.new()
-	shown.multimesh = many
-	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(shown)
+	var stones := _stones(_doors())
+	var lawn := TownLawn.new()
+	add_child(lawn)
+	lawn.grow(func(tile: Vector2i) -> bool: return tile in stones or _rock_tile(tile, trees))
+	grass_paint = lawn.paint
 
 
 func _flowers() -> void:
@@ -197,7 +154,6 @@ func _flowers() -> void:
 			many.set_instance_transform(i, places[kind][i])
 		var shown := MultiMeshInstance3D.new()
 		shown.multimesh = many
-		shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(shown)
 
 

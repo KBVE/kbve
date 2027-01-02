@@ -48,7 +48,6 @@ describe('cards/handlers', () => {
 		const b = addBattery(world, 0, 10);
 		boostBatteries(makeCtx(world), 25);
 		const total = BatteryState.charge[a] + BatteryState.charge[b];
-		// 5 starting + 25 added
 		expect(total).toBe(30);
 	});
 

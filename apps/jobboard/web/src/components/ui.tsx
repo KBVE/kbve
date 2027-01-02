@@ -260,7 +260,6 @@ export function ErrorNote({ error }: { error: unknown }) {
 	);
 }
 
-/** The next page of an infinite query, while there is one. */
 export function More({
 	query,
 }: {
@@ -289,7 +288,6 @@ export function More({
 	);
 }
 
-/** Stands in for a form's list until it is there: loading, or failed with a retry. */
 export function ListPending({
 	query,
 	what,

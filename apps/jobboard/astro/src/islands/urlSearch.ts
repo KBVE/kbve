@@ -8,10 +8,6 @@ export const num = (v: string | null): number | undefined => {
 	return Number.isNaN(n) ? undefined : n;
 };
 
-/**
- * A page's filters, kept in its query string. The build renders with none, so
- * `ready` stays false until the real query string has been read.
- */
 export function useUrlSearch<T extends object>(
 	parse: (p: URLSearchParams) => T,
 ): [T, (next: T) => void, boolean] {
@@ -43,7 +39,6 @@ export function useUrlSearch<T extends object>(
 	return [state, set, ready];
 }
 
-/** The `/<section>/<param>` segment, read from the url once hydrated. */
 export function usePathParam(): string | undefined {
 	const [value, setValue] = useState<string>();
 	useEffect(() => {

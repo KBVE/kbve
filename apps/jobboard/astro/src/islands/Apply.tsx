@@ -24,7 +24,6 @@ export function NotOpen() {
 	);
 }
 
-/** Paints signed out from HTML, then hands over to the session-aware form. */
 export function Apply({ gig }: { gig: Gig }) {
 	const [Live, setLive] = useState<ComponentType<{ gig: Gig }> | null>(null);
 	useEffect(() => {

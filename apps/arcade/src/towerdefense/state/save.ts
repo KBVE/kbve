@@ -50,7 +50,6 @@ export function saveSnapshot(snap: SaveSnapshot): void {
 	try {
 		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
 	} catch {
-		// ignore quota / private-mode errors
 	}
 }
 
@@ -72,6 +71,5 @@ export function clearSnapshot(): void {
 	try {
 		window.localStorage.removeItem(STORAGE_KEY);
 	} catch {
-		// ignore
 	}
 }

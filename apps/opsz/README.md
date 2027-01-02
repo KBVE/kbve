@@ -5,7 +5,7 @@ in it. Godot 4.8 draws it; `crates/simgrid` runs it.
 
 | Part | Holds |
 | --- | --- |
-| `town/` | The layout: one street, three houses. Server and client share it |
+| `town/` | The layout: one street, ten houses, and stair links. Server and client share it |
 | `figure/` | The people: painted pieces, and the skeleton that turns them |
 | `server/` | The horde, noise, companion bots, and duels with wild ones |
 | `bridge/` | `TownLink`, the wire and the player's prediction, `TownMap` and `Figures` |
@@ -17,7 +17,12 @@ draws grass, road markings, paving, floorboards and roof slate without art files
 House windows are fixtures on the walls that hide when a house opens. The
 trees grow from `town/`'s shared tree tiles, so their trunks block movement
 and sight for the server as well as the player. Their crowns fade near the
-player to keep the action visible. No RareIcon assets are used.
+player to keep the action visible, and trees in front of an open room hide. No RareIcon assets are used.
+
+The blue house north of the street has an upper floor and a basement. Walk onto
+the brown stair treads to climb or the grey treads to descend. Step off a stair
+and back on it to return. The server tracks the floor, and the client uses that
+floor for walls, other players, combat reach, and which part of the house opens.
 
 ## Running it
 
@@ -52,9 +57,10 @@ is set. The client cannot sign in yet.
 moon run opsz:web                        # game/export/web, to zip for itch.io
 ```
 
-`.github/workflows/opsz-itch.yml` does that and ships it to kbve.itch.io/opsz when a
-release brings a new version in `version.toml` to `main`, or when it is started by
-hand on `main`.
+To release it, `moon run version-sync:sync -- bump opsz <version>` in a pull request.
+That raises the version on the project page, `docs/project/opsz.mdx`, and in
+`version.toml`. Once it is on `main`, `.github/workflows/opsz-itch.yml` builds the
+game and ships it to kbve.itch.io/opsz. It can be started by hand there too.
 
 It needs `nightly-2026-12-24` with `rust-src` and `wasm32-unknown-emscripten`,
 Emscripten 6.0.12 on `PATH`, and Godot 4.8's `web_dlink` export templates. The page
@@ -117,7 +123,17 @@ The skeleton decides where every joint is, and the art what there is between the
   zooming changes, and the camera and figures keep to their grid.
 - A foot stays where it is put until the body is too far from it, and then steps.
   `Actor::tread` says where.
+- `light.rs` lights the jacket and arms from the sun of the ground shadows: a side
+  turned from it is dark, the body shades an arm behind it, and an arm shades the
+  jacket as it goes over. The art has one arm dark, which would change arms as she turns.
+- A hand that holds something is a fist, drawn by rule around the handle (`Fist`), and
+  not the open hand of the art. The blade is carried across the palm, 30 to 60 degrees
+  from the forearm.
+- Where something stands before the player, `hidden.gdshader` shows their outline over it,
+  from the same picture. Of others there is none.
 - There are three views, front, side and back, turned over for the other way.
+  The jacket and arms have the view the ribs face, and the hips their own.
+  Where the sword arm goes beyond its clip, `Actor::follow` bends the back with it.
 - `bake/clips.py` takes the motion out of Quaternius's Universal Animation
   Libraries (CC0). The 21 bones have the names and parents of Unreal's Manny, so
   other clips made for those names can be baked too.
@@ -164,7 +180,7 @@ The skeleton decides where every joint is, and the art what there is between the
 
 ## Not there yet
 
-- Loot, hunger, injuries, building, doors that shut, and a second floor.
+- Loot, hunger, injuries, building, and doors that shut.
 - Duels between players; experience, evolution and a choice of active bot.
   `simgrid` has the parts, and `apps/arpg/server` shows their use.
 - The server does not limit how often a player strikes; the client does.

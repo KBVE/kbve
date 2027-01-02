@@ -6,9 +6,9 @@ use bevy::prelude::*;
 use simgrid::proto;
 use simgrid::rng::hash3;
 use simgrid::{
-    EntityKind, GridPos, Health, Invulnerable, KindRegistry, MoveSpeed, MoveTarget, NpcDb, NpcSpec,
-    Outbound, PendingRosterSyncs, PetBank, PetRoster, PetVitals, PlayerSlotTag, SIM_TICK_HZ,
-    SimClock, SimSeed, WalkableMap, mint_pet_from_species, spawn_npc_from_spec,
+    EntityKind, Floor, GridPos, Health, Invulnerable, KindRegistry, MoveSpeed, MoveTarget, NpcDb,
+    NpcSpec, Outbound, PendingRosterSyncs, PetBank, PetRoster, PetVitals, PlayerSlotTag,
+    SIM_TICK_HZ, SimClock, SimSeed, WalkableMap, mint_pet_from_species, spawn_npc_from_spec,
 };
 
 use crate::duel::Duels;
@@ -120,7 +120,7 @@ pub fn outfit(
 /// down or whose player left.
 pub fn muster(
     registry: Res<KindRegistry>,
-    players: Query<(Entity, &GridPos, &PetRoster), With<PlayerSlotTag>>,
+    players: Query<(Entity, &GridPos, Option<&Floor>, &PetRoster), With<PlayerSlotTag>>,
     vitals: Query<&PetVitals>,
     companions: Query<(Entity, &Companion)>,
     mut commands: Commands,
@@ -138,13 +138,13 @@ pub fn muster(
     let mut have = HashSet::new();
     for (e, companion) in &companions {
         match players.get(companion.owner) {
-            Ok((_, _, roster)) if runs(roster) => {
+            Ok((_, _, _, roster)) if runs(roster) => {
                 have.insert(companion.owner);
             }
             _ => commands.entity(e).despawn(),
         }
     }
-    for (player, pos, roster) in &players {
+    for (player, pos, floor, roster) in &players {
         if !have.contains(&player) && runs(roster) {
             commands.spawn((
                 Companion {
@@ -153,6 +153,7 @@ pub fn muster(
                 },
                 EntityKind(kind),
                 GridPos::at(pos.tile),
+                Floor(floor.map_or(0, |f| f.0)),
                 MoveTarget::default(),
                 MoveSpeed {
                     ticks_per_tile: STEP,
@@ -170,13 +171,14 @@ pub fn fight(
     map: Res<WalkableMap>,
     duels: Res<Duels>,
     out: Res<Outbound>,
-    players: Query<(&PlayerSlotTag, &GridPos, &PetRoster), Without<Companion>>,
+    players: Query<(&PlayerSlotTag, &GridPos, Option<&Floor>, &PetRoster), Without<Companion>>,
     vitals: Query<&PetVitals>,
     mut companions: Query<
         (
             Entity,
             &mut Companion,
             &mut GridPos,
+            &mut Floor,
             &mut MoveTarget,
             &mut MoveSpeed,
         ),
@@ -188,10 +190,17 @@ pub fn fight(
     >,
     mut commands: Commands,
 ) {
-    for (me, mut companion, mut pos, mut step, mut speed) in &mut companions {
-        let Ok((slot, owner, roster)) = players.get(companion.owner) else {
+    for (me, mut companion, mut pos, mut floor, mut step, mut speed) in &mut companions {
+        let Ok((slot, owner, owner_floor, roster)) = players.get(companion.owner) else {
             continue;
         };
+        let owner_z = owner_floor.map_or(0, |f| f.0);
+        if floor.0 != owner_z {
+            floor.0 = owner_z;
+            pos.tile = owner.tile;
+            step.target = None;
+            continue;
+        }
         if duels.0.contains_key(&slot.0.0) {
             continue;
         }
@@ -209,7 +218,8 @@ pub fn fight(
         let foe = zombies
             .iter()
             .filter(|(_, z, hp, _)| {
-                hp.hp > 0
+                owner_z == 0
+                    && hp.hp > 0
                     && z.tile.chebyshev(owner.tile) <= GUARD
                     && world::sees(owner.tile, z.tile)
             })
@@ -259,7 +269,7 @@ pub fn fight(
         };
         if step.target.is_none()
             && let Some(next) = map
-                .find_path(here, goal, 64)
+                .find_path_z(owner_z, here, goal, 64)
                 .and_then(|p| p.first().copied())
         {
             if let Some(dir) = towards(here, next) {

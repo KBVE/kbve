@@ -14,10 +14,6 @@ const tokenClient = {
 	},
 };
 
-/**
- * On signing in (email links and OAuth return to /login), go to the dashboard; a
- * new account without a username goes to /login, where it picks one.
- */
 export function PostAuthGate({
 	pathname,
 	go,

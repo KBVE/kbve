@@ -1,7 +1,3 @@
-/** Game state — byte-packed piles + scoring + run progression. Snapshots
- * cover piles + scoring (undo rolls both back). Round-level state stays
- * out of undo: rounds only advance on win, never via undo. */
-
 import {
 	BonusType,
 	dealBytes,
@@ -42,23 +38,15 @@ import {
 
 const SNAPSHOT_HEADER = 13;
 
-/** Per-undo-step score snapshot. Mirrors history[] indices. */
 interface ScoreSnapshot {
 	score: number;
 	combo: number;
 	comboMultiplier: number;
 	lastFoundationAt: number;
 	moves: number;
-	/** Card indices that have already triggered a foundation reward this
-	 * round. Re-placing a card after foundation→tableau→foundation does NOT
-	 * re-reward — prevents loop abuse. Stored as a flat number[] for
-	 * snapshot serialization; reconstructed into the live Set on restore. */
 	scoredCards: number[];
 }
 
-/** Per-monster combat stats. Lives in a Map<cardIndex, MonsterState> on
- * GameState. `name` defaults to the kind label but can be overwritten
- * with an npcdb entry's display name once data loads. */
 export interface MonsterState {
 	kind: MonsterKind;
 	name: string;
@@ -68,8 +56,6 @@ export interface MonsterState {
 	engaged: boolean;
 }
 
-/** Default monster stats used when no npcdb data is bound (e.g. before
- * `/api/npcdb.json` has loaded). Numbers tuned for early-round play. */
 export const MONSTER_KIND_PRESETS: Record<
 	MonsterKind,
 	Omit<MonsterState, 'engaged'>
@@ -97,7 +83,6 @@ export const MONSTER_KIND_PRESETS: Record<
 	},
 };
 
-/** Persistent run record stored in localStorage. */
 export interface RunRecord {
 	bestScore: number;
 	bestRound: number;
@@ -121,16 +106,9 @@ export class GameState {
 	comboMultiplier = 1;
 	moves = 0;
 	private lastFoundationAt = 0;
-	/** First pass through the deck is free; recycles past that cost
-	 * `SCORE.stockRecycle` plus `HP.stockRecyclePenalty`. */
 	private stockCycles = 0;
-	/** Cards already rewarded for foundation placement this round —
-	 * prevents the foundation → tableau → foundation reward loop. */
 	private scoredCards: Set<number> = new Set();
-	/** Live count of jokers currently in any tableau column. Maintained on
-	 * every tableau push/pop so `applyScore` is O(1). */
 	private tableauJokerCount = 0;
-	/** Live sum of flat ScoreBoost bonuses from jokers in tableau columns. */
 	private tableauScoreBoost = 0;
 
 	round = 1;
@@ -141,18 +119,10 @@ export class GameState {
 	armor: number = STATS.startArmor;
 	attack: number = STATS.startAttack;
 	jokerVariants: Map<number, JokerVariant> = new Map();
-	/** Per-instance monster combat stats keyed by card index. `engaged`
-	 * flips true on first reveal so the engage hit only fires once. */
 	monsters: Map<number, MonsterState> = new Map();
-	/** Indices revealed by the Reveal bonus. Card byte stays face-down so
-	 * rules + drag stay correct; scene flips the face on hover. */
 	peekedCards: Set<number> = new Set();
-	/** At most one frozen card index. Rotates on each stock click. */
 	frozenCards: Set<number> = new Set();
-	/** Joker variants the player owns from the shop, applied to the next
-	 * deal in array order. Up to 2 entries (one per dealt joker). */
 	ownedJokerVariants: JokerVariant[] = [];
-	/** True between win and the next deal — drives the shop modal. */
 	betweenRounds = false;
 	gameOver = false;
 
@@ -223,9 +193,6 @@ export class GameState {
 		}
 	}
 
-	/** Walk the tableau once and rebuild the cached joker count + flat
-	 * score-boost sum. Called from reset/restore — paths that mutate one
-	 * card at a time keep the cache up-to-date inline. */
 	private recomputeTableauJokerStats() {
 		let count = 0;
 		let boost = 0;
@@ -259,10 +226,6 @@ export class GameState {
 		if (variant === JokerVariant.ScoreBoost) this.tableauScoreBoost -= 50;
 	}
 
-	/** Replace the preset monster stats with values pulled from the npcdb
-	 * content collection. Called by the scene once `/api/npcdb.json`
-	 * resolves; safe to call multiple times. The map keys are the
-	 * `MonsterKind` values so the scene can pass any sample of NPCs. */
 	bindMonstersFromNpcs(
 		assignments: Partial<
 			Record<MonsterKind, { name: string; hp: number; atk: number }>
@@ -279,8 +242,6 @@ export class GameState {
 		}
 	}
 
-	/** Start a fresh run (round 1, score 0, blind 200, full HP, no owned
-	 * jokers). */
 	resetRun(rng?: () => number) {
 		this.round = 1;
 		this.blind = ROUND_BLINDS[0];
@@ -297,9 +258,6 @@ export class GameState {
 		this.reset(rng);
 	}
 
-	/** Take damage. Armor reduces incoming amount by `armor × armorReduction`,
-	 * floor 1 — at least 1 damage always lands so armor never makes the
-	 * player fully invincible. HP clamps at 0 + auto-fires game over. */
 	damage(amount: number) {
 		const reduced = Math.max(1, amount - this.armor * STATS.armorReduction);
 		this.hp = Math.max(0, this.hp - reduced);
@@ -308,14 +266,10 @@ export class GameState {
 		}
 	}
 
-	/** Heal up to maxHp. */
 	heal(amount: number) {
 		this.hp = Math.min(this.maxHp, this.hp + amount);
 	}
 
-	/** Called when the player succeeds (foundations full) on the current
-	 * round. Computes round cash, advances round counter, sets betweenRounds
-	 * so the scene shows the shop. */
 	finishRound() {
 		this.cash += Math.floor(this.score / CASH_RATE);
 		this.bestRecord.bestScore = Math.max(
@@ -330,8 +284,6 @@ export class GameState {
 		this.betweenRounds = true;
 	}
 
-	/** Player advances from shop to next round. Increments round, picks
-	 * next blind, starts a fresh deal with current ownedJokerVariants. */
 	advanceRound(rng?: () => number) {
 		this.round += 1;
 		this.blind = blindForRound(this.round);
@@ -339,8 +291,6 @@ export class GameState {
 		this.reset(rng);
 	}
 
-	/** Trigger game-over manually (e.g. player runs out of moves below
-	 * blind score). Caller decides when. */
 	declareGameOver() {
 		this.gameOver = true;
 		this.bestRecord.bestScore = Math.max(
@@ -443,11 +393,6 @@ export class GameState {
 		return this.history.length > 0;
 	}
 
-	/** Tally a move. `isFoundation` extends combo + applies joker multiplier
-	 * on positive points. Negative points (e.g. foundation → tableau) reset
-	 * combo and skip multipliers. SCORE.movePerAction is subtracted AFTER
-	 * any multipliers so the per-move tax is flat. Score is allowed to go
-	 * negative — that's the pressure signal. */
 	private applyScore(points: number, isFoundation: boolean) {
 		let delta: number;
 		if (isFoundation && points > 0) {
@@ -476,12 +421,6 @@ export class GameState {
 		this.moves += 1;
 		this.maybeClearFreezeAtEndgame();
 	}
-
-	/** Each mutator pushes history on success so undo rolls back the
-	 * full pile + score state. Played-3 draw model: leftover waste cards
-	 * cycle back to the BOTTOM of stock face-down so all 3 visible cards
-	 * stay player-selectable. Monster draws auto-divert into the tableau;
-	 * the freeze rotates per stock click. */
 
 	drawFromStock(): boolean {
 		if (this.stock.length === 0 && this.waste.length === 0) {
@@ -532,8 +471,6 @@ export class GameState {
 		return true;
 	}
 
-	/** Pull any face-up monster cards out of the waste and route them to a
-	 * tableau column so combat happens in-board, not in the discard pile. */
 	private divertMonstersFromWaste() {
 		for (let i = this.waste.length - 1; i >= 0; i--) {
 			const c = this.waste[i];
@@ -543,9 +480,6 @@ export class GameState {
 		}
 	}
 
-	/** Pick a fresh card to freeze and clear the previous one. Skips
-	 * monsters (combat targets stay engageable) and face-down cards (the
-	 * player can't see what's frozen). No-op when no candidates exist. */
 	private rotateFreeze() {
 		this.frozenCards.clear();
 		if (this.stock.length === 0 && this.waste.length === 0) return;
@@ -562,16 +496,10 @@ export class GameState {
 		this.frozenCards.add(pick);
 	}
 
-	/** True when the card index is currently frozen. Exposed to the scene
-	 * for hover/drag-start checks + frozen-ring visibility. */
 	isFrozen(idx: number): boolean {
 		return this.frozenCards.has(idx);
 	}
 
-	/** Lift any active freeze when stock + waste are both empty — the
-	 * freeze normally rotates on stock click, but at endgame no draw is
-	 * possible so a frozen card would permanently lock foundation moves.
-	 * Returns true if freeze was cleared (caller can refresh visuals). */
 	private maybeClearFreezeAtEndgame(): boolean {
 		if (this.frozenCards.size === 0) return false;
 		if (this.stock.length > 0 || this.waste.length > 0) return false;
@@ -579,8 +507,6 @@ export class GameState {
 		return true;
 	}
 
-	/** Helper used by `moveTableauRun` to reject runs whose first card —
-	 * or any card — is frozen. */
 	private runHasFrozen(run: number[]): boolean {
 		for (const c of run) {
 			if (this.frozenCards.has(c & IDENTITY_MASK)) return true;
@@ -588,10 +514,6 @@ export class GameState {
 		return false;
 	}
 
-	/** Append a monster card face-up to the least-crowded tableau column,
-	 * then trigger the engage hit (one-time `atk` damage to the player).
-	 * Bypasses `canDropOnTableau` on purpose — the monster crashing into
-	 * the column is a state event, not a player move. */
 	private placeMonsterInTableau(card: CardByte) {
 		const placed = setFaceUp(card, true);
 		let target = 0;
@@ -716,11 +638,6 @@ export class GameState {
 		return false;
 	}
 
-	/** Player clicks a monster card sitting on top of a tableau column to
-	 * attack it. Damage = floor(player.attack rounded up to at least 1).
-	 * Each click costs SCORE.movePerAction (charged via applyScore). When
-	 * monster HP hits 0 the card is removed and `flipExposedTop` runs on
-	 * the column so the next card surfaces. Returns true on a valid hit. */
 	attackMonster(col: number): boolean {
 		const pile = this.tableaus[col];
 		const top = pile[pile.length - 1];
@@ -746,9 +663,6 @@ export class GameState {
 		return true;
 	}
 
-	/** Player drag-drops a bonus card from the waste onto the activate
-	 * slot. Validates the index is a bonus, applies the effect, splices it
-	 * out, pushes history, and pays the per-action cost. */
 	activateBonusFromWaste(wasteIdx: number): boolean {
 		const c = this.waste[wasteIdx];
 		if (c === undefined || !isBonus(c)) return false;
@@ -759,8 +673,6 @@ export class GameState {
 		return true;
 	}
 
-	/** Player drag-drops a bonus card from the top of a tableau column onto
-	 * the activate slot. Bonus must be the topmost card and face-up. */
 	activateBonusFromTableau(col: number): boolean {
 		const pile = this.tableaus[col];
 		const c = pile[pile.length - 1];
@@ -789,10 +701,6 @@ export class GameState {
 		}
 	}
 
-	/** Mark one random face-down tableau card as "peeked" — the byte stays
-	 * face-down (so rules + drag are unchanged) but the scene reveals its
-	 * face on hover. Skips cards already peeked. No-op when every tableau
-	 * card is face-up or peeked. */
 	private revealRandomHiddenCard() {
 		const candidates: number[] = [];
 		for (let col = 0; col < 7; col++) {
@@ -813,9 +721,6 @@ export class GameState {
 		return isWin(this.foundations);
 	}
 
-	/** Player meets the round's blind = "passed" the round (even before
-	 * filling all foundations). UX hook: reaching blind unlocks the
-	 * "advance to shop" button. */
 	hasMetBlind(): boolean {
 		return this.score >= this.blind;
 	}
@@ -873,6 +778,5 @@ function saveBestRecord(record: RunRecord) {
 	try {
 		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
 	} catch {
-		/* quota / privacy mode — silent */
 	}
 }

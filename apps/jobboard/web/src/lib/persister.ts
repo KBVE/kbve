@@ -5,11 +5,8 @@ import type {
 } from '@tanstack/react-query-persist-client';
 import { droidStorage } from '@kbve/droid/storage';
 
-// Droid's settings table also holds droid's own rows, so every jobboard key
-// carries this prefix and a clear removes only those.
 const PREFIX = 'jobboard:';
 const RQ_KEY = 'rq';
-// Restore holds every query until it settles, so it waits less for droid.
 const RESTORE_WAIT_MS = 3_000;
 
 export const jobboardStore = {
@@ -47,8 +44,6 @@ export const jobboardStore = {
 	},
 };
 
-// Gigs and applications change on pages that do not save the cache, and in the
-// wallet, so a saved copy would show an old state as the current one.
 const NOT_SAVED = new Set<unknown>([
 	'gig',
 	'gigs',

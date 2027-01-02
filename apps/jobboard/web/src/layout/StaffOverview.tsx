@@ -5,8 +5,6 @@ import { fetchAdminApplications } from '../api/client';
 import { Panel } from '../ui/Panel';
 import { ui } from '../ui/gradients';
 
-// Staff landing: the vetting queue at a glance + a jump into it. Distinct from
-// the member Overview (marketplace stats). Shown to staff via DashboardShell.
 export function StaffOverview({
 	username,
 	canVet,

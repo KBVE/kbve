@@ -6,8 +6,6 @@
 //! FORWARD-chain ACCEPT rules for VM ↔ tunnel traffic, behind a reject of
 //! every private destination.
 //!
-// Integrated into the VM lifecycle in Phase 2c; until then, the
-// public surface is unused by the binary itself.
 #![allow(dead_code)]
 //!
 //! ## Approach
@@ -150,10 +148,6 @@ impl TapConfig {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Pure command-assembly helpers (unit-tested)
-// ---------------------------------------------------------------------------
-
 /// `ip tuntap add dev {name} mode tap user {uid}` — create the TAP.
 pub fn build_tap_create(name: &str, jailer_uid: u32) -> Vec<String> {
     vec![
@@ -218,7 +212,6 @@ pub fn build_nat_masquerade(vm_subnet: &str, tunnel_iface: &str) -> Vec<String> 
 /// install idempotent without duplicating rules on restart.
 pub fn build_nat_masquerade_check(vm_subnet: &str, tunnel_iface: &str) -> Vec<String> {
     let mut v = build_nat_masquerade(vm_subnet, tunnel_iface);
-    // Replace -A with -C
     if let Some(a) = v.iter_mut().find(|s| s.as_str() == "-A") {
         *a = "-C".into();
     }
@@ -407,12 +400,8 @@ pub fn build_output_accept_check(vm_subnet: &str) -> Vec<String> {
     ]
 }
 
-// Gluetun installs `from all to 172.16.0.0/12 lookup 199` at pref 99 and
-// table 199 routes 172.16.0.0/12 via eth0. That swallows VM-bound return
-// traffic (the VM subnet is inside 172.16/12), so DNS replies from
-// upstream egress the pod through cluster CNI instead of reaching
-// fctap-N. Inserting a higher-priority rule that sends VM-subnet
-// destinations to the main table lets the per-/30 fctap routes win.
+/// Sends VM-bound replies to the main table. `pref` must be below 99, where
+/// Gluetun's own rule takes all of 172.16.0.0/12 away from the TAP routes.
 pub fn build_return_rule_add(vm_subnet: &str, pref: u32) -> Vec<String> {
     vec![
         "rule".into(),
@@ -436,10 +425,6 @@ pub fn build_return_rule_show(vm_subnet: &str, pref: u32) -> Vec<String> {
         pref.to_string(),
     ]
 }
-
-// ---------------------------------------------------------------------------
-// Execution wrappers (shell-out via tokio::process::Command)
-// ---------------------------------------------------------------------------
 
 /// The service is non-root and holds CAP_NET_ADMIN only as a permitted file
 /// capability. Raising it as ambient in the forked child is what lets `ip` and
@@ -557,10 +542,6 @@ async fn iptables_rule_exists(check_args: &[String]) -> Result<bool, TapError> {
     Ok(output.status.success())
 }
 
-// ---------------------------------------------------------------------------
-// TapManager — public surface
-// ---------------------------------------------------------------------------
-
 #[derive(Debug, Clone)]
 pub struct TapManager {
     config: TapConfig,
@@ -579,10 +560,8 @@ impl TapManager {
     /// MASQUERADE + FORWARD rules for the VM subnet ↔ tunnel path.
     /// Idempotent — safe to call on every startup.
     pub async fn init(&self) -> Result<(), TapError> {
-        // 1. IP forwarding
         run("sysctl", &["-w".into(), "net.ipv4.ip_forward=1".into()]).await?;
 
-        // 2. NAT MASQUERADE (add only if not already present)
         if !iptables_rule_exists(&build_nat_masquerade_check(
             &self.config.vm_subnet,
             &self.config.tunnel_iface,
@@ -596,7 +575,6 @@ impl TapManager {
             .await?;
         }
 
-        // 3. FORWARD: VM → tunnel
         if !iptables_rule_exists(&build_forward_out_check(
             &self.config.vm_subnet,
             &self.config.tunnel_iface,
@@ -610,7 +588,6 @@ impl TapManager {
             .await?;
         }
 
-        // 4. FORWARD: tunnel → VM (reply traffic only)
         if !iptables_rule_exists(&build_forward_return_check(
             &self.config.vm_subnet,
             &self.config.tunnel_iface,
@@ -647,9 +624,6 @@ impl TapManager {
             run_iptables(&build_output_accept(&self.config.vm_subnet)).await?;
         }
 
-        // ip rule that beats Gluetun's `from all to 172.16/12 lookup 199`
-        // (pref 99) so reply traffic to the VM subnet ends up in the main
-        // table where the per-/30 fctap routes live.
         let show = run_ip(&build_return_rule_show(
             &self.config.vm_subnet,
             VM_RETURN_RULE_PREF,
@@ -704,10 +678,6 @@ impl TapManager {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Tests — command-builder helpers only (no shell-out)
-// ---------------------------------------------------------------------------
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -734,7 +704,6 @@ mod tests {
         );
         assert!(std::error::Error::source(&failed).is_none());
 
-        // Killed by a signal: no exit code to report.
         let signalled = TapError::CommandFailed {
             program: "ip".into(),
             args: vec![],
@@ -774,7 +743,6 @@ mod tests {
         assert_eq!(overridden.tunnel_iface, "eth1");
         assert_eq!(overridden.vm_subnet, "10.9.0.0/20");
 
-        // An unparseable uid falls back rather than panicking.
         unsafe { std::env::set_var("FC_JAILER_UID", "not-a-number") };
         assert_eq!(TapConfig::from_env().jailer_uid, 10001);
 
@@ -903,8 +871,6 @@ mod tests {
 
     #[test]
     fn output_accept_is_an_insert_and_check_pair() {
-        // OUTPUT matches on destination, INPUT on source -- getting these the
-        // same way round is what leaves endpoints stuck in Starting.
         assert_eq!(
             build_output_accept("172.18.0.0/16"),
             vec!["-I", "OUTPUT", "-d", "172.18.0.0/16", "-j", "ACCEPT"]
@@ -959,13 +925,11 @@ mod tests {
     fn tap_name_fits_ifnamsiz() {
         assert_eq!(tap_name(0).unwrap(), "fctap-0");
         assert_eq!(tap_name(42).unwrap(), "fctap-42");
-        // Max slot index in a /16 pool = 16383 (5 digits) → 11 chars — fits.
         assert_eq!(tap_name(16383).unwrap(), "fctap-16383");
     }
 
     #[test]
     fn tap_name_rejects_overflow() {
-        // Forged 10-digit index to exceed the 15-char limit.
         let huge = u32::MAX;
         let name = format!("{TAP_PREFIX}{huge}");
         assert!(name.len() > IFNAMSIZ_LIMIT);
@@ -1035,7 +999,6 @@ mod tests {
         assert!(add.contains(&"-A".to_string()));
         assert!(check.contains(&"-C".to_string()));
         assert!(!check.contains(&"-A".to_string()));
-        // Everything else is identical
         let stripped = |v: Vec<String>| -> Vec<String> {
             v.into_iter().filter(|s| s != "-A" && s != "-C").collect()
         };

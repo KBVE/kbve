@@ -1,9 +1,3 @@
-// Domain types for the job board frontend.
-//
-// These mirror the JSON the Rust/Axum API returns (snake_case).
-// Enum-ish integers carry the same meaning as the Postgres CHECK constraints
-// (see packages/data/sql/schema/jobboard/jobboard.sql).
-
 import type {
 	ApplicationStatusValue,
 	BudgetTypeValue,
@@ -23,19 +17,18 @@ export interface Vertical {
 	slug: string;
 	label: string;
 	description: string;
-	status: number; // 0=inactive, 1=active, 2=featured
+	status: number;
 	sort_order: number;
 }
 
-// taxonomy.kind: 1=discipline, 2=tool, 3=skill
 export type TaxonomyKind = 1 | 2 | 3;
 
 export interface TaxonomyItem {
 	id: number;
 	vertical_id: number;
 	kind: TaxonomyKind;
-	name: string; // slug, e.g. "pixel-art"
-	label: string; // display, e.g. "Pixel Art"
+	name: string;
+	label: string;
 	status: number;
 }
 
@@ -50,55 +43,50 @@ export interface PosterRef {
 	avatar_url: string;
 }
 
-// Shape returned by GET /api/gigs/:id (list returns the same minus description).
 export interface Gig {
-	id: string; // ULID
+	id: string;
 	slug?: string;
 	vertical_id: number;
 	vertical_slug: string;
 	title: string;
 	summary: string;
-	description: string; // markdown
+	description: string;
 	budget_type: BudgetType;
-	budget_min: number; // currency minor units (e.g. cents)
+	budget_min: number;
 	budget_max: number;
-	currency: string; // ISO-4217, e.g. "USD"
-	deadline: string | null; // ISO timestamp
+	currency: string;
+	deadline: string | null;
 	location_pref: LocationPref;
 	status: GigStatus;
 	published_at: string | null;
 	created_at: string;
 	poster: PosterRef | null;
-	// Joined taxonomy, split by kind for convenient rendering.
 	disciplines: TaxonomyItem[];
 	tools: TaxonomyItem[];
 	skills: TaxonomyItem[];
 	applicant_count: number;
 }
 
-// talent_profiles.availability: 0=open, 1=limited, 2=closed
 export type Availability = 0 | 1 | 2;
 
 export type MediaKind = 'image' | 'video' | 'youtube' | 'itch' | 'audio';
 
 export interface Media {
 	kind: MediaKind;
-	url: string; // image src, mp4 src, youtube id, or itch embed url
+	url: string;
 	caption: string;
-	poster_url?: string; // thumbnail for video/embed
+	poster_url?: string;
 }
 
 export interface PortfolioItem {
 	id: string;
 	title: string;
 	description: string;
-	source: string; // "itch" | "youtube" | "image" | "repo" ... free-form label
+	source: string;
 	media: Media[];
 	tags: TaxonomyItem[];
 }
 
-// Reputation ladder — game-flavored progression earned from real signals
-// (completed engagements, studio vouches, jam wins). Ordered low → high.
 export type RankTier =
 	| 'recruit'
 	| 'adventurer'
@@ -116,7 +104,7 @@ export interface Rank {
 export interface Badge {
 	id: string;
 	label: string;
-	icon: string; // emoji glyph for now; swap for SVG sprites later
+	icon: string;
 	description: string;
 }
 
@@ -129,7 +117,7 @@ export interface TalentProfile {
 	location: string;
 	years_experience: number;
 	availability: Availability;
-	rate_min: number; // currency minor units
+	rate_min: number;
 	rate_max: number;
 	currency: string;
 	bio?: string;
@@ -140,16 +128,14 @@ export interface TalentProfile {
 	reputation: number;
 	rank: RankTier;
 	badges: Badge[];
-	rating_avg: number; // 0–5
+	rating_avg: number;
 	rating_count: number;
 	portfolio: PortfolioItem[];
 }
 
-// ── List/filter contracts ──────────────────────────────────────────────
-
 export interface GigQuery {
 	q?: string;
-	discipline?: string; // taxonomy slug
+	discipline?: string;
 	tool?: string;
 	skill?: string;
 	location_pref?: LocationPref;
@@ -180,24 +166,22 @@ export interface TaxonomyResponse {
 	taxonomy: TaxonomyItem[];
 }
 
-// ── Mutation payloads ──────────────────────────────────────────────────
-
 export interface CreateGigInput {
 	title: string;
 	summary: string;
 	description: string;
 	budget_type: BudgetType;
-	budget_min: number; // currency minor units
+	budget_min: number;
 	budget_max: number;
 	currency: string;
 	location_pref: LocationPref;
 	deadline: string | null;
-	tag_ids: number[]; // taxonomy ids (disciplines / tools / skills)
+	tag_ids: number[];
 }
 
 export interface ApplyInput {
 	cover_message: string;
-	proposed_rate: number; // currency minor units
+	proposed_rate: number;
 	proposed_rate_type: BudgetType;
 	portfolio_item_ids: string[];
 }
@@ -205,10 +189,9 @@ export interface ApplyInput {
 export interface Engagement {
 	id: string;
 	status: EngagementStatusValue;
-	/** Null until the wallet has confirmed the contract; accepting again finishes it. */
 	contract_id: string | null;
 	arbiter_id: string | null;
-	agreed_rate: number | null; // currency minor units
+	agreed_rate: number | null;
 }
 
 export interface GigApplication {
@@ -218,7 +201,7 @@ export interface GigApplication {
 	gig_status: GigStatus;
 	currency: string;
 	cover_message: string;
-	proposed_rate: number; // currency minor units, 0 when none was named
+	proposed_rate: number;
 	proposed_rate_type: BudgetType;
 	status: ApplicationStatusValue;
 	created_at: string;
@@ -233,11 +216,9 @@ export interface GigApplicationList {
 }
 
 export interface AcceptInput {
-	arbiter_id: string; // auth.users id
-	agreed_rate?: number; // the whole price, currency minor units
+	arbiter_id: string;
+	agreed_rate?: number;
 }
-
-// ── Membership / vetting ───────────────────────────────────────────────
 
 export type Capabilities = number;
 export type ApplicationStatusCode = 0 | 1 | 2;

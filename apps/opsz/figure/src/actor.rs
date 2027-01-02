@@ -116,8 +116,8 @@ const SLOWS: f32 = 20.0;
 const BITES: f32 = 0.055;
 /// How a blade is carried, standing and running: the way it points, and where its hand is from the
 /// shoulder in lengths of the arm. The clips are of empty hands, which pump as high as the chin.
-const CARRIED: [Vec3; 2] = [Vec3::new(-0.45, -0.72, 0.5), Vec3::new(-0.46, -0.16, 0.87)];
-const HELD_AT: [Vec3; 2] = [Vec3::new(-0.3, -0.88, 0.14), Vec3::new(-0.42, -0.74, 0.22)];
+const CARRIED: [Vec3; 2] = [Vec3::new(-0.3, -0.48, 0.82), Vec3::new(-0.5, -0.08, 0.86)];
+const HELD_AT: [Vec3; 2] = [Vec3::new(-0.29, -0.91, 0.08), Vec3::new(-0.42, -0.74, 0.22)];
 
 /// How they wait for the next cut, blade up on the side the last one came to: the hand and the blade
 /// as above, after a cut and after the one back. And how many seconds they wait.
@@ -149,6 +149,10 @@ const RIGHT: Vec3 = Vec3::new(-0.85, 0.5, 0.2);
 const TIPPED: [f32; 13] = [
     0.0, 0.15, -0.15, 0.3, -0.3, 0.5, -0.5, 0.75, -0.75, 1.0, -1.0, 1.3, -1.3,
 ];
+const SLACK: [f32; 2] = [0.25, 0.45];
+const FADES: f32 = 0.16;
+const FOLLOWS: [f32; 4] = [0.15, 0.45, 0.45, 0.45];
+const FOLLOWS_MOST: f32 = 0.6;
 /// How long an arm is, in metres.
 const ARM: f32 = 0.5;
 /// How far down the picture a blade a metre long comes in a cut at the least, in metres.
@@ -200,6 +204,9 @@ pub struct Actor {
     /// How far loose hair has swung, in the art's pixels across the picture.
     sway: Spring<f32>,
     view: Option<View>,
+    hips: Option<View>,
+    chest: f32,
+    twisted: f32,
     legs: Option<Tread>,
     /// The sword hand from its shoulder, in lengths of the arm, and then the way the blade points.
     hand: Spring<Vec3>,
@@ -229,8 +236,11 @@ pub struct Actor {
     fell: Option<f32>,
     /// How many blows they have struck and taken, for one not to be like the last.
     count: usize,
+    nth: usize,
     /// How they take the last blow, and how long ago it came.
     flinch: Option<(Clip, f32)>,
+    flinched: Option<(Clip, f32, f32)>,
+    struck: Option<(Clip, f32, f32, f32)>,
     /// How far over a blow has them, along the ground.
     knock: Spring<Vec2>,
     /// How far down their knees have let them.
@@ -253,6 +263,15 @@ fn smooth(t: f32) -> f32 {
 /// An angle as the shorter way round.
 fn round(angle: f32) -> f32 {
     (angle + PI).rem_euclid(TAU) - PI
+}
+
+fn faces_of(pose: &Pose, left: Bone, right: Bone) -> f32 {
+    let across = pose[left] - pose[right];
+    (-across.z).atan2(across.x)
+}
+
+fn past_slack(turned: f32) -> f32 {
+    turned * smooth((turned.abs() - SLACK[0]) / (SLACK[1] - SLACK[0]))
 }
 
 /// Whether a bone goes with the arms in a blow, rather than with the legs.
@@ -288,6 +307,9 @@ impl Actor {
             gaze: Spring::default(),
             sway: Spring::default(),
             view: None,
+            hips: None,
+            chest: 0.0,
+            twisted: 0.0,
             legs: None,
             blade: None,
             phase: 0.0,
@@ -307,7 +329,10 @@ impl Actor {
             trail: Vec::new(),
             fell: None,
             count: seed as usize,
+            nth: seed as usize,
             flinch: None,
+            flinched: None,
+            struck: None,
             knock: Spring::default(),
             sunk: Spring::default(),
             bites: 0.0,
@@ -322,15 +347,21 @@ impl Actor {
     fn attack(&self) -> (Clip, f32, f32) {
         match self.look {
             Look::Operative | Look::Skeleton => (Clip::Slash, 0.0, 1.1),
-            Look::Zombie if self.count.is_multiple_of(3) => (Clip::DeadBite, 0.3, 1.4),
+            Look::Zombie if self.nth.is_multiple_of(3) => (Clip::DeadBite, 0.3, 1.4),
             Look::Zombie => (Clip::DeadScratch, 0.5, 1.4),
         }
     }
 
     pub fn strike(&mut self) {
         let again = self.cuts() && self.ready > 0.0;
+        let left = self.blow.map_or(0.0, |t| self.in_blow(t));
+        self.struck = self.blow.filter(|_| !self.cuts()).map(|t| {
+            let (clip, from, rate) = self.attack();
+            (clip, from + t * rate, left, 0.0)
+        });
         self.count += 1;
-        self.left = self.blow.map_or(0.0, |t| self.in_blow(t));
+        self.nth = self.count;
+        self.left = if self.cuts() { left } else { 0.0 };
         self.last = self
             .cutting()
             .map(|t| (usize::from(self.back), self.in_clip(t)));
@@ -354,6 +385,7 @@ impl Actor {
             1 => Clip::HitHead,
             _ => Clip::HitStomach,
         };
+        self.flinched = self.flinch.map(|(clip, t)| (clip, t, 0.0));
         self.flinch = Some((clip, 0.0));
         self.sunk.speed += 1.4;
     }
@@ -532,6 +564,40 @@ impl Actor {
         self.blade = Some(blade);
     }
 
+    fn usual(&self) -> Vec3 {
+        let fast = smooth((self.speed - 0.5) / 4.0);
+        let rests = HELD_AT[0].lerp(HELD_AT[1], fast);
+        match self.cutting() {
+            Some(t) => {
+                let cut = Quat::from_rotation_y(-self.twist) * bears(&self.body(t))[0];
+                rests.lerp(cut, self.in_blow(t))
+            }
+            None => rests,
+        }
+    }
+
+    fn follow(&self, pose: &mut Pose) {
+        let [from, to] = [self.usual(), self.hand.at].map(|way| way.normalize_or(Vec3::NEG_Y));
+        let (axis, angle) = Quat::from_rotation_arc(from, to).to_axis_angle();
+        let across = (pose[Bone::UpperarmL] - pose[Bone::UpperarmR]).normalize_or(Vec3::X);
+        let up = (pose[Bone::Neck] - pose[Bone::Spine3]).normalize_or(Vec3::Y);
+        let ahead = across.cross(up).normalize_or(Vec3::Z);
+        let off = axis * angle;
+        let bow = off.dot(across);
+        let bend = across * bow * FOLLOWS[usize::from(bow > 0.0)]
+            + up * off.dot(up) * FOLLOWS[2]
+            + ahead * off.dot(ahead) * FOLLOWS[3];
+        let bend = Quat::from_scaled_axis(bend.clamp_length_max(FOLLOWS_MOST) / 3.0);
+        for pivot in [Bone::Pelvis, Bone::Spine3, Bone::Spine5] {
+            let root = pose[pivot];
+            for bone in Bone::ALL {
+                if upper(bone) && bone as usize > pivot as usize {
+                    pose[bone] = root + bend * (pose[bone] - root);
+                }
+            }
+        }
+    }
+
     /// Lays the sword arm and the sword as they are borne.
     fn arm(&self, pose: &mut Pose) {
         let arm = [Bone::UpperarmR, Bone::LowerarmR, Bone::HandR];
@@ -625,6 +691,14 @@ impl Actor {
         let went = if self.bites > 0.0 { dt * 0.1 } else { dt };
         self.bites -= dt;
         self.blow = self.blow.map(|t| t + went).filter(|t| *t < long);
+        self.struck = self
+            .struck
+            .map(|(clip, at, much, t)| (clip, at + went, much, t + went))
+            .filter(|(.., t)| *t < FADES);
+        self.flinched = self
+            .flinched
+            .map(|(clip, at, t)| (clip, at + dt, t + dt))
+            .filter(|(clip, at, t)| *t < FADES && *at < clip.seconds());
         self.fell = self.fell.map(|t| t + dt);
         self.flinch = self
             .flinch
@@ -635,11 +709,18 @@ impl Actor {
             self.steep += (self.plainest(yaw) - self.steep) * smooth(dt * 25.0);
         }
         self.turn_with_blow();
-        self.view = Some(View::after(self.view, self.turn.at + self.twist));
-
         if self.cuts() {
             self.bear(dt, went);
         }
+        let pose = self.pose();
+        let faces = self.turn.at + self.twist;
+        let twisted = self.blow.is_some() || self.flinch.is_some() || self.fell.is_some();
+        self.twisted += (f32::from(u8::from(twisted)) - self.twisted) * (dt / FADES).min(1.0);
+        let twisted = if twisted { 1.0 } else { self.twisted };
+        self.chest = twisted * past_slack(faces_of(&pose, Bone::ClavicleL, Bone::ClavicleR));
+        let below = past_slack(faces_of(&pose, Bone::ThighL, Bone::ThighR));
+        self.view = Some(View::after(self.view, faces + self.chest));
+        self.hips = Some(View::after(self.hips, faces + below));
         let brace = self.ready > 0.0 || self.cutting().is_some_and(|t| t < DRAWN + CUT + EASING);
         self.braced.go(f32::from(u8::from(brace)), GOING, dt);
         self.legs = Some(Tread::after(self.legs, self.turn.at + self.astride.at));
@@ -1006,6 +1087,15 @@ impl Actor {
         pose
     }
 
+    fn lay_blow(&self, pose: &mut Pose, blow: &Pose, much: f32, lunge: f32) {
+        let off = pose[Bone::Pelvis] - blow[Bone::Pelvis];
+        let carry = off.with_y(off.y * (1.0 - lunge));
+        for bone in Bone::ALL {
+            let much = if upper(bone) { much } else { much * lunge };
+            pose[bone] = pose[bone].lerp(blow[bone] + carry, much);
+        }
+    }
+
     /// As their clips and all that moves them have them, but for what keeps their feet in place.
     fn unplanted(&self) -> Pose {
         let still = self.stills().0;
@@ -1014,6 +1104,11 @@ impl Actor {
             .at(self.idle / still.seconds())
             .mix(&self.gait().0, going);
 
+        if let Some((clip, at, much, t)) = self.struck {
+            let blow = clip.at((at / clip.seconds()).min(1.0));
+            let much = much * (1.0 - smooth(t / FADES));
+            self.lay_blow(&mut pose, &blow, much, LUNGE * (1.0 - going));
+        }
         if let Some(t) = self.blow {
             let (clip, from, rate) = self.attack();
             let much = self.in_blow(t);
@@ -1035,22 +1130,14 @@ impl Actor {
                     blow[bone] = hips + back * (blow[bone] - hips);
                 }
             }
-            // A lunge is for the legs to show, and in a cut they do so by where the feet are put.
-            // Where they are is for the game to say.
-            let off = pose[Bone::Pelvis] - blow[Bone::Pelvis];
-            let carry = off.with_y(off.y * (1.0 - lunge * (1.0 - going)));
-            for bone in Bone::ALL {
-                let much = if upper(bone) {
-                    much
-                } else {
-                    much * lunge * (1.0 - going)
-                };
-                pose[bone] = pose[bone].lerp(blow[bone] + carry, much);
-            }
+            self.lay_blow(&mut pose, &blow, much, lunge * (1.0 - going));
         }
 
+        if let Some((clip, at, t)) = self.flinched {
+            recoil(&mut pose, clip, at, 1.0 - smooth(t / FADES));
+        }
         if let Some((clip, t)) = self.flinch {
-            recoil(&mut pose, clip, t);
+            recoil(&mut pose, clip, t, 1.0);
         }
 
         // A cut turns the body on its legs, and not the legs.
@@ -1100,6 +1187,7 @@ impl Actor {
             }
         }
         if self.cuts() {
+            self.follow(&mut pose);
             self.arm(&mut pose);
         }
 
@@ -1173,6 +1261,8 @@ impl Actor {
             },
             build: self.build,
             view: self.view.unwrap_or(View::after(None, yaw)),
+            hips: self.hips.unwrap_or(View::after(None, yaw)),
+            chest: self.chest,
             tread: self.legs.unwrap_or(Tread::after(None, yaw)),
             ..Stance::new(self.look, self.pose(), yaw)
         }
@@ -1188,10 +1278,10 @@ impl Actor {
 }
 
 /// Moves a body from the hips up as a clip does from how it began, with each bone as long as it was.
-fn recoil(pose: &mut Pose, clip: Clip, t: f32) {
+fn recoil(pose: &mut Pose, clip: Clip, t: f32, much: f32) {
     let (first, now) = (clip.at(0.0), clip.at(t / clip.seconds()));
     // The clip does not end quite as it began.
-    let much = smooth((clip.seconds() - t) / 0.15);
+    let much = much * smooth((clip.seconds() - t) / 0.15);
     let was = *pose;
     for bone in Bone::ALL.into_iter().filter(|b| upper(*b)) {
         let Some(from) = bone.parent() else {
@@ -1229,7 +1319,7 @@ mod tests {
     use glam::Vec3Swizzles;
 
     use super::*;
-    use crate::draw::{BOOT, CALF, FOREARM, HAND, HEIGHT, THIGH, UPPERARM, WIDTH};
+    use crate::draw::{BOOT, CALF, COLORS, FOREARM, HAND, HEIGHT, Part, THIGH, UPPERARM, WIDTH};
 
     const DT: f32 = 1.0 / 60.0;
 
@@ -1353,7 +1443,7 @@ mod tests {
             let mut most: f32 = 0.0;
             for i in 0..=30 {
                 let mut now = was;
-                recoil(&mut now, clip, clip.seconds() * i as f32 / 30.0);
+                recoil(&mut now, clip, clip.seconds() * i as f32 / 30.0, 1.0);
                 for bone in Bone::ALL.into_iter().filter(|b| upper(*b)) {
                     let long = |p: &Pose| p[bone].distance(p[bone.parent().unwrap()]);
                     assert!((long(&now) - long(&was)).abs() < 0.001, "{clip:?}");
@@ -1429,6 +1519,79 @@ mod tests {
                     if ends[0].max(ends[1]) < chest.into_iter().fold(f32::MAX, low) {
                         assert!(sword < body, "{what} is before");
                     }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_blade_is_held_across_the_palm_in_a_closed_fist() {
+        let skin = [7, 8].map(|own| Part::Arm as u8 * COLORS as u8 + own);
+        let gear = Part::Gear as u8;
+        for speed in [0.0, 1.0, 2.5, 3.4, 6.6] {
+            for side in 0..16 {
+                let yaw = side as f32 * TAU / 16.0;
+                let way = Vec2::new(yaw.sin(), yaw.cos());
+                let mut a = Actor::new(Look::Operative, 0);
+                for i in 0..140 {
+                    a.step(DT, way * speed * DT * i as f32, yaw);
+                    if i < 80 || i % 6 > 0 {
+                        continue;
+                    }
+                    let what = format!("at {speed} from {side}, {i}");
+                    let p = a.pose();
+                    let fore = p[Bone::HandR] - p[Bone::LowerarmR];
+                    let off = fore.angle_between(p[Bone::Blade] - p[Bone::HandR]);
+                    assert!((0.52..1.05).contains(&off), "{off} {what}");
+
+                    let laid = arrange(&a.stance());
+                    let (sword, _, lay) = laid.iter().find(|l| l.1.from == SWORD.from).unwrap();
+                    let (hand, _, held) = laid.iter().find(|l| l.2.round.is_some()).unwrap();
+                    let fist = held.round.unwrap();
+                    assert!(fist.at.distance(lay.root) < 0.01, "{what}");
+                    let cell = a.draw();
+                    let at = |p: Vec2| cell.at(p.x as usize, p.y as usize);
+                    if at(fist.at) / COLORS as u8 == gear {
+                        assert!(hand < sword, "the handle is over the fist {what}");
+                    }
+                    let behind = at(fist.at - lay.along * 7.0);
+                    if skin.contains(&at(fist.at)) {
+                        assert!(
+                            behind / COLORS as u8 != gear,
+                            "the handle sticks out {what}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_jacket_neither_changes_sides_nor_flickers_as_they_run_straight_on() {
+        for speed in [1.0, 2.5, 3.4, 5.0, 6.6] {
+            for side in 0..24 {
+                let yaw = side as f32 * TAU / 24.0;
+                let way = Vec2::new(yaw.sin(), yaw.cos());
+                let mut a = Actor::new(Look::Operative, 0);
+                let mut last: Option<(View, f32)> = None;
+                for i in 0..130 {
+                    a.step(DT, way * speed * DT * i as f32, yaw);
+                    if i < 60 {
+                        continue;
+                    }
+                    let (cell, view) = (a.draw(), a.stance().view);
+                    let many = |own: u8| {
+                        let color = Part::Coat as u8 * COLORS as u8 + own;
+                        cell.0.iter().filter(|c| **c == color).count() as f32
+                    };
+                    let bright = many(6) / (many(6) + many(4)).max(1.0);
+                    if let Some((was, before)) = last {
+                        let what = format!("at {speed} from {side}, {i}");
+                        assert!(view == was, "{what}");
+                        let off = (bright - before).abs();
+                        assert!(off < 0.14 || !crate::draw::painted(), "{off} {what}");
+                    }
+                    last = Some((view, bright));
                 }
             }
         }
@@ -1790,6 +1953,110 @@ mod tests {
                 stepped < 11.0,
                 "side {side}: a foot went {stepped} pixels at once"
             );
+        }
+    }
+    #[derive(Clone, Copy, Debug)]
+    enum Act {
+        Strike,
+        Hit,
+        Fall,
+    }
+
+    type Scene = (f32, f32, &'static [(usize, Act)]);
+
+    #[test]
+    fn whatever_they_do_the_clothes_face_as_the_bones_do_and_nothing_snaps() {
+        use Act::*;
+        let scenes: [Scene; 12] = [
+            (0.0, 0.0, &[]),
+            (0.0, 3.0, &[]),
+            (1.0, 0.0, &[]),
+            (2.5, 3.0, &[]),
+            (3.4, 0.0, &[(70, Strike), (98, Strike)]),
+            (0.0, 0.0, &[(60, Strike), (88, Strike), (116, Strike)]),
+            (0.0, 0.0, &[(60, Strike), (120, Strike), (180, Strike)]),
+            (0.0, 0.0, &[(60, Strike), (74, Hit)]),
+            (2.5, 0.0, &[(60, Hit), (68, Strike)]),
+            (0.0, 0.0, &[(60, Hit), (70, Hit), (80, Hit)]),
+            (0.0, 0.0, &[(60, Strike), (75, Fall)]),
+            (0.0, 0.0, &[(60, Fall)]),
+        ];
+        let off = |view: View, yaw: f32| {
+            (0..180)
+                .map(|by| (by as f32).to_radians())
+                .find(|by| {
+                    [-by, *by]
+                        .iter()
+                        .any(|by| View::after(None, yaw + by) == view)
+                })
+                .unwrap_or(PI)
+        };
+        for look in Look::ALL {
+            for (speed, spin, acts) in scenes {
+                for start in 0..24 {
+                    let mut yaw = (start % 8) as f32 * TAU / 8.0 + 0.03;
+                    let mut a = Actor::new(look, start / 8);
+                    let mut at = Vec2::ZERO;
+                    let mut last: Option<Pose> = None;
+                    for i in 0..230 {
+                        let fallen = acts.iter().any(|(t, act)| matches!(act, Fall) && i >= *t);
+                        yaw += if i > 60 { spin * DT } else { 0.0 };
+                        at +=
+                            Vec2::new(yaw.sin(), yaw.cos()) * if fallen { 0.0 } else { speed * DT };
+                        for (_, act) in acts.iter().filter(|(t, _)| *t == i) {
+                            match act {
+                                Strike => a.strike(),
+                                Hit => a.hit(Vec2::from_angle(start as f32)),
+                                Fall => a.fall(),
+                            }
+                        }
+                        a.step(DT, at, yaw);
+                        let (stance, pose) = (a.stance(), a.pose());
+                        let struck = a.blow.is_some() || a.flinch.is_some() || a.fell.is_some();
+                        let most = if struck { 0.4 } else { 0.55 };
+                        let told = || format!("{look:?} {acts:?} at {speed}, start {start}, {i}");
+                        for (what, view, [left, right]) in [
+                            ("jacket", stance.view, [Bone::ClavicleL, Bone::ClavicleR]),
+                            ("trousers", stance.hips, [Bone::ThighL, Bone::ThighR]),
+                        ] {
+                            let off = off(view, stance.yaw + faces_of(&pose, left, right));
+                            assert!(off < most, "{what} {off} off: {}", told());
+                        }
+                        if let Some(last) = last.filter(|_| i > 50) {
+                            for bone in Bone::ALL {
+                                let went = pose[bone].distance(last[bone]);
+                                let most = match (a.blow.is_some(), look) {
+                                    (false, _) => 0.25,
+                                    (true, Look::Zombie) => 0.5,
+                                    (true, _) => 0.6,
+                                };
+                                assert!(went < most, "{} {went}: {}", bone.name(), told());
+                            }
+                        }
+                        last = Some(pose);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_back_bends_with_an_arm_that_reaches_past_its_clip() {
+        let bent = |steep: f32| {
+            let mut a = Actor::new(Look::Operative, 0);
+            a.step(DT, Vec2::ZERO, 0.0);
+            a.strike();
+            a.blow = Some(DRAWN + CUT);
+            a.steep = steep;
+            a.turn_with_blow();
+            a.hand.at = a.served(DRAWN + CUT)[0];
+            let pose = a.unplanted();
+            (pose[Bone::Neck] - pose[Bone::Pelvis]).normalize()
+        };
+        let plain = bent(0.0);
+        for steep in [-1.3, 1.3] {
+            let off = bent(steep).angle_between(plain);
+            assert!((0.08..0.65).contains(&off), "{steep}: {off}");
         }
     }
 }

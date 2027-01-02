@@ -44,6 +44,7 @@ var dark := Figure.shadow_for(cast)
 func show_all(others: Array, foot: Vector3, dt: float) -> void:
 	if not me:
 		me = _body("player", "", 0)
+		me.show_hidden(Figure.hidden_for(cast))
 		me.position = foot
 		was = foot
 	if foot.distance_to(was) > 0.005:
@@ -119,7 +120,7 @@ func in_reach(id: int, reach: float) -> bool:
 	if not me or id not in bodies:
 		return false
 	var off := bodies[id].position - me.position
-	return Vector2(off.x, off.z).length() < reach and TownMap.sees(me.position, bodies[id].position)
+	return absf(off.y) < TownMap.storey_height() * 0.5 and Vector2(off.x, off.z).length() < reach and TownMap.sees(me.position, bodies[id].position)
 
 
 ## How far the player's blade is from someone's middle.
@@ -156,6 +157,8 @@ func nearest(kinds: Array, to: Vector3, reach: float) -> int:
 	var found := -1
 	for id: int in bodies:
 		var body := bodies[id]
+		if absf(body.position.y - to.y) >= TownMap.storey_height() * 0.5:
+			continue
 		var off := Vector2(body.position.x - to.x, body.position.z - to.z).length()
 		if body is Figure and body.doomed:
 			continue

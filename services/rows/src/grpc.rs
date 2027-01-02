@@ -175,8 +175,6 @@ impl PublicApi for PublicApiService {
         &self,
         req: Request<RemoveCharacterRequest>,
     ) -> Result<Response<RemoveCharacterResponse>, Status> {
-        // The request names no session, so there is no player to check ownership against:
-        // only a trusted server may delete over gRPC.
         require_service_key(&self.svc, &req).await?;
         let r = req.get_ref();
         let guid = self.svc.state().config.customer_guid;
@@ -282,8 +280,6 @@ impl InstanceManagement for InstanceManagementService {
         req: Request<StartInstanceLauncherRequest>,
     ) -> Result<Response<StartInstanceLauncherResponse>, Status> {
         require_service_key(&self.svc, &req).await?;
-        // The dedicated server is its own launcher in the ROWS topology: it
-        // registers, then spins up its own zone instances. Ack the start.
         tracing::info!(
             world_server_id = req.get_ref().world_server_id,
             "StartInstanceLauncher ack"

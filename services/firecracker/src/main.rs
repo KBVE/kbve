@@ -32,10 +32,6 @@ mod tap;
 mod vmm;
 mod wire;
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct CreateVmRequest {
     pub rootfs: String,
@@ -112,10 +108,6 @@ struct VmRecord {
     mem_size_mib: u16,
 }
 
-// ---------------------------------------------------------------------------
-// Jailer Configuration
-// ---------------------------------------------------------------------------
-
 #[derive(Debug, Clone)]
 struct JailerConfig {
     /// The jailer executable.
@@ -131,10 +123,6 @@ struct JailerConfig {
     /// GID to drop privileges to after jail setup.
     gid: u32,
 }
-
-// ---------------------------------------------------------------------------
-// App State
-// ---------------------------------------------------------------------------
 
 #[derive(Clone)]
 struct AppState {
@@ -319,7 +307,8 @@ struct PersistentEndpoint {
 
 /// Bounded byte ring backing `GET /fc/{name}/logs`. Drops oldest bytes
 /// when full. Drainer tasks call `push` from the VM stdio reader; readers
-/// snapshot via `bytes`.
+/// snapshot via `bytes`. Without a drainer the stdio pipe fills and stalls
+/// the guest mid-boot.
 struct LogRing {
     inner: std::sync::Mutex<std::collections::VecDeque<u8>>,
     cap: usize,
@@ -529,10 +518,6 @@ impl EndpointMetrics {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Validation
-// ---------------------------------------------------------------------------
-
 /// Reject entrypoints that could inject extra kernel boot parameters.
 /// Must be an absolute path with no whitespace or shell metacharacters.
 fn validate_entrypoint(ep: &str) -> Result<(), String> {
@@ -739,10 +724,6 @@ fn validate_http_config(cfg: &EndpointHttpConfig) -> Result<(), String> {
     Ok(())
 }
 
-// ---------------------------------------------------------------------------
-// Handlers
-// ---------------------------------------------------------------------------
-
 #[utoipa::path(
     get,
     path = "/health",
@@ -823,7 +804,6 @@ async fn create_vm(
             );
         }
     };
-    // fc_entrypoint is spliced into the kernel command line.
     if let Err(msg) = validate_entrypoint(&req.entrypoint) {
         return (
             StatusCode::BAD_REQUEST,
@@ -838,7 +818,6 @@ async fn create_vm(
         );
     }
 
-    // Validate rootfs exists
     let rootfs_path = format!("{}/{}.ext4", state.rootfs_dir, req.rootfs);
     if !tokio::fs::try_exists(&rootfs_path).await.unwrap_or(false) {
         return (
@@ -860,12 +839,6 @@ async fn create_vm(
         );
     }
 
-    // Enforce max concurrent VMs to prevent resource exhaustion. The permit is
-    // the reservation: it is taken here, before the record exists, and moved
-    // into the lifecycle task below so it is returned however that task ends --
-    // including a panic. Scanning `vms` for Creating/Running instead would not
-    // enforce anything, because the scan and the insert are separate steps and
-    // concurrent callers all read the same under-limit count.
     let slot = match state.vm_slots.clone().try_acquire_owned() {
         Ok(permit) => permit,
         Err(_) => {
@@ -1064,10 +1037,8 @@ async fn get_vm_result(
 async fn destroy_vm(State(state): State<AppState>, Path(vm_id): Path<String>) -> impl IntoResponse {
     match state.vms.get(&vm_id) {
         Some(record) => {
-            // Signal the lifecycle task to kill the firecracker process
             record.kill_signal.notify_one();
             drop(record);
-            // Eagerly set status so the API reflects the destroy immediately
             if let Some(mut record) = state.vms.get_mut(&vm_id) {
                 record.info.status = VmStatus::Destroyed;
             }
@@ -1102,16 +1073,6 @@ async fn list_vms(State(state): State<AppState>) -> impl IntoResponse {
         vms,
     })
 }
-
-// ---------------------------------------------------------------------------
-// Persistent endpoints (/fc/*) — Phase 2c lifecycle (registry + network)
-// ---------------------------------------------------------------------------
-// Long-lived HTTP servers running inside Firecracker VMs, addressed by name.
-// Phase 2c wires the IP allocator + TAP manager into an in-memory registry:
-// POST /fc/deploy actually creates the TAP and reserves the IP; DELETE
-// actually tears them down. The VM process itself is NOT yet spawned —
-// that lands in Phase 2e when kernel boot args are wired. Proxy forwarding
-// lands in Phase 2d. See firecracker-ctl.mdx for the full architecture.
 
 /// Request shape for POST /fc/deploy.
 #[derive(Debug, Clone, Deserialize, Serialize, ToSchema)]
@@ -1266,7 +1227,6 @@ async fn fc_deploy(
         None => return not_enabled(),
     };
 
-    // --- Name collision check (before allocating any resources) ---
     if persistent.endpoints.contains_key(&req.name) {
         return (
             StatusCode::CONFLICT,
@@ -1333,7 +1293,6 @@ async fn fc_deploy(
         }
     };
 
-    // --- Create TAP (roll back the IP allocation on failure) ---
     let tap = match persistent.tap_manager.create_tap(&allocation).await {
         Ok(t) => t,
         Err(e) => {
@@ -1349,13 +1308,7 @@ async fn fc_deploy(
         }
     };
 
-    // --- Register in the endpoint registry ---
-    // Second name check via entry() would be nicer, but DashMap's entry API
-    // returns a borrow we'd have to hold across awaits. A belt-and-braces
-    // re-check is cheap and acts as a guard against racing callers.
     if persistent.endpoints.contains_key(&req.name) {
-        // Extremely unlikely: a concurrent request registered the same name
-        // between our first check and the TAP creation. Clean up.
         let _ = persistent.tap_manager.destroy_tap(&tap).await;
         void_hold(state.billing.as_deref(), &req.name, billing_account_id).await;
         return (
@@ -1367,7 +1320,6 @@ async fn fc_deploy(
         );
     }
 
-    // --- Spawn the Firecracker VM ---
     let vm_id = req.name.clone();
     let ip_arg = allocation.kernel_ip_arg();
     let spawn_result = match spawn_persistent(
@@ -1398,9 +1350,6 @@ async fn fc_deploy(
     let pid = spawn_result.child.id();
     let logs = Arc::new(LogRing::new());
 
-    // Drain stdout + stderr into the LogRing while mirroring to ctl-net's
-    // own stdout for the k8s pod log. Without a reader the pipe fills and
-    // stalls the guest mid-boot (#11044).
     {
         let mut child = spawn_result.child;
         let stdout = child.stdout.take();
@@ -1891,11 +1840,6 @@ async fn fc_destroy(
         Some(p) => p,
         None => return not_enabled(),
     };
-    // Remove from registry first so further requests see it gone, then
-    // release the network resources. If TAP destroy fails, log but still
-    // release the IP — worst case we leak a TAP interface, which the pod
-    // will clean up on restart.
-    // Mark stopping so the background watcher doesn't log "unexpected exit".
     if let Some(mut entry) = persistent.endpoints.get_mut(&name) {
         entry.status = EndpointStatus::Stopping;
     }
@@ -1909,18 +1853,12 @@ async fn fc_destroy(
 
     accumulate_meter(&endpoint, now_micros());
 
-    // The address goes back even if the caller hangs up across one of the
-    // awaits below and this handler is dropped part-way through.
     let _address = AddressGuard::new(persistent.clone(), endpoint.allocation.clone());
 
-    // SIGTERM the VMM process so the guest can shut down. We use `kill(2)`
-    // via libc since we handed the Child off to the background watcher —
-    // only the PID is left.
     if let Some(pid) = endpoint.pid {
         unsafe {
             libc::kill(pid as i32, libc::SIGTERM);
         }
-        // Give the VMM a moment to exit before we rip the TAP out.
         tokio::time::sleep(Duration::from_millis(500)).await;
     }
 
@@ -2009,8 +1947,6 @@ async fn idle_sweeper_task(
             let Some((_, endpoint)) = persistent.endpoints.remove(&name) else {
                 continue;
             };
-            // The sweeper is a spawned task and gets aborted on shutdown; the
-            // guard hands the address back even if that lands mid-teardown.
             let _address = AddressGuard::new(persistent.clone(), endpoint.allocation.clone());
             if let Some(pid) = endpoint.pid {
                 unsafe { libc::kill(pid as i32, libc::SIGTERM) };
@@ -2141,7 +2077,6 @@ async fn fc_proxy_inner(
                 )
                     .into_response();
             }
-            // Preflights skip readiness — they answer inline pre-boot.
             if !is_preflight {
                 match ep.status {
                     EndpointStatus::Starting => {
@@ -2184,7 +2119,6 @@ async fn fc_proxy_inner(
                     EndpointStatus::Pending | EndpointStatus::Healthy => {}
                 }
             }
-            // Preflights bypass the bucket; budget is for actual workload.
             if require_public && !is_preflight && !ep.rate_limiter.try_acquire() {
                 ep.metrics
                     .requests_throttled
@@ -2222,7 +2156,6 @@ async fn fc_proxy_inner(
         return build_cors_preflight_response(req.headers(), &http_config);
     }
 
-    // --- Build upstream URL ---
     let query = req
         .uri()
         .query()
@@ -2234,19 +2167,13 @@ async fn fc_proxy_inner(
         format!("http://{guest_ip}:{http_port}/{tail}{query}")
     };
 
-    // --- Split the request ---
     let method = req.method().clone();
     let mut client_headers = req.headers().clone();
-    // Snapshot before mutation — the response builder uses Origin to decide
-    // whether to attach CORS headers.
     let request_origin = client_headers
         .get(header::ORIGIN)
         .and_then(|v| v.to_str().ok())
         .map(str::to_owned);
 
-    // Strip hop-by-hop + the Host header (reqwest sets its own based on
-    // upstream URL) + accept-encoding (we relay raw bytes, so we don't
-    // want upstream to gzip them on us).
     for h in HOP_BY_HOP {
         client_headers.remove(*h);
     }
@@ -2254,9 +2181,6 @@ async fn fc_proxy_inner(
     client_headers.remove(header::ACCEPT_ENCODING);
     strip_visitor_credentials(&mut client_headers);
 
-    // Inject configured request headers. Validated at deploy time, so each
-    // (name, value) is RFC-7230 safe and never targets a reserved framing
-    // header. `insert` replaces any client-supplied value with the same name.
     for (k, v) in &http_config.inject_request_headers {
         if let (Ok(name), Ok(value)) = (
             axum::http::HeaderName::from_bytes(k.as_bytes()),
@@ -2266,11 +2190,6 @@ async fn fc_proxy_inner(
         }
     }
 
-    // --- Buffer the request body ---
-    // 16 MiB cap matches typical ingress limits. Persistent endpoints are
-    // for API-style traffic; file uploads over the /fc/* path should go
-    // through the larger /dashboard/firecracker-net/proxy direct path
-    // or be chunked. Streaming request bodies can be added later.
     let body_bytes = match axum::body::to_bytes(req.into_body(), 16 * 1024 * 1024).await {
         Ok(b) => b,
         Err(_) => {
@@ -2285,7 +2204,6 @@ async fn fc_proxy_inner(
         .bytes_in
         .fetch_add(body_bytes.len() as u64, Ordering::Relaxed);
 
-    // --- Issue the upstream request ---
     let reqwest_method = match reqwest::Method::from_bytes(method.as_str().as_bytes()) {
         Ok(m) => m,
         Err(_) => {
@@ -2325,23 +2243,16 @@ async fn fc_proxy_inner(
         }
     };
 
-    // --- Build the client response ---
     let upstream_status = StatusCode::from_u16(upstream_resp.status().as_u16())
         .unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
     let mut resp_headers = reqwest_to_axum_headers(upstream_resp.headers());
     for h in HOP_BY_HOP {
         resp_headers.remove(*h);
     }
-    // Strip content-encoding — reqwest handles decoding transparently
-    // when enabled, so the bytes we stream may differ from what upstream
-    // originally sent. Better to let the downstream client see uncompressed
-    // bytes without a misleading encoding claim.
     resp_headers.remove(header::CONTENT_ENCODING);
 
     if require_public {
         attach_cors_response_headers(&mut resp_headers, request_origin.as_deref(), &http_config);
-        // The guest is served on a kbve.com origin, so its cookies and scripts
-        // would otherwise share that origin with the site's own sessions.
         resp_headers.remove(header::SET_COOKIE);
         resp_headers.insert(
             header::CONTENT_SECURITY_POLICY,
@@ -2383,9 +2294,6 @@ fn resolve_cors_origin<'a>(
     if cfg.cors_allow_origins.is_empty() {
         return None;
     }
-    // Wildcard: echo `*` when credentials are not requested. RFC 6265 forbids
-    // `*` together with `Access-Control-Allow-Credentials: true`, but we
-    // already reject that combination at deploy time.
     if cfg.cors_allow_origins.iter().any(|o| o == "*") {
         return Some("*");
     }
@@ -2516,10 +2424,6 @@ fn classify_reqwest_error(e: &reqwest::Error) -> (StatusCode, &'static str) {
     }
 }
 
-// ---------------------------------------------------------------------------
-// VM Lifecycle
-// ---------------------------------------------------------------------------
-
 enum VmOutcome {
     Exited(std::process::ExitStatus),
     ProcessError(std::io::Error),
@@ -2583,7 +2487,6 @@ async fn run_vm_lifecycle(
 ) {
     let start = Instant::now();
 
-    // Update status to running
     if let Some(mut record) = vms.get_mut(&vm_id) {
         record.info.status = VmStatus::Running;
     }
@@ -2676,8 +2579,6 @@ async fn run_vm(
 ) {
     let rootfs_path = format!("{}/{}.ext4", rootfs_dir, req.rootfs);
 
-    // Prepare code buffer (common to both paths).
-    // Padded to 512-byte boundary so Firecracker accepts it as a drive.
     let code = req
         .env
         .get("CODE")
@@ -2692,8 +2593,6 @@ async fn run_vm(
         buf
     };
 
-    // Build packages manifest buffer (newline-separated list).
-    // The VM init script reads /dev/vdc to get the list and installs from local cache.
     let pkg_buf = if req.packages.is_empty() {
         None
     } else {
@@ -2704,8 +2603,6 @@ async fn run_vm(
         Some(buf)
     };
 
-    // Resolve the package cache ext4 image path based on rootfs flavour.
-    // Python rootfs → pip-cache.ext4; node rootfs → npm-cache.ext4.
     let pkg_cache_path = if pkg_buf.is_some() {
         let (label, filename) = if req.rootfs.contains("python") {
             ("pip", "pip-cache.ext4")
@@ -2788,11 +2685,9 @@ async fn run_vm(
         }
     };
 
-    // Take stdout/stderr handles before waiting so we can read after exit.
     let child_stdout = child.take_stdout();
     let child_stderr = child.take_stderr();
 
-    // Wait with timeout, but also listen for a kill signal from destroy_vm.
     let timeout = tokio::time::Duration::from_millis(req.timeout_ms);
     let outcome = tokio::select! {
         biased;
@@ -2815,9 +2710,6 @@ async fn run_vm(
         }
     };
 
-    // Read captured output (available after process exits or is killed).
-    // Jointly: each drain has its own timeout, and a wedged stdout should not
-    // add its five seconds to a stderr that was ready immediately.
     let (stdout, stderr) = tokio::join!(
         read_child_pipe(child_stdout),
         read_child_stderr(child_stderr)
@@ -2925,10 +2817,6 @@ async fn run_vm(
     }
 }
 
-// ---------------------------------------------------------------------------
-// Direct spawn (no jailer) — original path
-// ---------------------------------------------------------------------------
-
 /// The scratch files a direct spawn leaves behind for the caller to clean up.
 struct DirectPaths {
     config_path: String,
@@ -3014,7 +2902,6 @@ async fn spawn_direct_inner(
         .await
         .map_err(|e| format!("Code write failed: {}", e))?;
 
-    // Write package manifest to scratch if packages were requested.
     let pkg_manifest_path = if let Some(buf) = pkg_buf {
         let path = format!("{}/{}.pkgs", scratch_dir, vm_id);
         tokio::fs::write(&path, buf)
@@ -3040,7 +2927,6 @@ async fn spawn_direct_inner(
         }),
     ];
 
-    // Attach package manifest as vdc (read-only, contains package list).
     if let Some(ref manifest_path) = pkg_manifest_path {
         drives.push(serde_json::json!({
             "drive_id": "packages",
@@ -3050,7 +2936,6 @@ async fn spawn_direct_inner(
         }));
     }
 
-    // Attach package cache as vdd (read-only ext4 with pre-downloaded wheels/tarballs).
     if let Some(cache_path) = pkg_cache_path {
         drives.push(serde_json::json!({
             "drive_id": "pkg-cache",
@@ -3104,10 +2989,6 @@ fn network_interfaces(tap_name: &str) -> serde_json::Value {
         "host_dev_name": tap_name,
     }])
 }
-
-// ---------------------------------------------------------------------------
-// Jailed spawn — per-VM chroot via Firecracker jailer
-// ---------------------------------------------------------------------------
 
 /// The TAP is opened by name from inside the jail: the jailer makes the chroot's
 /// /dev/net/tun and, given no `--netns`, leaves firecracker in the pod netns
@@ -3170,44 +3051,35 @@ async fn spawn_jailed_inner(
     pkg_cache_path: Option<&str>,
     tap_name: Option<&str>,
 ) -> Result<vmm::VmProcess, String> {
-    // The jailer creates: <chroot_base>/firecracker/<id>/root/
-    // We pre-create and populate it so the VM has its resources inside the chroot.
     let jail_root = format!("{}/firecracker/{}/root", jailer.chroot_base, vm_id);
     tokio::fs::create_dir_all(&jail_root)
         .await
         .map_err(|e| format!("Jail dir create failed: {}", e))?;
 
-    // Hard-link kernel from scratch cache (same filesystem, instant).
     tokio::fs::hard_link(&jailer.kernel_cache, format!("{}/vmlinux", jail_root))
         .await
         .map_err(|e| format!("Kernel link into jail failed: {}", e))?;
 
-    // Copy rootfs from PVC into the jail (cross-filesystem, can't hard-link).
-    // For a 128 MB sparse ext4 image on SSD this takes ~50-100ms.
     tokio::fs::copy(rootfs_path, format!("{}/rootfs.ext4", jail_root))
         .await
         .map_err(|e| format!("Rootfs copy into jail failed: {}", e))?;
 
-    // Write code drive (already padded to 512-byte boundary).
     tokio::fs::write(format!("{}/code.raw", jail_root), code_buf)
         .await
         .map_err(|e| format!("Code write in jail failed: {}", e))?;
 
-    // Write package manifest if provided.
     if let Some(buf) = pkg_buf {
         tokio::fs::write(format!("{}/packages.raw", jail_root), buf)
             .await
             .map_err(|e| format!("Package manifest write in jail failed: {}", e))?;
     }
 
-    // Copy package cache into jail if provided.
     if let Some(cache_path) = pkg_cache_path {
         tokio::fs::copy(cache_path, format!("{}/pkg-cache.ext4", jail_root))
             .await
             .map_err(|e| format!("Package cache copy into jail failed: {}", e))?;
     }
 
-    // Config with paths relative to the chroot root.
     let mut drives = vec![
         serde_json::json!({
             "drive_id": "rootfs",
@@ -3260,15 +3132,6 @@ async fn spawn_jailed_inner(
         .await
         .map_err(|e| format!("Config write in jail failed: {}", e))?;
 
-    // Launch the jailer in foreground (no --daemonize) so we capture stdout/stderr.
-    // The jailer will:
-    //   1. Hard-link the firecracker binary into the chroot
-    //   2. Create /dev/kvm, /dev/urandom, /dev/net/tun inside the chroot
-    //   3. Set up cgroup (v2) for the VM
-    //   4. Create a new PID namespace
-    //   5. chroot into the jail root
-    //   6. Drop privileges to uid/gid
-    //   7. exec firecracker with the provided config
     let child = tokio::process::Command::new(&jailer.bin)
         .args([
             "--id",
@@ -3284,7 +3147,7 @@ async fn spawn_jailed_inner(
             "--cgroup-version",
             "2",
             "--new-pid-ns",
-            "--", // separator: everything after goes to firecracker
+            "--",
             "--config-file",
             "/config.json",
             "--api-sock",
@@ -3300,10 +3163,6 @@ async fn spawn_jailed_inner(
         format!("{}/firecracker.pid", jail_root).into(),
     ))
 }
-
-// ---------------------------------------------------------------------------
-// Persistent endpoint VM spawn — Phase 2e
-// ---------------------------------------------------------------------------
 
 /// Pad a byte slice to a 512-byte sector boundary (Firecracker requires
 /// block devices to be sector-aligned).
@@ -3347,9 +3206,6 @@ async fn spawn_persistent(
         "is_read_only": true,
     })];
 
-    // Optional code drive — if the deploy request includes inline code,
-    // write it to a sector-aligned raw block device for the guest init
-    // to pick up via /dev/vdb (same pattern as ephemeral VMs).
     let code_path = if let Some(ref code) = req.code {
         if !code.is_empty() {
             let path = format!("{}/fc-{}.code", scratch_dir, vm_id);
@@ -3371,8 +3227,6 @@ async fn spawn_persistent(
         None
     };
 
-    // Boot args: standard console + init + entrypoint, plus the static
-    // IP config so the guest gets its address without DHCP.
     let boot_args = format!(
         "console=ttyS0 reboot=k panic=1 init=/init fc_entrypoint={} ip={}",
         req.entrypoint, ip_arg,
@@ -3395,10 +3249,6 @@ async fn spawn_persistent(
         .await
         .map_err(|e| format!("config write failed: {e}"))?;
 
-    // Pipe stdio. Drainer tasks (spawned in fc_deploy) read continuously
-    // into the per-endpoint LogRing and mirror to ctl-net's own stdout
-    // so the pod log still carries the VM serial console. Without a
-    // reader the 64 KiB pipe fills mid-boot and stalls the guest.
     let child = tokio::process::Command::new("firecracker")
         .args(["--api-sock", &socket_path, "--config-file", &config_path])
         .stdout(std::process::Stdio::piped())
@@ -3414,10 +3264,6 @@ async fn spawn_persistent(
     })
 }
 
-// ---------------------------------------------------------------------------
-// Jailer initialization — runs once at startup
-// ---------------------------------------------------------------------------
-
 /// Copy the firecracker binary and vmlinux kernel into the scratch directory
 /// so they live on the same filesystem as the jail chroot bases and can be
 /// hard-linked into per-VM jails (hard-links don't work cross-filesystem).
@@ -3427,7 +3273,6 @@ async fn init_jailer(
     uid: u32,
     gid: u32,
 ) -> Result<JailerConfig, String> {
-    // Firecracker is killed as this process's own uid; it holds no CAP_KILL.
     let euid = unsafe { libc::geteuid() };
     if euid != 0 && euid != uid {
         return Err(format!(
@@ -3451,7 +3296,6 @@ async fn init_jailer(
     tokio::fs::copy(fc_src, &fc_dst)
         .await
         .map_err(|e| format!("Failed to copy firecracker binary to scratch: {}", e))?;
-    // Ensure the copy is executable
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -3485,10 +3329,6 @@ async fn init_jailer(
         gid,
     })
 }
-
-// ---------------------------------------------------------------------------
-// Shared helpers
-// ---------------------------------------------------------------------------
 
 /// Hand back the credits a `place_hold` reserved, for a VM or endpoint that
 /// never came up.
@@ -3596,10 +3436,6 @@ async fn read_child_stderr(pipe: Option<tokio::process::ChildStderr>) -> String 
     read_pipe_bounded(pipe).await
 }
 
-// ---------------------------------------------------------------------------
-// Reaper — evicts completed/failed/destroyed/timed-out VM records after TTL
-// ---------------------------------------------------------------------------
-
 /// Read a boolean `FC_*` setting.
 ///
 /// Every one of these guards something a deployment cannot see from the
@@ -3679,11 +3515,9 @@ async fn reaper_task(vms: Arc<DashMap<String, VmRecord>>, ttl: Duration) {
         interval.tick().await;
         let before = vms.len();
         vms.retain(|_, record| {
-            // Always keep VMs that are still active
             if matches!(record.info.status, VmStatus::Creating | VmStatus::Running) {
                 return true;
             }
-            // Evict finished VMs older than TTL
             record.created.elapsed() < ttl
         });
         let evicted = before - vms.len();
@@ -3697,10 +3531,6 @@ async fn reaper_task(vms: Arc<DashMap<String, VmRecord>>, ttl: Duration) {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
 fn iso8601_now() -> String {
     use std::time::{SystemTime, UNIX_EPOCH};
     let secs = SystemTime::now()
@@ -3708,7 +3538,6 @@ fn iso8601_now() -> String {
         .unwrap_or_default()
         .as_secs() as i64;
 
-    // Civil date from unix timestamp (Hinnant algorithm)
     let z = secs.div_euclid(86400) + 719468;
     let era = z.div_euclid(146097);
     let doe = (z - era * 146097) as u32;
@@ -3740,10 +3569,6 @@ async fn list_rootfs(dir: &str) -> Vec<String> {
     }
     rootfs
 }
-
-// ---------------------------------------------------------------------------
-// Main
-// ---------------------------------------------------------------------------
 
 #[tokio::main]
 async fn main() {
@@ -3777,9 +3602,6 @@ async fn main() {
 
     let vm_ttl_secs: u64 = env_num("FC_VM_TTL_SECS", 600);
 
-    // Jailer is opt-in: set FC_USE_JAILER=true to enable per-VM chroot isolation.
-    // The jailer binary carries SYS_ADMIN + SYS_CHROOT + MKNOD as file
-    // capabilities, so the container must keep them in its bounding set.
     let use_jailer = env_bool("FC_USE_JAILER", false);
 
     let jailer = if use_jailer {
@@ -3806,14 +3628,8 @@ async fn main() {
 
     let vms = Arc::new(DashMap::new());
 
-    // Background reaper evicts finished VM records after TTL
     tokio::spawn(reaper_task(vms.clone(), Duration::from_secs(vm_ttl_secs)));
 
-    // Persistent endpoints (/fc/*) — only initialised when this binary runs
-    // as firecracker-ctl-net. Initialising the TAP manager in the no-network
-    // deployment would fail (no tunnel interface, no NET_ADMIN cap inside
-    // the jail netns) and would be actively harmful since those pods should
-    // never carry VM inbound HTTP.
     let persistent_enabled = env_bool("FC_PERSISTENT_ENDPOINTS_ENABLED", false);
     let persistent = if persistent_enabled {
         let cidr =
@@ -3829,14 +3645,6 @@ async fn main() {
                             pool.capacity(),
                             tap_manager.config().tunnel_iface,
                         );
-                        // Proxy client for /proxy/{name}/* forwarding.
-                        // - connect timeout short: the VM is a neighbour
-                        //   on the /30 link, so connect should be ~ms
-                        //   or the VM is dead
-                        // - no overall timeout: long-poll / SSE / large
-                        //   streaming downloads must not be cut off.
-                        //   The gateway already caps the outer
-                        //   request at 3600s.
                         let proxy_client = reqwest::Client::builder()
                             .connect_timeout(Duration::from_secs(5))
                             .pool_idle_timeout(Duration::from_secs(90))
@@ -3931,7 +3739,6 @@ async fn main() {
         .route("/vm/{vm_id}", get(get_vm_status))
         .route("/vm/{vm_id}/result", get(get_vm_result))
         .route("/vm/{vm_id}", delete(destroy_vm))
-        // --- Persistent endpoints (phase 1 stubs) ---
         .route("/fc/deploy", post(fc_deploy))
         .route("/fc/list", get(fc_list))
         .route("/fc/{name}", get(fc_get))
@@ -3940,8 +3747,6 @@ async fn main() {
         .route("/proxy/{name}", axum::routing::any(fc_proxy))
         .route("/proxy/{name}/", axum::routing::any(fc_proxy))
         .route("/proxy/{name}/{*path}", axum::routing::any(fc_proxy))
-        // Sibling prefix, not nested. `/proxy/public/{name}` overlapped
-        // `/proxy/{name}/{*path}` and matchit kept routing to fc_proxy.
         .route("/public-proxy/{name}", axum::routing::any(fc_proxy_public))
         .route("/public-proxy/{name}/", axum::routing::any(fc_proxy_public))
         .route(
@@ -3958,10 +3763,6 @@ async fn main() {
     axum::serve(listener, app).await.unwrap();
 }
 
-// ---------------------------------------------------------------------------
-// Tests
-// ---------------------------------------------------------------------------
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3970,8 +3771,6 @@ mod tests {
     use std::collections::BTreeMap;
     use std::sync::atomic::Ordering;
     use tower::ServiceExt;
-
-    // -- defaults ------------------------------------------------------------
 
     #[test]
     fn defaults_match_documented_constants() {
@@ -3984,8 +3783,6 @@ mod tests {
         );
         assert_eq!(default_health_path(), "/health");
     }
-
-    // -- validate_entrypoint -------------------------------------------------
 
     #[test]
     fn validate_entrypoint_accepts_absolute_simple_path() {
@@ -4038,8 +3835,6 @@ mod tests {
         assert!(validate_entrypoint("/bin/sh ").is_err());
     }
 
-    // -- validate_deploy_entrypoint ------------------------------------------
-
     #[test]
     fn validate_deploy_entrypoint_accepts_what_callers_send() {
         for ok in &[
@@ -4072,8 +3867,6 @@ mod tests {
             assert!(validate_deploy_entrypoint(bad).is_err(), "{bad:?}");
         }
     }
-
-    // -- validate_health_path ------------------------------------------------
 
     #[test]
     fn health_probe_url_keeps_valid_paths() {
@@ -4120,8 +3913,6 @@ mod tests {
         }
     }
 
-    // -- validate_rootfs_name ------------------------------------------------
-
     #[test]
     fn validate_rootfs_name_accepts_shipped_images() {
         for ok in &["alpine", "alpine-minimal", "alpine_python", "node22"] {
@@ -4147,8 +3938,6 @@ mod tests {
         }
         assert!(validate_rootfs_name(&"a".repeat(MAX_ROOTFS_NAME_LEN + 1)).is_err());
     }
-
-    // -- is_valid_header_name -----------------------------------------------
 
     #[test]
     fn header_name_accepts_rfc7230_tokens() {
@@ -4178,8 +3967,6 @@ mod tests {
         }
     }
 
-    // -- is_valid_header_value ----------------------------------------------
-
     #[test]
     fn header_value_accepts_visible_ascii_plus_sp_htab() {
         assert!(is_valid_header_value(""));
@@ -4197,8 +3984,6 @@ mod tests {
         assert!(!is_valid_header_value("hi\x00null"));
         assert!(!is_valid_header_value("hi\x7fdel"));
     }
-
-    // -- is_valid_cors_origin -----------------------------------------------
 
     #[test]
     fn cors_origin_accepts_wildcard_and_scheme_host() {
@@ -4224,8 +4009,6 @@ mod tests {
             assert!(!is_valid_cors_origin(bad), "should reject: {bad:?}");
         }
     }
-
-    // -- validate_http_config -----------------------------------------------
 
     fn http_cfg() -> EndpointHttpConfig {
         EndpointHttpConfig::default()
@@ -4358,8 +4141,6 @@ mod tests {
         assert!(validate_http_config(&cfg).is_err());
     }
 
-    // -- resolve_cors_origin ------------------------------------------------
-
     #[test]
     fn cors_resolve_returns_none_when_allowlist_empty() {
         let cfg = http_cfg();
@@ -4386,8 +4167,6 @@ mod tests {
         assert_eq!(resolve_cors_origin(Some("https://c.example"), &cfg), None);
         assert_eq!(resolve_cors_origin(None, &cfg), None);
     }
-
-    // -- preflight + attach headers -----------------------------------------
 
     #[test]
     fn preflight_emits_no_cors_when_origin_denied() {
@@ -4460,8 +4239,6 @@ mod tests {
         assert!(h.get_all(header::VARY).iter().any(|v| v == "Origin"));
     }
 
-    // -- insert_header / header roundtrip ----------------------------------
-
     #[test]
     fn insert_header_silently_skips_invalid() {
         let mut h = HeaderMap::new();
@@ -4488,8 +4265,6 @@ mod tests {
         assert_eq!(back.get("content-type").unwrap(), "text/plain");
     }
 
-    // -- pad_to_sector ------------------------------------------------------
-
     #[test]
     fn pad_to_sector_pads_to_512_multiple() {
         assert_eq!(pad_to_sector(&[]).len(), 0);
@@ -4507,8 +4282,6 @@ mod tests {
         assert_eq!(&padded[..data.len()], data);
         assert!(padded[data.len()..].iter().all(|&b| b == 0));
     }
-
-    // -- now_micros + iso8601 ----------------------------------------------
 
     #[test]
     fn now_micros_is_monotonic() {
@@ -4530,8 +4303,6 @@ mod tests {
         assert_eq!(bytes[13], b':');
         assert_eq!(bytes[16], b':');
     }
-
-    // -- TokenBucket -------------------------------------------------------
 
     #[test]
     fn token_bucket_disabled_always_acquires() {
@@ -4559,9 +4330,7 @@ mod tests {
             requests_per_sec: 1_000,
             burst: 3,
         });
-        // burst defaults to max(burst, rps) so capacity is 1_000_000 milli-tokens.
         assert_eq!(b.capacity_x1000, 1000 * 1000);
-        // Drain the bucket.
         let mut acquired = 0;
         for _ in 0..10_000 {
             if b.try_acquire() {
@@ -4572,8 +4341,6 @@ mod tests {
         }
         assert!(acquired > 0);
     }
-
-    // -- EndpointMetrics ----------------------------------------------------
 
     #[test]
     fn endpoint_metrics_snapshot_initially_zero() {
@@ -4595,7 +4362,6 @@ mod tests {
         m.requests_total.store(7, Ordering::Relaxed);
         m.requests_throttled.store(2, Ordering::Relaxed);
         m.bytes_in.store(1024, Ordering::Relaxed);
-        // Force OnceLock init + advance the clock so now_micros() > 0.
         now_micros();
         std::thread::sleep(std::time::Duration::from_millis(2));
         m.last_request_micros.store(now_micros(), Ordering::Relaxed);
@@ -4606,8 +4372,6 @@ mod tests {
         assert!(s.last_request_age_secs.is_some());
         assert!(s.last_request_age_secs.unwrap() < 5);
     }
-
-    // -- set_vm_failed + reaper predicate ----------------------------------
 
     fn make_record(status: VmStatus) -> VmRecord {
         VmRecord {
@@ -4650,8 +4414,6 @@ mod tests {
         assert!(vms.is_empty());
     }
 
-    // -- not_enabled --------------------------------------------------------
-
     #[test]
     fn not_enabled_returns_503_with_hint() {
         let (code, body) = not_enabled();
@@ -4666,8 +4428,6 @@ mod tests {
                 .contains("FC_PERSISTENT_ENDPOINTS_ENABLED")
         );
     }
-
-    // -- Handler integration tests -----------------------------------------
 
     fn test_app(rootfs_dir: String, persistent: Option<Arc<PersistentState>>) -> Router {
         let state = AppState {
@@ -4803,7 +4563,6 @@ mod tests {
     #[tokio::test]
     async fn create_vm_rejects_network_without_persistent() {
         let tmp = tempfile::tempdir().unwrap();
-        // Create a fake rootfs so the network check is the failing path.
         let rootfs_path = tmp.path().join("alpine.ext4");
         std::fs::write(&rootfs_path, [0u8; 16]).unwrap();
         let app = test_app(tmp.path().to_string_lossy().into_owned(), None);
@@ -5102,8 +4861,6 @@ mod tests {
         assert_eq!(resp.status(), StatusCode::SERVICE_UNAVAILABLE);
     }
 
-    // -- list_rootfs --------------------------------------------------------
-
     #[tokio::test]
     async fn list_rootfs_filters_to_ext4_basenames() {
         let tmp = tempfile::tempdir().unwrap();
@@ -5120,8 +4877,6 @@ mod tests {
         let v = list_rootfs("/nonexistent/path/should/be/empty").await;
         assert!(v.is_empty());
     }
-
-    // -- read_child_pipe / read_child_stderr -------------------------------
 
     #[tokio::test]
     async fn read_child_pipe_none_returns_empty_string() {
@@ -5159,11 +4914,8 @@ mod tests {
         assert_eq!(read_child_stderr(stderr).await, "err-bytes");
     }
 
-    // -- classify_reqwest_error --------------------------------------------
-
     #[tokio::test]
     async fn classify_reqwest_error_maps_timeout_to_504() {
-        // Spin up a sleepy upstream and request it with a 50ms timeout.
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let addr = listener.local_addr().unwrap();
         let server = axum::Router::new().route(
@@ -5190,8 +4942,6 @@ mod tests {
 
     #[tokio::test]
     async fn classify_reqwest_error_maps_connect_refused_to_502() {
-        // Bind then drop so the port is guaranteed-free briefly. To avoid race,
-        // use an obviously-dead address.
         let client = reqwest::Client::builder()
             .connect_timeout(Duration::from_millis(500))
             .build()
@@ -5208,8 +4958,6 @@ mod tests {
             "got reason={reason:?}"
         );
     }
-
-    // -- fc_proxy_inner integration ----------------------------------------
 
     /// Spin up a localhost upstream that exposes a few deterministic routes.
     /// Returns the bound port — caller embeds it as the endpoint's http_port.
@@ -5254,7 +5002,6 @@ mod tests {
                 }),
             );
         tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-        // Yield once so the listener begins accepting before tests dial it.
         tokio::task::yield_now().await;
         port
     }
@@ -5574,7 +5321,6 @@ mod tests {
         let ps = make_persistent_state(ep);
         let app = test_app_with_persistent(ps.clone());
 
-        // First request: consumes the single token. Second: throttled.
         let resp1 = app
             .clone()
             .oneshot(
@@ -5620,7 +5366,6 @@ mod tests {
 
     #[tokio::test]
     async fn proxy_upstream_unreachable_returns_502() {
-        // Endpoint points at a port nothing listens on.
         let ep = make_endpoint("demo", 1, EndpointVisibility::Staff, http_cfg());
         let ps = make_persistent_state(ep);
         let app = test_app_with_persistent(ps.clone());
@@ -5646,7 +5391,6 @@ mod tests {
             .insert("x-trace".into(), "injected".into());
         let ep = make_endpoint("demo", port, EndpointVisibility::Staff, cfg);
         let app = test_app_with_persistent(make_persistent_state(ep));
-        // Client tries to override with "bad" but inject overrides.
         let resp = app
             .oneshot(
                 Request::builder()
@@ -5667,8 +5411,6 @@ mod tests {
         .unwrap();
         assert!(body.contains("xt=injected"), "got body={body}");
     }
-
-    // -- fc_get / fc_destroy with persistent state -------------------------
 
     #[tokio::test]
     async fn fc_get_returns_endpoint_info() {
@@ -5794,9 +5536,6 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         std::fs::write(tmp.path().join("alpine.ext4"), b"").unwrap();
 
-        // Build state with max=1 and hold the single slot, which is what a VM
-        // in flight does. Seeding a Running record instead would not occupy
-        // anything: the permit, not the map, is the reservation.
         let vms: Arc<DashMap<String, VmRecord>> = Arc::new(DashMap::new());
         vms.insert("fc-busy".into(), make_record(VmStatus::Running));
         let vm_slots = Arc::new(Semaphore::new(1));
@@ -5851,7 +5590,6 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         std::fs::write(tmp.path().join("alpine.ext4"), b"").unwrap();
 
-        // Two records whose lifecycle tasks are gone, as after a panic.
         let vms: Arc<DashMap<String, VmRecord>> = Arc::new(DashMap::new());
         vms.insert("fc-stranded-a".into(), make_record(VmStatus::Creating));
         vms.insert("fc-stranded-b".into(), make_record(VmStatus::Running));
@@ -5967,7 +5705,6 @@ mod tests {
             .route("/vm/{vm_id}", delete(destroy_vm))
             .with_state(state);
 
-        // Spawn a waiter so we can assert the kill_signal was triggered.
         let waiter = tokio::spawn(async move {
             tokio::time::timeout(Duration::from_secs(2), notify.notified())
                 .await
@@ -5988,16 +5725,9 @@ mod tests {
         assert!(waiter.await.unwrap(), "kill signal must fire");
     }
 
-    // -- iso8601_now: spot-check a known second --------------------------
-    // We can't override SystemTime::now(), but we can re-implement the
-    // Hinnant algorithm here against a known second and verify the
-    // production helper's output matches the same shape for "now". The
-    // monotonicity test above already covers progression.
-
     #[test]
     fn iso8601_now_yields_4_digit_year_and_utc_z() {
         let s = iso8601_now();
-        // Year is 4 digits + numeric.
         let year_str = &s[..4];
         assert!(
             year_str.chars().all(|c| c.is_ascii_digit()),
@@ -6138,14 +5868,12 @@ mod tests {
             vms
         }
 
-        // Nothing has aged out yet: the first tick keeps all four.
         let fresh = seeded();
         let handle = tokio::spawn(reaper_task(fresh.clone(), Duration::from_secs(600)));
         tokio::time::sleep(Duration::from_secs(1)).await;
         handle.abort();
         assert_eq!(fresh.len(), 4, "nothing should be evicted before the TTL");
 
-        // Everything finished is stale at a zero TTL; the active two stay.
         let stale = seeded();
         let handle = tokio::spawn(reaper_task(stale.clone(), Duration::ZERO));
         tokio::time::sleep(Duration::from_secs(1)).await;
@@ -6165,7 +5893,6 @@ mod tests {
         tokio::io::AsyncWriteExt::write_all(&mut writer, b"partial output")
             .await
             .unwrap();
-        // `writer` is deliberately never dropped, so the reader never sees EOF.
 
         let started = tokio::time::Instant::now();
         let out = read_pipe_bounded(Some(reader)).await;
@@ -6190,10 +5917,6 @@ mod tests {
             ""
         );
     }
-
-    // -----------------------------------------------------------------
-    // FC_SCRATCH_DIR + scratch cleanup on a failed spawn
-    // -----------------------------------------------------------------
 
     fn spawn_req() -> CreateVmRequest {
         serde_json::from_value(serde_json::json!({
@@ -6241,8 +5964,6 @@ mod tests {
         let mut req = spawn_req();
         req.packages = vec!["kbve".into()];
 
-        // `firecracker` is not on PATH here, so the writes all succeed and the
-        // spawn itself is what fails -- the deepest of the four exits.
         let err = spawn_direct(
             "fc-cleanup-probe",
             "/dev/null",
@@ -6270,10 +5991,6 @@ mod tests {
             "failed spawn left scratch files behind: {leftovers:?}"
         );
     }
-
-    // -----------------------------------------------------------------
-    // Networked VMs under the jailer: the lease outlives firecracker
-    // -----------------------------------------------------------------
 
     struct JailRig {
         dir: tempfile::TempDir,
@@ -6531,10 +6248,6 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
         rig.assert_released();
     }
 
-    // -----------------------------------------------------------------
-    // Credit holds released on failure -- see PR #17217
-    // -----------------------------------------------------------------
-
     /// Both helpers must be inert when no wallet is configured, which is the
     /// default deployment. They sit on failure paths, so a panic here would
     /// turn a recoverable error into a lost VM record.
@@ -6566,10 +6279,6 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
         assert_eq!(result.stderr, "IP pool exhausted");
         assert!(result.stdout.is_empty());
     }
-
-    // -----------------------------------------------------------------
-    // Health prober -- drives Starting/Healthy/Degraded
-    // -----------------------------------------------------------------
 
     async fn await_status(
         persistent: &Arc<PersistentState>,
@@ -6658,7 +6367,6 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
     /// take a working endpoint out of the proxy. It takes three.
     #[tokio::test(start_paused = true)]
     async fn health_prober_degrades_only_after_three_consecutive_failures() {
-        // Bind and immediately drop, so the port is almost certainly dead.
         let dead = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let port = dead.local_addr().unwrap().port();
         drop(dead);
@@ -6677,7 +6385,6 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
     /// are its only exits. Neither may leave a task polling a dead guest.
     #[tokio::test(start_paused = true)]
     async fn health_prober_exits_when_the_endpoint_is_gone_or_stopping() {
-        // Never registered at all.
         let empty = make_persistent_state(make_endpoint(
             "other",
             1,
@@ -6686,16 +6393,11 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
         ));
         health_prober_task(empty, "absent".into()).await;
 
-        // Registered, but already tearing down.
         let mut stopping = make_endpoint("bye", 1, EndpointVisibility::Staff, http_cfg());
         stopping.status = EndpointStatus::Stopping;
         let persistent = make_persistent_state(stopping);
         health_prober_task(persistent, "bye".into()).await;
     }
-
-    // -----------------------------------------------------------------
-    // Idle sweeper -- tears down endpoints nobody is using
-    // -----------------------------------------------------------------
 
     /// An endpoint with `idle_ttl_secs == 0` is pinned: the sweeper meters it
     /// but never reclaims it. One past its TTL is removed and its TAP and pool
@@ -6711,8 +6413,6 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
         idle.metrics
             .last_request_micros
             .store(now_micros() - 30 * 1_000_000, Ordering::Relaxed);
-        // make_endpoint allocates from a throwaway pool; take this one from the
-        // state's own pool so the release below is observable.
         idle.allocation = persistent.pool.allocate().unwrap();
         persistent.endpoints.insert("idle".into(), idle);
 
@@ -6770,7 +6470,6 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
 
         let guard = AddressGuard::new(persistent.clone(), persistent.pool.allocate().unwrap());
         assert_eq!(persistent.pool.in_use(), before + 1);
-        // Deref, the way the deploy path reads the allocation it is holding.
         assert_eq!(guard.prefix_len, 30);
         drop(guard);
         assert_eq!(
@@ -6804,8 +6503,6 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
             .last_request_micros
             .store(now_micros() - 30 * 1_000_000, Ordering::Relaxed);
         let persistent = make_persistent_state(idle);
-        // Swap in an allocation from the state's own pool so the release is
-        // observable through `in_use`.
         let allocation = persistent.pool.allocate().unwrap();
         persistent.endpoints.get_mut("idle").unwrap().allocation = allocation;
         assert_eq!(persistent.pool.in_use(), 1);
@@ -6854,10 +6551,6 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
 
         assert!(!persistent.endpoints.contains_key("never"));
     }
-
-    // -----------------------------------------------------------------
-    // GET /metrics — Prometheus exposition, scraped by the ServiceMonitor
-    // -----------------------------------------------------------------
 
     async fn metrics_body(state: AppState) -> String {
         let resp = Router::new()
@@ -6991,7 +6684,6 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
         assert!(body.contains(&format!("fc_ip_pool_used {pool_used}")));
         assert!(body.contains(&format!("fc_ip_pool_capacity {pool_capacity}")));
 
-        // ok = total - upstream_errors, not a counter of its own.
         let a = r#"name="alpha",visibility="staff""#;
         assert!(body.contains(&format!(
             "fc_endpoint_requests_total{{{a},outcome=\"ok\"}} 7"
@@ -7012,15 +6704,12 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
             "fc_endpoint_bytes_total{{{a},direction=\"out\"}} 4096"
         )));
 
-        // Exactly one status series per endpoint is 1.
         assert!(body.contains(&format!("fc_endpoint_status{{{a},status=\"healthy\"}} 1")));
         assert!(body.contains(&format!("fc_endpoint_status{{{a},status=\"degraded\"}} 0")));
         let b = r#"name="beta",visibility="public""#;
         assert!(body.contains(&format!("fc_endpoint_status{{{b},status=\"degraded\"}} 1")));
         assert!(body.contains(&format!("fc_endpoint_status{{{b},status=\"healthy\"}} 0")));
 
-        // beta never served a request, so its age gauge is NaN rather than 0 --
-        // 0 would read as "a request just now".
         assert!(body.contains(&format!("fc_endpoint_last_request_age_seconds{{{b}}} NaN")));
         assert!(body.contains(&format!("fc_endpoint_last_request_age_seconds{{{a}}} 0")));
         assert!(body.contains(&format!("fc_endpoint_uptime_seconds{{{a}}} 0")));
@@ -7069,10 +6758,6 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
         }
     }
 
-    // -----------------------------------------------------------------
-    // LogRing — backs GET /fc/{name}/logs
-    // -----------------------------------------------------------------
-
     #[test]
     fn log_ring_keeps_everything_under_capacity() {
         let ring = LogRing::new();
@@ -7084,7 +6769,6 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
     #[test]
     fn log_ring_drops_oldest_bytes_when_full() {
         let ring = LogRing::new();
-        // Fill to the brim, then push one more byte than there is room for.
         ring.push(&vec![b'a'; LogRing::CAP_BYTES]);
         ring.push(b"Z");
         let snap = ring.snapshot();
@@ -7174,7 +6858,6 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
             .unwrap();
         assert_eq!(resp.status(), StatusCode::NOT_FOUND);
 
-        // persistent: None -> the whole /fc surface is 503.
         let disabled = Router::new()
             .route("/fc/{name}/logs", get(fc_logs))
             .with_state(AppState {
@@ -7263,7 +6946,6 @@ echo $! > "$root/firecracker.pid.tmp" && mv "$root/firecracker.pid.tmp" "$root/f
     fn env_num_parses_and_otherwise_keeps_the_default() {
         assert_eq!(parse_env_num("FC_PORT", "8080", 9001u16), 8080);
         assert_eq!(parse_env_num("FC_PORT", " 8080 ", 9001u16), 8080);
-        // Out of range for the target type, not just non-numeric.
         assert_eq!(parse_env_num("FC_PORT", "70000", 9001u16), 9001);
         assert_eq!(parse_env_num("FC_PORT", "1O", 9001u16), 9001);
         assert_eq!(parse_env_num("FC_PORT", "", 9001u16), 9001);

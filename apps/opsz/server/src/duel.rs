@@ -8,7 +8,7 @@ use simgrid::proto::{self, PlayerSlot};
 use simgrid::rng::{domain, mix32, stream};
 use simgrid::{
     AiDifficulty, BattleAction, BattleEvent, BattleOutcome, BattleState, Combatant, EidIndex,
-    GridPos, Health, MoveTarget, NpcDb, Outbound, PendingNpcChallenges, PendingPetTurns,
+    Floor, GridPos, Health, MoveTarget, NpcDb, Outbound, PendingNpcChallenges, PendingPetTurns,
     PendingRosterSyncs, PetBank, PetMoves, PetRoster, PetSnapshot, PetVitals, PlayerSlotTag,
     SIM_TICK_HZ, Side, SimClock, choose_action, choose_replacement, mint_pet_from_species,
     snapshot_from_combatant,
@@ -49,7 +49,7 @@ pub fn begin(
     bank: PetBank,
     mut asked: ResMut<PendingNpcChallenges>,
     mut duels: ResMut<Duels>,
-    players: Query<(&PlayerSlotTag, &GridPos, &PetRoster)>,
+    players: Query<(&PlayerSlotTag, &GridPos, Option<&Floor>, &PetRoster)>,
     mut wilds: Query<(&WildBot, &GridPos, &mut MoveTarget)>,
     mut commands: Commands,
 ) {
@@ -64,9 +64,12 @@ pub fn begin(
             world::notice(&out, slot, false, "That bot is already in a duel.");
             continue;
         }
-        let Some((_, at, roster)) = players.iter().find(|(tag, ..)| tag.0 == slot) else {
+        let Some((_, at, floor, roster)) = players.iter().find(|(tag, ..)| tag.0 == slot) else {
             continue;
         };
+        if floor.is_some_and(|f| f.0 != 0) {
+            continue;
+        }
         let Ok((bot, bot_at, mut step)) = wilds.get_mut(wild) else {
             continue;
         };
@@ -238,7 +241,7 @@ pub fn watch(
     clock: Res<SimClock>,
     out: Res<Outbound>,
     mut duels: ResMut<Duels>,
-    players: Query<(&PlayerSlotTag, &GridPos, &Health)>,
+    players: Query<(&PlayerSlotTag, &GridPos, Option<&Floor>, &Health)>,
     wilds: Query<&GridPos, With<WildBot>>,
     mut commands: Commands,
 ) {
@@ -247,7 +250,9 @@ pub fn watch(
             .iter()
             .find(|(tag, ..)| tag.0.0 == key)
             .zip(wilds.get(duel.wild).ok())
-            .is_some_and(|((_, at, hp), wild)| hp.hp > 0 && at.tile.chebyshev(wild.tile) <= LEASH);
+            .is_some_and(|((_, at, floor, hp), wild)| {
+                floor.is_none_or(|f| f.0 == 0) && hp.hp > 0 && at.tile.chebyshev(wild.tile) <= LEASH
+            });
         if !stays {
             duel.state.outcome = BattleOutcome::Fled;
             let gone = vec![said("You left the duel.")];

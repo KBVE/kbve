@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 use simgrid::proto::{self, PlayerSlot, ServerEvent, Tile};
-use simgrid::{KindRegistry, NpcDb, Outbound, SimConfig, SimSet, WalkableMap};
+use simgrid::{KindRegistry, NpcDb, Outbound, SimConfig, SimSet, StairLink, Stairs, WalkableMap};
 
 use crate::{bots, duel, horde, noise};
 
@@ -33,7 +33,17 @@ pub fn map() -> WalkableMap {
     let blocked = (0..opsz_town::WIDTH * opsz_town::HEIGHT)
         .map(|i| opsz_town::blocked(i % opsz_town::WIDTH, i / opsz_town::WIDTH))
         .collect();
-    WalkableMap::from_blocked(opsz_town::WIDTH, opsz_town::HEIGHT, blocked)
+    let mut map = WalkableMap::from_blocked(opsz_town::WIDTH, opsz_town::HEIGHT, blocked);
+    for floor in [-1, 1] {
+        for y in 0..opsz_town::HEIGHT {
+            for x in 0..opsz_town::WIDTH {
+                if opsz_town::blocked_floor(floor, x, y) {
+                    map.block_tile_z(floor, Tile::new(x, y));
+                }
+            }
+        }
+    }
+    map
 }
 
 pub fn npcs() -> NpcDb {
@@ -75,7 +85,18 @@ pub fn notice(out: &Outbound, to: PlayerSlot, ok: bool, text: impl Into<String>)
 }
 
 pub fn plugin(app: &mut App, zombies: usize) {
-    app.insert_resource(npcs())
+    let stairs = opsz_town::STAIRS
+        .iter()
+        .map(|stair| StairLink {
+            z: stair.floor,
+            tile: Tile::new(stair.tile.0, stair.tile.1),
+            dest_z: stair.dest_floor,
+            dest_tile: Tile::new(stair.dest_tile.0, stair.dest_tile.1),
+            lock: None,
+        })
+        .collect();
+    app.insert_resource(Stairs::Explicit(stairs))
+        .insert_resource(npcs())
         .insert_resource(horde::Wanted(zombies))
         .init_resource::<noise::Noises>()
         .init_resource::<duel::Duels>()
@@ -107,4 +128,48 @@ pub fn plugin(app: &mut App, zombies: usize) {
                 .chain()
                 .in_set(SimSet::Ai),
         );
+}
+
+#[cfg(test)]
+mod tests {
+    use simgrid::float_move::FloatBody;
+    use simgrid::{FloatMove, Floor, GridPos};
+
+    use super::*;
+
+    #[test]
+    fn stair_trips_change_floors_and_need_a_step_off_to_return() {
+        for (tile, next) in [((37, 5), 1), ((31, 7), -1)] {
+            let mut town = crate::tests::town(0);
+            let player = town.player(tile.0, tile.1);
+            town.run(1);
+            assert_eq!(town.app.world().get::<Floor>(player).unwrap().0, next);
+            town.run(1);
+            assert_eq!(town.app.world().get::<Floor>(player).unwrap().0, next);
+            let beside = Tile::new(tile.0 - 1, tile.1);
+            town.app
+                .world_mut()
+                .get_mut::<GridPos>(player)
+                .unwrap()
+                .tile = beside;
+            town.app
+                .world_mut()
+                .get_mut::<FloatMove>(player)
+                .unwrap()
+                .body = FloatBody::at(beside.x as f32, beside.y as f32);
+            town.run(1);
+            town.app
+                .world_mut()
+                .get_mut::<GridPos>(player)
+                .unwrap()
+                .tile = Tile::new(tile.0, tile.1);
+            town.app
+                .world_mut()
+                .get_mut::<FloatMove>(player)
+                .unwrap()
+                .body = FloatBody::at(tile.0 as f32, tile.1 as f32);
+            town.run(1);
+            assert_eq!(town.app.world().get::<Floor>(player).unwrap().0, 0);
+        }
+    }
 }

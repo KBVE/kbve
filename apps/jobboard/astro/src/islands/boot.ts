@@ -5,13 +5,11 @@ import { workerURLs } from '@web/lib/workers';
 
 let started = false;
 
-/** Whether this browser holds a session, once the token every call carries can be read. */
 export async function signedIn(): Promise<boolean> {
 	bootSession();
 	return (await accessToken()) !== null;
 }
 
-/** Sign-in and droid's storage, started once per page by the first island that needs a session. */
 export function bootSession(): void {
 	if (started) return;
 	started = true;

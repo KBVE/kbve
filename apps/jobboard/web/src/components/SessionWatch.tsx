@@ -4,7 +4,6 @@ import { reconcileCache } from '../lib/loginReadiness';
 import { setObservUserId } from '../lib/observ';
 import { queryClient } from '../lib/queryClient';
 
-// Observ's user id and the query cache follow the signed-in account. Renders nothing.
 export function SessionWatch() {
 	useEffect(() => {
 		let lastId = '';

@@ -4,12 +4,11 @@ import type { CurrentUser } from '@web/lib/auth';
 const navLink =
 	'text-zinc-300 transition hover:text-white [&.active]:text-quest-300';
 
-/** True once the page is scrolled past a small threshold. */
 function useScrolled(threshold = 12): boolean {
 	const [scrolled, setScrolled] = useState(false);
 	useEffect(() => {
 		const onScroll = () => setScrolled(window.scrollY > threshold);
-		onScroll(); // sync on mount (e.g. restored scroll position)
+		onScroll();
 		window.addEventListener('scroll', onScroll, { passive: true });
 		return () => window.removeEventListener('scroll', onScroll);
 	}, [threshold]);
@@ -37,7 +36,6 @@ export const SIGNED_OUT: NavAuth = {
 	signOut: () => {},
 };
 
-/** The SPA's NavBar with plain links; `pathname` marks the active one. */
 export function NavView({
 	pathname,
 	auth,
@@ -56,7 +54,6 @@ export function NavView({
 		{ to: '/gigs', label: 'Gigs' },
 		{ to: '/talent', label: 'Talent' },
 		...(user?.can_post ? [{ to: '/post' as const, label: 'Post a gig' }] : []),
-		// Signed-in members: dashboard if vetted, else a nudge to get vetted.
 		...(signedIn
 			? hasCapability
 				? [{ to: '/dashboard' as const, label: 'Dashboard' }]
@@ -66,7 +63,6 @@ export function NavView({
 			: []),
 	];
 
-	// Close on Escape + lock body scroll while the drawer is open.
 	useEffect(() => {
 		if (!open) return;
 		const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
@@ -98,7 +94,6 @@ export function NavView({
 						KBVE <span className="text-quest-400">Jobs</span>
 					</a>
 
-					{/* Desktop links */}
 					<div className="hidden items-center gap-6 md:flex">
 						{items.map((i) => (
 							<a
@@ -136,7 +131,6 @@ export function NavView({
 							)}
 						</div>
 
-						{/* Mobile hamburger */}
 						<button
 							type="button"
 							aria-label="Open menu"
@@ -156,7 +150,6 @@ export function NavView({
 				</nav>
 			</header>
 
-			{/* Mobile drawer + backdrop (kept mounted for slide animation) */}
 			<div
 				className={`fixed inset-0 z-40 bg-black/60 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
 					open ? 'opacity-100' : 'pointer-events-none opacity-0'

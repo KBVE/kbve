@@ -1,9 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchMeta } from '../api/client';
 
-// Thin banner shown only when the server reports dev mode (AUTH_MODE=remote):
-// auth resolves against live Supabase while data lands in the local DB, and
-// users are auto-provisioned. Renders nothing in prod.
 export function DevBanner() {
 	const { data } = useQuery({
 		queryKey: ['meta'],

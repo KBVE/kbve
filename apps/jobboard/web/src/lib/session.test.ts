@@ -12,7 +12,6 @@ vi.mock('@kbve/droid', async (original) => ({
 
 let replace: ReturnType<typeof vi.fn>;
 
-/** Opens /login as a mail link does, and boots the session from the address. */
 const arrive = async (hash: string) => {
 	replace = vi.fn();
 	vi.stubGlobal('location', Object.assign(new URL(`https://jobs.kbve.com/login${hash}`), { replace }));

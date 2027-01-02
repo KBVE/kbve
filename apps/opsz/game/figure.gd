@@ -80,6 +80,24 @@ static func shadow_for(among: Figures) -> ShaderMaterial:
 	return dark
 
 
+static func hidden_for(among: Figures) -> ShaderMaterial:
+	var glow := ShaderMaterial.new()
+	glow.shader = preload("res://hidden.gdshader")
+	glow.render_priority = 1
+	glow.set_shader_parameter("layers", among.layers())
+	glow.set_shader_parameter("cell", Figures.cell())
+	return glow
+
+
+func show_hidden(glow: ShaderMaterial) -> void:
+	var trace := MeshInstance3D.new()
+	trace.mesh = _card()
+	trace.material_override = glow
+	trace.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	trace.set_instance_shader_parameter("layer", maxi(layer, 0))
+	skin.add_child(trace)
+
+
 ## The nearest place to `at` on the grid of the picture, whose pixels are as large as the art's.
 static func snap(at: Vector3, view: Basis) -> Vector3:
 	var metre := Figures.pixels_per_metre()

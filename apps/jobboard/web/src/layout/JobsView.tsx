@@ -188,7 +188,6 @@ function Applicants({ gig, userId }: { gig: Gig; userId: string }) {
 	});
 	const queryClient = useQueryClient();
 	const status = query.data?.pages[0]?.applications[0]?.gig_status;
-	// Listing applicants reopens a gig whose contract was cancelled, after the gig itself was read.
 	useEffect(() => {
 		if (status !== undefined && status !== gig.status)
 			void queryClient.invalidateQueries({ queryKey: ['my-gigs', userId] });
@@ -216,7 +215,6 @@ export function Applicant({
 }) {
 	const queryClient = useQueryClient();
 	const [accepting, setAccepting] = useState(false);
-	// A failed accept may still have filled the gig, so both are read again either way.
 	const refresh = () =>
 		Promise.all([
 			queryClient.invalidateQueries({

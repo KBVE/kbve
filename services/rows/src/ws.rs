@@ -29,8 +29,7 @@ pub fn router(svc: Arc<OWSService>) -> Router {
     Router::new().route("/ws", get(ws_upgrade)).with_state(svc)
 }
 
-// `/ws` is public, so axum's defaults (64 MiB messages, no idle cutoff, unbounded sockets) would
-// let one client pin a pod's memory; requests here are small JSON-RPC calls.
+/// `/ws` is public, and axum's defaults would let one client pin a pod's memory.
 const MAX_MESSAGE_BYTES: usize = 64 * 1024;
 const IDLE_TIMEOUT: Duration = Duration::from_secs(120);
 const MAX_CONNECTIONS: usize = 2048;
@@ -194,7 +193,7 @@ async fn ws_caller(
         .await
 }
 
-// A missing axis used to default to 0.0 and drop the character at the origin.
+/// A missing axis is refused; defaulting it to 0 dropped characters at the origin.
 fn position_params(params: &serde_json::Value) -> Option<[f64; 6]> {
     let axis = |k: &str| params.get(k)?.as_f64().filter(|v| v.is_finite());
     Some([

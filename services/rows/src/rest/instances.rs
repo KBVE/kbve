@@ -270,7 +270,6 @@ pub(crate) async fn shut_down_instance_launcher(
     headers: HeaderMap,
 ) -> Json<SuccessResponse> {
     let customer_guid = extract_customer_guid(&headers);
-    // Launcher doesn't echo its world_server_id back, so we fall back to 0 (all launchers).
     match hs.svc.shut_down_launcher(customer_guid, 0).await {
         Ok(()) => Json(SuccessResponse::ok()),
         Err(e) => Json(SuccessResponse::err(e.to_string())),

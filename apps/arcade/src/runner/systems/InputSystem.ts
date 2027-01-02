@@ -1,10 +1,6 @@
 import Phaser from 'phaser';
 import { type KnightCommands, emptyCommands } from '../entities/Knight';
 
-// ============================================================================
-// Input System - Handles player input
-// ============================================================================
-
 export class InputSystem {
 	private scene: Phaser.Scene;
 	private cursors: Phaser.Types.Input.Keyboard.CursorKeys | null = null;
@@ -18,18 +14,15 @@ export class InputSystem {
 	private ctrlLeftKey: Phaser.Input.Keyboard.Key | null = null;
 	private ctrlRightKey: Phaser.Input.Keyboard.Key | null = null;
 
-	// Track previous key states for manual edge detection
 	private prevSpaceDown: boolean = false;
 	private prevUpDown: boolean = false;
 	private prevWDown: boolean = false;
 	private prevCtrlDown: boolean = false;
 
-	// Pointer state for grapple
 	private pointerDown: boolean = false;
 	private pointerX: number = 0;
 	private pointerY: number = 0;
 
-	// Callbacks
 	private onGrappleRelease: (() => void) | null = null;
 	private onRestartAttempt: (() => void) | null = null;
 
@@ -39,10 +32,6 @@ export class InputSystem {
 	constructor(scene: Phaser.Scene) {
 		this.scene = scene;
 	}
-
-	// ============================================================================
-	// Setup
-	// ============================================================================
 
 	setup(): void {
 		const keyboard = this.scene.input.keyboard;
@@ -65,16 +54,13 @@ export class InputSystem {
 			);
 		}
 
-		// Pointer events
 		this.scene.input.on('pointerdown', this.handlePointerDown, this);
 		this.scene.input.on('pointerup', this.handlePointerUp, this);
 
-		// Canvas setup for focus
 		const canvas = this.scene.game.canvas;
 		canvas.setAttribute('tabindex', '0');
 		canvas.focus();
 
-		// Touch events
 		canvas.addEventListener('touchstart', this.onTouchStart, {
 			passive: false,
 		});
@@ -83,10 +69,6 @@ export class InputSystem {
 		});
 	}
 
-	// ============================================================================
-	// Callbacks
-	// ============================================================================
-
 	setGrappleCallback(onRelease: () => void): void {
 		this.onGrappleRelease = onRelease;
 	}
@@ -94,10 +76,6 @@ export class InputSystem {
 	setRestartCallback(onRestart: () => void): void {
 		this.onRestartAttempt = onRestart;
 	}
-
-	// ============================================================================
-	// Pointer Handlers
-	// ============================================================================
 
 	private handlePointerDown(pointer: Phaser.Input.Pointer): void {
 		this.pointerDown = true;
@@ -135,14 +113,9 @@ export class InputSystem {
 		}
 	}
 
-	// ============================================================================
-	// Command Generation
-	// ============================================================================
-
 	getCommands(): KnightCommands {
 		const commands: KnightCommands = { ...emptyCommands };
 
-		// Continuous actions - check isDown state
 		commands.moveLeft =
 			this.cursors?.left?.isDown || this.wasd?.A?.isDown || false;
 		commands.moveRight =
@@ -150,23 +123,19 @@ export class InputSystem {
 		commands.crouch =
 			this.cursors?.down?.isDown || this.wasd?.S?.isDown || false;
 
-		// Get current key states
 		const spaceDown = this.spaceKey?.isDown || false;
 		const upDown = this.cursors?.up?.isDown || false;
 		const wDown = this.wasd?.W?.isDown || false;
 		const ctrlDown =
 			this.ctrlLeftKey?.isDown || this.ctrlRightKey?.isDown || false;
 
-		// Continuous up/W detection (for wall climb)
 		commands.holdingUp = upDown || wDown;
 
-		// Manual edge detection: trigger on transition from not-pressed to pressed
 		commands.attack = spaceDown && !this.prevSpaceDown;
 		commands.jump =
 			(upDown && !this.prevUpDown) || (wDown && !this.prevWDown);
 		commands.roll = ctrlDown && !this.prevCtrlDown;
 
-		// Update previous states for next frame
 		this.prevSpaceDown = spaceDown;
 		this.prevUpDown = upDown;
 		this.prevWDown = wDown;
@@ -174,10 +143,6 @@ export class InputSystem {
 
 		return commands;
 	}
-
-	// ============================================================================
-	// Pointer Queries
-	// ============================================================================
 
 	isPointerDown(): boolean {
 		return this.pointerDown;
@@ -187,16 +152,11 @@ export class InputSystem {
 		return { x: this.pointerX, y: this.pointerY };
 	}
 
-	// ============================================================================
-	// Game Over State Handling
-	// ============================================================================
-
 	processGameOverInput(): boolean {
 		const spaceDown = this.spaceKey?.isDown || false;
 		const spaceJustPressed = spaceDown && !this.prevSpaceDown;
 		const pointerClicked = this.pointerDown;
 
-		// Update previous state
 		this.prevSpaceDown = spaceDown;
 
 		if (spaceJustPressed || pointerClicked) {
@@ -208,10 +168,6 @@ export class InputSystem {
 		}
 		return false;
 	}
-
-	// ============================================================================
-	// Cleanup
-	// ============================================================================
 
 	destroy(): void {
 		this.scene.input.off('pointerdown', this.handlePointerDown, this);

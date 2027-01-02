@@ -36,7 +36,6 @@ import type { Vertical } from '../api/client';
 
 type Section = { id: string; label: string; Icon: LucideIcon };
 
-// Marketplace members: browse work, manage their jobs/profile.
 const MEMBER_SECTIONS: Section[] = [
 	{ id: 'overview', label: 'Overview', Icon: LayoutDashboard },
 	{ id: 'browse', label: 'Browse', Icon: Compass },
@@ -45,7 +44,6 @@ const MEMBER_SECTIONS: Section[] = [
 	{ id: 'profile', label: 'Profile', Icon: User },
 ];
 
-// Staff: admin-oriented. Vetting only when they hold the permission for it.
 const staffSections = (canVet: boolean, member: boolean): Section[] => [
 	{ id: 'overview', label: 'Overview', Icon: LayoutDashboard },
 	...(canVet
@@ -68,8 +66,6 @@ export function DashboardShell() {
 
 	const username = user?.handle ?? 'there';
 
-	// Full role split: staff get an admin-oriented dashboard, members the
-	// marketplace one. Staff with admin / dashboard-manage also get vetting.
 	const isStaff = staff.isStaff;
 	const canVet =
 		staff.has(StaffPermission.ADMIN) ||

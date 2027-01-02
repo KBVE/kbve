@@ -7,6 +7,7 @@ mod body;
 pub mod clips;
 pub mod draw;
 pub mod head;
+mod light;
 pub mod looks;
 pub mod rig;
 mod skeleton;

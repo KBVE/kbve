@@ -1,7 +1,3 @@
-// "What we do" — an Upwork-style category grid mapped to our game-dev
-// disciplines. Each card deep-links into a filtered gig browse. Icons are
-// lucide line glyphs to match the clean, scannable category-card look.
-
 import { useQuery } from '@tanstack/react-query';
 import {
 	Box,
@@ -26,8 +22,6 @@ import { useHydrated, withQuery } from './query';
 
 const GAME_DEV_ID = 1;
 
-// slug → icon. Disciplines come from the taxonomy (data-driven); icons are a
-// static map so a new discipline simply falls back to the controller glyph.
 const ICONS: Record<string, LucideIcon> = {
 	'2d-art': Brush,
 	'3d-art': Box,
