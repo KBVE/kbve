@@ -126,7 +126,6 @@ allowBuilds:
     esbuild: true
     grpc-tools: true
     sharp: true
-    styled-components: true
     '@bufbuild/buf': false
     unrs-resolver: false
     vue-demi: false
