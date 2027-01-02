@@ -65,10 +65,26 @@ def main() -> None:
                  random.random() * 0.58 + (1 - out) * 0.1)
         atlas.alpha_composite(picture, (pick * SIDE, 0))
     atlas.save(OUT)
-    # ChuckRPG bakes this from Poly Haven's CC0 maps. The upper-left tile is
-    # its color map; the lower half is height data that OPSZ does not use.
+    # ChuckRPG bakes these from Poly Haven's CC0 maps. The upper row is color;
+    # the lower row is height, whose wrapped slope becomes the bark normal.
     with Image.open(BARK_SOURCE) as bark:
-        bark.crop((0, 0, 256, 256)).save(OUT.with_name("bark.png"))
+        for kind, name in enumerate(("bark", "bark_willow")):
+            x = kind * 256
+            bark.crop((x, 0, x + 256, 256)).save(OUT.with_name(f"{name}.png"))
+            high = bark.crop((x, 256, x + 256, 512)).convert("L")
+            values = high.load()
+            normal = Image.new("RGB", (256, 256))
+            pixels = normal.load()
+            steep = 0.035 * 256 / 1.2 / 2
+            for y in range(256):
+                for px in range(256):
+                    dx = (values[(px - 1) % 256, y] - values[(px + 1) % 256, y]) / 255 * steep
+                    dy = (values[px, (y - 1) % 256] - values[px, (y + 1) % 256]) / 255 * steep
+                    length = sqrt(dx * dx + dy * dy + 1)
+                    pixels[px, y] = (int(127.5 + dx / length * 127.5),
+                                     int(127.5 + dy / length * 127.5),
+                                     int(127.5 + 1 / length * 127.5))
+            normal.save(OUT.with_name(f"{name}_normal.png"))
 
 
 if __name__ == "__main__":
