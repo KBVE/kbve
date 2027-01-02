@@ -6,8 +6,6 @@ use poise::serenity_prelude as serenity;
 
 use crate::discord::branding;
 
-// ── Priority ────────────────────────────────────────────────────────
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NoticePriority {
     Critical,
@@ -56,8 +54,6 @@ impl NoticePriority {
     }
 }
 
-// ── Notice Item ─────────────────────────────────────────────────────
-
 /// A single notice board entry derived from a GitHub issue or PR.
 pub struct NoticeItem {
     pub number: u64,
@@ -105,8 +101,6 @@ impl NoticeItem {
         }
     }
 }
-
-// ── Embed Builders ──────────────────────────────────────────────────
 
 /// Build a single notice board embed for one item.
 #[allow(dead_code)]
@@ -251,8 +245,6 @@ pub fn notices_from_stale(
     notices
 }
 
-// ── Helpers ─────────────────────────────────────────────────────────
-
 fn truncate(s: &str, max: usize) -> String {
     if s.len() <= max {
         s.to_string()
@@ -323,8 +315,6 @@ mod tests {
             assignees: Vec::new(),
         }
     }
-
-    // ── NoticePriority ───────────────────────────────────────────────
 
     #[test]
     fn priority_from_labels_critical() {
@@ -400,8 +390,6 @@ mod tests {
         assert_eq!(NoticePriority::from_labels(&[]), NoticePriority::Medium);
     }
 
-    // ── NoticeItem ───────────────────────────────────────────────────
-
     #[test]
     fn notice_from_issue_fields() {
         let issue = make_issue(42, "2026-01-01T00:00:00Z", vec!["critical"]);
@@ -421,8 +409,6 @@ mod tests {
         assert_eq!(notice.priority, NoticePriority::High);
     }
 
-    // ── notices_from_stale ───────────────────────────────────────────
-
     #[test]
     fn notices_from_stale_filters_and_sorts() {
         let issues = vec![
@@ -436,7 +422,6 @@ mod tests {
 
         // Issue 2 is recent (1 day), should be excluded
         assert!(!notices.iter().any(|n| n.number == 2));
-        // Critical sorts first
         assert_eq!(notices[0].number, 3);
         assert_eq!(notices[0].priority, NoticePriority::Critical);
     }
@@ -446,8 +431,6 @@ mod tests {
         let notices = notices_from_stale(&[], &[], 3);
         assert!(notices.is_empty());
     }
-
-    // ── build_notice_board_summary ───────────────────────────────────
 
     #[test]
     fn summary_embed_empty_shows_all_clear() {
@@ -462,11 +445,8 @@ mod tests {
         let notices = vec![NoticeItem::from_issue(&issue, Some(10))];
         let embed = build_notice_board_summary(&notices, "test/repo");
         let json = serde_json::to_string(&embed).unwrap();
-        // 0xE74C3C = 15158332
         assert!(json.contains("15158332"));
     }
-
-    // ── days_since_update ────────────────────────────────────────────
 
     #[test]
     fn days_since_valid_date() {
@@ -480,8 +460,6 @@ mod tests {
     fn days_since_invalid_date() {
         assert_eq!(days_since_update("not-a-date"), None);
     }
-
-    // ── truncate ─────────────────────────────────────────────────────
 
     #[test]
     fn truncate_short_string() {

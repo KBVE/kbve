@@ -17,13 +17,9 @@ use crate::discord::game::content;
 use crate::discord::game::launch;
 use crate::discord::game::types::ClassType;
 
-// ── Custom IDs ──────────────────────────────────────────────────────
-
 const ID_WARRIOR: &str = "dngclass|warrior";
 const ID_ROGUE: &str = "dngclass|rogue";
 const ID_CLERIC: &str = "dngclass|cleric";
-
-// ── Picker UI ───────────────────────────────────────────────────────
 
 /// Embed describing each class — stats, signature perk, and the
 /// shared starter kit. Stat numbers come straight from
@@ -107,8 +103,6 @@ fn class_from_custom_id(custom_id: &str) -> Option<ClassType> {
         _ => None,
     }
 }
-
-// ── Handler ─────────────────────────────────────────────────────────
 
 /// Handle a click on a class-picker button. Builds the dungeon
 /// session, posts the public dungeon message in the same channel,

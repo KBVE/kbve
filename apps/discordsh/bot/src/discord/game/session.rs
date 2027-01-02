@@ -122,7 +122,6 @@ impl SessionStore {
                 && now.duration_since(session.last_action_at) > timeout
             {
                 session.phase = GamePhase::GameOver(GameOverReason::Expired);
-                // Save all players before expiring
                 if let Some(profiles) = profiles {
                     super::persistence::save_all_players(
                         profiles,

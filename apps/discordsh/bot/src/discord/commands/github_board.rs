@@ -22,8 +22,6 @@ use jedi::GitHubIssueExt;
 /// Discord allows 15 minutes after defer, but we want fast feedback.
 const COMMAND_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
 
-// ── Helpers ─────────────────────────────────────────────────────────
-
 async fn get_github_client(ctx: Context<'_>, action: GitHubAction) -> Result<GitHubClient, String> {
     let guild_id = ctx
         .guild_id()
@@ -81,8 +79,6 @@ fn parse_label_color(labels: &[jedi::entity::github::GitHubLabel]) -> Option<u32
         .and_then(|c| u32::from_str_radix(c, 16).ok())
 }
 
-// ── Parent command ──────────────────────────────────────────────────
-
 /// GitHub project boards — notice board and task board embeds.
 #[poise::command(
     slash_command,
@@ -113,8 +109,6 @@ fn parse_label_color(labels: &[jedi::entity::github::GitHubLabel]) -> Option<u32
 pub async fn github(_ctx: Context<'_>) -> Result<(), Error> {
     Ok(())
 }
-
-// ── /github noticeboard ─────────────────────────────────────────────
 
 /// Show blockers and stale issues/PRs for a repository.
 #[poise::command(slash_command, guild_only)]
@@ -173,8 +167,6 @@ async fn noticeboard(
     }
 }
 
-// ── /github taskboard ───────────────────────────────────────────────
-
 /// Show task progress grouped by department for a repository.
 #[poise::command(slash_command, guild_only)]
 async fn taskboard(
@@ -230,8 +222,6 @@ async fn taskboard(
     }
 }
 
-// ── /github issues ──────────────────────────────────────────────────
-
 /// List open issues for a repository.
 #[poise::command(slash_command)]
 async fn issues(
@@ -282,8 +272,6 @@ async fn issues(
     }
 }
 
-// ── /github pulls ───────────────────────────────────────────────────
-
 /// List open pull requests for a repository.
 #[poise::command(slash_command)]
 async fn pulls(
@@ -333,8 +321,6 @@ async fn pulls(
         }
     }
 }
-
-// ── Shared replies, also used by /gl ───────────────────────────────
 
 /// Issue card and detail; `manage` offers the priority and type menus to Board tier.
 pub(crate) async fn issue_detail_reply(
@@ -678,7 +664,6 @@ pub(crate) async fn issues_reply(
 
     let mut reply = poise::CreateReply::default();
 
-    // Build text detail embed (always used)
     let mut detail_embed = poise::serenity_prelude::CreateEmbed::new()
         .title(format!("Open Issues — {}", full_name))
         .url(list_url)
@@ -825,8 +810,6 @@ pub(crate) async fn pulls_reply(
     Ok(reply)
 }
 
-// ── /github repo ────────────────────────────────────────────────────
-
 /// Show repository info.
 #[poise::command(slash_command)]
 async fn repo(
@@ -944,8 +927,6 @@ pub(crate) async fn repo_reply(
     Ok(reply)
 }
 
-// ── /github commits ─────────────────────────────────────────────────
-
 /// Show recent commits for a repository.
 #[poise::command(slash_command)]
 async fn commits(
@@ -1021,7 +1002,6 @@ async fn commits(
                         reply = reply.embed(detail_embed);
                     }
                 }
-                // Chart buttons
                 let chart_row = poise::serenity_prelude::CreateActionRow::Buttons(vec![
                     poise::serenity_prelude::CreateButton::new(format!(
                         "chart|{full_name}|commit_freq"
@@ -1056,8 +1036,6 @@ async fn commits(
         }
     }
 }
-
-// ── /github view ────────────────────────────────────────────────────
 
 /// View a single issue or PR by number.
 #[poise::command(slash_command)]
@@ -1111,8 +1089,6 @@ pub async fn view_issue_impl(
     }
 }
 
-// ── Helpers ─────────────────────────────────────────────────────────
-
 fn truncate(s: &str, max: usize) -> String {
     if s.len() <= max {
         s.to_string()
@@ -1120,12 +1096,6 @@ fn truncate(s: &str, max: usize) -> String {
         format!("{}…", &s[..s.floor_char_boundary(max - 1)])
     }
 }
-
-// ═══════════════════════════════════════════════════════════════════
-// Write Commands (Admin / Board tier)
-// ═══════════════════════════════════════════════════════════════════
-
-// ── /github create ──────────────────────────────────────────────────
 
 /// Create a new issue.
 #[poise::command(slash_command, guild_only)]
@@ -1202,8 +1172,6 @@ async fn create(
         Err(_) => send_error(ctx, "The request timed out — please try again.").await,
     }
 }
-
-// ── /github close + reopen ──────────────────────────────────────────
 
 const REVERSE_DIRECTION: &str = "discord_to_github";
 
@@ -1494,8 +1462,6 @@ async fn reopen(
     run_state_change(ctx, number, repo, true, None).await
 }
 
-// ── /github comment ─────────────────────────────────────────────────
-
 /// Post a comment on an issue or pull request.
 #[poise::command(slash_command, guild_only)]
 async fn comment(
@@ -1514,7 +1480,6 @@ async fn comment(
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
 
-        // Prepend Discord author attribution
         let comment_body = format!("**{}** (via Discord):\n\n{}", ctx.author().name, text);
 
         match gh
@@ -1552,8 +1517,6 @@ async fn comment(
         Err(_) => send_error(ctx, "The request timed out — please try again.").await,
     }
 }
-
-// ── /github assign ──────────────────────────────────────────────────
 
 /// Assign a user to an issue.
 #[poise::command(slash_command, guild_only)]
@@ -1601,8 +1564,6 @@ async fn assign(
     }
 }
 
-// ── /github unassign ────────────────────────────────────────────────
-
 /// Remove a user from an issue.
 #[poise::command(slash_command, guild_only)]
 async fn unassign(
@@ -1648,12 +1609,6 @@ async fn unassign(
         Err(_) => send_error(ctx, "The request timed out — please try again.").await,
     }
 }
-
-// ═══════════════════════════════════════════════════════════════════
-// Search, Labels, Comments, Workflows, Merge
-// ═══════════════════════════════════════════════════════════════════
-
-// ── /github search ─────────────────────────────────────────────────
 
 /// Search issues and pull requests by keyword.
 #[poise::command(slash_command)]
@@ -1752,8 +1707,6 @@ async fn search(
     }
 }
 
-// ── /github labels ─────────────────────────────────────────────────
-
 /// List all labels for a repository.
 #[poise::command(slash_command)]
 async fn labels(
@@ -1829,8 +1782,6 @@ async fn labels(
     }
 }
 
-// ── /github comments ───────────────────────────────────────────────
-
 /// View comments on an issue or pull request.
 #[poise::command(slash_command)]
 async fn comments(
@@ -1896,8 +1847,6 @@ async fn comments(
     }
 }
 
-// ── /github workflows ──────────────────────────────────────────────
-
 /// List GitHub Actions workflows for a repository.
 #[poise::command(slash_command)]
 async fn workflows(
@@ -1945,7 +1894,6 @@ async fn workflows(
                     ))));
                 }
 
-                // Chart button for workflow runs
                 let chart_row = poise::serenity_prelude::CreateActionRow::Buttons(vec![
                     poise::serenity_prelude::CreateButton::new(format!(
                         "chart|{full_name}|workflow_runs"
@@ -1979,8 +1927,6 @@ async fn workflows(
         Err(_) => send_error(ctx, "The request timed out — please try again.").await,
     }
 }
-
-// ── /github dispatch ───────────────────────────────────────────────
 
 /// Trigger a GitHub Actions workflow dispatch event.
 #[poise::command(slash_command, guild_only)]
@@ -2043,8 +1989,6 @@ async fn dispatch(
         Err(_) => send_error(ctx, "The request timed out — please try again.").await,
     }
 }
-
-// ── /github merge ──────────────────────────────────────────────────
 
 /// Merge a pull request.
 #[poise::command(slash_command, guild_only)]

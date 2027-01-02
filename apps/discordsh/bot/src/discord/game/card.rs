@@ -5,8 +5,6 @@ use kbve::{FontDb, render_svg_to_png};
 use super::content::{self, TileVisibility};
 use super::types::*;
 
-// ── Pre-computed display values ─────────────────────────────────────
-
 pub struct EffectBadge {
     pub x: u32,
     pub label_x: u32,
@@ -43,20 +41,17 @@ pub struct PlayerPanel {
     pub alive: bool,
     /// Whether to render a compact panel (party mode) vs full panel (solo).
     pub compact: bool,
-    // Pre-computed Y coordinates
     pub y_name: u32,
     pub y_bar: u32,
     pub y_bar_text: u32,
     pub y_stats: u32,
     pub y_effects: u32,
     pub y_effects_text: u32,
-    // XP progress bar (full mode only)
     pub xp_width: u32,
     pub level: u8,
     pub class_label: String,
     pub y_xp_bar: u32,
     pub y_xp_bar_text: u32,
-    // Equipment display (full mode only)
     pub weapon_display: String,
     pub armor_display: String,
     pub y_gear: u32,
@@ -86,32 +81,25 @@ pub struct EnemyPanel {
     pub hp_bar_height: u32,
 }
 
-// ── Askama SVG template ─────────────────────────────────────────────
-
 #[derive(Template)]
 #[template(path = "game/card.svg")]
 pub struct GameCardTemplate {
-    // Header
     pub phase_color: String,
     pub phase_color_dark: String,
     pub room_number: u32,
     pub room_name: String,
     pub phase_label: String,
 
-    // Players (1–4 panels)
     pub players: Vec<PlayerPanel>,
 
-    // Enemies (conditional, multi-enemy)
     pub has_enemy: bool,
     pub enemies: Vec<EnemyPanel>,
     #[allow(dead_code)] // used in tests but not in the SVG template
     pub enemy_count: usize,
 
-    // Room
     pub room_badges: Vec<RoomBadge>,
     pub turn: u32,
 
-    // Party indicator
     pub is_party_mode: bool,
     pub party_count: usize,
     pub party_alive: usize,
@@ -120,8 +108,6 @@ pub struct GameCardTemplate {
     pub quest_trackers: Vec<QuestTracker>,
     pub has_quests: bool,
 }
-
-// ── Helpers ─────────────────────────────────────────────────────────
 
 const HP_BAR_MAX_WIDTH: u32 = 340;
 
@@ -319,8 +305,6 @@ fn build_quest_trackers(session: &SessionState) -> Vec<QuestTracker> {
         .collect()
 }
 
-// ── Template construction ───────────────────────────────────────────
-
 /// Y offsets for player panels based on party size.
 /// Returns (y_name_offsets, compact). Compact uses tighter spacing for 2+ players.
 fn player_y_offsets(count: usize) -> (Vec<u32>, bool) {
@@ -356,7 +340,6 @@ impl GameCardTemplate {
             .map(|(i, (_, player))| {
                 let y = offsets[i];
 
-                // Build weapon/armor display strings
                 let weapon_display = player
                     .weapon
                     .as_ref()
@@ -370,7 +353,6 @@ impl GameCardTemplate {
                     .map(|g| format!("\u{1F6E1} {}", g.name))
                     .unwrap_or_default();
 
-                // XP progress
                 let xp_width = if player.xp_to_next > 0 {
                     (player.xp as f32 / player.xp_to_next as f32 * HP_BAR_MAX_WIDTH as f32)
                         .min(HP_BAR_MAX_WIDTH as f32) as u32
@@ -445,7 +427,6 @@ impl GameCardTemplate {
             })
             .collect();
 
-        // Build multi-enemy panels
         let has_enemy = !session.enemies.is_empty();
         let enemy_count = session.enemies.len();
         let enemies: Vec<EnemyPanel> = if has_enemy {
@@ -557,7 +538,6 @@ impl GameCardTemplate {
                     .map(|p| p.class.label().to_string())
                     .unwrap_or_else(|| sp.class.label().to_string());
 
-                // Build weapon/armor display strings from session
                 let weapon_display = session_player
                     .and_then(|p| p.weapon.as_ref())
                     .and_then(|wid| super::content::find_gear(wid))
@@ -650,7 +630,6 @@ impl GameCardTemplate {
             })
             .collect();
 
-        // Build enemy panels from snapshot
         let has_enemy = !snap.enemies.is_empty();
         let enemy_count = snap.enemies.len();
         let enemies: Vec<EnemyPanel> = if has_enemy {
@@ -739,8 +718,6 @@ impl GameCardTemplate {
     }
 }
 
-// ── Map card display types ──────────────────────────────────────────
-
 /// Pre-computed display values for a single tile in the map SVG grid.
 pub struct MapTileDisplay {
     /// Tile top-left X: 20 + grid_x * 52
@@ -784,8 +761,6 @@ pub struct MapCardTemplate {
     pub tiles_explored: u32,
     pub depth: u32,
 }
-
-// ── Map helpers ─────────────────────────────────────────────────────
 
 fn room_type_color(room_type: &RoomType) -> &'static str {
     match room_type {
@@ -875,7 +850,6 @@ pub fn build_map_card_with_route(session: &SessionState, route: &[MapPos]) -> Ma
                     "#888899".to_owned()
                 };
 
-                // Pre-compute pixel positions for SVG rendering
                 let gxi = gx as i32;
                 let gyi = gy as i32;
                 let tx = 20 + gxi * 52;
@@ -917,8 +891,6 @@ pub fn build_map_card_with_route(session: &SessionState, route: &[MapPos]) -> Ma
         depth: pos.depth(),
     }
 }
-
-// ── Public render function (map) ────────────────────────────────────
 
 /// Render the map card as PNG bytes (CPU-bound).
 pub fn render_map_card_blocking(
@@ -971,8 +943,6 @@ pub async fn render_map_card_with_route(
     .await
     .map_err(|e| format!("Map render task panicked: {e}"))?
 }
-
-// ── Public render function ──────────────────────────────────────────
 
 /// Render the game card as PNG bytes (CPU-bound, ~5-40ms).
 ///
@@ -1029,8 +999,6 @@ pub async fn render_game_card_with_snapshot(
     .map_err(|e| format!("Render task panicked: {e}"))?
 }
 
-// ── Default OG image ────────────────────────────────────────────────
-
 /// Static branded OG image template (1200x630) for social media sharing.
 #[derive(Template)]
 #[template(path = "game/og_default.svg")]
@@ -1045,8 +1013,6 @@ pub fn render_og_default_blocking(fontdb: &FontDb) -> Result<Vec<u8>, String> {
         .map_err(|e| format!("OG SVG template error: {e}"))?;
     render_svg_to_png(&svg_string, fontdb).map_err(|e| format!("OG PNG render error: {e}"))
 }
-
-// ── Inventory card ──────────────────────────────────────────────────
 
 pub struct InventorySlotDisplay {
     pub x: i32,
@@ -1143,7 +1109,6 @@ pub fn build_inventory_card(player: &PlayerState) -> InventoryCardTemplate {
 
     let mut items = Vec::with_capacity(MAX_INVENTORY_SLOTS);
 
-    // Occupied slots
     let legacy_inv = owner.inventory_as_legacy();
     for stack in legacy_inv.iter().filter(|s| s.qty > 0) {
         if items.len() >= MAX_INVENTORY_SLOTS {
@@ -1187,7 +1152,6 @@ pub fn build_inventory_card(player: &PlayerState) -> InventoryCardTemplate {
         });
     }
 
-    // Pad with empty slots
     while items.len() < MAX_INVENTORY_SLOTS {
         let idx = items.len();
         let col = idx % 4;
@@ -1419,7 +1383,6 @@ mod tests {
         let db = test_fontdb();
         let mut session = test_session();
         session.phase = GamePhase::Combat;
-        // Create 3 distinct enemies
         let mut e1 = super::super::content::spawn_enemy(0);
         e1.name = "Slime A".to_owned();
         e1.index = 0;
@@ -1498,7 +1461,6 @@ mod tests {
     #[test]
     fn test_xp_bar_on_card() {
         let mut session = test_session();
-        // Set player XP and level
         session.player_mut(OWNER).xp = 50;
         session.player_mut(OWNER).xp_to_next = 100;
         session.player_mut(OWNER).level = 2;
@@ -1511,7 +1473,6 @@ mod tests {
             player_panel.hp_width > 0,
             "HP bar width should be > 0 for alive player"
         );
-        // Verify the player data is reflected
         assert_eq!(session.owner_player().level, 2);
         assert_eq!(session.owner_player().xp, 50);
         assert_eq!(session.owner_player().xp_to_next, 100);
@@ -1519,7 +1480,6 @@ mod tests {
 
     #[test]
     fn test_player_panel_sizing() {
-        // 1 player (solo): y_name = 85 (non-compact)
         let session1 = test_session();
         let t1 = GameCardTemplate::from_session(&session1);
         assert_eq!(t1.players.len(), 1);
@@ -1573,20 +1533,16 @@ mod tests {
         assert_eq!(t3.players[2].y_name, 242);
     }
 
-    // ── Map card SVG tests ──────────────────────────────────────────
-
     #[test]
     fn test_build_map_card_template() {
         let session = test_session();
         let template = build_map_card(&session);
 
-        // Origin tile should be present
         assert!(!template.tiles.is_empty(), "map should have visible tiles");
         assert_eq!(template.player_x, 0);
         assert_eq!(template.player_y, 0);
         assert!(template.tiles_explored >= 1);
 
-        // Current tile should be flagged
         let current = template.tiles.iter().find(|t| t.is_current);
         assert!(current.is_some(), "current tile should be in the grid");
         let current = current.unwrap();
@@ -1628,7 +1584,6 @@ mod tests {
                 tile.ty + 48 <= 400,
                 "tile bottom edge should fit in viewport"
             );
-            // cx/cy should be tile center
             assert_eq!(tile.cx, tile.tx + 24);
             assert_eq!(tile.cy, tile.ty + 24);
         }
@@ -1704,8 +1659,6 @@ mod tests {
         assert_eq!(&bytes[0..4], &[0x89, 0x50, 0x4E, 0x47]);
     }
 
-    // ── Font file validation tests ───────────────────────────────
-
     #[test]
     fn test_alagard_font_is_valid_ttf() {
         let path = "alagard.ttf";
@@ -1726,7 +1679,6 @@ mod tests {
              not HTML or other non-font content",
             magic
         );
-        // Verify fontdb can actually load it
         let mut db = FontDb::new();
         let result = db.load_font_file(path);
         assert!(
@@ -1765,7 +1717,6 @@ mod tests {
              OpenType header",
             magic
         );
-        // Verify fontdb can actually load it
         let mut db = FontDb::new();
         let result = db.load_font_file(path);
         assert!(
@@ -1816,8 +1767,6 @@ mod tests {
         let bytes = png.unwrap();
         assert_eq!(&bytes[0..4], &[0x89, 0x50, 0x4E, 0x47]);
     }
-
-    // ── Inventory card tests ────────────────────────────────────────
 
     #[test]
     fn test_rarity_color_all_variants() {
@@ -1875,7 +1824,6 @@ mod tests {
         assert_eq!(template.slots_used, 0);
         assert_eq!(template.slots_max, MAX_INVENTORY_SLOTS);
         assert_eq!(template.items.len(), MAX_INVENTORY_SLOTS);
-        // All slots should be empty
         for item in &template.items {
             assert!(!item.occupied);
         }
@@ -1893,7 +1841,6 @@ mod tests {
         assert_eq!(template.items[0].qty, 3);
         assert!(template.items[1].occupied);
         assert_eq!(template.items[1].qty, 1);
-        // Rest should be empty
         for item in &template.items[2..] {
             assert!(!item.occupied);
         }
@@ -1913,7 +1860,6 @@ mod tests {
     fn test_inventory_card_grid_coordinates() {
         let session = test_session();
         let template = build_inventory_card(session.owner_player());
-        // 4 columns, starting x=16, pitch=93
         for (idx, item) in template.items.iter().enumerate() {
             let col = idx % 4;
             let row = idx / 4;
@@ -1994,17 +1940,13 @@ mod tests {
         let template = build_inventory_card(player);
         assert_eq!(template.slots_used, MAX_INVENTORY_SLOTS);
         assert_eq!(template.gold, 42);
-        // All 16 slots occupied
         for item in &template.items {
             assert!(item.occupied);
         }
-        // Render should still succeed
         let db = test_fontdb();
         let png = render_inventory_card_blocking(player, &db);
         assert!(png.is_ok(), "Full inventory render failed: {:?}", png.err());
     }
-
-    // ── Snapshot-based card tests ───────────────────────────────────
 
     #[test]
     fn test_from_snapshot_combat() {
@@ -2042,7 +1984,6 @@ mod tests {
 
         let template = GameCardTemplate::from_snapshot(&snap, &session);
 
-        // Player fields from snapshot
         assert_eq!(template.players.len(), 1);
         assert_eq!(template.players[0].hp, 35);
         assert_eq!(template.players[0].max_hp, 50);
@@ -2050,7 +1991,6 @@ mod tests {
         assert_eq!(template.players[0].effects.len(), 1);
         assert_eq!(template.players[0].effects[0].label, "PSN");
 
-        // Enemy fields from snapshot
         assert!(template.has_enemy);
         assert_eq!(template.enemies.len(), 1);
         assert_eq!(template.enemies[0].hp, 15);
@@ -2058,7 +1998,6 @@ mod tests {
         assert_eq!(template.enemies[0].armor, 1);
         assert!(template.enemies[0].intent_text.contains("7"));
 
-        // Session fields preserved
         assert_eq!(template.turn, 3);
     }
 
@@ -2110,7 +2049,6 @@ mod tests {
         let mut session = test_session();
         let proto = super::super::proto_bridge::find_quest_by_ref("slime-slayer").unwrap();
         let mut aq = super::super::proto_bridge::build_active_quest(proto);
-        // Simulate partial progress
         if let Some(step) = aq.steps.get_mut(0)
             && let Some(obj) = step.objectives.get_mut(0)
         {

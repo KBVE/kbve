@@ -986,7 +986,6 @@ mod tests {
             Some("11 days ago")
         );
         assert_eq!(ago("", NOW), None);
-        // What `(x).toFixed(1)` says for each.
         assert_eq!(fixed1(4.25), "4.3");
         assert_eq!(fixed1(4.75), "4.8");
         assert_eq!(fixed1(4.35), "4.3");

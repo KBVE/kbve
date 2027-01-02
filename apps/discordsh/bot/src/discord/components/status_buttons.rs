@@ -6,13 +6,9 @@ use crate::discord::bot::{Data, Error};
 use crate::discord::branding;
 use crate::discord::embeds::{StatusSnapshot, StatusState, build_status_embed};
 
-// ── Custom ID constants ──────────────────────────────────────────────
-
 pub const ID_STATUS_REFRESH: &str = "status_refresh";
 pub const ID_STATUS_CLEANUP: &str = "status_cleanup";
 pub const ID_STATUS_RESTART: &str = "status_restart";
-
-// ── Button row builder ───────────────────────────────────────────────
 
 /// Build the action row of buttons attached to the `/status` embed.
 pub fn build_status_action_row() -> serenity::CreateActionRow {
@@ -32,8 +28,6 @@ pub fn build_status_action_row() -> serenity::CreateActionRow {
     ])
 }
 
-// ── Snapshot helper ──────────────────────────────────────────────────
-
 /// Collect a `StatusSnapshot` from the current serenity cache and bot data.
 ///
 /// This is the single bridge between poise `Data` + serenity cache and the
@@ -49,8 +43,6 @@ async fn collect_snapshot(data: &Data, cache: &serenity::Cache) -> StatusSnapsho
         health,
     }
 }
-
-// ── Interaction handler ──────────────────────────────────────────────
 
 /// The `/status` embed can be posted anywhere, so its buttons must hold the
 /// same gate as the commands they stand in for.
