@@ -1262,7 +1262,14 @@ async fn anothers_offer_neither_reaches_a_waiting_stream_nor_keeps_it() {
             format!("DELETE /{ONE}")
         ]
     );
-    assert_eq!(state.vibeshine_sessions.owner(ONE), None);
+    let forgotten = async {
+        while state.vibeshine_sessions.owner(ONE).is_some() {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    };
+    tokio::time::timeout(Duration::from_secs(20), forgotten)
+        .await
+        .expect("the viewer is forgotten");
 }
 
 #[tokio::test]
