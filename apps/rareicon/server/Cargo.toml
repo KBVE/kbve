@@ -155,7 +155,7 @@ agones = { workspace = true, optional = true }
 # The one thing asked of it: `jwks::JwtVerifier`, which accepts both halves of
 # this project's HS256 -> ES256 migration. The gate, chat and metrics verify
 # against the same type, so a token this door rejects is one they reject too.
-jedi = { path = "../../../crates/jedi", version = "0.2.3", optional = true }
+jedi = { path = "../../../crates/jedi", version = "0.3.0", optional = true }
 # The one layer in front of the door: CORS. The browser game is served from
 # rareicon.com and the door answers on wss.rareicon.com, so the token request
 # is cross-origin and the answer is unreadable to the page without a header

@@ -52,7 +52,7 @@ serde_json = { workspace = true }
 dirs = { workspace = true }
 # npcdb, for the player's vitals.
 kbve-registry = { path = "../../../crates/kbve-registry", version = "0.1.0" }
-kbve-proto = { path = "../../../crates/kbve-proto", version = "0.1.0", features = ["json"] }
+kbve-proto = { path = "../../../crates/kbve-proto", version = "0.2.0", features = ["json"] }
 prost = { workspace = true }
 # What the city was when a screenshot of it was framed.
 sha2 = { workspace = true }

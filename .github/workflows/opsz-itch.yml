@@ -27,6 +27,7 @@ jobs:
         permissions:
             contents: read
         env:
+            OPSZ_STAND_INS: ${{ github.ref != 'refs/heads/main' && '1' || '' }}
             NIGHTLY: nightly-2026-12-24
             EMSDK_COMMIT: 35ff8a6d150541276abbc6bae512ca90bcfbe220
             EMSCRIPTEN: 6.0.12
@@ -37,6 +38,12 @@ jobs:
             - uses: actions/checkout@v7
               with:
                   persist-credentials: false
+            - name: Fetch the people's art and movement
+              if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.ref_protected
+              run: sh tools/lfs/pull.sh opsz
+              env:
+                  FORGEJO_USER: ${{ secrets.FORGEJO_USER }}
+                  FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
             - name: Install Rust nightly
               run: |
                   rustup toolchain install "$NIGHTLY" --profile minimal \

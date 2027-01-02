@@ -60,8 +60,9 @@ It needs `nightly-2026-12-24` with `rust-src` and `wasm32-unknown-emscripten`,
 Emscripten 6.0.12 on `PATH`, and Godot 4.8's `web_dlink` export templates. The page
 has to send the headers for SharedArrayBuffer, which is a setting on itch.io.
 
-It stops if `pieces.bin` or `gaits.bin` is there: neither is cleared for a public
-build. So build it in a worktree made with `GIT_LFS_SKIP_SMUDGE=1`.
+The game it ships has the real `pieces.bin` and `gaits.bin`, so it stops if either is
+still an LFS pointer. `OPSZ_STAND_INS=1` builds with the stand-in figures instead, as
+a pull request does; only `main` ships.
 
 ## Rules
 

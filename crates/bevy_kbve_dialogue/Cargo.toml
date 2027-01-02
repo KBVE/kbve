@@ -16,7 +16,7 @@ exclude = ["tests/workspace_registry.rs"]
 
 [dependencies]
 bevy = { workspace = true, features = ["bevy_state"], optional = true }
-kbve-proto = { path = "../kbve-proto", version = "0.1.0" }
+kbve-proto = { path = "../kbve-proto", version = "0.2.0" }
 prost = { workspace = true, features = ["derive"] }
 serde = { workspace = true, features = ["derive"], optional = true }
 serde_json = { workspace = true, optional = true }
