@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Game } from '../game';
 import { kept } from '../roster';
 import { paused, Picker } from '../screens';
@@ -17,7 +17,7 @@ function plays({ held = true, awake = true } = {}) {
 	vi.stubGlobal('addEventListener', (on: string, does: () => void) => hears.set(on, does));
 	const saving = { tick: () => {}, now: vi.fn() };
 	const keys = new Set<string>();
-	const of = { awake, rest: new Picker(paused()), menu: null as object | null, map: null, book: null, realm: { in: false }, life: { dead: null }, keys, kick: false, stage: { canvas }, slot: null, blocking: false, me: { yaw: 1, pitch: 0 } };
+	const of = { awake, rest: new Picker(paused()), menu: null as object | null, map: null, book: null, realm: { in: false }, life: { dead: null }, keys, kick: false, stage: { canvas }, slot: null, blocking: false, aims: { held: false, lets: false }, hands: { holding: false }, me: { yaw: 1, pitch: 0 } };
 	input(new Proxy(of, { get: (o, name) => (name in o ? o[name as keyof typeof o] : all), set: (o, name, now) => ((o as Record<PropertyKey, unknown>)[name] = now, true) }) as unknown as Game, saving);
 	const says = (parts: typeof kept.parts) => {
 		kept.parts = parts;
@@ -25,7 +25,8 @@ function plays({ held = true, awake = true } = {}) {
 	};
 	const presses = (code: string) => hears.get('keydown')!({ code, repeat: false, preventDefault: () => {} });
 	const moves = (x: number, y: number) => hears.get('pointermove')!({ movementX: x, movementY: y, clientX: 0, clientY: 0 });
-	return { game: of, page, presses, moves, saving, says };
+	const hear = (what: string, e: object = {}) => hears.get(what)!(e);
+	return { game: of, hear, page, presses, moves, saving, says };
 }
 const shown = (game: { rest: Picker }) => game.rest.screen.rows.map((r) => r.does);
 
@@ -33,12 +34,59 @@ it('nothing is done in a moment without a line, and play goes on by itself after
 	const { game, page, presses, saving, says } = plays();
 	game.keys.add('KeyW');
 	says('blink');
-	expect([game.awake, game.keys.size, saving.now.mock.calls.length]).toEqual([true, 0, 1]);
-	for (const code of ['KeyW', 'KeyF', 'Tab']) presses(code);
-	expect([game.keys.size, game.kick, game.menu]).toEqual([0, false, null]);
+	expect([game.awake, saving.now.mock.calls.length]).toEqual([true, 1]);
+	for (const code of ['KeyD', 'KeyF', 'Tab']) presses(code);
+	expect([[...game.keys], game.kick, game.menu]).toEqual([['KeyW'], false, null]);
 	says(null);
-	presses('KeyW');
 	expect([game.awake, game.keys.has('KeyW'), page.exitPointerLock.mock.calls.length]).toEqual([true, true, 0]);
+});
+
+describe.each([[['blink']], [['rejoins']], [['blink', 'rejoins', 'long']]] as const)('what is held down as the line goes: %j', (whys) => {
+	const holds = () => {
+		const on = plays();
+		for (const code of ['KeyW', 'Block']) on.game.keys.add(code);
+		Object.assign(on.game, { blocking: true });
+		on.game.aims.held = on.game.hands.holding = true;
+		for (const why of whys) on.says(why);
+		return on;
+	};
+	const has = ({ aims, blocking, hands, keys }: ReturnType<typeof holds>['game']) => [[...keys], blocking, aims.held, aims.lets, hands.holding];
+
+	it('is held after it', () => {
+		const { game, says } = holds();
+		says(null);
+		expect(has(game)).toEqual([['KeyW', 'Block'], true, true, false, true]);
+	});
+
+	it('is not if it was let go of meanwhile, and no arrow goes off by that', () => {
+		const { game, hear, says } = holds();
+		for (const code of ['KeyW', 'KeyQ']) hear('keyup', { code });
+		for (const button of [0, 2]) hear('mouseup', { button });
+		expect(has(game)).toEqual([[], false, false, true, false]);
+		says(null);
+		expect(has(game)).toEqual([[], false, false, true, false]);
+	});
+
+	it('is not if another window was looked at, nor if the page is not gone on with', () => {
+		const one = holds();
+		one.hear('blur');
+		one.says(null);
+		expect([one.game.keys.size, one.game.blocking, one.game.aims.lets, one.game.hands.holding]).toEqual([0, false, true, false]);
+		const other = holds();
+		kept.halted = 'elsewhere';
+		kept.changed();
+		expect(has(other.game)).toEqual([[], false, false, true, false]);
+	});
+
+	it('is not what was pressed in it', () => {
+		const { game, hear, presses, says } = plays();
+		for (const why of whys) says(why);
+		presses('KeyW');
+		hear('mousedown', { button: 0 });
+		hear('mousedown', { button: 2 });
+		says(null);
+		expect(has(game)).toEqual([[], false, false, false, false]);
+	});
 });
 
 it('a longer one has a screen of its own, which is asked before it is left and goes by itself', () => {
@@ -81,7 +129,8 @@ it('nor does it move the pointer of a pack, a map or a book that was open', () =
 		Object.assign(game, { [open]: up });
 		says('blink');
 		moves(40, 15);
-		expect([game[open], up], open).toEqual([up, at()]);
+		expect(game[open]).toBe(up);
+		expect(up, open).toMatchObject(at());
 	}
 });
 

@@ -34,7 +34,7 @@ export const named = ({ ref, print = 0 }: Pick<Item, 'ref' | 'print'>): string =
 export function lets({ drops, lying }: Pick<Game, 'drops' | 'lying'>, all: readonly Some[], does: () => void, at: Spot, high: number, toward?: Spot): void {
 	const each = pieces(all);
 	const things = lying.lets(each, does, at);
-	if (tally.counts) drops.toss(at, high, each, things, toward, lying.pile);
+	if (tally.counts) drops.toss(at, high, each, things, toward);
 	else drops.spill(at, high, all, toward);
 }
 

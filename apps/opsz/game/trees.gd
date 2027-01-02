@@ -3,6 +3,7 @@ extends Node3D
 ## Reuse grown wood and leaf meshes at the blocked tiles supplied by the server.
 
 const VARIANTS := 8
+const GRASS := 0
 
 var crowns: Array[MeshInstance3D] = []
 var crown_tiles: Array[Vector2i] = []
@@ -11,6 +12,7 @@ var crown_tiles: Array[Vector2i] = []
 func populate(tiles: Array[Vector2i]) -> void:
 	var maker := TreeGrowth.new()
 	var kinds: Array[Array] = []
+	var close_wood: Dictionary = {}
 	for i in VARIANTS:
 		kinds.append(maker.make(11 + i * 17, int((i % 4) / 2.0)))
 	for tile: Vector2i in tiles:
@@ -20,12 +22,19 @@ func populate(tiles: Array[Vector2i]) -> void:
 			tile.y + (_unit(tile.x, tile.y, 2) - 0.5) * 0.24
 		)
 		var picked := mini(VARIANTS - 1, int(_unit(tile.x, tile.y, 3) * VARIANTS))
+		var near_paving := false
+		for offset: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if TownMap.cell(tile + offset) != GRASS:
+				near_paving = true
+				break
+		if near_paving and not close_wood.has(picked):
+			close_wood[picked] = maker.make(11 + picked * 17, int((picked % 4) / 2.0), 0.3)[0]
 		var tree := Node3D.new()
 		tree.position = foot
 		tree.rotation.y = _unit(tile.x, tile.y, 4) * TAU
 		add_child(tree)
 		var wood := MeshInstance3D.new()
-		wood.mesh = kinds[picked][0]
+		wood.mesh = close_wood[picked] if near_paving else kinds[picked][0]
 		tree.add_child(wood)
 		var leaves := MeshInstance3D.new()
 		leaves.mesh = kinds[picked][1]

@@ -109,7 +109,6 @@ function play(has: Has = {}, ground = new Ground(), resumes?: { zone: Held; kept
 		const [of] = game.lying.lets([{ ref: ARROW, count: 1 }], () => pack.take(ARROW));
 		const one = game.arrows.loose(new Vector3(feet.x, 1.5, feet.z), new Vector3(feet.x, 0, feet.z - 12), 1);
 		if (of) one.of = of;
-		else one.pile = game.lying.pile;
 		return one;
 	};
 	const shown = () => {
@@ -258,10 +257,52 @@ describe('what a player lays on the ground', () => {
 		expect(of.told - 1).toBe(of.count);
 	});
 
-	it('is not told of while there is no line, and stays the player’s own', () => {
+	it.each([['valley', false], ['dungeon', false], ['dungeon', true]] as const)('lies there for all once the line is back soon (%s, by a door: %s)', (place, door) => {
+		const p = play({ arrow: 1, potion: 2, [TORCH]: 1 });
+		p.joins(door ? 'valley' : place);
+		p.parts();
+		p.goes(place);
+		p.throws('potion', 2);
+		p.shoots();
+		const [of] = p.game.lying.lets([{ ref: TORCH, count: 1 }], () => p.pack.take(TORCH));
+		p.game.brands.toss(new Vector3(0, 1, 0), new Vector3(0, 1, 0), new Vector3()).of = of;
+		p.runs(0.4, false);
+		expect([p.zone.have, p.pack.aloft.length]).toEqual([{ arrow: 1, potion: 2, [TORCH]: 1 }, 4]);
+		p.joins(place);
+		p.runs(6);
+		expect([p.zone.have, total(lines(p.ground)), p.pack.aloft, p.refused]).toEqual([{}, { arrow: 1, potion: 2, [TORCH]: 1 }, [], []]);
+		expect(p.shown()).toEqual({ arrow: 1, potion: 2, [TORCH]: 1 });
+	});
+
+	it('is had once where the page is closed before the line is back, however soon or late', () => {
+		for (const seconds of [0.1, 3, 12]) {
+			const p = play({ arrow: 21, coin: 7, potion: 3 });
+			p.joins();
+			p.parts();
+			p.throws('arrow', 20);
+			p.throws('coin', 7);
+			p.throws('potion', 2);
+			p.shoots();
+			p.runs(seconds, false);
+			const drops = JSON.parse(JSON.stringify(strewn(p.game)));
+			const { kept, over, owes } = p.saved();
+			const right = mend(kept, {}, p.zone.sheet, owes, over, {}, () => listed(drops));
+			const q = play({}, p.ground, { zone: p.zone, kept: right.kept, over: right.over, owes, drops });
+			q.joins();
+			q.runs(8);
+			const seen = q.shown();
+			expect(['arrow', 'coin', 'potion'].map((ref) => q.pack.count(ref as Ref) + (seen[ref] ?? 0)), `${seconds} s`).toEqual([21, 7, 3]);
+			const has = total([q.zone.have, ...lines(q.ground)]);
+			expect([(has.arrow ?? 0) <= 21, (has.coin ?? 0) <= 7, (has.potion ?? 0) <= 3, q.refused], `${seconds} s`).toEqual([true, true, true, []]);
+		}
+	});
+
+	it('is the player’s own where the line stays away', () => {
 		const p = play({ potion: 3 });
 		p.throws('potion', 2);
 		p.runs(3);
+		expect([p.shown(), p.pack.aloft.length]).toEqual([{ potion: 2 }, 2]);
+		p.runs(9);
 		expect([p.shown(), p.pack.aloft]).toEqual([{ potion: 2 }, []]);
 		p.joins();
 		p.runs(1);
@@ -503,7 +544,7 @@ it('what lies there for all is in no save, and what is the player’s alone is',
 		p.shoots();
 		const [of] = p.game.lying.lets([{ ref: TORCH, count: 1 }], () => p.pack.take(TORCH));
 		p.game.brands.toss(new Vector3(0, 1, 0), new Vector3(0, 1, 0), new Vector3()).of = of;
-		p.runs(6);
+		p.runs(12);
 	};
 	each();
 	const mine = strewn(p.game);
@@ -522,7 +563,7 @@ it('what is thrown down without a line is all there after a reload', () => {
 	p.throws('arrow', 20);
 	p.throws('coin', 7);
 	p.shoots();
-	p.runs(0.1);
+	p.runs(12);
 	const save = JSON.parse(JSON.stringify(strewn(p.game)));
 	const q = play({});
 	strews(q.game, () => 0, save);
@@ -535,7 +576,7 @@ it('what lay upstairs in the valley waits for the floor there, is kept meanwhile
 	const p = play({ coin: 7, arrow: 1 });
 	p.throws('coin', 7);
 	p.shoots();
-	p.runs(0.1);
+	p.runs(12);
 	const [{ at }] = p.game.drops.items;
 	at.y = 4;
 	const sword = { x: 5, y: 3.6, z: 5 };
@@ -1133,7 +1174,7 @@ describe('what was laid where the zone knows of no place, and is refused', () =>
 		p.zone.have = { coin: 10 };
 		p.parts();
 		p.throws('coin', count);
-		p.runs(4, false);
+		p.runs(12, false);
 		expect(coins(p)).toEqual([30 - count, 10, count]);
 		p.walks(30, 30);
 		return p;
@@ -1213,7 +1254,7 @@ describe('what was laid where the zone knows of no place, and is refused', () =>
 		expect(tally.owes()).toEqual([]);
 		p.throws('coin', 20);
 		p.walks(30, 30);
-		p.runs(4, false);
+		p.runs(12, false);
 		tally.tick(1);
 		p.walks(60, 60);
 		p.pack.add('coin', 5);
@@ -1258,7 +1299,7 @@ describe('what was laid where the zone knows of no place, and is refused', () =>
 		p.zone.have = { [STARTS]: 1, coin: 10 };
 		p.throws(STARTS, 1, { wear: 7, sigil: 'sigil-of-the-edge' });
 		p.throws('coin', 20);
-		p.runs(4, false);
+		p.runs(12, false);
 		p.joins();
 		p.runs(1);
 		expect([p.refused.length, p.shown(), p.zone.have]).toEqual([1, {}, { [STARTS]: 1, coin: 10 }]);
@@ -1269,8 +1310,8 @@ describe('what was laid where the zone knows of no place, and is refused', () =>
 		const ways: Record<string, [ref: Ref, does: (p: Play) => void]> = {
 			'an arrow that was shot': [ARROW, (p) => void p.shoots()],
 			'a torch that was thrown': [TORCH, (p) => {
-				p.game.lying.lets([{ ref: TORCH, count: 1 }], () => p.pack.take(TORCH));
-				p.game.brands.toss(new Vector3(0, 1, 0), new Vector3(0, 1, 0), new Vector3()).pile = p.game.lying.pile;
+				const [of] = p.game.lying.lets([{ ref: TORCH, count: 1 }], () => p.pack.take(TORCH));
+				p.game.brands.toss(new Vector3(0, 1, 0), new Vector3(0, 1, 0), new Vector3()).of = of;
 			}],
 			'a sword let go of': [STARTS, (p) => {
 				const pile = tally.calls();
@@ -1297,7 +1338,7 @@ describe('what was laid where the zone knows of no place, and is refused', () =>
 			p.parts();
 			p.zone.have = {};
 			does(p);
-			p.runs(4, false);
+			p.runs(12, false);
 			tally.tick(1);
 			p.joins();
 			p.runs(1);
@@ -1394,7 +1435,7 @@ describe('a pile of the player’s own, and a page that is gone before it saves'
 		p.joins();
 		p.parts();
 		p.throws(ref, count, of);
-		p.runs(4, false);
+		p.runs(12, false);
 		p.walks(30, 30);
 		p.joins();
 		p.runs(1);
@@ -1439,7 +1480,7 @@ describe('a pile of the player’s own, and a page that is gone before it saves'
 					p.parts();
 					for (let n = some.count; n; n--) p.pack.take(some.ref);
 					p.pack.thrown.push({ ...some });
-					p.runs(4, false);
+					p.runs(12, false);
 					p.walks(30, 30);
 					p.joins();
 					laying(p);
@@ -1730,10 +1771,9 @@ describe('a pile of the player’s own, and a page that is gone before it saves'
 		p.joins();
 		p.answers(Infinity, true);
 		const was = saves(p);
-		const { pile } = p.game.lying;
 		tally.deed('laid', '', () => {
 			for (let i = 0; i < 3; i++) p.pack.take('bread' as Ref);
-		}, undefined, pile ?? tally.calls());
+		}, undefined, tally.calls());
 		p.answers(Infinity, true);
 		expect([p.zone.have, tally.owes()]).toEqual([{}, []]);
 		const q = loads(p, was);
@@ -1865,7 +1905,7 @@ describe('a pile of the player’s own, and a page that is gone before it saves'
 			p.joins();
 			p.parts();
 			p.throws(ref, count, of);
-			p.runs(4, false);
+			p.runs(12, false);
 			p.walks(30, 30);
 			ages(p, LIES);
 			return p;

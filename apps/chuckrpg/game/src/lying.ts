@@ -170,8 +170,6 @@ export class Lying {
 	/** Arrows of others that have come to lie: where, and for how long that has been known. */
 	readonly landed: { at: Spot; for: number }[] = [];
 	private readonly heaps = new Set<Heap>();
-	/** What the last things that were let go of are called, if they are the player's alone. */
-	pile: string | undefined;
 	private groups = 0;
 	private since = 0;
 
@@ -190,14 +188,11 @@ export class Lying {
 		return tally.counts && tally.tells !== null && this.on === (this.game.outside ? 'valley' : 'dungeon');
 	}
 
-	/** Has the player let go of things, by what `does` takes them out of the pack. Returns what each is to the zone, or none where that has no ground here: then they are laid there for the player alone. */
 	lets(all: readonly Some[], does: () => unknown, from: Spot = this.game.feet): Thing[] {
-		if (!this.shares) {
-			this.pile = tally.counts ? tally.calls() : undefined;
-			lays(does, this.pile);
+		if (!tally.counts) {
+			lays(does);
 			return [];
 		}
-		this.pile = undefined;
 		does();
 		const { pack } = this.game;
 		const group = ++this.groups;

@@ -142,6 +142,17 @@ describe('a move', () => {
 		for (let t = 0; t < seconds; t += 0.02) hands.update(0.02, 0, false);
 	};
 
+	it.each([['a spell is held', true, false], ['they are on guard', false, true]])('stands still with all else while %s', (_, holding, blocking) => {
+		const hands = ready();
+		hands.holding = holding;
+		for (let i = 0; i < 20; i++) hands.update(0.02, 1, blocking, 0.3);
+		const now = () => [hands.move?.name, hands.move?.t, hands.charge, hands.right.hand.getWorldPosition(new Vector3()).toArray(), hands.left.hand.getWorldPosition(new Vector3()).toArray()];
+		const was = now();
+		expect(was[0]).toBe(holding ? 'cast' : undefined);
+		for (let i = 0; i < 300; i++) hands.update(0, 1, blocking, 0.3);
+		expect(now()).toEqual(was);
+	});
+
 	it('puts the left hand where it reaches, walking or not, and leaves the right alone', () => {
 		const [hands, other] = [ready(), ready()];
 		const aim = hands.left.aim({ at: [0.1, -0.1, -0.4], point: [0, 0.9, -0.3], palm: [0, -0.3, -0.95], curl: 0 });
