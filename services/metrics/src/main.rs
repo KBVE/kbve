@@ -5,6 +5,7 @@ mod config;
 mod error;
 mod joblog;
 mod mask;
+mod public;
 mod queue;
 mod redact;
 mod rest;

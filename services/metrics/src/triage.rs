@@ -9,9 +9,10 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::backups;
-use crate::config::{Config, LogsMode, TriageConfig};
+use crate::config::{Config, LogsMode, PublicConfig, PublicMode, TriageConfig};
 use crate::joblog::{ANSI, Tail};
 use crate::mask::shown;
+use crate::public;
 use crate::redact::redact;
 use crate::rest::groups::{QUERY_TIMEOUT, groups_window_sql, valid_fingerprint, window_predicate};
 use crate::schedules::{self, FailedJob, Failure, JobLog, Latest, Outcome};
@@ -30,6 +31,8 @@ static CUT_WORD: LazyLock<Regex> =
 static UNSEEN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[`\p{Cf}]").expect("an unseen character rule"));
 const GITLAB_TIMEOUT: Duration = Duration::from_secs(30);
+const LIMIT_TRIES: usize = 3;
+const LIMIT_WAIT: Duration = Duration::from_secs(60);
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Group {
@@ -119,7 +122,7 @@ impl Group {
 
     /// The message to show. The query cuts a signature before anything is redacted, and a
     /// credential cut short is not recognised, so a cut part loses its last word.
-    fn message(&self) -> Cow<'_, str> {
+    pub(crate) fn message(&self) -> Cow<'_, str> {
         if !self.pod_log {
             return Cow::Borrowed(&self.message);
         }
@@ -140,7 +143,7 @@ impl Group {
         })
     }
 
-    fn key(&self) -> String {
+    pub(crate) fn key(&self) -> String {
         format!("{}/{}", self.project, self.fingerprint)
     }
 }
@@ -665,12 +668,25 @@ impl GitLab {
     }
 
     async fn send(&self, req: reqwest::RequestBuilder) -> anyhow::Result<reqwest::Response> {
-        let resp = req
-            .header("PRIVATE-TOKEN", &self.token)
-            .send()
-            .await
-            .map_err(reqwest::Error::without_url)?;
-        let status = resp.status();
+        let req = req.header("PRIVATE-TOKEN", &self.token);
+        let mut tries = 1;
+        let (resp, status) = loop {
+            let Some(again) = req.try_clone() else {
+                anyhow::bail!("a request that cannot be repeated");
+            };
+            let resp = again.send().await.map_err(reqwest::Error::without_url)?;
+            let status = resp.status();
+            if status != reqwest::StatusCode::TOO_MANY_REQUESTS || tries == LIMIT_TRIES {
+                break (resp, status);
+            }
+            tries += 1;
+            let wait = resp
+                .headers()
+                .get(reqwest::header::RETRY_AFTER)
+                .and_then(|v| v.to_str().ok()?.parse().ok())
+                .map_or(LIMIT_WAIT, Duration::from_secs);
+            tokio::time::sleep(wait.min(LIMIT_WAIT)).await;
+        };
         if !status.is_success() {
             let body = shown(&resp.text().await.unwrap_or_default());
             let body: String = body.chars().take(500).collect();
@@ -1073,10 +1089,50 @@ pub async fn run(cfg: &Config, ch: &ClickHouseConfig) -> anyhow::Result<()> {
     if let Err(e) = &backups {
         tracing::error!(error = %e, "overdue backups not triaged");
     }
-    errors(cfg, ch, &gitlab, tcfg)
-        .await
-        .and(schedules)
-        .and(backups)
+    let pcfg = PublicConfig::from_env();
+    let public = match pcfg.mode {
+        PublicMode::Off => Ok(()),
+        _ => public_errors(cfg, ch, &tcfg, &pcfg).await,
+    };
+    if let Err(e) = &public {
+        tracing::error!(error = %e, "public tickets not triaged");
+    }
+    let errors = match pcfg.mode {
+        PublicMode::On => Ok(()),
+        _ => errors(cfg, ch, &gitlab, tcfg).await,
+    };
+    errors.and(public).and(schedules).and(backups)
+}
+
+/// Client errors first, then pod logs, under one cap.
+async fn public_errors(
+    cfg: &Config,
+    ch: &ClickHouseConfig,
+    tcfg: &TriageConfig,
+    pcfg: &PublicConfig,
+) -> anyhow::Result<()> {
+    let clients = fetch_groups(ch, &cfg.errors_table, tcfg.since_hours).await;
+    let wanted = match tcfg.logs {
+        LogsMode::Off => false,
+        LogsMode::DryRun => pcfg.mode == PublicMode::DryRun,
+        LogsMode::On => true,
+    };
+    let logs = if wanted {
+        fetch_log_groups(ch, tcfg.since_hours)
+            .await
+            .map(|(file, _)| file)
+    } else {
+        Ok(Vec::new())
+    };
+    let mut groups = Vec::new();
+    if let Ok(found) = &clients {
+        groups.extend(select(found.clone(), tcfg.min_events, tcfg.min_sessions));
+    }
+    if let Ok(found) = &logs {
+        groups.extend(select(found.clone(), tcfg.log_min_lines, tcfg.log_min_days));
+    }
+    let filed = public::run(&groups, pcfg).await;
+    clients.map(drop).and(logs.map(drop)).and(filed)
 }
 
 async fn errors(
