@@ -81,7 +81,7 @@ kbve-registry = { path = "../../../crates/kbve-registry", version = "0.1.0" }
 # What the website states about the game, as a message the site reads too;
 # see `facts`. prost to decode the callings from the same baked table
 # `rareicon_world::calling` reads, which keeps no list of its own to offer.
-kbve-proto = { path = "../../../crates/kbve-proto", version = "0.1.0" }
+kbve-proto = { path = "../../../crates/kbve-proto", version = "0.2.0" }
 prost = { workspace = true }
 # Conversations, walked over the same baked registry the server walks: the
 # server names a node and the words are looked up here. The core only.

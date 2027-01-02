@@ -18,7 +18,7 @@ aho-corasick = "1.1"
 base64 = { workspace = true }
 http = { workspace = true }
 jiff = { workspace = true, features = ["std"] }
-kbve-proto = { path = "../kbve-proto", version = "0.1.0" }
+kbve-proto = { path = "../kbve-proto", version = "0.2.0" }
 prost = { workspace = true }
 regex = { workspace = true }
 serde_json = { workspace = true }
@@ -27,6 +27,6 @@ thiserror = { workspace = true }
 unicode-normalization = "0.1.24"
 
 [dev-dependencies]
-kbve-proto = { path = "../kbve-proto", version = "0.1.0", features = ["json"] }
+kbve-proto = { path = "../kbve-proto", version = "0.2.0", features = ["json"] }
 serde = { workspace = true, features = ["derive"] }
 tokio = { workspace = true, features = ["macros", "rt"] }
