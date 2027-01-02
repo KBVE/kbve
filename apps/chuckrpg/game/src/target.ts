@@ -6,7 +6,7 @@ import type { Blow } from './sever';
 
 /** Anyone or anything that can be struck, whatever it is: what a sword, a spell or a thrown leg asks of it. */
 export interface Target {
-	readonly kind: Kind | 'bone-triceratops' | 'timber-wolf';
+	readonly kind: Kind | 'bone-triceratops' | 'cave-spider' | 'timber-wolf';
 	readonly at: Vector3;
 	readonly figure: Object3D;
 	readonly blood: Coat;

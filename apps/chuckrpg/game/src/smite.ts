@@ -2,6 +2,7 @@ import { Vector3 } from 'three';
 import { Body, Enemy, Struck, targets, type Game } from './game';
 import type { Limb } from './limbs';
 import { learnsDead, learnsWand, practised } from './practice';
+import { Spider } from './spider';
 import { chip } from './strike';
 
 /** What spells do to those they reach. Only the caster's own page calls these. */
@@ -58,7 +59,8 @@ export class Held {
 		const foe = Struck[e];
 		this.game.burning.quench(foe);
 		if (foe.fallen) return;
-		if (foe.kind === 'timber-wolf') this.all.set(e, { of: foe, left: long, next: SHIVERS });
+		if (foe instanceof Spider) foe.frozen = true;
+		if (foe.kind === 'timber-wolf' || foe.kind === 'cave-spider') this.all.set(e, { of: foe, left: long, next: SHIVERS });
 		else if (Enemy[e]) {
 			Enemy[e].freeze(long);
 			this.game.fray?.turn(e, long);
@@ -68,8 +70,10 @@ export class Held {
 	update(dt: number): void {
 		for (const [e, h] of this.all) {
 			const foe = Struck[e];
-			if ((h.left -= dt) <= 0 || foe !== h.of || foe.fallen) this.all.delete(e);
-			else if ((h.next -= dt) <= 0) {
+			if ((h.left -= dt) <= 0 || foe !== h.of || foe.fallen) {
+				this.all.delete(e);
+				if (h.of instanceof Spider) h.of.frozen = false;
+			} else if (!(foe instanceof Spider) && (h.next -= dt) <= 0) {
 				h.next += SHIVERS;
 				foe.hit(new Vector3(Math.random() - 0.5, 0, Math.random() - 0.5));
 			}

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c04phj4cc4h8v"
-path="res://.godot/imported/trees.png-deae96b00bfc06acb1b1b035a1d91d80.ctex"
+uid="uid://ks6v2x1ex07o"
+path="res://.godot/imported/leaf_sprays.png-dd5f900aeb559f6f564da96e16aaa487.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/trees.png"
-dest_files=["res://.godot/imported/trees.png-deae96b00bfc06acb1b1b035a1d91d80.ctex"]
+source_file="res://art/leaf_sprays.png"
+dest_files=["res://.godot/imported/leaf_sprays.png-dd5f900aeb559f6f564da96e16aaa487.ctex"]
 
 [params]
 

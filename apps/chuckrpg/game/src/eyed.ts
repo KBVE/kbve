@@ -25,6 +25,25 @@ export function heaped<H extends Spot>(eye: Vector3, look: Vector3, heaps: H[], 
 	return all.sort((a, b) => off(a) - off(b))[0] ?? null;
 }
 
+/** How far to the side of someone the view may pass and still be on them, in metres. */
+const BESIDE = 0.35;
+
+/** Whoever is nearest in the middle of the view, no further than `most`: anywhere from head to foot will do, so only the way round counts, but for one that hangs over the way. */
+export function faced<T extends { at: Vector3; middle: Vector3; fallen: unknown; hangs?: boolean }>(eye: Vector3, look: Vector3, all: readonly T[], most: number, seen: (at: Vector3) => boolean): T | null {
+	ray.set(eye, look);
+	let [best, least]: [T | null, number] = [null, most];
+	for (const one of all) {
+		if (one.fallen) continue;
+		const { middle } = one;
+		const [x, z] = [one.at.x - eye.x, one.at.z - eye.z];
+		const far = Math.hypot(x, z);
+		const off = one.hangs ? ray.distanceToPoint(middle) : Math.abs(x * -look.z + z * look.x) / Math.hypot(look.x, look.z);
+		if (far > least || x * look.x + z * look.z < 0 || off > BESIDE || !seen(middle)) continue;
+		[best, least] = [one, far];
+	}
+	return best;
+}
+
 /** How far from the middle of a fern the view may pass, and how high that is, in metres. */
 const FERN = { near: 0.2, high: 0.15 };
 

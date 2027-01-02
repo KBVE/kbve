@@ -66,14 +66,12 @@ Apples
   Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
   Changed: a twentieth of their triangles, one small picture for all, and a blue one added.
 
-Books
+Books and bottles
   "Antique Book Set" by FrodoUndead, https://sketchfab.com/FrodoUndead
   https://sketchfab.com/3d-models/antique-book-set-a7e1164cca004a65ab53ce0e8553586c
   Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
   Changed: the backs and some covers cut out, shrunk and darkened, on simpler books of the same
   shape and sizes.
-
-Bottles
   "Glass Bottles" by FrodoUndead, https://sketchfab.com/FrodoUndead
   https://sketchfab.com/3d-models/glass-bottles-334377879cb4475d9a4720a2f7c4cf55
   Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
@@ -154,3 +152,7 @@ Paintings
   Paulus Moreelse, Portrait of a Young Lady: Art Institute of Chicago
   Jacob Adriaensz Backer, Portrait of a Woman: National Gallery of Denmark, through Europeana
   Gerard Dou, Woman Standing at a Half-Open Door: Hallwyl Museum, National Historical Museums of Sweden
+
+Dusk bat, cave spider, butterflies, and all birds but the robin
+  "Birds and critters" by 3DRT, https://3drt.com, bought and used under its licence
+  Changed: fewer bones, one small picture each, made paler, and their one track cut into their moves.

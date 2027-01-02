@@ -77,6 +77,14 @@ hash, and a page with another valley is told to load again: a changed valley is 
   lay. Of its 609 bones the 64 are kept that move the skin nearest to how all of them did, found by trying each on every
   clip, and the clips are written again for those. `src/bird.ts` stands it, hops it and flies it; `src/systems/birds.ts`
   keeps five about the player, on the road where no grass hides them, and off they go from whoever comes too near.
+- **Birds have their own places.** `bake/critters.mjs` cuts 3DRT's animals out of their one long track each. `src/fowl.ts` has sparrows hop by the houses and
+  ducks, seagulls and storks swim, wade and feed on the tarn, all off when someone comes near, and the swallows and the eagle go round over the roofs and the land;
+  `src/systems/fowls.ts` puts them there, and `src/systems/butterflies.ts` butterflies on the flowers, by the bees' own flight (`src/insect.ts`).
+- **Dusk bats show the way down.** `src/onward.ts` finds the way to the nearest stairs down through blocks that are laid out; `src/bat.ts` has the bats fly on
+  along it from whoever comes near and hang until they are followed, and before a shut door until it is open (`src/systems/bats.ts`). They are each player's own, so there are none while another player is near.
+- **Cave spiders hang over the way.** `src/spider.ts` is a `Target` with npcdb's `cave-spider` for its numbers: it drops on whoever walks under it, or rears and
+  comes, and a bite that is not warded leaves venom, which an antidote ends. `src/systems/spiders.ts` keeps two about the player, offline only: the zone does
+  not know them.
 - **Blood under the sky lies on what it hits.** `src/outdoors.ts` tells what that is: a house as it is drawn (`src/shell.ts`), a trunk, or the
   ground, whose blood `src/spatter.ts` draws into one map about the player that the ground, rocks and grass read.
 - **Robins sleep in nests by night.** `src/nest.ts` weaves the nests and their eggs and finds them places, the same for everyone:

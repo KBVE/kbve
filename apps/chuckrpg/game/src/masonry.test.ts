@@ -1,7 +1,9 @@
 import { Mesh, MeshBasicMaterial, Raycaster, Vector3, type BufferGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
-import { CELL, BLOCK, MODULES } from './dungeon';
+import { wild } from './cavern';
+import { CELL, BLOCK, MODULES, dice } from './dungeon';
 import { masonry } from './masonry';
+import { faces } from './masonry.fixture';
 import { GRAND, HIGH } from './room';
 import { gate } from './plan';
 import { Warren } from './warren';
@@ -59,6 +61,27 @@ describe('the masonry', () => {
 		const beside = corners(g).filter((p) => p.y > 0.2 && p.y < 2.9 && Math.abs(p.z - 4 * CELL) < 0.01 && p.x > 6.5 * CELL && p.x < 8.5 * CELL);
 		expect(beside.length).toBeGreaterThan(0);
 		for (const p of beside) expect(Math.abs(p.x / (CELL / 2) - Math.round(p.x / (CELL / 2)))).toBeLessThan(1e-6);
+	});
+
+	it.each([3, 7, 21])('has its ceiling as high as it is told to be, by the walls too, in dungeon %i', (seed) => {
+		const w = new Warren(seed);
+		const { over } = faces(w);
+		const d = dice(seed);
+		const spot = () => (d(1 << 20) / (1 << 20) - 0.5) * 6 * BLOCK * CELL;
+		let [all, beside, sagged] = [0, 0, 0];
+		for (let i = 0; i < 6000; i++) {
+			const at = { x: spot(), z: spot() };
+			const [x, z] = [Math.floor(at.x / CELL), Math.floor(at.z / CELL)];
+			if (wild(x, z) || !w.open(x, z) || w.stair(x, z) || w.lift(x, z)) continue;
+			all++;
+			const [a, c] = [at.x / CELL - x, at.z / CELL - z];
+			beside += +([[a, -1, 0], [1 - a, 1, 0], [c, 0, -1], [1 - c, 0, 1]].some(([far, dx, dz]) => far * CELL < 0.3 && !w.open(x + dx, z + dz)));
+			sagged += +(w.footing.roof!(at) - w.ceiling(at) > 0.1);
+			expect(Math.min(...over(at).map((y) => Math.abs(w.ceiling(at) - y))), `${at.x}, ${at.z}`).toBeLessThan(1e-5);
+		}
+		expect(all).toBeGreaterThan(1000);
+		expect(beside).toBeGreaterThan(200);
+		expect(sagged).toBeGreaterThan(200);
 	});
 
 	it('meets itself from one block to the next', () => {

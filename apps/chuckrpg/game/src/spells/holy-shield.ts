@@ -4,7 +4,7 @@ import { lasts } from '../clock';
 import { Enemy, type Game } from '../game';
 import type { Ward } from '../health';
 import { scene as shared } from '../psx';
-import { spelldb } from '../rows';
+import { spelldb, statusdb } from '../rows';
 import { HOLY, Motes, over } from '../sorcery';
 import { laid, share, there, whence, type Laid } from './laid';
 
@@ -21,11 +21,14 @@ const PLATES = 3;
 const MOST = 3;
 /** The least a blow that is softened still does. */
 const LEAST = 1;
+/** The worst venom it turns away: a second level's, `WARDED_AGAINST` of rareicon_world, over its whole course. */
+const WEAK = (2 * statusdb.poison.ticks * statusdb.poison.hurt_tenths_per_level) / 10;
 const NAME = 'holy-shield';
 
 /** Has every blow land softer by `power`. */
 export class Shelter implements Ward {
 	hits = 0;
+	readonly venom = WEAK;
 	readonly way = new Vector3();
 	private readonly long: number;
 
@@ -219,13 +222,15 @@ class HolyShield implements Look {
 
 /** Puts it on the player, or on one of their allies. */
 function shelters(game: Game, { who, e }: Laid, times: number): void {
-	const { life, stage } = game;
+	const { boons, life, stage } = game;
 	if (who === 'ally') {
 		Enemy[e!].heal(share(mend * times));
 		Object.assign(Enemy[e!].lent.armour, { much: power * times, left: HOLDS });
 	} else {
 		life.heal(mend * times);
 		life.wards.set(NAME, new Shelter(power * times, HOLDS, () => whence(game, stage.camera.position)));
+		const venom = boons.ails.get('venom');
+		if (venom && life.shuns(venom)) boons.ails.delete('venom');
 	}
 }
 

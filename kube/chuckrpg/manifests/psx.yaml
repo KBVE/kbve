@@ -78,7 +78,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: psx
-                  image: ghcr.io/kbve/kbve/psx:0.1.71
+                  image: ghcr.io/kbve/kbve/psx:0.1.72
                   imagePullPolicy: IfNotPresent
                   env:
                       # Joins need a sign-in, verified against kong's JWKS inside the cluster.
