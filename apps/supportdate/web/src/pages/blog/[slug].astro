@@ -1,0 +1,38 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/content.css';
+
+export async function getStaticPaths() {
+	const posts = await getCollection('blog', ({ data }) => !data.draft);
+	return posts.map((post) => ({
+		params: { slug: post.id },
+		props: { post },
+	}));
+}
+
+const { post } = Astro.props as { post: CollectionEntry<'blog'> };
+const { Content } = await render(post);
+const dateLabel = new Intl.DateTimeFormat('en', {
+	timeZone: 'UTC',
+	month: 'long',
+	day: 'numeric',
+	year: 'numeric',
+}).format(post.data.published);
+---
+
+<Layout
+	title={`${post.data.title} | SupportDate`}
+	description={post.data.description}>
+	<article class="container content-page">
+		<header class="page-head">
+			<a class="content-page__back" href="/blog/">← All posts</a>
+			<time datetime={post.data.published.toISOString()}>
+				{dateLabel}
+			</time>
+			<h1>{post.data.title}</h1>
+			<p class="lead">{post.data.description}</p>
+		</header>
+		<div class="post-body"><Content /></div>
+	</article>
+</Layout>

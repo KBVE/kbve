@@ -4,7 +4,13 @@ import { GAMES } from './games.ts';
 export const PRIVATE = ['/login/', '/account/', '/auth/'];
 
 /** The only pages the browser may keep; a new page is not kept until it is listed. */
-export const KEPT = ['/', '/arcade/', ...GAMES.map((game) => game.href)];
+export const KEPT = [
+	'/',
+	'/arcade/',
+	'/blog/',
+	'/horoscope/',
+	...GAMES.map((game) => game.href),
+];
 
 /**
  * Pages are network-first and kept once read, build files cache-first. Every cache carries the

@@ -175,13 +175,16 @@ test('only the listed pages are kept, however an address is written', async () =
 	);
 });
 
-test('the list is the front page and every page of the arcade', () => {
+test('the list is the public hubs and every page of the arcade', () => {
 	const arcade = readdirSync(
 		new URL('../pages/arcade/', import.meta.url),
 	).map((file) =>
 		`/arcade/${file.replace('.astro', '/')}`.replace('index/', ''),
 	);
-	assert.deepEqual([...KEPT].sort(), ['/', ...arcade].sort());
+	assert.deepEqual(
+		[...KEPT].sort(),
+		['/', '/blog/', '/horoscope/', ...arcade].sort(),
+	);
 });
 
 test('a store that is full or shut never costs the answer', async () => {

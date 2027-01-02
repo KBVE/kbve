@@ -7,4 +7,7 @@ fail() { echo "$1"; docker logs "$id"; exit 1; }
 curl -fsS -o /dev/null --retry 30 --retry-delay 1 --retry-all-errors "$at/health" || fail "no health"
 curl -fsS "$at/" | grep -q '<title>SupportDate:' || fail "no front page"
 curl -fsS "$at/arcade/" | grep -q '<title>Arcade:' || fail "no arcade"
+curl -fsS "$at/blog/" | grep -q '<title>Blog | SupportDate' || fail "no blog"
+curl -fsS "$at/blog/play-first/" | grep -q '<title>Play first, date later' || fail "no blog post"
+curl -fsS "$at/horoscope/" | grep -q '<title>Daily horoscope' || fail "no horoscope"
 echo "health ok, site served"
