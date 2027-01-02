@@ -13,6 +13,6 @@ void vertex() {
 
 void fragment() {
 	float shade = fract(sin(dot(floor(world_at.xz * 3.0), vec2(127.1, 311.7))) * 43758.5453);
-	ALBEDO = mix(vec3(0.06, 0.11, 0.03), vec3(0.12, 0.19, 0.055), shade);
+	ALBEDO = COLOR.rgb * (0.84 + shade * 0.28);
 	ROUGHNESS = 1.0;
 }
