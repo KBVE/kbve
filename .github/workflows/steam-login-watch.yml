@@ -8,10 +8,31 @@ on:
         branches: [main]
         paths:
             - 'tools/steam/**'
+    pull_request:
+        branches: [dev]
+        paths:
+            - '.github/workflows/steam-login-watch.yml'
+            - '.github/workflows/rareicon-steam.yml'
 
 permissions: {}
 
 jobs:
+    starts:
+        name: steamcmd reaches Steam
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        container:
+            image: steamcmd/steamcmd:ubuntu-24@sha256:05a57dfec48860b3f62c08e217f2b32661629a3ad988675bf93ffb10800f4f31
+            options: --security-opt seccomp=unconfined
+        steps:
+            - name: Log in to Steam as nobody
+              shell: bash
+              run: |
+                  export HOME=/root
+                  steamcmd +@ShutdownOnFailedCommand 1 +login anonymous +quit 2>&1 | tee /tmp/steamcmd.log
+                  tr -d '\n' < /tmp/steamcmd.log | grep -q 'to Steam Public.*OK.*Waiting for user info.*OK'
+
     watch:
         if: >-
             vars.STEAM_WATCH_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.ref_protected &&
@@ -27,12 +48,13 @@ jobs:
             cancel-in-progress: false
         container:
             image: steamcmd/steamcmd:ubuntu-24@sha256:05a57dfec48860b3f62c08e217f2b32661629a3ad988675bf93ffb10800f4f31
+            options: --security-opt seccomp=unconfined
         steps:
             - uses: actions/checkout@v7
               with:
                   persist-credentials: false
             - name: Check the saved login
-              run: bash tools/steam/ci-login-check.sh
+              run: HOME=/root bash tools/steam/ci-login-check.sh
               env:
                   STEAM_BUILDER_USER: ${{ secrets.STEAM_LOGIN_ENV_USERNAME }}
                   STEAM_CONFIG_VDF: ${{ secrets.STEAM_LOGIN_ENV_CONFIG_VDF }}

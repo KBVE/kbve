@@ -147,6 +147,7 @@ jobs:
             cancel-in-progress: false
         container:
             image: steamcmd/steamcmd:ubuntu-24@sha256:05a57dfec48860b3f62c08e217f2b32661629a3ad988675bf93ffb10800f4f31
+            options: --security-opt seccomp=unconfined
         defaults:
             run:
                 shell: bash
@@ -176,6 +177,7 @@ jobs:
                   STEAM_PREVIEW: ${{ needs.approve.result == 'success' && '0' || '1' }}
                   STEAM_BRANCH: ${{ needs.approve.result == 'success' && 'default' || '' }}
               run: |
+                  export HOME=/root
                   for app in 2238370 3791950; do
                       STEAM_APP_ID=$app bash apps/rareicon/game/steam/upload.sh
                   done
