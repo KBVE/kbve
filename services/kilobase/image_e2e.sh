@@ -20,7 +20,8 @@ trap cleanup EXIT
 # migrations) then bounces to the real one, so pg_isready alone races.
 wait_db() {
     for _ in $(seq 1 60); do
-        if $COMPOSE exec -T "$SVC" psql -U "$ADMIN" -d "$DB" -tAc "SELECT 1" >/dev/null 2>&1; then return 0; fi
+        if $COMPOSE exec -T "$SVC" pg_isready -q -h 127.0.0.1 >/dev/null 2>&1 &&
+            $COMPOSE exec -T "$SVC" psql -U "$ADMIN" -d "$DB" -tAc "SELECT 1" >/dev/null 2>&1; then return 0; fi
         sleep 2
     done
     return 1
