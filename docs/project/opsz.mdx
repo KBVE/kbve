@@ -1,0 +1,114 @@
+---
+title: "Operations of Zeta — zombie survival with robot companions"
+description: Operations of Zeta (OPSZ) is a multiplayer zombie survival game seen from above, drawn by Godot and run by a Rust server, with companion bots that fight beside you.
+sem: 1
+sidebar:
+    label: Operations of Zeta
+    order: 6
+tags:
+    - game
+    - godot
+    - rust
+    - opsz
+author: h0lybyte
+status: alpha
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+jsonld:
+    faq:
+        - question: What is Operations of Zeta?
+          answer: A multiplayer zombie survival game seen from above and aslant. Zombies hunt by sight and sound in real time, and wild bots are won in turn-based duels while the town goes on around you.
+        - question: Can I play it yet?
+          answer: Not in public. It runs from the source today, and a browser build for itch.io is being prepared.
+        - question: What is it built with?
+          answer: Godot 4.8 draws it, a Rust extension predicts movement and paints the people, and an authoritative Rust server on the simgrid crate runs the town.
+bento:
+    badge: game · godot · rust
+    title: A town of zombies, and the
+    accent: bots that help you
+    lede: >-
+        Zombie survival seen from above. The horde comes for what it sees and
+        hears, and the bots you win in duels fight beside you.
+    ctas:
+        - label: Browser build
+          href: "#itch"
+          primary: true
+        - label: Source
+          href: https://github.com/KBVE/kbve/tree/dev/apps/opsz
+          external: true
+    stats:
+        - { label: Engine, value: Godot 4.8, icon: box }
+        - { label: Genre, value: Zombie survival, icon: sword }
+        - { label: Server, value: Rust simgrid, icon: server }
+        - { label: Status, value: alpha, icon: activity }
+    features:
+        - title: A horde that listens
+          icon: activity
+          body: Running, blows and duels make noise. Walls hide you from sight, but sound goes through them.
+        - title: Duels that do not pause the town
+          icon: sword
+          body: Wild bots are fought in turns while the zombies keep coming.
+        - title: One server decides
+          icon: server
+          body: The server runs every rule. The client predicts your own steps so that moving feels immediate.
+---
+
+import BentoDoc from '@/components/hero/BentoDoc.astro';
+import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+<BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="controls" eyebrow="How to play" heading="Controls">
+
+| Input | Does |
+| --- | --- |
+| WASD | Move |
+| Shift | Run, which is loud |
+| Space or click | Strike a zombie |
+| E or click | Challenge a wild bot |
+| Wheel or trackpad | Zoom |
+| B | Change between a woman and a man |
+
+</BentoProse>
+
+<BentoProse id="itch" eyebrow="itch.io" heading="Browser build">
+
+These are the settings for the itch.io page. There is no upload yet.
+
+| Setting | Value |
+| --- | --- |
+| Kind of project | HTML |
+| Viewport | 1280 × 720 |
+| Click to launch in fullscreen | Off |
+| Fullscreen button | On |
+| Automatically start on page load | Off |
+| Enable scrollbars | Off |
+| Mobile friendly | Off, as the game needs a keyboard |
+| SharedArrayBuffer support | On, as the build uses threads |
+
+1280 × 720 is the size the game is designed at. Its art is enlarged by whole numbers, so a larger window shows it at a larger whole step and never blurred.
+
+</BentoProse>
+
+<BentoProse id="web" eyebrow="Before the first upload" heading="What the browser build needs">
+
+1. **The Rust extension builds for the browser.** The client uses `simgrid` for its messages and movement, and that brings in server networking which browsers do not have. The server half goes behind a feature, and Godot's Rust binding gets its web feature.
+2. **The picture is right in Godot's Compatibility renderer**, the only one it has in browsers. The shadows read the depth of the scene, so they are checked first.
+3. **A public server over `wss://`.** A page on itch.io cannot reach an unencrypted one.
+4. **A way in for guests.** An open server requires sign-in, and the client has none yet.
+5. **Every asset may be in a public browser game**, its motion clips and painted art included.
+
+</BentoProse>
+
+</BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>
