@@ -136,9 +136,8 @@ export class Drops {
 		return all;
 	}
 
-	/** Throws each of these as one, however many it is, and as `things` has them for the zone, or as a `pile` of the player's own. */
-	toss(at: Spot, high: number, what: readonly Some[], things: readonly Thing[], toward?: Spot, pile?: string): void {
-		what.forEach((some, i) => this.fling(at, high, { ...some, of: things[i], pile }, toward));
+	toss(at: Spot, high: number, what: readonly Some[], things: readonly Thing[], toward?: Spot): void {
+		what.forEach((some, i) => this.fling(at, high, { ...some, of: things[i] }, toward));
 		this.trims();
 	}
 

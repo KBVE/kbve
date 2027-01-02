@@ -97,6 +97,7 @@ export interface Deed {
 	came?: Part[];
 	/** Whether it finds or lays what never was with the player, but fell where nobody had count of it: the one goes right before the other. */
 	fell?: true;
+	brief?: true;
 }
 /** How much was told of as taken from places, by kind and id: of each player's own, since when the zone knew of the first, in milliseconds, and how long until there is as much again, in seconds. */
 export type Drawn = Record<string, { had: Counts; back?: number; since?: number }>;

@@ -25,6 +25,18 @@ describe('drawing a bow', () => {
 		expect(whole.at).toBeCloseTo(3, 1);
 	});
 
+	it('stays as it is for as long as all stands still, and is let down in it', () => {
+		const a = new Archer();
+		for (let i = 0; i < 40; i++) a.update(DT, true, i === 0);
+		const was = [a.phase, a.pull, a.done];
+		expect(was[0]).toBe('draw');
+		for (let i = 0; i < 300; i++) expect(a.update(0, true, false)).toBeNull();
+		expect([a.phase, a.pull, a.done]).toEqual(was);
+		a.stop();
+		for (let i = 0; i < 60; i++) expect(a.update(i < 30 ? 0 : DT, false, false)).toBeNull();
+		expect(a.phase).toBe('rest');
+	});
+
 	it('keeps the arrow when the string is let down, and goes on to the next while it is held', () => {
 		const a = new Archer();
 		for (let i = 0; i < 60; i++) a.update(DT, true, i === 0);

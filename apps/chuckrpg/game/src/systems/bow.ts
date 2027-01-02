@@ -172,7 +172,6 @@ export function archery(game: Game): System {
 		const { tipped } = game;
 		const shot = game.arrows.loose(from, aimed(), pull, null, tipped.arrows > 0 ? tipped.of : null);
 		if (of) shot.of = of;
-		else shot.pile = game.lying.pile;
 		if (tipped.arrows > 0 && !--tipped.arrows) pack.news.push(words(GONE[tipped.of]));
 		tipped.arrows = Math.min(tipped.arrows, pack.count(ARROW));
 		wears(game, SWORD, USES.shot);
@@ -184,7 +183,7 @@ export function archery(game: Game): System {
 		const ready = pack.bow && !busy;
 		/** Whether the hand that draws is at something else. */
 		const other = hands.works !== null && hands.works !== mine;
-		const { fresh } = aims;
+		const fresh = aims.fresh && !aims.lets;
 		aims.fresh = false;
 		if (!ready || other || aims.lets) archer.stop();
 		if (aims.lets) aims.held = aims.lets = false;

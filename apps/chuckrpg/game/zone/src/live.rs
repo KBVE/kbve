@@ -1027,7 +1027,7 @@ impl Default for Tally {
 }
 
 impl Tally {
-    fn refuses(&mut self, deed: &ZoneDeed, why: &str) {
+    fn refuses(&mut self, deed: &ZoneDeed, player: PlayerId, page: u32, why: &str) {
         self.refused[deed.kind() as usize] += 1;
         if deed.kind() == ZoneDeedKind::Moved {
             let of = |place: &Option<ZonePlace>| match place.as_ref()?.place.as_ref()? {
@@ -1058,6 +1058,8 @@ impl Tally {
             )
             .collect();
         tracing::warn!(
+            player,
+            page,
             kind = deed.kind().as_str_name(),
             by = said(&deed.by),
             from = deed.from.as_ref().map(whence),
@@ -1328,7 +1330,7 @@ impl Plays {
                     owed.push(deed.seq);
                     self.whole = true;
                     self.named.extend(lifted(&deed, page));
-                    tally.refuses(&deed, why);
+                    tally.refuses(&deed, afoot.player, page, why);
                 }
             }
             if !matches!(weighed, Weighed::Refused(_)) {
@@ -1490,6 +1492,34 @@ pub(crate) mod tests {
 
     fn x(sheet: &Sheet) -> Option<f32> {
         sheet.place.map(|p| p.foot[0])
+    }
+
+    #[test]
+    fn the_log_says_of_what_was_refused_which_player_and_page_it_was() {
+        #[derive(Clone, Default)]
+        struct Log(Arc<Mutex<Vec<u8>>>);
+        impl std::io::Write for Log {
+            fn write(&mut self, some: &[u8]) -> std::io::Result<usize> {
+                self.0.lock().unwrap().extend(some);
+                Ok(some.len())
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        let log = Log::default();
+        let to = log.clone();
+        let logs = tracing_subscriber::fmt()
+            .with_ansi(false)
+            .with_writer(move || to.clone())
+            .finish();
+        tracing::subscriber::with_default(logs, || {
+            Tally::default().refuses(&ZoneDeed::default(), 41, 977, "not here");
+        });
+        let said = String::from_utf8(log.0.lock().unwrap().clone()).unwrap();
+        for part in ["a deed was refused: not here", "player=41", "page=977"] {
+            assert!(said.contains(part), "{part} in {said}");
+        }
     }
 
     #[tokio::test]

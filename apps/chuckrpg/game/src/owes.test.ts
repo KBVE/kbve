@@ -34,9 +34,12 @@ class Shelf {
 			},
 		});
 	}
+	kept(at = AT): Deed[] {
+		return (JSON.parse(this.all.get(at) ?? '[]') as [number, Deed[]][]).flatMap(([, deeds]) => deeds);
+	}
 	/** What is owed there, as page and number. */
 	owes(at = AT): [number, number][] {
-		return (JSON.parse(this.all.get(at) ?? '[]') as [number, Deed[]][]).flatMap(([page, deeds]) => deeds.map(({ seq }): [number, number] => [page, seq]));
+		return this.kept(at).map(({ page, seq }) => [page, seq]);
 	}
 }
 
@@ -266,6 +269,35 @@ describe('what the pages of one browser owe', () => {
 		last.tells();
 		last.notes();
 		expect([world.held.have.coin, world.weighed.length, shelf.all.has(AT)]).toEqual([86, 36, false]);
+	});
+
+	it('has a mark on what this page did, and on no deed that came without one', async () => {
+		const { shelf, world } = await begun();
+		shelf.all.set(AT, JSON.stringify([[7, [deed(7, 1)]]]));
+		const marks = () => shelf.kept().map(({ page, seq, brief }) => [page, seq, brief]);
+		const one = await page(shelf, world);
+		one.does(1);
+		expect(marks()).toEqual([[7, 1, undefined], [one.PAGE, 1, true]]);
+		expect(one.tally.owes().map(({ brief }) => brief), 'it is in the browser alone').toEqual([undefined, undefined]);
+		const two = await page(shelf, world);
+		two.does(2);
+		expect(marks()).toEqual([[7, 1, undefined], [one.PAGE, 1, true], [two.PAGE, 1, true]]);
+		two.tells();
+		two.notes();
+		expect([world.weighed.map(([, , refused]) => refused), world.held.have.coin, shelf.all.has(AT)]).toEqual([[false, false, false], 58, false]);
+	});
+
+	it('is written back as it was by a page that came after, with a mark or without', async () => {
+		const { shelf, world } = await begun();
+		const theirs: Deed[] = [{ ...deed(7, 1), brief: true }, { ...deed(7, 2), brief: true }, deed(8, 1)];
+		shelf.all.set(AT, JSON.stringify([[7, theirs.slice(0, 2)], [8, theirs.slice(2)]]));
+		const one = await page(shelf, world);
+		one.does(1);
+		one.does(2);
+		expect(shelf.kept().filter((d) => d.page !== one.PAGE)).toEqual(theirs);
+		one.tells();
+		one.notes();
+		expect([world.weighed.map(([, , refused]) => refused), world.held.have.coin, shelf.all.has(AT)]).toEqual([Array(5).fill(false), 68, false]);
 	});
 
 	it('stays as it is where there is no room for more, and is all put down once there is', async () => {

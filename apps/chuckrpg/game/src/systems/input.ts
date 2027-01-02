@@ -67,19 +67,17 @@ export function input(game: Game, saving: ReturnType<typeof autosave>): void {
 		game.map = game.book = null;
 		game.awake = false;
 		stills();
+		aims.lets = true;
 		document.exitPointerLock();
 		game.rest.show(screen);
 	};
 	let stopped = false;
 	/** Whether a screen is there that says why the game stands still, and whether it was played before that, with the pointer or without. */
 	let stood: { awake: boolean; held: boolean } | null = null;
-	/** Has the player told once it takes longer than a moment, and go on where they were when it is over. */
 	const parts = () => {
 		const { parts: why } = kept;
-		if (why === 'blink') {
-			saving.now();
-			return stills();
-		}
+		if (why) looses();
+		if (why === 'blink') return saving.now();
 		if (why) {
 			if (!stood) {
 				stood = { awake: game.awake, held: document.pointerLockElement === canvas };
@@ -87,7 +85,6 @@ export function input(game: Game, saving: ReturnType<typeof autosave>): void {
 				chat.typing = null;
 				game.map = game.book = null;
 				game.awake = false;
-				stills();
 			}
 			return game.rest.show(parted(why));
 		}
@@ -381,6 +378,7 @@ export function input(game: Game, saving: ReturnType<typeof autosave>): void {
 			game.blocking = false;
 		}
 		if (e.button === 0) {
+			if (aims.held && pends()) aims.lets = true;
 			aims.held = false;
 			for (const t of game.trades) t.holds = false;
 			drop(game, lifted);

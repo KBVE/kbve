@@ -95,6 +95,22 @@ describe('blood drawn to the hand', () => {
 		expect(filled(FULL)).toBeLessThan(filled(0));
 	});
 
+	it('is no more and no less for all stood still while it was called, and hits nothing till that is over', () => {
+		const { draw, run } = pit(pools);
+		draw.call(hand, v(1, 0, 0));
+		run(1);
+		const was = [draw.volume, draw.total];
+		expect(was[0]).toBeGreaterThan(0);
+		for (let i = 0; i < 300; i++) {
+			draw.call(hand, v(1, 0, 0));
+			expect(draw.update(0, hand, struck)).toBeNull();
+		}
+		expect([draw.volume, draw.total]).toEqual(was);
+		draw.release(v(1, 0, 0));
+		for (let i = 0; i < 300; i++) expect(draw.update(0, hand, struck)).toBeNull();
+		expect(run(4)).not.toBeNull();
+	});
+
 	it('falls when it is let go before any reaches the hand', () => {
 		const { lying, draw, run } = pit(pools);
 		draw.call(hand, v(1, 0, 0));
