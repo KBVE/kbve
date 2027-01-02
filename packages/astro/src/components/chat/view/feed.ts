@@ -29,7 +29,6 @@ import { q, show, text } from '../lib/dom';
 const GROUP_WINDOW_MS = 5 * 60 * 1000;
 const URL_RE = /\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/g;
 
-/** The last line appended, which decides whether the next one groups under it. */
 interface Tail {
 	day: string;
 	nick: string;
@@ -287,8 +286,6 @@ export function mountFeed(root: HTMLElement): void {
 		feed.setAttribute('aria-label', `Messages in ${channel}`);
 	};
 
-	// Appends arrive through onMessage below; this rebuilds only when history
-	// merges in or the channel changes.
 	const rebuild = () => {
 		const self = $nick.get();
 		const frag = document.createDocumentFragment();
@@ -387,7 +384,6 @@ export function mountFeed(root: HTMLElement): void {
 			openProfile(hit.dataset.nick, hit.dataset.platform);
 			return;
 		}
-		// Touch has no hover to reveal a line's actions, so a tap does.
 		if (!matchMedia('(hover: none)').matches || target.closest('a')) return;
 		const row = target.closest<HTMLElement>('.kbve-chat__msg');
 		for (const open of feed.querySelectorAll('.kbve-chat__msg--actions')) {

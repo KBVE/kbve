@@ -45,7 +45,6 @@ const ReactTwitchEmbed: React.FC<ReactTwitchEmbedProps> = ({
 	const [streamLoaded, setStreamLoaded] = useState(false);
 	const [chatLoaded, setChatLoaded] = useState(false);
 
-	// Initialize service on mount
 	useEffect(() => {
 		twitchService.initialize({
 			channel,
@@ -60,7 +59,6 @@ const ReactTwitchEmbed: React.FC<ReactTwitchEmbedProps> = ({
 		};
 	}, [channel, type, theme, autoplay, muted]);
 
-	// Update parent container attributes
 	useEffect(() => {
 		const container = containerRef.current?.closest(
 			'[data-twitch-embed]',
@@ -80,27 +78,22 @@ const ReactTwitchEmbed: React.FC<ReactTwitchEmbedProps> = ({
 		}
 	}, [streamLoaded, chatLoaded, type]);
 
-	// Handle stream load
 	const handleStreamLoad = useCallback(() => {
 		setStreamLoaded(true);
 	}, []);
 
-	// Handle chat load
 	const handleChatLoad = useCallback(() => {
 		setChatLoaded(true);
 	}, []);
 
-	// Handle toggle chat
 	const handleToggleChat = useCallback(() => {
 		twitchService.toggleChat();
 	}, []);
 
-	// Handle toggle mute
 	const handleToggleMute = useCallback(() => {
 		twitchService.toggleMute();
 	}, []);
 
-	// Handle toggle fullscreen
 	const handleToggleFullscreen = useCallback(() => {
 		if (!streamFrameRef.current) return;
 
@@ -113,7 +106,6 @@ const ReactTwitchEmbed: React.FC<ReactTwitchEmbedProps> = ({
 		}
 	}, []);
 
-	// Render controls
 	const renderControls = () => {
 		if (!showControls || type === 'chat') return null;
 
@@ -121,7 +113,6 @@ const ReactTwitchEmbed: React.FC<ReactTwitchEmbedProps> = ({
 			<div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
 				<div className="flex items-center justify-between pointer-events-auto">
 					<div className="flex items-center gap-2">
-						{/* Mute Toggle */}
 						<button
 							onClick={handleToggleMute}
 							className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
@@ -163,7 +154,6 @@ const ReactTwitchEmbed: React.FC<ReactTwitchEmbedProps> = ({
 							)}
 						</button>
 
-						{/* Chat Toggle (only for 'both' type) */}
 						{type === 'both' && (
 							<button
 								onClick={handleToggleChat}
@@ -188,7 +178,6 @@ const ReactTwitchEmbed: React.FC<ReactTwitchEmbedProps> = ({
 					</div>
 
 					<div className="flex items-center gap-2">
-						{/* Fullscreen Toggle */}
 						<button
 							onClick={handleToggleFullscreen}
 							className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
@@ -231,7 +220,6 @@ const ReactTwitchEmbed: React.FC<ReactTwitchEmbedProps> = ({
 		);
 	};
 
-	// Handle error state
 	if (error) {
 		return (
 			<div className="flex items-center justify-center h-full w-full bg-zinc-900 rounded-2xl">
@@ -262,7 +250,6 @@ const ReactTwitchEmbed: React.FC<ReactTwitchEmbedProps> = ({
 	return (
 		<div ref={containerRef} className="relative w-full h-full flex group">
 			<>
-				{/* Stream Embed */}
 				{(type === 'stream' || type === 'both') && embedUrl && (
 					<div
 						className={`${type === 'both' && chatEnabled ? 'flex-1' : 'w-full'} relative h-full`}>
@@ -279,7 +266,6 @@ const ReactTwitchEmbed: React.FC<ReactTwitchEmbedProps> = ({
 					</div>
 				)}
 
-				{/* Chat Embed */}
 				{type === 'both' && chatEnabled && chatUrl && (
 					<div className="w-[340px] h-full flex-shrink-0">
 						<iframe
@@ -294,7 +280,6 @@ const ReactTwitchEmbed: React.FC<ReactTwitchEmbedProps> = ({
 					</div>
 				)}
 
-				{/* Chat Only */}
 				{type === 'chat' && chatUrl && (
 					<iframe
 						ref={chatFrameRef}

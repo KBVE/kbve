@@ -1,15 +1,3 @@
-// Starlight resolves `virtual:starlight/*` through a Vite plugin and ships no
-// declarations for it. Sites that override Header.astro import those modules
-// directly, so every one of them needs the shapes declared somewhere.
-//
-// Five sites used to reference @astrojs/starlight/virtual.d.ts and
-// virtual-internal.d.ts inside node_modules. Starlight 0.42 does not contain
-// either file -- a `/// <reference path>` at a missing file is silent, so the
-// overrides had been untyped since the upgrade and `astro check` reported
-// ts(2307) on all of them. Nothing ran `astro check`, so nobody saw it.
-//
-// Typed against the real components rather than `any`, so a prop that Starlight
-// renames still breaks the override that passes it.
 
 declare module 'virtual:starlight/user-config' {
 	const config: import('@astrojs/starlight/types').StarlightConfig;

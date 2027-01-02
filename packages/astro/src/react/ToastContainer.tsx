@@ -33,7 +33,6 @@ const SEVERITY_STYLES: Record<string, CSSProperties> = {
 	},
 };
 
-// A site without Starlight's header has no nav height.
 const BELOW_NAV = 'calc(var(--sl-nav-height, 0px) + 16px)';
 
 const POSITION_STYLES: Record<string, CSSProperties> = {
@@ -191,9 +190,6 @@ export function ToastContainer({
 
 	const handleDismiss = useCallback((id: string) => remove(id), [remove]);
 
-	// Cross-island CustomEvent bridge: syncs toasts from DroidEvents
-	// when nanostores modules are duplicated across Astro islands.
-	// On mount, drains any toasts queued before this island was ready.
 	useEffect(() => {
 		const onAdded = (e: Event) => {
 			const payload = (e as CustomEvent).detail as ToastPayload;
@@ -216,9 +212,6 @@ export function ToastContainer({
 		window.addEventListener('toast-added', onAdded);
 		window.addEventListener('toast-removed', onRemoved);
 
-		// Drain toasts queued before this island mounted (race condition fix).
-		// After drain, set to null so addToast() stops buffering and relies
-		// on nanostores + the CustomEvent bridge instead.
 		const pending = window.__kbveToastQueue;
 		if (pending && pending.length > 0) {
 			const current = $toasts.get();

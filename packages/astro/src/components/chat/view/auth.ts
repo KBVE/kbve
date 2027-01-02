@@ -132,7 +132,6 @@ function mountUsername(root: HTMLElement): void {
 		show(error, false);
 		submitting = true;
 		paint();
-		// The token read at boot may have run out since.
 		const session = await whenChatHost()
 			.then((host) => host.authBridge.getSession())
 			.catch(() => null);

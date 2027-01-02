@@ -11,7 +11,6 @@ import {
 export interface Neighborhood {
 	graphData: SiteGraphData | null;
 	error: string | null;
-	/** Re-fetch the graph (used by the error-state retry button). */
 	retry: () => void;
 	nodes: GraphNode[];
 	links: GraphLink[];
@@ -20,16 +19,6 @@ export interface Neighborhood {
 	distinctRelationships: string[];
 }
 
-/**
- * Fetches the site graph (cached, worker-shared) and derives the current
- * neighborhood for `currentSlug` at `depth`. The BFS + adjacency + distinct
- * tag/relationship sets are memoized so hover/zoom/search re-renders never
- * recompute them — they depend only on the graph, slug, depth, and `tagOf`.
- *
- * NOTE: `tagOf` is a memo dependency — consumers must pass a stable reference
- * (module-level fn or `useCallback`), or the neighborhood recomputes on every
- * render.
- */
 export function useNeighborhood(
 	currentSlug: string,
 	depth: number,
@@ -58,7 +47,6 @@ export function useNeighborhood(
 		};
 	}, [endpoint, retryNonce]);
 
-	// Memoize neighborhood so adjacency + render don't recompute every keystroke.
 	const { nodes, links, adjacency } = useMemo(() => {
 		if (!graphData)
 			return {
@@ -73,7 +61,6 @@ export function useNeighborhood(
 		};
 	}, [graphData, currentSlug, depth, tagOf]);
 
-	// Distinct tags / relationships drive the cluster legend below the SVG.
 	const distinctTags = useMemo(
 		() => [
 			...new Set(nodes.map((n) => n.tag).filter((t): t is string => !!t)),

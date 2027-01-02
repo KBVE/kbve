@@ -41,9 +41,6 @@ function fmtWhen(iso: string): string {
 	return `${day}, ${time}`;
 }
 
-/// The mailbox owner is in almost every thread; showing their own address back
-/// to them in the list carries no information.
-/// Which heading a conversation sits under in the list.
 function dayGroup(iso: string): string {
 	const d = new Date(iso);
 	if (Number.isNaN(d.getTime())) return 'Earlier';
@@ -67,9 +64,6 @@ function others(participants: string[], self: string | null): string {
 	return list.join(', ') || '(unknown)';
 }
 
-/// Quote what is being answered, the way every mail client does, so the reply
-/// still reads as a reply once it leaves this thread and lands in a client that
-/// knows nothing about it.
 function quoted(msg: ThreadMessage | null): string {
 	if (!msg) return '';
 	const body = (msg.body.text ?? '').trim();
@@ -81,8 +75,6 @@ function quoted(msg: ThreadMessage | null): string {
 		.join('\n')}\n`;
 }
 
-/// Replies must answer an inbound message: the send policy rejects anything
-/// that is not a reply, and only an inbound message carries a parent to cite.
 function lastInbound(thread: ThreadDetail | null): ThreadMessage | null {
 	if (!thread) return null;
 	for (let i = thread.messages.length - 1; i >= 0; i -= 1) {
@@ -102,8 +94,6 @@ function matches(row: ThreadRow, q: string): boolean {
 	return hay.toLowerCase().includes(q);
 }
 
-/// Drafts outlive a refresh but not the tab: they hold unsent mail, and a
-/// shared machine should not keep it.
 const drafts = {
 	get(id: string): string {
 		try {
@@ -117,7 +107,6 @@ const drafts = {
 			if (text.trim()) sessionStorage.setItem(`hm-draft:${id}`, text);
 			else sessionStorage.removeItem(`hm-draft:${id}`);
 		} catch {
-			// storage blocked; the draft lives as long as the textarea
 		}
 	},
 };
@@ -128,17 +117,10 @@ function hashThread(): string | null {
 }
 
 export interface InboxIslandProps {
-	/** Boots the site's session (its droid gateway). */
 	initAuth: () => Promise<void>;
-	/** The bearer for /mail: the session's access token. */
 	getToken: () => Promise<string | null>;
 }
 
-/**
- * The inbox's behaviour, for any KBVE site. It renders no markup of its own:
- * Inbox.astro holds the static parts and this fills the data-bind slots, so a
- * site passes in only how it signs in. herbmail.com and kbve.com both mount it.
- */
 export function InboxIsland({ initAuth, getToken }: InboxIslandProps) {
 	const mail = useMemo(() => createMailClient({ getToken }), [getToken]);
 	const { anchor, root } = useScope();
@@ -223,9 +205,6 @@ export function InboxIsland({ initAuth, getToken }: InboxIslandProps) {
 		}
 	}, [auth.tone, filter, load]);
 
-	// New mail arrives without a push channel, so the list refreshes when the
-	// tab comes back and on a slow beat while it is watched. Only the first
-	// page: a refresh must not drop older pages someone loaded on purpose.
 	useEffect(() => {
 		if (auth.tone !== 'auth') return;
 		const refresh = () => {
@@ -285,8 +264,6 @@ export function InboxIsland({ initAuth, getToken }: InboxIslandProps) {
 		return q ? rows.filter((r) => matches(r, q)) : rows;
 	}, [rows, query]);
 
-	// While the next thread loads, the last one is still in hand; nothing may
-	// answer it from under the new selection.
 	const replyTo = lastInbound(detail?.thread_id === selectedId ? detail : null);
 
 	const openCompose = useCallback(
@@ -349,9 +326,6 @@ export function InboxIsland({ initAuth, getToken }: InboxIslandProps) {
 		requestAnimationFrame(() => el<HTMLTextAreaElement>('[data-draft]')?.focus());
 	}, [el]);
 
-	// Send waits UNDO_SECONDS first, holding what was written at the press, so
-	// a wrong line can still be taken back; moving to another thread does not
-	// cancel it.
 	const submitReply = useCallback(() => {
 		if (pending.current) return undoSend();
 		const box = el<HTMLTextAreaElement>('[data-draft]');
@@ -401,7 +375,6 @@ export function InboxIsland({ initAuth, getToken }: InboxIslandProps) {
 				setCopiedSelf(true);
 				setTimeout(() => setCopiedSelf(false), 1500);
 			} catch {
-				// clipboard blocked; the address is on screen
 			}
 		},
 		filter: (b) => setFilter(b.dataset.value as Filter),
@@ -469,8 +442,6 @@ export function InboxIsland({ initAuth, getToken }: InboxIslandProps) {
 		};
 	}, [el, detail, submitReply, closeCompose, undoSend, visible]);
 
-	// Turn headers stick just under the thread's own sticky head, whose height
-	// changes when a long subject wraps.
 	useEffect(() => {
 		const pane = el<HTMLElement>('[data-scroll]');
 		const head = pane?.querySelector<HTMLElement>('.hm-message-head');
@@ -482,16 +453,12 @@ export function InboxIsland({ initAuth, getToken }: InboxIslandProps) {
 		return () => ro.disconnect();
 	}, [el, root]);
 
-	// Mail clients open a conversation at its newest turn: that is the one a
-	// reply answers, and the docked bar would otherwise cover it.
 	useEffect(() => {
 		if (!detail || detailLoading) return;
 		const pane = el<HTMLElement>('[data-scroll]');
 		if (pane) pane.scrollTop = pane.scrollHeight;
 	}, [detail, detailLoading, composing, el]);
 
-	// Skipped whenever focus is in a field, so typing never moves the
-	// selection out from under a draft.
 	useEffect(() => {
 		if (auth.tone !== 'auth') return;
 		const onKey = (e: KeyboardEvent) => {
@@ -536,8 +503,6 @@ export function InboxIsland({ initAuth, getToken }: InboxIslandProps) {
 		el<HTMLElement>('[data-action="refresh"] svg')?.classList.toggle('hm-spin', loading);
 	}, [el, sending, loading, queued, draftInfo.bytes]);
 
-	// Until the session settles, keep what the page painted from its guess;
-	// a spinner in between is the flicker.
 	const state =
 		auth.tone === 'loading' ? (root?.dataset.state ?? 'loading') : auth.tone === 'auth' ? 'ready' : 'anon';
 	const list = loadError

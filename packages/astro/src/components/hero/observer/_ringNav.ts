@@ -41,10 +41,6 @@ export const ringNavigate = (href: string, dir: NavDir): void => {
 
 export const isRingNavLocked = (): boolean => navLock;
 
-/**
- * Read + clear the direction stored by the previous page's ringNavigate.
- * Returns null when arrival was not via the ring (direct hit, refresh, etc).
- */
 export const consumeRingNavDir = (): NavDir | null => {
 	try {
 		const dir = sessionStorage.getItem(NAV_DIR_KEY) as NavDir | null;

@@ -65,7 +65,6 @@ function fits(
 const clamp = (v: number, lo: number, hi: number) =>
 	Math.max(lo, Math.min(v, Math.max(lo, hi)));
 
-/** Viewport coordinates for a tip of tw×th beside anchor a, flipped when the preferred side would clip. */
 export function place(
 	a: Box,
 	tw: number,
@@ -113,7 +112,6 @@ function tipEl(): HTMLDivElement {
 	bodyEl = el.appendChild(document.createElement('div'));
 	bodyEl.className = 'kb-tip__body';
 	document.body.appendChild(el);
-	// Another tip opening anywhere on the page closes this one.
 	$activeTooltip.listen((id) => {
 		if (owner && id !== owner) hideTip();
 	});
@@ -125,7 +123,6 @@ function anchorBox(t: Target): Box {
 		const r = t.getBoundingClientRect();
 		return { left: r.left, top: r.top, width: r.width, height: r.height };
 	}
-	// A point is a zero-size anchor; the gap keeps the tip off the cursor.
 	return { left: t.x, top: t.y, width: 0, height: 0 };
 }
 
@@ -149,11 +146,6 @@ export function positionTip(t: Target, side: Side = 'top'): void {
 	tip.style.transform = `translate(${p.left}px, ${p.top}px)`;
 }
 
-/**
- * Opens the page's one tip. `content` is text, or `null` when the caller fills
- * `tipBody()` itself (React portals, rich cards); `className` lets a card
- * style the shell. Returns the id to close with.
- */
 export function showTip(
 	t: Target,
 	content: TipContent | null,
@@ -182,7 +174,6 @@ export function hideTip(id?: string): void {
 	if (was) closeTooltip(was);
 }
 
-/** Places the open tip again, for content that changed size after it opened. */
 export function repositionTip(): void {
 	if (el && !el.hidden && lastAt) positionTip(lastAt, lastSide);
 }
@@ -193,14 +184,10 @@ export function tipBody(): HTMLElement {
 }
 
 export interface BindOptions {
-	/** Charts want the tip at the pointer; controls want it beside the element. */
 	follow?: 'pointer' | 'element';
 	side?: Side;
-	/** Class on the tip while one of these targets holds it. */
 	className?: string;
-	/** What a target shows; `null` leaves `tipBody()` to the caller. */
 	content?: (t: HTMLElement) => TipContent | null;
-	/** Told which target holds the tip, or null once it lets go. */
 	onTarget?: (t: HTMLElement | null) => void;
 }
 
@@ -209,12 +196,6 @@ const dataTip = (t: HTMLElement): TipContent => ({
 	sub: t.dataset.tipSub,
 });
 
-/**
- * Hover or focus on any `selector` match under `root` shows the tip; by
- * default that is `[data-tip]`, with `data-tip-sub` as the second line and
- * `data-tip-side` / `data-tip-follow` overriding the options. One set of
- * listeners covers every target under the root.
- */
 export function bindTips(
 	root: HTMLElement | Document = document,
 	opts: BindOptions = {},
@@ -236,7 +217,6 @@ export function bindTips(
 		current = null;
 		opts.onTarget?.(null);
 	};
-	// Another tip took the element; this target no longer holds it.
 	const unsub = $activeTooltip.listen((active) => {
 		if (current && active !== id) release();
 	});
@@ -282,7 +262,6 @@ export function bindTips(
 	root.addEventListener('focusin', onFocus as EventListener);
 	root.addEventListener('focusout', close);
 	root.addEventListener('keydown', onKey as EventListener);
-	// A scroll moves the anchor out from under a fixed tip.
 	window.addEventListener('scroll', close, { capture: true, passive: true });
 
 	return () => {
@@ -300,11 +279,6 @@ export function bindTips(
 
 let cardSeq = 0;
 
-/**
- * An in-page panel that opens on hover or focus, for cards that carry links
- * or richer layout than the floating tip. It shares the one-open rule with
- * the tip; `onChange` draws the open state (a class, aria-expanded).
- */
 export function hoverCard(
 	el: HTMLElement,
 	onChange: (open: boolean) => void,

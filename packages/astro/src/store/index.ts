@@ -1,6 +1,5 @@
 import { StoreProductSchema, type StoreProduct } from '@kbve/proto/wallet-schema';
 
-/** A site's shelf of the KBVE store: products whose asset_ref names the site. Buying happens on kbve.com. */
 export const STORE_ORIGIN = 'https://kbve.com';
 export const STORE_PAGE = `${STORE_ORIGIN}/store/`;
 
@@ -55,7 +54,6 @@ export function shelf(products: unknown, site: string): ShelfItem[] {
 		}));
 }
 
-/** Null when the store cannot be reached, so a page can tell that from an empty shelf. */
 export async function loadShelf(site: string, get: typeof fetch = fetch): Promise<ShelfItem[] | null> {
 	try {
 		const res = await get(`${STORE_ORIGIN}/api/v1/store/products`, { headers: { accept: 'application/json' } });

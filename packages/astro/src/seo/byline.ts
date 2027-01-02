@@ -5,7 +5,6 @@ export interface LinkedByline {
 	url?: string;
 }
 
-/** A name starting with @ is a KBVE account, linked to its profile unless a url is given. */
 export function byline(name: string, url?: string): LinkedByline {
 	if (!name.startsWith('@')) return url ? { name, url } : { name };
 	const handle = name.slice(1);

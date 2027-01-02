@@ -26,7 +26,6 @@ export function ModalOverlay({
 	const [hoverClose, setHoverClose] = useState(false);
 	const open = isOpen(id);
 
-	// Render VNode if provided and no children
 	useEffect(() => {
 		if (!open || !vnode || children || !vnodeRef.current) return;
 		let cancelled = false;
@@ -44,8 +43,6 @@ export function ModalOverlay({
 		};
 	}, [open, vnode, children]);
 
-	// Escape to close + Tab focus trap so keyboard users can't tab out of the
-	// open dialog into the inert page behind it.
 	useEffect(() => {
 		if (!open) return;
 		const handler = (e: KeyboardEvent) => {
@@ -79,8 +76,6 @@ export function ModalOverlay({
 		return () => document.removeEventListener('keydown', handler);
 	}, [open, id, close]);
 
-	// Save the element that had focus before opening, move focus into the
-	// dialog, and restore it on close — WCAG 2.4.3 focus order.
 	useEffect(() => {
 		if (!open) return;
 		restoreFocusRef.current =
@@ -93,7 +88,6 @@ export function ModalOverlay({
 		};
 	}, [open]);
 
-	// Lock body scroll
 	useEffect(() => {
 		if (!open) return;
 		const prev = document.body.style.overflow;

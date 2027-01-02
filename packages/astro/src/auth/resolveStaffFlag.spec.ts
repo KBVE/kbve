@@ -107,7 +107,6 @@ describe('resolveStaffFlag', () => {
 		mockRpc(0x40000001);
 		const gw = gatewayWithToken([null, 'tok']);
 		const p = resolveStaffFlag(gw, URL, KEY);
-		// Another user signs in while the RPC is in flight.
 		authState('user-2');
 		await vi.advanceTimersByTimeAsync(1000);
 		await p;

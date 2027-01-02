@@ -28,9 +28,6 @@ import { mountUsers } from './users';
 
 const ME_KEY = 'kbve-chat:me';
 
-// Read before first paint by the inline script in AstroChatRoom, so a
-// returning member's composer and name are in the page from the start rather
-// than swapped in once the worker has booted.
 function rememberMe(nick: string, avatar: string): void {
 	try {
 		if (nick) localStorage.setItem(ME_KEY, JSON.stringify({ nick, avatar }));
@@ -66,8 +63,6 @@ export function mountChatRoom(root: HTMLElement): void {
 		rememberMe(nick, $avatarUrl.get());
 	});
 
-	// Connecting waits on both auth and the worker: authState can settle
-	// before window.kbve.ws is callable.
 	watch([$authState, $bootReady, $authToken], () => {
 		const token = $authToken.get();
 		if (
@@ -80,8 +75,6 @@ export function mountChatRoom(root: HTMLElement): void {
 		}
 	});
 
-	// History needs only the db-worker, so a guest or a reconnecting reader
-	// still sees where the channel left off.
 	let historyAsked = false;
 	watch([$bootReady], () => {
 		if (!$bootReady.get() || historyAsked) return;

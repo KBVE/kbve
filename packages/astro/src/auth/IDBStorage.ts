@@ -14,12 +14,6 @@ class AuthDB extends Dexie {
 	}
 }
 
-/**
- * IndexedDB-backed storage with automatic in-memory fallback.
- * If IDB is unavailable (Safari private browsing, corrupted DB, etc.)
- * the storage degrades to a Map — session works for the tab lifetime
- * but won't persist across reloads.
- */
 export class IDBStorage {
 	private db: AuthDB | null = null;
 	private memFallback: Map<string, string> | null = null;
@@ -32,7 +26,6 @@ export class IDBStorage {
 	private async tryOpenDB(): Promise<void> {
 		try {
 			const db = new AuthDB();
-			// Force an actual IDB open to detect permission errors early
 			await db.open();
 			this.db = db;
 		} catch (err) {
@@ -48,7 +41,6 @@ export class IDBStorage {
 		await this.initPromise;
 	}
 
-	/** As `getItem`, but rejects when the store cannot be read, so null means nothing is there. */
 	async read(key: string): Promise<string | null> {
 		await this.ready();
 		const kept = this.memFallback?.get(key);

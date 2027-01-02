@@ -20,17 +20,12 @@ export interface UseResizableResult {
 	size: Size;
 	setSize: (s: Size) => void;
 	resizing: boolean;
-	/** Spread onto a corner resize grip. */
 	handleProps: {
 		onPointerDown: (e: React.PointerEvent) => void;
 		style: { cursor: string; touchAction: string };
 	};
 }
 
-/**
- * Pointer-driven resize from a single (bottom-right) grip, clamped to
- * min/max bounds. Pairs with useDraggable for floating windows.
- */
 export function useResizable(options: UseResizableOptions): UseResizableResult {
 	const {
 		initial,

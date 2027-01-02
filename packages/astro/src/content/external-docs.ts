@@ -3,7 +3,6 @@ import { glob, type Loader, type LoaderContext } from 'astro/loaders';
 export interface ExternalDocsSection {
 	prefix: string;
 	base: string;
-	/** Globs, relative to `base`, that this site does not render. */
 	ignore?: string[];
 }
 

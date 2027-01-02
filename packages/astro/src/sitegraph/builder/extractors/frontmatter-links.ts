@@ -1,23 +1,10 @@
 import type { Extractor, ExtractorResult } from '../../types';
 
 export interface FrontmatterLinksOptions {
-	/** Frontmatter field to read; defaults to `links`. */
 	field?: string;
-	/**
-	 * Optional relationship label assigned to every link from this field
-	 * (lands in `node.edges`). Useful when tagging manual references.
-	 */
 	relationship?: string;
 }
 
-/**
- * Reads an array of slugs from `entry.data[field]` and treats each as an
- * outgoing link. Tolerates string entries (`'docs/foo'`) and object entries
- * with a `slug` field (`{ slug: 'docs/foo', relationship?: '...' }`).
- *
- * Lets authors hand-curate connections that link extractors can't infer
- * from body content (cross-section "see also" pointers, etc.).
- */
 export function frontmatterLinksExtractor(
 	options: FrontmatterLinksOptions = {},
 ): Extractor {

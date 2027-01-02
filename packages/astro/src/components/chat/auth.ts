@@ -13,11 +13,6 @@ export const $authState = atom<AuthState>('loading');
 export const $authToken = atom<string>('');
 export const $avatarUrl = atom<string>('');
 
-// Readiness signals — two independent gates so each consumer can wait on
-// what it needs:
-//   $swReady  — droid SharedWorker booted, window.kbve.ws callable
-//   $idbReady — AuthBridge IDB storage proven readable
-//   $bootReady — both true; gates WS connect. Signing in needs neither.
 export const $swReady = atom<boolean>(false);
 export const $idbReady = atom<boolean>(false);
 export const $bootError = atom<string>('');
@@ -62,12 +57,6 @@ export async function bootAuth(): Promise<void> {
 		try {
 			const host = await whenChatHost();
 
-			// Phase 1: SharedWorker + Supabase gateway init.
-			// The host boot parallel-awaits droid() + initSupa() and only
-			// resolves when window.kbve.ws is attached and the supa
-			// gateway is registered. Setting $swReady AFTER this gives
-			// consumers a hard signal that the WS bridge is callable.
-			// A worker that never starts costs the socket, not the session.
 			try {
 				await host.boot();
 				$swReady.set(true);
@@ -83,8 +72,6 @@ export async function bootAuth(): Promise<void> {
 				);
 			};
 
-			// Phase 2: IDB-backed session read. If this resolves at all
-			// (session or null), IDB is proven reachable.
 			const session = await withDeadline(
 				host.authBridge.getSession(),
 				SESSION_DEADLINE_MS,
@@ -126,7 +113,6 @@ export async function bootAuth(): Promise<void> {
 	return booting;
 }
 
-/** The token usable now: the one read at boot runs out within the hour. */
 export async function freshToken(): Promise<string> {
 	try {
 		const host = await whenChatHost();

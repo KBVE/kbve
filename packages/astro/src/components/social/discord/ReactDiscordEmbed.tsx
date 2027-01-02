@@ -28,7 +28,6 @@ const ReactDiscordEmbed = ({
 		),
 	);
 
-	// Theme management
 	useEffect(() => {
 		if (theme === 'dark' || theme === 'light') {
 			setActiveTheme(theme);
@@ -41,12 +40,10 @@ const ReactDiscordEmbed = ({
 		return subscribeToAutoTheme(theme, setActiveTheme, window);
 	}, [theme]);
 
-	// Reset loaded state on theme/server change
 	useEffect(() => {
 		setIsLoaded(false);
 	}, [activeTheme, serverId]);
 
-	// Sync loaded state with parent container
 	useEffect(() => {
 		const container = hostRef.current?.closest(
 			'[data-discord-embed]',
@@ -60,7 +57,6 @@ const ReactDiscordEmbed = ({
 		}
 	}, [isLoaded]);
 
-	// Intersection observer for lazy loading
 	useEffect(() => {
 		if (typeof window === 'undefined') return;
 

@@ -7,7 +7,6 @@ const DEFAULT_WS_URL = 'wss://chat.kbve.com/ws';
 const attr = (s: string) =>
 	s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-/** The room's markup, which `mountChatRoom` binds to; every host renders this. */
 export function chatRoomMarkup(wsUrl: string = DEFAULT_WS_URL): string {
 	const channelName = DEFAULT_CHANNEL.replace(/^#/, '');
 	return `<div

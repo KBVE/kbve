@@ -22,7 +22,6 @@ function outcome(d: WebhookDelivery, active: boolean): string {
 	if (d.status === 'delivered') return 'Delivered';
 	if (d.status === 'failed') return 'Failed';
 	if (d.status === 'sending') return 'Sending';
-	// The deliverer skips endpoints that are off.
 	if (!active) return 'Paused';
 	return d.attempt > 0 ? `Retrying after ${when(d.next_at)}` : 'Queued';
 }
@@ -32,7 +31,6 @@ function answer(d: WebhookDelivery): string | null {
 	return d.status === 'failed' || (d.status === 'pending' && d.attempt > 0) ? 'No response' : null;
 }
 
-/** One endpoint's recent deliveries, read again whenever the endpoint is. */
 function DeliveryLog({ id, client, endpoint }: { id: string; client: WebhooksClient; endpoint: Webhook }) {
 	const [rows, setRows] = useState<WebhookDelivery[] | null>(null);
 	const [error, setError] = useState<string | null>(null);
@@ -94,12 +92,6 @@ function DeliveryLog({ id, client, endpoint }: { id: string; client: WebhooksCli
 	);
 }
 
-/**
- * Register, test, rotate and remove webhook endpoints, and read their
- * deliveries. It speaks the API keys panel's class vocabulary (kbve-keys__*), so a site that styles one styles
- * both; the root also carries kbve-hooks for anything specific. Renders
- * nothing until the database has events.
- */
 export function WebhooksPanel({
 	client,
 	header,

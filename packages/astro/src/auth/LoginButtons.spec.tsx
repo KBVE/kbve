@@ -94,7 +94,6 @@ describe('LoginButtons', () => {
 
 		fireEvent.click(screen.getByText('Sign in with GitHub'));
 
-		// Otherwise a failed sign-in leaves every button disabled forever.
 		await waitFor(() => expect(onError).toHaveBeenCalled());
 		const buttons = screen.getAllByRole('button') as HTMLButtonElement[];
 		expect(buttons.every((button) => !button.disabled)).toBe(true);

@@ -16,7 +16,6 @@ export interface ButtonProps
 	title?: ReactNode;
 	variant?: ButtonVariant;
 	loading?: boolean;
-	/** Native hover tooltip (DOM `title`). */
 	tooltip?: string;
 	icon?: ReactNode;
 }

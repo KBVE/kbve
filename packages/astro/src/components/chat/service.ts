@@ -26,23 +26,8 @@ export * from './lib/store';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-// ---------------------------------------------------------------------------
-// Worker → UI bridge
-//
-// The ws-worker posts status + message events on the `kbve_ws_events`
-// BroadcastChannel. We subscribe here instead of calling kbve.ws.onMessage
-// / kbve.ws.onStatus through Comlink — Comlink forwards method args via
-// postMessage, and functions aren't structured-cloneable, so passing raw
-// callbacks across the SharedWorker boundary raised DataCloneError and
-// killed the connection handshake before it completed.
-//
-// Keeping the subscription at module scope means reconnects reuse the same
-// channel instead of stacking subscriptions on every connect() call.
-// ---------------------------------------------------------------------------
 let eventsChannel: BroadcastChannel | null = null;
 
-// IRC does not echo a PRIVMSG to its sender, and the socket is shared, so a
-// line sent from one tab reaches the others only through here.
 let sentChannel: BroadcastChannel | null = null;
 
 const HISTORY_LIMIT = 200;
@@ -102,7 +87,6 @@ function persist(msg: ChatMessage): void {
 
 const loadedHistory = new Set<string>();
 
-/** Fills a channel from IndexedDB once per page; live lines win on overlap. */
 export async function loadHistory(channel: string): Promise<void> {
 	if (loadedHistory.has(channel)) return;
 	const store = messageStore();
@@ -137,7 +121,6 @@ function sendRaw(line: string): void {
 
 const askedServerHistory = new Set<string>();
 
-/** Ergo's backscroll for a channel, once per socket; the batch lands in every tab. */
 function requestServerHistory(channel: string): void {
 	if (!$caps.get().has('draft/chathistory')) return;
 	if (askedServerHistory.has(channel)) return;
@@ -145,9 +128,6 @@ function requestServerHistory(channel: string): void {
 	sendRaw(`CHATHISTORY LATEST ${channel} * ${SERVER_HISTORY_LIMIT}`);
 }
 
-// Set while a user-initiated disconnect is in flight. The worker's close event
-// looks identical to a dropped socket, and we don't want the "connection lost"
-// banner for a disconnect the user asked for.
 let intentionalClose = false;
 
 function ensureEventsSubscription(): void {
@@ -181,16 +161,12 @@ function ensureEventsSubscription(): void {
 				typeof evt.wasClean === 'boolean' ? evt.wasClean : undefined;
 
 			if (status === 'connected') {
-				// Adoption may already have marked this tab connected when the
-				// worker's own event lands late.
 				if ($connectionStatus.get() === 'connected') return;
 				$connectionStatus.set('connected');
 				$error.set('');
 				$disconnect.set(null);
 				systemMessage($activeChannel.get(), 'Connected to IRC');
 			} else if (status === 'idle') {
-				// Gateway closed us out for inactivity. The worker does not
-				// auto-retry this one — the page decides when to come back.
 				$connectionStatus.set('idle');
 				$disconnect.set({
 					kind: 'idle',
@@ -288,7 +264,6 @@ function ensureEventsSubscription(): void {
 let connecting: Promise<void> | null = null;
 let leaseHeld = false;
 
-/** Held until the page goes, so the worker can tell when no page reads the socket. */
 function holdSocketLease(): Promise<void> {
 	if (leaseHeld || typeof navigator === 'undefined' || !navigator.locks)
 		return Promise.resolve();
@@ -303,15 +278,12 @@ function holdSocketLease(): Promise<void> {
 
 export function connect(wsUrl: string, token?: string): Promise<void> {
 	if ($connectionStatus.get() === 'connected') return Promise.resolve();
-	// The boot effect can fire again mid-handshake; a second call would reset
-	// the status and then adopt the socket its own first call opened.
 	connecting ??= openSocket(wsUrl, token).finally(() => {
 		connecting = null;
 	});
 	return connecting;
 }
 
-/** Dials again with a token that still works. */
 export async function reconnect(wsUrl: string): Promise<void> {
 	if (!$authToken.get()) return;
 	await connect(wsUrl, await freshToken());
@@ -328,19 +300,14 @@ async function openSocket(wsUrl: string, token?: string): Promise<void> {
 			throw new Error('Droid WebSocket worker not initialized');
 		}
 
-		// Subscribe BEFORE connect so we don't miss the initial 'connected'
-		// status event from the worker.
 		ensureEventsSubscription();
 		await holdSocketLease();
 
-		// A dead SharedWorker answers nothing, and Comlink would wait for good.
 		await withDeadline(
 			kbve.ws.connect(wsUrl, token ? ['kbve.chat', token] : []),
 			CONNECT_DEADLINE_MS,
 		);
 
-		// Another tab already holds the socket: its 'connected' and the IRC
-		// welcome went out before this tab was listening.
 		if (
 			$connectionStatus.get() === 'connecting' &&
 			(await kbve.ws.getStatus()) === 'connected'
@@ -362,14 +329,10 @@ function adoptOpenSocket(token?: string): void {
 		const name = decodeJwtUsername(token);
 		if (name) $nick.set(name);
 	}
-	// The socket may have been redialled by the worker with no page reading
-	// it, and so never joined. Ergo ignores a JOIN to a channel already
-	// joined, and NAMES then fills this tab's member list either way.
 	const channel = $activeChannel.get();
 	trackChannel(channel);
 	sendRaw(`JOIN ${channel}`);
 	sendRaw(`NAMES ${channel}`);
-	// The caps were acknowledged before this tab listened; LIST repeats them.
 	sendRaw('CAP LIST');
 	systemMessage(channel, 'Connected to IRC');
 }
@@ -404,8 +367,6 @@ export async function sendMessage(
 	await kbve.ws.send(encoder.encode(raw));
 	typingSentAt = 0;
 
-	// With echo-message the line comes back through the socket to every tab,
-	// carrying its msgid, and a line the gateway blocked never comes back.
 	if (caps.has('echo-message')) return;
 
 	const msg: ChatMessage = {
@@ -424,7 +385,6 @@ export async function sendMessage(
 let typingSentAt = 0;
 let typingChannel = '';
 
-/** Tells the channel the composer has text, or that it was cleared. */
 export function notifyTyping(active: boolean): void {
 	if (!$caps.get().has('message-tags')) return;
 	if ($connectionStatus.get() !== 'connected') return;

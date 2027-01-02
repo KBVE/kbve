@@ -16,7 +16,6 @@ const session = (over: Record<string, unknown> = {}) =>
 		...over,
 	});
 
-/** jsdom has no IndexedDB, so this is the bridge's in-memory store. */
 async function signedIn(over?: Record<string, unknown>) {
 	const bridge = new AuthBridge('https://x.test', 'anon');
 	const store = bridge['storage'];

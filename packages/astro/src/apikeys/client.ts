@@ -1,10 +1,3 @@
-/**
- * KBVE account API keys, managed through the database functions the
- * `apikeys` migration defines (docs/plans/kbve-api-keys). They derive the
- * user from the session, so each site calls them through the droid
- * SupabaseGateway it already runs; there is no service in between.
- */
-
 export type ApiKeyScope =
 	| 'mail:read'
 	| 'mail:send'
@@ -14,7 +7,6 @@ export type ApiKeyScope =
 	| 'ops:read'
 	| 'ops:run';
 
-/** `staff`: the staff bit the database asks of the key's owner, on make and on every use. */
 export const API_KEY_SCOPES: { scope: ApiKeyScope; label: string; staff?: number }[] = [
 	{ scope: 'mail:read', label: 'Read mail' },
 	{ scope: 'mail:send', label: 'Send replies' },
@@ -25,7 +17,6 @@ export const API_KEY_SCOPES: { scope: ApiKeyScope; label: string; staff?: number
 	{ scope: 'ops:run', label: 'Run allowlisted CI schedules', staff: 0x200 },
 ];
 
-/** The scopes kbve_api_key_create grants an owner with these staff bits; superadmin holds every one. */
 export function scopesFor(staffPermissions: number): ApiKeyScope[] {
 	const superadmin = (staffPermissions & 0x40000000) !== 0;
 	return API_KEY_SCOPES.filter((s) => !s.staff || superadmin || (staffPermissions & s.staff) !== 0).map(
@@ -43,7 +34,6 @@ export interface ApiKey {
 	expires_at: string | null;
 }
 
-/** Returned once, at creation: the only time the key itself is visible. */
 export interface NewApiKey extends ApiKey {
 	key: string;
 }
@@ -57,8 +47,6 @@ export class ApiKeysUnavailable extends Error {
 	}
 }
 
-/** Nothing to manage: the database has no keys yet (PGRST202), or there is
- * no session to manage them for (28000). Either way a panel shows nothing. */
 function missing(err: unknown): boolean {
 	const e = err as { code?: string; message?: string } | null;
 	return (

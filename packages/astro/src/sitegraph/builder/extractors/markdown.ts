@@ -12,13 +12,6 @@ function normalizeSlug(href: string): string {
 		.replace(/#.*$/, '');
 }
 
-/**
- * Extracts internal markdown links from `entry.body`.
- *
- * Skips external (`http`), anchor-only (`#`), `mailto:`, and asset links.
- * Normalizes `/docs/` prefix, leading/trailing slashes, file extensions,
- * and hash fragments.
- */
 export const markdownExtractor: Extractor = (entry, currentSlug) => {
 	const body = entry.body;
 	if (!body) return { links: [] };

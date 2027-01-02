@@ -12,7 +12,6 @@ interface GraphControlsProps {
 	onFullscreenChange?: (next: boolean) => void;
 }
 
-/** Top control bar: neighborhood depth, title filter, fullscreen toggle. */
 export const GraphControls = memo(function GraphControls({
 	depth,
 	onDepthChange,

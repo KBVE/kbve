@@ -12,12 +12,6 @@ function normalizeSlug(href: string): string {
 		.replace(/#.*$/, '');
 }
 
-/**
- * Extracts internal JSX anchor links (`<a href="...">`) from `entry.body`.
- *
- * Complements `markdownExtractor` for MDX pages that mix markdown with raw
- * JSX. Same skip + normalization rules as the markdown extractor.
- */
 export const mdxAnchorExtractor: Extractor = (entry, currentSlug) => {
 	const body = entry.body;
 	if (!body) return { links: [] };

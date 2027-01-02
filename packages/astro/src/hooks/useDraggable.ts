@@ -9,9 +9,7 @@ export interface UseDraggableOptions {
 	initial?: Position;
 	disabled?: boolean;
 	onChange?: (p: Position) => void;
-	/** Clamp the next position (e.g. keep the element inside the viewport). */
 	clamp?: (p: Position) => Position;
-	/** Fired once when a drag gesture starts (used to bring windows forward). */
 	onStart?: () => void;
 }
 
@@ -19,17 +17,12 @@ export interface UseDraggableResult {
 	position: Position;
 	setPosition: (p: Position) => void;
 	dragging: boolean;
-	/** Spread onto the drag handle (e.g. a window title bar). */
 	handleProps: {
 		onPointerDown: (e: React.PointerEvent) => void;
 		style: { cursor: string; touchAction: string };
 	};
 }
 
-/**
- * Pointer-driven dragging with viewport clamping. Transport-agnostic: it only
- * tracks a position and emits changes; the caller decides how to render it.
- */
 export function useDraggable(
 	options: UseDraggableOptions = {},
 ): UseDraggableResult {
