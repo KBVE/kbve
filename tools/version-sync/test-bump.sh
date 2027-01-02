@@ -67,4 +67,24 @@ grep -Fxq 'version = "1.2.0"' version.toml
 grep -Fxq '      image: ghcr.io/kbve/kbve/app:1.1.0' kube/app.yaml
 sync deploy app >/dev/null
 grep -Fxq '      image: ghcr.io/kbve/kbve/app:1.2.0' kube/app.yaml
+
+cat >docs/project/game.mdx <<'X'
+---
+app_name: game
+version: "0.1.0"
+version_toml: part/game.toml
+---
+X
+printf 'version = "0.1.0"\npublish = false\n' >part/game.toml
+sync bump game 0.1.1 >/dev/null
+[ "$(sync version game)" = 0.1.1 ]
+grep -Fxq 'version = "0.1.1"' part/game.toml
+grep -Fxq 'publish = false' part/game.toml
+echo 'deployment_yaml: kube/app.yaml' >extra
+sed '/^version_toml/r extra' docs/project/game.mdx >game.tmp && mv game.tmp docs/project/game.mdx
+if sync bump game 0.1.2 2>/dev/null; then
+    echo 'test-bump: a page with a manifest and no image was accepted' >&2
+    exit 1
+fi
+[ "$(sync version game)" = 0.1.1 ]
 echo 'test-bump: passed'
