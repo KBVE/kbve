@@ -18,6 +18,11 @@ name = "seo"
 color = "#6699cc"
 description = "Search visibility: indexing, redirects, broken links and page metadata"
 
+[[label]]
+name = "auto::metrics"
+color = "#6699cc"
+description = "Filed by the metrics service from a recurring error, without what was logged"
+
 # Scope: type:: (#d9534f)
 [[label]]
 name = "type::bug"

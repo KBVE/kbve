@@ -20,7 +20,7 @@ tags:
 key: metrics
 pipeline: docker
 app_name: metrics
-version: "0.2.15"
+version: "0.2.16"
 source_path: services/metrics
 version_toml: services/metrics/version.toml
 version_target: services/metrics/Cargo.toml
@@ -209,6 +209,21 @@ over a window, and for each group past an event or session threshold opens a Git
 issue labelled by project area, or notes on the existing one and reopens it when
 the error comes back after it was closed, so a new crash becomes a ticket
 without anyone watching the dashboard.
+
+With `TRIAGE_GITHUB=on` those error issues go to `KBVE/kbve` instead. Anyone can read them and a
+client chooses what it reports, so a ticket holds only fixed words and checked values: where, the
+class of the error, how often in steps (10, 30, 100 a day and so on), and the first and last day.
+The message goes to this service's own log as `public ticket` with the ticket's key, which staff
+find in the ClickHouse dashboard. Builds and clients that are not on the list in `public.rs` are
+not filed.
+
+- At most 2 new tickets a run and 20 open at once, under the label `auto::metrics`.
+- An open ticket's own part is rewritten when the error gets a step more frequent, without a
+  comment. What people wrote below it stays.
+- A ticket closed as completed opens again when the error comes back. One closed as not planned or
+  as a duplicate stays closed.
+- `dry` prints the tickets and leaves the GitLab ones as they are. `on` needs a `GITHUB_TOKEN` that
+  may write issues of that one repository and nothing else.
 
 The same job reads the project's GitLab pipeline schedules and keeps one issue per schedule
 with a problem. It is noted on only when the problem changes, and closed when the schedule's

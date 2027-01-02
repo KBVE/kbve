@@ -42,7 +42,7 @@ spec:
                             type: RuntimeDefault
                     containers:
                         - name: triage
-                          image: ghcr.io/kbve/kbve/metrics:0.2.15
+                          image: ghcr.io/kbve/kbve/metrics:0.2.16
                           imagePullPolicy: Always
                           args: ['triage']
                           env:
@@ -63,6 +63,10 @@ spec:
                                         key: password
                               - name: TRIAGE_LOGS
                                 value: "on"
+                              # dry prints the public tickets; on files them in KBVE/kbve, needs
+                              # GITHUB_TOKEN, and ends the GitLab ones.
+                              - name: TRIAGE_GITHUB
+                                value: "dry"
                               - name: GITLAB_TOKEN
                                 valueFrom:
                                     secretKeyRef:
