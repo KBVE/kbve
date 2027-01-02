@@ -188,6 +188,7 @@ struct Foot {
     step: Option<(Vec3, f32, f32)>,
 }
 
+#[derive(Clone)]
 pub struct Actor {
     pub look: Look,
     pub wear: Wear,

@@ -16,6 +16,7 @@ const GLOW: u8 = 6;
 const SOCKET: f32 = 0.04;
 const GRIP: f32 = 0.075;
 const FRAMES: usize = 19;
+const CENTRE: f32 = 0.51;
 
 struct Corner {
     at: Vec3,
@@ -211,13 +212,21 @@ impl Bared {
         if area.abs() < 1e-6 {
             return;
         }
-        let low = a.at.min(b.at).min(c.at).max(Vec2::ZERO);
-        let high = a.at.max(b.at).max(c.at);
-        for y in low.y as usize..(high.y.max(0.0) as usize + 1).min(HEIGHT) {
-            for x in low.x as usize..(high.x.max(0.0) as usize + 1).min(WIDTH) {
+        let low = (a.at.min(b.at).min(c.at) - CENTRE).ceil().max(Vec2::ZERO);
+        let high = (a.at.max(b.at).max(c.at) - 1.0 + CENTRE).floor();
+        if high.x < low.x || high.y < low.y {
+            return;
+        }
+        let side = area.signum();
+        for y in low.y as usize..(high.y as usize + 1).min(HEIGHT) {
+            for x in low.x as usize..(high.x as usize + 1).min(WIDTH) {
                 let off = Vec2::new(x as f32 + 0.5, y as f32 + 0.5) - a.at;
-                let (u, v) = (off.perp_dot(ac) / area, ab.perp_dot(off) / area);
-                if u < 0.0 || v < 0.0 || u + v > 1.0 {
+                let (u, v) = (off.perp_dot(ac), ab.perp_dot(off));
+                if u * side < 0.0 || v * side < 0.0 {
+                    continue;
+                }
+                let (u, v) = (u / area, v / area);
+                if u + v > 1.0 {
                     continue;
                 }
                 let mix =
@@ -236,8 +245,13 @@ impl Bared {
 
     fn edge(&mut self) {
         for i in WIDTH..WIDTH * (HEIGHT - 1) {
-            let near = [i - 1, i + 1, i - WIDTH, i + WIDTH].map(|n| self.depth[n]);
-            if self.color[i] > 0 && near.into_iter().fold(f32::MIN, f32::max) > self.depth[i] + EDGE
+            if self.color[i] == 0 {
+                continue;
+            }
+            let over = self.depth[i] + EDGE;
+            if [i - 1, i + 1, i - WIDTH, i + WIDTH]
+                .into_iter()
+                .any(|n| self.depth[n] > over)
             {
                 self.color[i] = self.color[i] & RIGHT_LEG | DARK;
             }
