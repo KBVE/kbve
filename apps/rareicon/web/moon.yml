@@ -128,6 +128,7 @@ tasks:
             - 'server/version.toml'
             - '/crates/mmorpg_net/src/{lib,dim2}.rs'
             - '/crates/rareicon_world/src/sheet.rs'
+            - '@group(packages)'
 
     e2e-netplay:
         command: 'playwright test --config=e2e/playwright.netplay.config.ts'
