@@ -60,7 +60,11 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(seen, SCREEN_UV).r, 1.0);
+	float depth = texture(seen, SCREEN_UV).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	depth = depth * 2.0 - 1.0;
+#endif
+	vec4 view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
 	vec3 at = (INV_VIEW_MATRIX * vec4(view.xyz / view.w, 1.0)).xyz;
 	vec3 facing = cross(dFdy(at), dFdx(at));
 	facing *= sign(dot(facing, INV_VIEW_MATRIX[2].xyz));
