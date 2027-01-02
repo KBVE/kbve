@@ -13,6 +13,10 @@ ambient_light_source = 2
 ambient_light_color = Color(0.5, 0.56, 0.7, 1)
 ambient_light_energy = 0.55
 ssao_enabled = true
+ssao_radius = 0.68
+ssao_intensity = 1.7
+ssao_power = 1.3
+ssao_sharpness = 0.94
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
