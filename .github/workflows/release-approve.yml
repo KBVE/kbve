@@ -1,15 +1,5 @@
 name: Approve release
 
-# Approves the open release to main when every change in it is from a pull request
-# that h0lybyte wrote and pushed. Any other release waits for a person. The rule
-# is in tools/ci/release-approve.mjs, and always runs as it is on main.
-#
-# The workflow's own account opens the release, and GitHub lets nobody approve
-# their own, so the approval comes from a GitHub App. Its key is in the
-# `release-approve` environment, which only main can use.
-#
-# Off until the repository variable RELEASE_AUTO_APPROVE is `true`; until then it
-# only logs what it would do. Set it to anything else to stop.
 on:
     workflow_run:
         workflows: ['Dev to main']

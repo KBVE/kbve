@@ -1,18 +1,11 @@
-// Approves the open release pull request when every change in it is the owner's
-// own. Anything it cannot prove waits for a person. `--dry-run` only says what it
-// would do.
-
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Account ids, because a login can be renamed and then taken by someone else.
-export const OWNERS = new Set([5599058]); // h0lybyte
-const BOT = 41898282; // github-actions[bot], which opens the release
+const H0LYBYTE_ID = 5599058;
+export const OWNERS = new Set([H0LYBYTE_ID]);
+const GITHUB_ACTIONS_BOT_ID = 41898282;
 
-// Why one commit of a release needs a person, or null. A commit's author is only
-// text that anyone can write, so this asks GitHub which pull request made it, and
-// who pushed to that pull request.
 export function commitBlocker(commit, pr, runs) {
     const at = commit.oid.slice(0, 10);
     if (commit.parents.totalCount !== 1) return `${at} is a merge commit`;
@@ -35,9 +28,8 @@ export function commitBlocker(commit, pr, runs) {
     return null;
 }
 
-// Why the pull request is not a release this may approve, or null.
 export function releaseBlocker(pr, repo) {
-    if (pr.user.id !== BOT) return 'not opened by the release workflow';
+    if (pr.user.id !== GITHUB_ACTIONS_BOT_ID) return 'not opened by the release workflow';
     if (pr.base.ref !== 'main' || pr.head.repo?.full_name !== repo) return 'not a release of this repository';
     if (pr.head.ref !== `release/dev-${pr.head.sha}`) return 'its branch moved since it was opened';
     return pr.draft ? 'draft' : null;
@@ -110,7 +102,6 @@ function run() {
         ) {
             console.log(`#${pr.number} is already approved`);
         } else {
-            // `commit_id` ties the approval to what was read; a later push dismisses it.
             gh(process.env.APPROVE_TOKEN, 'api', `repos/${repo}/pulls/${pr.number}/reviews`, '-f', 'event=APPROVE', '-f', `commit_id=${pr.head.sha}`, '-f', 'body=Approved automatically: every change in this release is from a pull request written and pushed by h0lybyte.');
             console.log(`#${pr.number}: approved`);
         }
