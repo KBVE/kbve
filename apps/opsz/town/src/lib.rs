@@ -1,5 +1,5 @@
-pub const WIDTH: i32 = 72;
-pub const HEIGHT: i32 = 48;
+pub const WIDTH: i32 = 96;
+pub const HEIGHT: i32 = 64;
 /// Where players come in, on the road.
 pub const START: (i32, i32) = (23, 15);
 
@@ -34,7 +34,7 @@ impl House {
     }
 }
 
-pub const HOUSES: [House; 6] = [
+pub const HOUSES: [House; 10] = [
     House {
         x: 6,
         y: 3,
@@ -77,10 +77,38 @@ pub const HOUSES: [House; 6] = [
         h: 9,
         door: (31, 35),
     },
+    House {
+        x: 76,
+        y: 3,
+        w: 11,
+        h: 8,
+        door: (81, 10),
+    },
+    House {
+        x: 76,
+        y: 22,
+        w: 12,
+        h: 9,
+        door: (81, 22),
+    },
+    House {
+        x: 9,
+        y: 50,
+        w: 10,
+        h: 9,
+        door: (14, 50),
+    },
+    House {
+        x: 51,
+        y: 49,
+        w: 12,
+        h: 9,
+        door: (56, 49),
+    },
 ];
 
 /// Trees are shared scenery: their trunks stop movement and block sight.
-pub const TREES: [(i32, i32); 36] = [
+pub const TREES: [(i32, i32); 59] = [
     (2, 3),
     (3, 9),
     (19, 4),
@@ -117,6 +145,29 @@ pub const TREES: [(i32, i32); 36] = [
     (3, 45),
     (51, 45),
     (29, 46),
+    (75, 4),
+    (90, 5),
+    (70, 10),
+    (93, 12),
+    (73, 20),
+    (91, 21),
+    (89, 27),
+    (74, 33),
+    (84, 35),
+    (93, 37),
+    (71, 41),
+    (78, 42),
+    (88, 43),
+    (94, 49),
+    (70, 53),
+    (80, 56),
+    (90, 58),
+    (6, 53),
+    (23, 53),
+    (32, 57),
+    (42, 52),
+    (46, 61),
+    (62, 62),
 ];
 
 pub fn inside(x: i32, y: i32) -> bool {

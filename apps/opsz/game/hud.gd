@@ -4,7 +4,7 @@ signal chose(slot: int)
 signal overrode
 signal ran
 
-const HELP := "MOVE  WASD    RUN  SHIFT    ZOOM  WHEEL / PINCH\nSTRIKE  SPACE / CLICK    DUEL  E / CLICK    BODY  B\nSKELETON RIG BY CREATIVEMACHINE, CC BY 4.0, CHANGED"
+const HELP := "MOVE  WASD    RUN  SHIFT    ZOOM  WHEEL / PINCH\nSTRIKE  SPACE / CLICK    DUEL  E / CLICK    BODY  B    MAP  M\nSKELETON RIG BY CREATIVEMACHINE, CC BY 4.0, CHANGED"
 const LINES := 5
 const INK := Color(0.91, 0.95, 0.91)
 const MUTED := Color(0.64, 0.73, 0.68)
