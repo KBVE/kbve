@@ -122,3 +122,10 @@ tasks:
         toolchains: ['system']
         inputs: ['/apps/rentearth/bake/{perform,story,held,test_story}.py', '/apps/rentearth/bake/*.json', '/packages/kbve-py/kbve/story/**/*']
         options: { runFromWorkspaceRoot: true }
+
+    check:
+        command: 'uv run --project packages/kbve-py --extra blender --extra story python -m unittest discover -s apps/rentearth/bake'
+        toolchains: ['system']
+        deps: ['~:game-play-test']
+        inputs: ['play/**/*', '/apps/rentearth/bake/**/*.{py,json}', '/packages/kbve-py/kbve/story/**/*', '/packages/kbve-py/uv.lock']
+        options: { runFromWorkspaceRoot: true }
