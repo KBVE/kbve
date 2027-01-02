@@ -35,16 +35,15 @@ const TOOL = new RegExp(
     'i',
 );
 const RUST_DOC = /^\/\/[/!]/;
-const RUST_DOC_READER = /\b(?:clap|utoipa|schemars|missing_docs)\b/;
 
 export const styleOf = (path) => STYLES[EXTENSIONS[path.split('.').pop()]] ?? null;
 
-export function comments(path, text, docsAreRead = false) {
+export function comments(path, text) {
     const style = styleOf(path);
     if (!style || GENERATED_PATH.test(path)) return [];
     const lines = text.split('\n');
     if (GENERATED_HEAD.test(lines.slice(0, 8).join('\n'))) return [];
-    const docs = path.endsWith('.rs') && (docsAreRead || RUST_DOC_READER.test(text));
+    const docs = path.endsWith('.rs');
     const found = [];
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
@@ -102,15 +101,10 @@ function main(baseRef, headRef = 'HEAD') {
     for (let i = 0; i + 1 < fields.length; i += 2) {
         if (styleOf(fields[i + 1]) && !exempt(fields[i + 1], list)) changed.push({ status: fields[i], path: fields[i + 1] });
     }
-    const roots = (path) => {
-        const at = path.indexOf('/src/');
-        if (at < 0 || !path.endsWith('.rs')) return [];
-        return ['lib.rs', 'main.rs'].map((root) => `${headRef}:${path.slice(0, at)}/src/${root}`);
-    };
     const specs = new Set();
     for (const { status, path } of changed) {
         if (status !== 'A') specs.add(`${base}:${path}`);
-        if (status !== 'D') for (const spec of [`${headRef}:${path}`, ...roots(path)]) specs.add(spec);
+        if (status !== 'D') specs.add(`${headRef}:${path}`);
     }
     if (changed.length) git('diff', '--numstat', '--no-renames', base, headRef);
     const texts = specs.size ? readAll([...specs]) : new Map();
@@ -119,8 +113,7 @@ function main(baseRef, headRef = 'HEAD') {
     for (const { status, path } of changed) {
         if (status !== 'A') before.push(...comments(path, texts.get(`${base}:${path}`) ?? ''));
         if (status !== 'D') {
-            const docsAreRead = roots(path).some((spec) => /missing_docs/.test(texts.get(spec) ?? ''));
-            for (const c of comments(path, texts.get(`${headRef}:${path}`) ?? '', docsAreRead)) after.push({ path, ...c });
+            for (const c of comments(path, texts.get(`${headRef}:${path}`) ?? '')) after.push({ path, ...c });
         }
     }
     const fresh = added(before, after);

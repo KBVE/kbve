@@ -177,11 +177,13 @@ privately right away; do not open an issue about it.
 ## Code
 
 - Match the file you are in, except for its comments.
-- Write no comments, doc comments included. Say it with a name, a type or a test,
-  and put the reason for a change in its commit message and PR.
-- The only comments allowed are ones a tool reads or a licence requires: linter
-  and compiler directives, `# Safety` where clippy asks for it, `///` that becomes
-  `--help` text, editor tags such as `/* wgsl */`, and copyright headers.
+- Write no comments. Say it with a name, a type or a test, and put the reason for a
+  change in its commit message and PR.
+- Rust docs (`///`, `//!`) are fine when they are short and about the item they sit
+  on: what it does, not its history or how the rest of the system works.
+- The only other comments allowed are ones a tool reads or a licence requires: linter
+  and compiler directives, `SAFETY:` notes, editor tags such as `/* wgsl */`, and
+  copyright headers.
 - CI fails a PR that adds or rewords one: `node tools/ci/comments.mjs` lists them.
   Delete an old comment that no longer fits instead of rewording it. A folder moving
   from GitLab with its comments goes in `tools/ci/comments-allowed.txt`.
