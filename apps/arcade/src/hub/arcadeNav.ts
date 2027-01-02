@@ -1,7 +1,6 @@
 import { ARCADE_GAMES, ARCADE_STATUS_LABEL } from './arcadeGames';
 import type { ArcadeStatus } from './arcadeGames';
 
-/** Structurally kbve-web's DashboardNavItem/Group, so the site rail can take them. */
 export interface DashboardNavItem {
 	label: string;
 	href: string;
@@ -22,7 +21,6 @@ export interface BreadcrumbCrumb {
 	href: string;
 }
 
-/** kbve-web's dashboardNav helpers, passed in by the site. */
 export interface NavHelpers {
 	buildBreadcrumbIn(
 		nav: DashboardNavGroup[],
@@ -96,8 +94,6 @@ export const buildArcadeBreadcrumb = (
 	{ buildBreadcrumbIn, findActiveIn }: NavHelpers,
 ): BreadcrumbCrumb[] => {
 	const path0 = normalize(pathname);
-	// The root is its own crumb; group hrefs are in-page anchors on it, so
-	// matching them here would render "Arcade > Play now" on the hub.
 	if (path0 === ARCADE_ROOT.href) return [{ ...ARCADE_ROOT }];
 
 	const crumbs = buildBreadcrumbIn(ARCADE_NAV, ARCADE_ROOT, pathname);

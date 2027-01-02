@@ -2,7 +2,6 @@ export type ArcadeStatus = 'live' | 'beta' | 'soon';
 
 export interface ArcadeGame {
 	slug: string;
-	/** Glyph name from the @kbve/rn/icons registry, for the section rail. */
 	navIcon: string;
 	title: string;
 	href: string;
@@ -19,7 +18,6 @@ export const ARCADE_STATUS_LABEL: Record<ArcadeStatus, string> = {
 	soon: 'Coming soon',
 };
 
-/** The arcade catalog: hub cards, section rail and stats all read it. */
 export const ARCADE_GAMES: ArcadeGame[] = [
 	{
 		slug: 'tactics',

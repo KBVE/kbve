@@ -3,8 +3,6 @@ import Phaser from 'phaser';
 import { RunnerScene } from './RunnerScene';
 import { COLORS } from './config';
 
-/// Knight https://aamatniekss.itch.io/fantasy-knight-free-pixelart-animated-character
-
 const CONTAINER_ID = 'runner-game-inner';
 
 export default function ReactRunnerApp() {
@@ -59,7 +57,6 @@ export default function ReactRunnerApp() {
 
 		gameRef.current = new Phaser.Game(config);
 
-		// Handle resize
 		const handleResize = () => {
 			if (gameRef.current) {
 				const newDimensions = getContainerDimensions();
@@ -72,7 +69,6 @@ export default function ReactRunnerApp() {
 
 		window.addEventListener('resize', handleResize);
 
-		// Also use ResizeObserver for container size changes
 		const resizeObserver = new ResizeObserver(handleResize);
 		resizeObserver.observe(container);
 
@@ -87,6 +83,5 @@ export default function ReactRunnerApp() {
 		};
 	}, [getContainerDimensions]);
 
-	// This component doesn't render anything - Phaser creates the canvas
 	return null;
 }

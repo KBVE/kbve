@@ -1,22 +1,17 @@
-// ============================================================================
-// Game Configuration
-// ============================================================================
-
 export const BASE_WIDTH = 960;
 export const BASE_HEIGHT = 540;
 
 export const GAME_CONFIG = {
-	gravity: 1400, // Slightly stronger gravity for snappier feel
-	playerSpeed: 320, // Horizontal movement speed
-	jumpForce: -620, // Stronger jump
-	platformSpeed: 120, // Ground break-off speed
-	spawnInterval: 3000, // Slower spawn rate
+	gravity: 1400,
+	playerSpeed: 320,
+	jumpForce: -620,
+	platformSpeed: 120,
+	spawnInterval: 3000,
 	groundOffset: 50,
-	grappleMaxDistance: 450, // Slightly longer grapple reach
-	// Movement smoothing
-	acceleration: 2000, // How fast player accelerates
-	deceleration: 2800, // How fast player decelerates (friction)
-	maxSpeed: 380, // Max horizontal speed
+	grappleMaxDistance: 450,
+	acceleration: 2000,
+	deceleration: 2800,
+	maxSpeed: 380,
 } as const;
 
 export const COLORS = {

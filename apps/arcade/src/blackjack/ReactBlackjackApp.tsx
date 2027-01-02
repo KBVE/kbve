@@ -34,7 +34,6 @@ export interface BlackjackSession {
 }
 
 export interface ReactBlackjackAppProps {
-	/** Hydrates `$auth` from the host site's session; guest play without it. */
 	initAuth?: () => Promise<unknown>;
 	getSession?: () => Promise<BlackjackSession | null | undefined>;
 }

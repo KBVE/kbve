@@ -29,60 +29,37 @@ import parallax03Particles from './sprites/parallax/03_Particles.png?url';
 import parallax02Bushes from './sprites/parallax/02_Bushes.png?url';
 import parallax01Mist from './sprites/parallax/01_Mist.png?url';
 
-// ============================================================================
-// Knight Sprite Configuration
-// ============================================================================
-
-// Scale factor for knight sprites to match background proportions
 export const KNIGHT_SCALE = 2.5;
 
-// Frame size for all knight sprites (each frame is 120x80 - width x height)
-// The canvas was kept larger with padding to be consistent across all animations
 export const KNIGHT_FRAME = {
 	width: 120,
 	height: 80,
 } as const;
 
-// Actual character hitbox (smaller than canvas, fits the knight sprite)
-// Values are scaled by KNIGHT_SCALE
 export const KNIGHT_HITBOX = {
 	width: 28 * KNIGHT_SCALE,
 	height: 42 * KNIGHT_SCALE,
 } as const;
 
-// Reduced hitbox when crouching (shorter height)
-// Values are scaled by KNIGHT_SCALE
 export const KNIGHT_CROUCH_HITBOX = {
 	width: 28 * KNIGHT_SCALE,
 	height: 26 * KNIGHT_SCALE,
 } as const;
 
-// Reduced hitbox when wall hanging (compact to fit near platform edge)
-// Values are scaled by KNIGHT_SCALE
 export const KNIGHT_HANG_HITBOX = {
 	width: 24 * KNIGHT_SCALE,
 	height: 30 * KNIGHT_SCALE,
 } as const;
 
-// Vertical offset from frame center to character's feet
-// Used to align sprite visually with the physics hitbox
-// Frame is 80px tall. Tuned to center sprite in hitbox.
-// Higher value = sprite moves UP relative to hitbox
-// Scaled by KNIGHT_SCALE
 export const KNIGHT_FEET_OFFSET = 42 * KNIGHT_SCALE;
 
-// Sword attack hitbox (extends from knight's body when attacking)
-// This is the additional reach of the sword beyond the body hitbox
-// Values are scaled by KNIGHT_SCALE
 export const KNIGHT_SWORD_HITBOX = {
-	width: 45 * KNIGHT_SCALE, // Horizontal reach of sword
-	height: 30 * KNIGHT_SCALE, // Vertical height of sword swing
-	offsetX: 20 * KNIGHT_SCALE, // How far forward the sword hitbox starts from knight center
-	offsetY: -5 * KNIGHT_SCALE, // Slight upward offset for sword swing
+	width: 45 * KNIGHT_SCALE,
+	height: 30 * KNIGHT_SCALE,
+	offsetX: 20 * KNIGHT_SCALE,
+	offsetY: -5 * KNIGHT_SCALE,
 } as const;
 
-// Animation definitions with frame counts and speeds
-// All sprites are horizontal strips: width = frames * 120, height = 80
 export const KNIGHT_ANIMATIONS = {
 	idle: {
 		key: 'knight-idle',
@@ -158,7 +135,7 @@ export const KNIGHT_ANIMATIONS = {
 		key: 'knight-roll',
 		path: knightRoll,
 		frames: 12,
-		frameRate: 17, // 12 frames at 17fps = ~700ms
+		frameRate: 17,
 		repeat: 0,
 	},
 	dash: {
@@ -228,13 +205,6 @@ export const KNIGHT_ANIMATIONS = {
 
 export type KnightAnimationKey = keyof typeof KNIGHT_ANIMATIONS;
 
-// ============================================================================
-// Parallax Background Configuration
-// ============================================================================
-
-// Parallax layers ordered from back (sky) to front (mist)
-// Lower speedFactor = slower movement = appears further away
-// Layer 10 (Sky) is furthest back, Layer 01 (Mist) is closest to camera
 export const PARALLAX_LAYERS = [
 	{
 		key: 'parallax-sky',
@@ -288,7 +258,6 @@ export const PARALLAX_LAYERS = [
 	},
 ] as const;
 
-// Original image dimensions
 export const PARALLAX_DIMENSIONS = {
 	width: 1920,
 	height: 1080,

@@ -1,10 +1,8 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
-# The arcade's game code, shipped as source; kbve-web renders the pages.
 layer: 'library'
 language: 'typescript'
 
-# Every workspace package this builds from, theirs included.
 fileGroups:
     packages:
         [

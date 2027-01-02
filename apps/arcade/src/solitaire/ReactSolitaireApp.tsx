@@ -5,15 +5,6 @@ import { PhaserGame } from '@kbve/laser/phaser';
 import { SolitaireScene } from './SolitaireScene';
 import { BASE_HEIGHT, BASE_WIDTH, COLORS } from './config';
 
-/**
- * Klondike solitaire mounted via @kbve/laser's typed `<PhaserGame>` wrapper.
- *
- * The wrapper now survives React StrictMode double-mount via a deferred
- * destroy + canvas re-attach, so we can rely on it instead of bespoke
- * `new Phaser.Game()` boilerplate per game. Config is memoized once with
- * an empty dep array so the wrapper's effect dep doesn't trigger spurious
- * re-creates.
- */
 export default function ReactSolitaireApp() {
 	const config = useMemo<LaserGameConfig>(
 		() => ({

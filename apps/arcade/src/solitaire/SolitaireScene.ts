@@ -1,7 +1,3 @@
-/** Solitaire — Phaser scene. State lives in GameState; this file is render
- * + input only. Views are keyed by suit+rank so the same card sticks to
- * the same SceneCardView across pile movement. */
-
 import Phaser from 'phaser';
 import {
 	BASE_HEIGHT,
@@ -79,8 +75,6 @@ interface SceneCardView {
 	monsterEngagedRing?: Phaser.GameObjects.Graphics;
 	peekRing: Phaser.GameObjects.Graphics;
 	frozenRing: Phaser.GameObjects.Graphics;
-	/** Real Rectangle child as the hit area — Phaser's Container hit-test
-	 * with a custom Rectangle only fired in the top-left quadrant. */
 	hitZone: Phaser.GameObjects.Rectangle;
 	restY: number;
 	restDepth: number;
@@ -109,7 +103,6 @@ export class SolitaireScene extends Phaser.Scene {
 	private dragging: {
 		cards: CardByte[];
 		fromPile: 'waste' | 'tableau';
-		/** Negative = foundation index (encoded as `-idx - 1`). */
 		fromCol?: number;
 		fromCardIndex?: number;
 		startX: number;
@@ -130,7 +123,6 @@ export class SolitaireScene extends Phaser.Scene {
 	private hudAttack!: Phaser.GameObjects.Text;
 	private hudArmor!: Phaser.GameObjects.Text;
 
-	/** Active modal layer (shop or game-over). Null when no modal showing. */
 	private modal: Phaser.GameObjects.Container | null = null;
 
 	constructor() {
@@ -148,9 +140,6 @@ export class SolitaireScene extends Phaser.Scene {
 		this.buildMonsterPlaceholderTexture();
 	}
 
-	/** Heuristic mapping from npcdb-style stats to monster-card stats so the
-	 * card combat stays manageable. Big NPC HP numbers (50+) compress to
-	 * 2..6 hits; ATK compresses to 1..4 damage. */
 	private scaleNpcToMonster(
 		npc: { name?: string; stats?: { hp?: number; attack?: number } },
 		fallback: { name: string; hp: number; atk: number },
@@ -170,9 +159,6 @@ export class SolitaireScene extends Phaser.Scene {
 		};
 	}
 
-	/** Pull three random enemy NPCs from the cached npcdb payload and bind
-	 * them to the monster card slots. Silent no-op when the fetch failed —
-	 * `MONSTER_KIND_PRESETS` keeps the state playable. */
 	private bindNpcDataToMonsters() {
 		const payload = this.cache.json.get('npcdb') as
 			| {
@@ -213,9 +199,6 @@ export class SolitaireScene extends Phaser.Scene {
 		});
 	}
 
-	/** Skull-on-crimson placeholder for the monster portrait, generated
-	 * once at preload. Swap out by overriding the `monster-placeholder`
-	 * texture key once a real PNG ships. */
 	private buildMonsterPlaceholderTexture() {
 		const w = 70;
 		const h = 90;
@@ -358,9 +341,6 @@ export class SolitaireScene extends Phaser.Scene {
 				y: TABLEAU_Y,
 			});
 		}
-		/* Activate slot — geometry is filled in by drawSidebar (which runs
-		 * after drawSlots). Push a placeholder so findDropTarget has the
-		 * entry, then patch the coords from drawSidebar. */
 		this.dropTargets.push({
 			pile: 'activate',
 			index: 0,
@@ -371,10 +351,6 @@ export class SolitaireScene extends Phaser.Scene {
 		});
 	}
 
-	/** Layered felt: outer "wood + gold trim" frame, then a soft radial
-	 * vignette to fake an overhead light, then the two play-zone panels
-	 * with gold borders. Result reads as a real card table instead of a
-	 * flat green rectangle. */
 	private drawTableFelt() {
 		const g = this.add.graphics();
 		g.setDepth(-200);
@@ -410,8 +386,6 @@ export class SolitaireScene extends Phaser.Scene {
 			12,
 		);
 
-		/* Fake an overhead light by stacking concentric translucent rects
-		 * — cheap radial vignette without shaders. */
 		const cx = BASE_WIDTH / 2;
 		const cy = BASE_HEIGHT / 2;
 		for (let i = 0; i < 6; i++) {
@@ -432,9 +406,6 @@ export class SolitaireScene extends Phaser.Scene {
 		);
 	}
 
-	/** Two darker felt panels — one behind the deal/discard row, one behind
-	 * the tableau columns. Each board has a gold border + dark inner stroke
-	 * for an inset bezel feel. */
 	private drawBoards() {
 		const g = this.add.graphics();
 		g.setDepth(-100);
@@ -473,10 +444,6 @@ export class SolitaireScene extends Phaser.Scene {
 		drawPanel(tabX, tabY, tabW, tabH);
 	}
 
-	/** Visually mark which foundation + tableau slots accept the bottom of
-	 * the dragged stack. Called on dragstart. Foundations are suit-locked
-	 * + reject jokers; tableau accepts jokers anywhere. Bonus cards light
-	 * the activate slot only — they aren't legal anywhere else. */
 	private highlightLegalDrops(headCard: CardByte, fromFoundationIdx: number) {
 		if (isBonus(headCard)) {
 			this.activateSlot
@@ -589,7 +556,6 @@ export class SolitaireScene extends Phaser.Scene {
 			.setResolution(2);
 	}
 
-	/** Right-side panel hosting HP, combat stats, cash, and best score. */
 	private drawSidebar() {
 		const x = SIDEBAR_X;
 		const y = 20;
@@ -845,9 +811,6 @@ export class SolitaireScene extends Phaser.Scene {
 		g.lineBetween(x, y, x + w, y);
 	}
 
-	/** Heraldic shield — flat top, rounded shoulders, tapered to a point.
-	 * Drawn once at sidebar build time; the armor number text is overlaid
-	 * separately and updated by updateHud. */
 	private drawShield(cx: number, cy: number, w: number, h: number) {
 		const g = this.add.graphics();
 		g.setDepth(-110);
@@ -892,7 +855,6 @@ export class SolitaireScene extends Phaser.Scene {
 		h: 0,
 	};
 
-	/** Refresh HUD text from current state. Cheap; called after every move. */
 	private updateHud() {
 		this.hudScore.setText(`${this.state.score}`);
 		const combo = this.state.combo;
@@ -926,9 +888,6 @@ export class SolitaireScene extends Phaser.Scene {
 		this.updateMonsterOverlays();
 	}
 
-	/** Gold-trimmed HP bar (dark backing, red fill, thick gold outer rim,
-	 * lighter inner highlight). Skips the fill draw at 0% to avoid a
-	 * 0-width rounded-rect artifact. */
 	private redrawHpBar() {
 		const { x, y, w, h } = this.hpBarGeom;
 		this.hudHpBar.clear();
@@ -949,9 +908,6 @@ export class SolitaireScene extends Phaser.Scene {
 		this.hudHpBar.strokeRoundedRect(x + 1.5, y + 1.5, w - 3, h - 3, 4);
 	}
 
-	/** Pre-build views for every possible byte slot up front — bonus cards
-	 * can be popped mid-run, so building from the live state would miss a
-	 * view for a card that's not currently dealt. */
 	private buildAllCardViews() {
 		for (let suit = 0; suit < 4; suit++) {
 			for (let rank = 0; rank < 13; rank++) {
@@ -971,8 +927,6 @@ export class SolitaireScene extends Phaser.Scene {
 		}
 	}
 
-	/** Refresh monster card overlays (name, ATK, HP, engaged ring) from
-	 * `state.monsters`. Cheap; called after every move + on initial deal. */
 	private updateMonsterOverlays() {
 		for (const b of ALL_MONSTER_BYTES) {
 			const v = this.viewByIndex[getCardIndex(b)];
@@ -1045,10 +999,6 @@ export class SolitaireScene extends Phaser.Scene {
 		);
 		frozenRing.setVisible(false);
 
-		/* Hit zone sits ABOVE face/back in the child stack so pointer
-		 * events always land here. `alpha: 0.001` instead of 0 because
-		 * some Phaser builds skip render-list registration for fully
-		 * transparent objects (and drop hit testing along with it). */
 		const hitZone = this.add.rectangle(
 			0,
 			0,
@@ -1116,10 +1066,6 @@ export class SolitaireScene extends Phaser.Scene {
 			hitZone.setData('pdownY', pointer.y);
 		});
 		hitZone.on('pointerup', (pointer: Phaser.Input.Pointer) => {
-			/* Stock click is routed through the top stock-card's hit zone
-			 * because face-down stock cards cover the slot rectangle once
-			 * the deck has cards on it (setTopOnly + higher depth swallow
-			 * the slot's gameobjectdown event). */
 			const stockTop = this.state.stock[this.state.stock.length - 1];
 			if (stockTop !== undefined && getCardId(stockTop) === view.id) {
 				this.handleStockClick();
@@ -1142,10 +1088,6 @@ export class SolitaireScene extends Phaser.Scene {
 					return;
 				}
 			}
-			/* Touch tap is the mobile equivalent of desktop double-click —
-			 * MouseEvent.detail never reaches 2 on touch input, so we route
-			 * the auto-foundation / activate shortcut through a "no-drag
-			 * tap" check instead. Threshold 8px filters out finger tremor. */
 			const downX = (hitZone.getData('pdownX') as number) ?? pointer.x;
 			const downY = (hitZone.getData('pdownY') as number) ?? pointer.y;
 			const moved = Math.hypot(pointer.x - downX, pointer.y - downY) > 8;
@@ -1228,11 +1170,6 @@ export class SolitaireScene extends Phaser.Scene {
 		return face;
 	}
 
-	/** Joker face — distinct visual so wild cards read at a glance:
-	 *   - deep indigo body with diagonal mid-purple stripe
-	 *   - gold "JOKER" label top + bottom (rotated)
-	 *   - centered gold ★ glyph
-	 *   - red/black pip in the corners to hint which joker variant. */
 	private makeJokerFace(d: DisplayView): Phaser.GameObjects.Container {
 		const face = this.add.container(0, 0);
 		const w = CARD_SIZE.width;
@@ -1291,11 +1228,6 @@ export class SolitaireScene extends Phaser.Scene {
 		return face;
 	}
 
-	/** Bonus card face — distinct visuals per subtype so the player knows
-	 * what kind of surprise just landed. Each variant gets its own body
-	 * color, glyph, and label. Bonus cards auto-consume the moment they
-	 * flip face-up, so this view is on-screen only for the brief reveal
-	 * frame before layoutAll hides it. */
 	private makeBonusFace(d: DisplayView): Phaser.GameObjects.Container {
 		const face = this.add.container(0, 0);
 		const w = CARD_SIZE.width;
@@ -1528,8 +1460,6 @@ export class SolitaireScene extends Phaser.Scene {
 
 	private layoutAll(animate = false, staggerByCardId?: Map<string, number>) {
 		const stagger = (id: string) => staggerByCardId?.get(id) ?? 0;
-		/* Track in-pile card indices this frame; views outside the set get
-		 * hidden after layout (handles auto-consumed cards). */
 		const visited = new Set<number>();
 		const visit = (byte: CardByte) => visited.add(getCardIndex(byte));
 
@@ -1654,9 +1584,6 @@ export class SolitaireScene extends Phaser.Scene {
 			return;
 		}
 
-		/* Skip the tween if the container is already at the target — most
-		 * cards don't move per move, so this avoids ~40 redundant tween
-		 * allocations per turn. 0.5px threshold absorbs sub-pixel residue. */
 		const c = v.container;
 		const noMove = Math.abs(c.x - x) < 0.5 && Math.abs(c.y - y) < 0.5;
 		const noRotation = Math.abs(c.rotation) < 0.001;
@@ -1693,7 +1620,6 @@ export class SolitaireScene extends Phaser.Scene {
 		}
 	}
 
-	/** True if this card is currently grab-eligible (face-up + reachable). */
 	private isInteractableTop(id: string): boolean {
 		for (const byte of this.state.waste) {
 			if (getCardId(byte) === id) return true;
@@ -1713,9 +1639,6 @@ export class SolitaireScene extends Phaser.Scene {
 	private onHoverEnter(view: SceneCardView) {
 		if (this.dragging) return;
 
-		/* Peek path — face-down peeked tableau card flashes its face on
-		 * hover. Checked before isInteractableTop because face-down cards
-		 * don't otherwise count as interactable. */
 		if (view.back.visible && this.state.peekedCards.has(view.cardIndex)) {
 			view.peeking = true;
 			view.hovered = true;
@@ -1798,8 +1721,6 @@ export class SolitaireScene extends Phaser.Scene {
 			const top =
 				this.state.foundations[f][this.state.foundations[f].length - 1];
 			if (top !== undefined && getCardId(top) === id) {
-				/* Foundation source encodes as `-foundationIdx - 1` in
-				 * fromCol so applyMove can recognise it. */
 				this.beginDrag([top], 'tableau', -1 - f, 0, head);
 				return;
 			}
@@ -1881,8 +1802,6 @@ export class SolitaireScene extends Phaser.Scene {
 		const chosen = this.findDropTarget(cx, cy);
 		const applied = chosen ? this.applyMove(drag, chosen) : false;
 
-		/* Multi-card moves stagger so the run "flows" into the column
-		 * (30ms between cards) instead of all snapping at once. */
 		let staggerMap: Map<string, number> | undefined;
 		if (applied && drag.cards.length > 1) {
 			staggerMap = new Map();
@@ -2052,8 +1971,6 @@ export class SolitaireScene extends Phaser.Scene {
 		}
 	}
 
-	/** After any foundation-bound move, see if the round just ended. Win
-	 * (foundations full) → finishRound + cascade + shop. */
 	private checkRoundEnd() {
 		if (this.state.hasWon() && !this.winShown) {
 			this.winShown = true;
@@ -2062,8 +1979,6 @@ export class SolitaireScene extends Phaser.Scene {
 	}
 
 	private showWin() {
-		/* Build the banner once + toggle visibility on subsequent wins —
-		 * avoids leaking a Text object per win across undo / new-game. */
 		if (!this.winBanner) {
 			this.winBanner = this.add
 				.text(
@@ -2117,7 +2032,6 @@ export class SolitaireScene extends Phaser.Scene {
 		});
 	}
 
-	/** Reset full run (round 1, score 0, no owned jokers). */
 	private newGame() {
 		this.tweens.killAll();
 		this.clearHighlights();
@@ -2156,8 +2070,6 @@ export class SolitaireScene extends Phaser.Scene {
 			.setInteractive();
 		c.add(backdrop);
 
-		/* Modal centered on the PLAY area (not the full canvas) so the
-		 * sidebar stays visible behind it. */
 		const w = 700;
 		const h = 380;
 		const x = (PLAY_WIDTH - w) / 2;
