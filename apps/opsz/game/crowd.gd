@@ -152,7 +152,7 @@ func _meet() -> void:
 	met.emit(at)
 
 
-func nearest(kinds: Array[String], to: Vector3, reach: float) -> int:
+func nearest(kinds: Array, to: Vector3, reach: float) -> int:
 	var found := -1
 	for id: int in bodies:
 		var body := bodies[id]
