@@ -81,29 +81,40 @@ The art decides what someone looks like, and the skeleton only how they move.
 - There are three views, front, side and back, turned over for the other way.
 - `bake/clips.py` takes the motion out of Quaternius's Universal Animation
   Libraries (CC0). The 21 bones have the names and parents of Unreal's Manny, so
-  other clips made for those names can be baked too. Nothing of Epic's is in here.
+  other clips made for those names can be baked too.
+- `bake/gaits.py` takes a walk, two runs and a sprint out of Epic's Game Animation
+  Sample, whose speeds are about those people go at here. It is licensed from
+  Fab, so `gaits.bin` is in the private LFS store as the art is. Without it, and
+  in CI, people go along by Quaternius's clips, sped up.
 - Each person is drawn afresh as they move, into a layer of one texture. So they
   turn smoothly, and `actor.rs` can blend a walk into a run or a blow.
 - A head goes first and the body after it. It is not a piece of the art but a rule,
   in `head.rs`: for each point, what is seen there of a ball with a face and hair
   on it. So it turns without a seam, blinks, looks about, and its hair swings.
   `moon run opsz:head -- <file> 6` draws it close by, with the art's own first.
-- In a cut the blade leads and the arm serves it: `actor.rs` has the blade's path
-  round a plane, tilted to show best from the camera, and how the body turns and
-  balances with it. The clip only gives the legs. Once it is through, hand and
-  blade go on by their own weight to a guard, and a blow that follows from there
-  comes down from the other shoulder. They lower it if none does.
+- A cut and the one back from it are Quaternius's `Sword_Light_A` and `B`, from
+  the same library ChuckRPG's blows are. `actor.rs` says when in the clip the
+  blade is drawn back and through (`CUTS`), and tips the cut over to show best
+  from the camera and come down the picture. Once it is through, hand and blade
+  go on by their own weight to a guard, and a blow that follows is the one back.
+  They lower it if none does. Another cut is another line in `bake/clips.py`.
   `moon run opsz:cut -- <file> 2` draws it moment by moment.
+- Zombies run when they come for someone, and claw or bite. Whoever is struck
+  flinches as the clip for that side does, on top of whatever they are doing.
 - What a body does of itself is springs in `actor.rs`, and not clips: its knees
   give as it stops, a blow rocks it the way it goes, and a blade is held
   steady as it runs. `moon run opsz:flow -- <file> 2` draws each, moment by moment.
 - When a pose looks wrong, see whether the bones or the paint are at fault:
   `moon run opsz:angles -- <file> 6.6` draws both, from sixteen sides, at that speed.
   A third number, a side from 0 to 15, draws a cut and the one back from there.
-- The server settles a blow at once, and `crowd.gd` shows it when the blade gets
-  there: `Actor::lands` says when that is.
-- A shadow is the same picture again, laid on the ground along the light of
-  `main.tscn`'s Sun. `figure.gd` has that direction, and `opsz:smoke` checks it.
+- A blow is for whoever is at the blade when it gets there, and not when it began:
+  `Actor::lands` says when that is, and `crowd.gd` then asks the server. That
+  goes by how far apart the two are, with no wall between, and allows a little
+  more for the delay. What the horde does is settled at once, and shown as it lands.
+- A shadow is the same picture again, along the light of `main.tscn`'s Sun.
+  `shadow.gdshader` looks up what is seen at each pixel and whether the picture is
+  between that and the light, so it goes up walls and over curbs. It leaves people
+  out. `figure.gd` has the light's direction, and `opsz:smoke` checks it.
 
 `moon run opsz:strip -- <folder> 2` draws film strips of everyone on the move.
 

@@ -54,7 +54,6 @@ static func make(among: Figures, paint: ShaderMaterial, dark: ShaderMaterial, lo
 	it.shade.visible = it.skin.visible
 	it.shade.material_override = dark
 	it.shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	it.shade.position.y = 0.014
 	it.shade.set_instance_shader_parameter("layer", maxi(it.layer, 0))
 	it.add_child(it.shade)
 	return it
@@ -76,6 +75,8 @@ static func shadow_for(among: Figures) -> ShaderMaterial:
 	dark.set_shader_parameter("cell", Figures.cell())
 	dark.set_shader_parameter("foot", Figures.foot())
 	dark.set_shader_parameter("ground", _ground())
+	dark.set_shader_parameter("sun", SUN)
+	dark.set_shader_parameter("metre", Vector2(cos(TILT), 1.0) * Figures.pixels_per_metre())
 	return dark
 
 
@@ -158,8 +159,7 @@ static func _ground() -> Vector4:
 	return Vector4(right.dot(along), right.dot(across), down.dot(along), down.dot(across))
 
 
-## A picture's shape as the sun lays it on the ground: away from the feet by its height, and across
-## the light by its width.
+## All the room that a shadow may fall in: as far along the light as a picture is high, and as high.
 static func _laid() -> ArrayMesh:
 	if _shade:
 		return _shade
@@ -168,13 +168,14 @@ static func _laid() -> ArrayMesh:
 	var metre := Figures.pixels_per_metre()
 	var away := Vector3(SUN.x, 0, SUN.z) / -SUN.y
 	var across := Vector3(-away.z, 0, away.x).normalized()
+	var top := foot.y / metre / cos(TILT)
+	var near := (cell.y - foot.y) / metre / cos(TILT)
+	var box := BoxMesh.new()
+	box.size = Vector3(cell.x / metre, top + 0.1, (top + near) * away.length())
+	var middle := away * (top - near) / 2.0 + Vector3.UP * (top - 0.1) / 2.0
+	middle += across * (cell.x / 2.0 - foot.x) / metre
 	var make_it := SurfaceTool.new()
-	make_it.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	for v: float in [0.0, 1.0]:
-		for u: float in [0.0, 1.0]:
-			var high := (foot.y - v * cell.y) / metre / cos(TILT)
-			make_it.set_uv(Vector2(u, v))
-			make_it.add_vertex(away * high + across * (u * cell.x - foot.x) / metre)
+	make_it.append_from(box, 0, Transform3D(Basis(Vector3.UP.cross(away.normalized()), Vector3.UP, away.normalized()), middle))
 	_shade = make_it.commit()
 	return _shade
 

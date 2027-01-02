@@ -167,7 +167,7 @@ impl Figures {
     /// Seconds that falling takes.
     #[func]
     fn fall_time() -> f32 {
-        Clip::Fall.seconds()
+        Clip::Fall.seconds().max(Clip::Collapse.seconds())
     }
 
     /// Draws up to `most` of those in sight whose picture is out of date, the most so first,

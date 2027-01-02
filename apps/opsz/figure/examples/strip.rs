@@ -16,16 +16,17 @@ fn main() {
         .map_or(1, |t| t.parse().expect("a whole number of times"));
     let palette = palette();
     let quarter = std::f32::consts::FRAC_PI_4;
-    for (look, scheme, fast) in [(Look::Operative, 0, 6.6), (Look::Zombie, 3, 1.5)] {
+    for (look, scheme, fast) in [(Look::Operative, 0, 6.6), (Look::Zombie, 3, 2.5)] {
         // What they do, its speed, its facing, and how many sixtieths from one picture to the next.
-        let rows: [(&str, f32, f32, usize); 8] = [
+        let rows: [(&str, f32, f32, usize); 9] = [
             ("idle", 0.0, 0.0, 9),
             ("walk", 1.0, quarter, 5),
-            ("go", if fast > 2.0 { 3.4 } else { 1.5 }, 3.0 * quarter, 4),
-            ("go", if fast > 2.0 { 3.4 } else { 1.5 }, 0.0, 4),
+            ("go", if fast > 3.0 { 3.4 } else { 1.5 }, 3.0 * quarter, 4),
+            ("go", if fast > 3.0 { 3.4 } else { 1.5 }, 0.0, 4),
             ("fast", fast, 2.0 * quarter, 3),
             ("blow", 0.0, 0.0, 3),
             ("blow", 3.4, 2.0 * quarter, 3),
+            ("hit", 0.0, 0.0, 3),
             ("fall", 0.0, 2.0 * quarter, 9),
         ];
         let (w, h) = (FRAMES * WIDTH, rows.len() * HEIGHT);
@@ -36,6 +37,9 @@ fn main() {
             for i in 0..60 + FRAMES * every {
                 if i == 60 && what == "blow" {
                     actor.strike();
+                }
+                if i == 60 && what == "hit" {
+                    actor.hit(-Vec2::Y);
                 }
                 if i == 60 && what == "fall" {
                     actor.fall();

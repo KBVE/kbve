@@ -1,6 +1,9 @@
 extends Node3D
 ## Everyone about: a Figure for each person, and a plain box for each bot.
 
+## The player's blade has come to someone.
+signal met(id: int)
+
 ## The color schemes of each kind of person: the first, and how many.
 const PEOPLE := {"player": [0, 3], "zombie": [3, 3]}
 const TALL := 1.7
@@ -8,14 +11,18 @@ const BOTS := {
 	"bot": {color = Color(0.95, 0.72, 0.2), tall = 0.7, wide = 0.28},
 	"wild-bot": {color = Color(0.8, 0.3, 0.75), tall = 0.7, wide = 0.28},
 }
-## The server tells of whole tiles at a walk, so a body is brought along at about that pace.
+## How fast a bot is brought along to where it is said to be, at the least.
 const PACE := 3.2
 const JUMP := 3.0
-const HALF := Vector3(0.5, 0, 0.5)
+## How far off its middle a blade still meets a body, and seconds that one goes on to as it comes through.
+const TOUCH := 0.45
+const THROUGH := 0.1
+const STRIKES := 1.9
+const NOBODY := -2
 const FLASH := 0.12
 const TURNING := 14.0
 ## How closely a person keeps to where they are said to be. Less rounds their corners off more.
-const FOLLOW := 7.0
+const FOLLOW := 9.0
 ## The most pictures of people made in one frame.
 const PAINT := 48
 
@@ -24,6 +31,10 @@ var me: Node3D
 var was := Vector3.ZERO
 ## Blows the server has told of, which are not seen to land yet.
 var coming: Array[Dictionary] = []
+## Whom the player's blow under way is for, or -1 if for nobody, and whom the last one met.
+var aimed := NOBODY
+var through := 0.0
+var felt := NOBODY
 var cast := Figures.new()
 var paint := Figure.paint_for(cast)
 var dark := Figure.shadow_for(cast)
@@ -66,6 +77,11 @@ func show_all(others: Array, foot: Vector3, dt: float) -> void:
 			if not (bodies[id] is Figure and (bodies[id].fallen or bodies[id].doomed)):
 				bodies[id].queue_free()
 			bodies.erase(id)
+	if aimed != NOBODY and me.lands() <= 0.0:
+		_meet()
+		through += dt
+		if through > THROUGH:
+			aimed = NOBODY
 	var due := coming
 	coming = []
 	for one: Dictionary in due:
@@ -86,6 +102,8 @@ func clear() -> void:
 		if is_instance_valid(one.body):
 			one.body.queue_free()
 	coming.clear()
+	aimed = NOBODY
+	felt = NOBODY
 	if me:
 		me.queue_free()
 		me = null
@@ -96,13 +114,41 @@ func change_me() -> void:
 		me.male = not me.male
 
 
-## Whether the server would say so too, which goes by whole tiles.
 func in_reach(id: int, reach: float) -> bool:
 	if not me or id not in bodies:
 		return false
 	var off := bodies[id].position - me.position
-	var tiles := (bodies[id].position + HALF).floor() - (me.position + HALF).floor()
-	return Vector2(off.x, off.z).length() < reach and maxf(absf(tiles.x), absf(tiles.z)) <= 1.0
+	return Vector2(off.x, off.z).length() < reach and TownMap.sees(me.position, bodies[id].position)
+
+
+## How far the player's blade is from someone's middle.
+func _off_blade(id: int) -> float:
+	var tip := me.cast.tip(me.layer) as Vector3
+	var blade := Vector2(tip.x, tip.z)
+	var off := bodies[id].position - me.position
+	var to := Vector2(off.x, off.z)
+	return to.distance_to(Geometry2D.get_closest_point_to_segment(to, Vector2.ZERO, blade))
+
+
+## The blade meets whom the blow is for if it is at them, or else whoever it is nearest to.
+func _meet() -> void:
+	var at := -1
+	var near := TOUCH
+	for id: int in bodies:
+		var body := bodies[id]
+		if body.get_meta("kind") != "zombie" or body.doomed or not in_reach(id, STRIKES):
+			continue
+		var off := 0.0 if id == aimed and _off_blade(id) < TOUCH else _off_blade(id)
+		if off < near:
+			near = off
+			at = id
+	if at < 0:
+		return
+	aimed = NOBODY
+	felt = at
+	me.bite()
+	bodies[at].hit(bodies[at].position - me.position)
+	met.emit(at)
 
 
 func nearest(kind: String, to: Vector3, reach: float) -> int:
@@ -145,6 +191,10 @@ func struck(blow: Dictionary) -> void:
 	blow.body = body
 	blow.from = from
 	blow.wait = from.lands() if from is Figure else 0.0
+	# They were seen to take it when the blade met them.
+	blow.felt = blow.mine and blow.target == felt
+	if blow.felt:
+		felt = NOBODY
 	coming.append(blow)
 
 
@@ -160,13 +210,14 @@ func _land(blow: Dictionary) -> void:
 	if not is_instance_valid(blow.body):
 		return
 	var body: Node3D = blow.body
-	if is_instance_valid(blow.from) and blow.from is Figure:
+	if not blow.felt and is_instance_valid(blow.from) and blow.from is Figure:
 		blow.from.bite()
 	if body is Figure:
 		var way := Vector3.ZERO
 		if is_instance_valid(blow.from):
 			way = body.position - blow.from.position
-		body.hit(way)
+		if not blow.felt:
+			body.hit(way)
 		if blow.died and not blow.me:
 			body.fall()
 	else:
@@ -200,6 +251,8 @@ func swing(at: int, to := Vector3.INF) -> void:
 	if at < 0 and to.is_finite():
 		me.yaw = atan2(to.x - me.position.x, to.z - me.position.z)
 	me.strike(bodies.get(at))
+	aimed = at
+	through = 0.0
 
 
 func _turn(body: Node3D, yaw: float, much: float) -> void:

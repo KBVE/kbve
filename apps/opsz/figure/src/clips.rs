@@ -18,10 +18,25 @@ pub enum Clip {
     DeadIdle,
     DeadWalk,
     DeadScratch,
+    DeadRun,
+    DeadBite,
+    Collapse,
+    HitChest,
+    HitHead,
+    HitStomach,
+    HitLeft,
+    HitRight,
+    Cut,
+    CutBack,
+    /// From here on they are in `gaits.bin`, which not everyone has: see `Clip::gaits`.
+    Stroll,
+    Trot,
+    Run,
+    Dash,
 }
 
 impl Clip {
-    pub const ALL: [Clip; 9] = [
+    pub const ALL: [Clip; 19] = [
         Clip::Idle,
         Clip::Walk,
         Clip::Jog,
@@ -31,10 +46,43 @@ impl Clip {
         Clip::DeadIdle,
         Clip::DeadWalk,
         Clip::DeadScratch,
+        Clip::DeadRun,
+        Clip::DeadBite,
+        Clip::Collapse,
+        Clip::HitChest,
+        Clip::HitHead,
+        Clip::HitStomach,
+        Clip::HitLeft,
+        Clip::HitRight,
+        Clip::Cut,
+        Clip::CutBack,
     ];
 
     fn loops(self) -> bool {
-        !matches!(self, Clip::Slash | Clip::Fall | Clip::DeadScratch)
+        matches!(
+            self,
+            Clip::Idle
+                | Clip::Walk
+                | Clip::Jog
+                | Clip::Sprint
+                | Clip::DeadIdle
+                | Clip::DeadWalk
+                | Clip::DeadRun
+                | Clip::Stroll
+                | Clip::Trot
+                | Clip::Run
+                | Clip::Dash
+        )
+    }
+
+    /// How a person goes along, from the slowest to the fastest. Who has not got `gaits.bin` sees
+    /// them make do with others, sped up or slowed down.
+    pub fn gaits() -> &'static [Clip] {
+        if MOTION.len() > Clip::ALL.len() {
+            &[Clip::Stroll, Clip::Trot, Clip::Run, Clip::Dash]
+        } else {
+            &[Clip::Walk, Clip::Jog, Clip::Sprint]
+        }
     }
 
     pub fn seconds(self) -> f32 {
@@ -66,8 +114,20 @@ struct Motion {
     frames: Vec<Pose>,
 }
 
+/// Licensed, and not in a copy of the repository made without access to it: there, this is a few
+/// lines of text that say where it is kept.
+const GAITS: &[u8] = include_bytes!("gaits.bin");
+const POINTER: &[u8] = b"version https://git-lfs";
+
 static MOTION: LazyLock<Vec<Motion>> = LazyLock::new(|| {
-    let mut rest: &[u8] = include_bytes!("clips.bin");
+    let mut motion = read(include_bytes!("clips.bin"));
+    if !GAITS.starts_with(POINTER) {
+        motion.extend(read(GAITS));
+    }
+    motion
+});
+
+fn read(mut rest: &[u8]) -> Vec<Motion> {
     let mut motion = Vec::new();
     while !rest.is_empty() {
         let frames = u16::from_le_bytes(take(&mut rest));
@@ -87,10 +147,10 @@ static MOTION: LazyLock<Vec<Motion>> = LazyLock::new(|| {
         });
     }
     motion
-});
+}
 
 fn take<const N: usize>(from: &mut &[u8]) -> [u8; N] {
-    let (head, tail) = from.split_first_chunk().expect("clips.bin is cut short");
+    let (head, tail) = from.split_first_chunk().expect("the motion is cut short");
     *from = tail;
     *head
 }
@@ -102,8 +162,7 @@ mod tests {
 
     #[test]
     fn every_clip_is_there_and_shows_a_body() {
-        assert_eq!(MOTION.len(), Clip::ALL.len());
-        for clip in Clip::ALL {
+        for clip in Clip::ALL.into_iter().chain(Clip::gaits().iter().copied()) {
             for i in 0..=40 {
                 let p = clip.at(i as f32 / 40.0);
                 for [_, a, b, c] in ARMS {
@@ -118,7 +177,10 @@ mod tests {
                 }
                 let left = p[Bone::ThighL] - p[Bone::ThighR];
                 assert!(
-                    matches!(clip, Clip::Fall | Clip::Slash) || left.x > 0.05,
+                    matches!(
+                        clip,
+                        Clip::Fall | Clip::Collapse | Clip::Slash | Clip::Cut | Clip::CutBack
+                    ) || left.x > 0.05,
                     "{clip:?} faces +z"
                 );
             }
@@ -127,7 +189,8 @@ mod tests {
 
     #[test]
     fn loops_join_up() {
-        for clip in Clip::ALL.into_iter().filter(|c| c.loops()) {
+        let gaits = Clip::gaits().iter().copied();
+        for clip in Clip::ALL.into_iter().chain(gaits).filter(|c| c.loops()) {
             let (a, b) = (clip.at(0.0), clip.at(0.999));
             for bone in Bone::ALL {
                 assert!(a[bone].distance(b[bone]) < 0.02, "{clip:?} {}", bone.name());
@@ -137,7 +200,16 @@ mod tests {
 
     #[test]
     fn steps_begin_with_the_left_foot_ahead() {
-        for clip in [Clip::Walk, Clip::Jog, Clip::Sprint, Clip::DeadWalk] {
+        for clip in [
+            Clip::Walk,
+            Clip::Jog,
+            Clip::Sprint,
+            Clip::DeadWalk,
+            Clip::DeadRun,
+        ]
+        .iter()
+        .chain(Clip::gaits())
+        {
             assert!(clip.stride() > 1.0);
             let p = clip.at(0.0);
             assert!(p[Bone::BallL].z > p[Bone::BallR].z + 0.3, "{clip:?}");

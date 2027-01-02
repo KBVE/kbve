@@ -1136,6 +1136,7 @@ pub fn config() -> SimConfig {
         player_kind: 0,
         player_hp: PLAYER_HP,
         player_attack: PLAYER_ATTACK,
+        melee_reach: None,
         spawn: player_spawn(),
         ticks_per_tile: PLAYER_TICKS_PER_TILE,
         safe_radius: PLAYER_SAFE_RADIUS,

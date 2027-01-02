@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
+// For shadows to leave people out: they are flat, and a shadow would lie on them as on a wall.
+stencil_mode write, compare_always, 1;
 
 // Places in a row of the palette, and not colors, so not source_color.
 uniform sampler2DArray layers : filter_nearest, repeat_disable;

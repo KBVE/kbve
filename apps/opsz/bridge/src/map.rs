@@ -41,6 +41,13 @@ impl TownMap {
             .collect()
     }
 
+    /// Whether nothing stands between two places.
+    #[func]
+    fn sees(from: Vector3, to: Vector3) -> bool {
+        let tile = |at: Vector3| (at.x.round() as i32, at.z.round() as i32);
+        opsz_town::sees(tile(from), tile(to))
+    }
+
     /// The tiles to go by from one to another, without the first; none if there is no way.
     #[func]
     fn way(from: Vector2i, to: Vector2i) -> Array<Vector2i> {
