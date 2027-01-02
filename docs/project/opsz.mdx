@@ -23,7 +23,7 @@ jsonld:
         - question: What is Operations of Zeta?
           answer: A multiplayer zombie survival game seen from above and aslant. Zombies hunt by sight and sound in real time, and wild bots are won in turn-based duels while the town goes on around you.
         - question: Can I play it yet?
-          answer: Not in public. It runs from the source today, and a browser build for itch.io is being prepared.
+          answer: It runs from the source today, with other players over a server or alone. A browser build for one player is made for itch.io.
         - question: What is it built with?
           answer: Godot 4.8 draws it, a Rust extension predicts movement and paints the people, and an authoritative Rust server on the simgrid crate runs the town.
 bento:
@@ -78,7 +78,7 @@ import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoProse id="itch" eyebrow="itch.io" heading="Browser build">
 
-These are the settings for the itch.io page. There is no upload yet.
+These are the settings for the itch.io page.
 
 | Setting | Value |
 | --- | --- |
@@ -95,13 +95,11 @@ These are the settings for the itch.io page. There is no upload yet.
 
 </BentoProse>
 
-<BentoProse id="web" eyebrow="Before the first upload" heading="What the browser build needs">
+<BentoProse id="web" eyebrow="How it runs" heading="In the browser">
 
-1. **The Rust extension builds for the browser.** The client uses `simgrid` for its messages and movement, and that brings in server networking which browsers do not have. The server half goes behind a feature, and Godot's Rust binding gets its web feature.
-2. **The picture is right in Godot's Compatibility renderer**, the only one it has in browsers. The shadows read the depth of the scene, so they are checked first.
-3. **A public server over `wss://`.** A page on itch.io cannot reach an unencrypted one.
-4. **A way in for guests.** An open server requires sign-in, and the client has none yet.
-5. **Every asset may be in a public browser game**, its motion clips and painted art included.
+The browser build is for one player, and needs no server or account: the same Rust town that the server runs is inside the game. Playing together is for the desktop client and a server.
+
+It is drawn by Godot's Compatibility renderer on WebGL 2, and needs a desktop browser with SharedArrayBuffer.
 
 </BentoProse>
 
